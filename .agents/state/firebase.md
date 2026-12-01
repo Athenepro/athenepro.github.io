@@ -16,10 +16,15 @@ Read when configuring Firebase, using its client/session or changing authorizati
 - Items/preferences stay local; enabling Firebase does not migrate or sync them.
 - Emulators: Auth 9099, Firestore 8080, Storage 9199 and RTDB 9000 for
   `demo-template`.
+- Local `.env.local` and the Pages workflow target project `athenepro-2f600`.
+- Cloud services are not initialized yet: the Auth API returns
+  `CONFIGURATION_NOT_FOUND` and the Firestore REST endpoint returns `404`.
 
 ## Verified
 
 - 2026-11-24: `npm run test:firebase:rules` passed all 5 authorization tests.
+- 2026-12-01: the production build accepts the Firebase web configuration; cloud
+  Auth/Firestore activation is still pending.
 - Rules are not deployed to a cloud project. Cloud setup, billing, authorized
   domains and production IAM remain external.
 

@@ -105,8 +105,7 @@ workflow reads the site base path from `actions/configure-pages`, so the same ex
 works for a project page or a custom domain. It runs on every push to `main` and can
 be dispatched manually. The export itself is not committed.
 
-Until a custom domain is configured, this repository's project page is served at
-`https://athene-byte.github.io/athenepro.github.io/`.
+The site is served at `https://athenepro.github.io/`.
 
 ## Local commits and continuous integration
 

@@ -18,15 +18,14 @@ ownership.
 - TanStack Query is configured for asynchronous data; no remote data source is
   active.
 - Firebase is opt-in and separate; see [Firebase state](firebase.md).
-- Web deployment: GitHub Pages Actions workflow uploads `out/`; `/docs` remains
-  product documentation.
+- Web deployment: GitHub Pages Actions workflow uploads `out/` to
+  `https://athenepro.github.io/`; `/docs` remains product documentation.
 
 ## Limits
 
 - Data is local-only and does not sync across devices.
 - No SSR, runtime API routes, Server Actions or production backend.
 - Items is the example feature; no product-specific domain is implemented.
-- GitHub Pages deployment has not been executed or verified yet.
 
 ## Verify
 
