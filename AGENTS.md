@@ -1,0 +1,152 @@
+# Project Context
+
+Reusable frontend starter for web, desktop and mobile apps. Next.js exports static
+files; Tauri embeds them without a backend server. No product-specific domain yet.
+
+## Start Here
+
+1. Read `.agents/rules/core.md`, then select rules using their **Read when** conditions.
+2. Locate the task's source with the navigation map and targeted searches. Read any
+   scoped `AGENTS.md` files applying to the files being changed.
+3. Choose the skill matching the task's responsibility from its description below;
+   load its `SKILL.md`, then only the references it routes to for this task. Add a
+   companion skill only when its contract is involved. Follow the selective-loading
+   procedure in core rules; do not preload `.agents/` or entire reference catalogs.
+4. Consult product docs and current state only when their conditions match. Read
+   `.agents/commands.md` before running project commands; select required checks
+   from `.agents/rules/verification.md`. Do not preload `docs/` or `.agents/state/`.
+5. Execute within the requested scope, address check failures, and report actual
+   changes, results and blockers. Update affected context/indexes when facts change.
+
+Skill loaders depend on the agent harness. If no loader is available, read the indexed
+`SKILL.md` directly and resolve its links relative to that file. Resource validation
+runs through `check:agents` and the existing commit/CI gate; it checks structure and
+links, not whether a model selected the right context or every documented claim is true.
+
+## Rules Index
+
+| Rules | Read when |
+| --- | --- |
+| [.agents/rules/core.md](.agents/rules/core.md) | Always: scope, commits, hooks and command inventory maintenance. |
+| [.agents/rules/architecture.md](.agents/rules/architecture.md) | Changing code, dependencies or application configuration. |
+| [.agents/rules/documentation.md](.agents/rules/documentation.md) | Changing documentation, rules, skills, templates or indexes. |
+| [.agents/rules/verification.md](.agents/rules/verification.md) | Modifying or verifying code, dependencies or application configuration. |
+| [.agents/rules/adr.md](.agents/rules/adr.md) | Evaluating architectural choices or changing decision records. |
+
+## Stack Summary
+
+Next.js/React/TypeScript + Tauri 2/Rust; Mantine, Lucide, Motion and i18next for UI;
+React Hook Form/Zod for forms; Zustand for client state and TanStack Query for async
+data. SQL, Log and Opener are installed native plugins; Items does not use SQL.
+
+Read [application state](.agents/state/app.md) before changing library ownership or
+provider boundaries. Manifests/lockfiles own versions; consult
+[quality state](.agents/state/quality.md) for compatibility, not a duplicate table.
+
+## Current State
+
+- Home, Items, Settings, localization and route fallbacks are implemented; data remains local.
+- Optional Firebase client/session and private rules are implemented; emulator authorization tests pass. Cloud setup is external.
+- All five Tauri platforms have build targets, native env and signing connections; manual artifact CI is configured.
+- Local validation/receipt-based CI (ADR-0002), factory tooling, unit tests and critical per-view Chromium E2E in the local gate are configured; the multi-browser workflow is manual.
+- Web, macOS universal, Android and iOS simulator builds have local evidence; native flow coverage, other hosts, signing and hosted builds remain limited/unverified.
+
+Current state is split by system in the State Index below. Read only the system
+relevant to the task.
+
+## Navigation Map
+
+| Path | Purpose |
+| --- | --- |
+| `app/` | Routes, layouts, metadata, loading/error/404 boundaries and global CSS. |
+| `features/` | Feature components, schemas, stores and utilities. |
+| `components/` | Shared UI and navigation shell. |
+| `lib/` | i18n resources, Query setup and utilities; `platform/` holds native/web adapters. |
+| `providers/`, `stores/`, `styles/` | App bootstrap/providers, global preferences and Mantine theme. |
+| `src-tauri/` | Rust shell, capabilities, icons and platform configuration overlays. |
+| `src-tauri/gen/android/`, `src-tauri/gen/apple/` | Included native project sources; generated outputs are ignored separately. |
+| `scripts/`, `.githooks/` | Project tooling, web preview, local validation and commit receipts. |
+| `testing/`, `vitest.config.mts` | Shared unit/component test setup and rendering helpers; tests live in source-local `testing/` directories. |
+| `testing/e2e/`, `playwright.config.ts` | Critical per-view E2E against a fresh static export; Chromium in the local gate, full browser matrix manual. |
+| `.github/workflows/` | Receipt-based validation and manual testing builds. |
+| `.agents/rules/`, `.agents/adr/` | Scoped rules and architectural decisions. |
+| `.agents/state/` | Brief current state, one Markdown file per system. |
+| `.agents/commands.md` | Complete npm command inventory. |
+| `docs/` | Durable product and domain knowledge in Markdown. |
+| `.agents/skills/` | Reusable skills and selectively loaded references. |
+| `.opencode/opencode.json` | OpenCode V2 factory profiles and `/factory` prompt command. |
+| `.opencode/factory-models.json` | Editable per-agent cost tiers/catalog/overrides; apply with `scripts/configure-factory-models.mjs --write`. |
+| `.agents/scripts/`, `.agents/templates/` | Agent-resource validators and authoring templates. |
+| `package.json`, `next.config.ts`, `tsconfig.json` | Frontend dependencies, scripts and configuration. |
+| `README.md` | Practical human setup and usage guide. |
+| `node_modules/next/dist/docs/` | Installed, version-matched Next.js documentation. |
+| `.next/`, `out/`, `src-tauri/target/`, `src-tauri/gen/schemas/` | Generated artifacts; not application source. |
+
+## Skills Index
+
+Load the skill matching the task, then only its relevant references. Firebase client
+wiring is opt-in; read its project guide before changing services or authorization.
+Specta guidance does not install or configure that integration.
+
+| Skill | Path | Load when |
+| --- | --- | --- |
+| `make-skill` | [.agents/skills/make-skill/SKILL.md](.agents/skills/make-skill/SKILL.md) | Authoring, reviewing or troubleshooting skills. |
+| `development-factory` | [.agents/skills/development-factory/SKILL.md](.agents/skills/development-factory/SKILL.md) | Factory runs, repairs/resume, parallel orchestration or workflow maintenance; activation is governed by core rules. |
+| `use-quality-tools` | [.agents/skills/use-quality-tools/SKILL.md](.agents/skills/use-quality-tools/SKILL.md) | Lint, formatting, types, native checks or agent validators. |
+| `use-vitest` | [.agents/skills/use-vitest/SKILL.md](.agents/skills/use-vitest/SKILL.md) | Unit/component tests, React hooks/interactions, mocks, timers, isolation, test configuration or diagnostics. |
+| `use-playwright` | [.agents/skills/use-playwright/SKILL.md](.agents/skills/use-playwright/SKILL.md) | Browser E2E/automation, fixtures, locators, authentication, network, accessibility/visual checks, traces, CI or Android WebView tests. |
+| `use-git` | [.agents/skills/use-git/SKILL.md](.agents/skills/use-git/SKILL.md) | Git operations, history or troubleshooting. |
+| `use-nextjs` | [.agents/skills/use-nextjs/SKILL.md](.agents/skills/use-nextjs/SKILL.md) | Next.js routing, rendering, configuration or debugging. |
+| `use-tauri2` | [.agents/skills/use-tauri2/SKILL.md](.agents/skills/use-tauri2/SKILL.md) | Native APIs, IPC, permissions, plugins, mobile or packaging. |
+| `use-mantine` | [.agents/skills/use-mantine/SKILL.md](.agents/skills/use-mantine/SKILL.md) | UI component structure/public APIs/colocated docs, themes, styling or Mantine UI patterns. |
+| `use-lucide-icons` | [.agents/skills/use-lucide-icons/SKILL.md](.agents/skills/use-lucide-icons/SKILL.md) | Icon selection, styling, accessibility or migration. |
+| `use-motion` | [.agents/skills/use-motion/SKILL.md](.agents/skills/use-motion/SKILL.md) | Animations, gestures, transitions or motion performance. |
+| `use-i18next` | [.agents/skills/use-i18next/SKILL.md](.agents/skills/use-i18next/SKILL.md) | Translations, language selection, localization or RTL. |
+| `use-react-hook-form` | [.agents/skills/use-react-hook-form/SKILL.md](.agents/skills/use-react-hook-form/SKILL.md) | Form drafts, fields, validation or submission. |
+| `use-zod` | [.agents/skills/use-zod/SKILL.md](.agents/skills/use-zod/SKILL.md) | Schemas, parsing, transforms or inferred types. |
+| `use-zustand` | [.agents/skills/use-zustand/SKILL.md](.agents/skills/use-zustand/SKILL.md) | Client stores, selectors, persistence or hydration. |
+| `use-tanstack-query` | [.agents/skills/use-tanstack-query/SKILL.md](.agents/skills/use-tanstack-query/SKILL.md) | Async data, caching, mutations or invalidation. |
+| `use-specta` | [.agents/skills/use-specta/SKILL.md](.agents/skills/use-specta/SKILL.md) | Specta types, generated contracts or bindings. |
+| `use-firebase` | [.agents/skills/use-firebase/SKILL.md](.agents/skills/use-firebase/SKILL.md) | Firebase integrations, services, rules or emulators. |
+
+## Product Docs Index
+
+Read only the page needed for the task. Product docs explain durable product and
+domain knowledge; implementation status and verification evidence stay in
+`.agents/state/`.
+
+| Document | Read when |
+| --- | --- |
+| [Product documentation scope](docs/README.md) | Adding or locating product or domain knowledge, or deciding whether content belongs in `docs/`. |
+
+## State Index
+
+Current state is split by system. Read only the file needed for the task; do not
+preload the directory.
+
+| System | State file | Read when |
+| --- | --- | --- |
+| App | [Application](.agents/state/app.md) | Changing routes, UI, client state, persistence or library ownership. |
+| Native | [Native](.agents/state/native.md) | Changing Tauri configuration, plugins, platform support, builds or signing. |
+| Firebase | [Firebase](.agents/state/firebase.md) | Configuring Firebase, its client/session or authorization. |
+| Quality | [Quality](.agents/state/quality.md) | Changing commands, tests, validators, CI or toolchain constraints. |
+| Factory | [Factory](.agents/state/factory.md) | Running, resuming or maintaining the development factory. |
+
+## Decisions Index (ADR)
+
+Consult relevant accepted decisions before changing their behavior or assumptions.
+
+| ID | Decision / Path | Status | Read when |
+| --- | --- | --- | --- |
+| ADR-0001 | [Local validation and CI receipts](.agents/adr/0001-local-validation-receipts.md) | superseded | Understanding the original no-build gate and receipt rationale. |
+| ADR-0002 | [Critical E2E in the local gate](.agents/adr/0002-critical-e2e-local-gate.md) | accepted | Changing E2E scope, local/CI validation, receipts or commit policy. |
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

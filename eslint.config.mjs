@@ -1,0 +1,53 @@
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
+import prettier from "eslint-config-prettier/flat";
+import { fileURLToPath } from "node:url";
+import { componentPrivacyRule } from "./scripts/eslint/component-privacy.mjs";
+
+export default defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  {
+    files: ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
+    plugins: {
+      project: {
+        rules: {
+          "component-privacy": componentPrivacyRule(
+            fileURLToPath(new URL(".", import.meta.url)),
+          ),
+        },
+      },
+    },
+    rules: { "project/component-privacy": "error" },
+  },
+  {
+    linterOptions: {
+      reportUnusedDisableDirectives: "error",
+    },
+  },
+  {
+    files: [".agents/**/*.mjs"],
+    rules: {
+      // Snapshot scripts omit source bodies through object rest destructuring.
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { ignoreRestSiblings: true },
+      ],
+    },
+  },
+  prettier,
+  globalIgnores([
+    ".factory/**",
+    ".next/**",
+    "out/**",
+    "playwright-report/**",
+    "test-results/**",
+    "build/**",
+    "next-env.d.ts",
+    "src-tauri/target/**",
+    "src-tauri/gen/**",
+    // Reference examples are documentation, not application source.
+    ".agents/skills/**/references/**",
+  ]),
+]);

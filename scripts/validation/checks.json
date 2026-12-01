@@ -1,0 +1,22 @@
+{
+  "all": [
+    "check:agents",
+    "check:commands",
+    "check:i18n",
+    "check:architecture",
+    "check:tauri-config",
+    "check:validation-policy",
+    "check:tracked-files",
+    "test:validation",
+    "test:factory",
+    "test:models",
+    "test:unit",
+    "format:check",
+    "lint",
+    "typecheck",
+    "format:rust:check",
+    "lint:rust",
+    "test:e2e:critical"
+  ],
+  "quality": ["lint", "format:check", "format:rust:check", "lint:rust"]
+}

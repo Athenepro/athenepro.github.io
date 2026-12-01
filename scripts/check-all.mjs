@@ -1,0 +1,87 @@
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
+import { isWarningLine } from "./validation/warnings.mjs";
+
+const args = process.argv.slice(2);
+if (
+  args.length > 1 ||
+  (args.length === 1 && !["--quality-only", "--ci"].includes(args[0]))
+) {
+  console.error("Usage: node scripts/check-all.mjs [--quality-only | --ci]");
+  process.exit(1);
+}
+
+const profiles = JSON.parse(
+  readFileSync(new URL("./validation/checks.json", import.meta.url), "utf8"),
+);
+// CI's budget-saving exception is explicit; CI=true must never weaken local hooks.
+const checks =
+  args[0] === "--quality-only"
+    ? profiles.quality
+    : profiles.all.filter(
+        (name) => args[0] !== "--ci" || name !== "test:e2e:critical",
+      );
+
+// CLI warning markers: npm, Cargo, Prettier, Next.js and Node.js, plus numeric
+// summaries. The shared parser keeps this gate aligned with factory captures and
+// does not treat progress on stderr or a zero-warning summary as a failure.
+const root = fileURLToPath(new URL("../", import.meta.url));
+
+async function runCheck(name) {
+  console.log(`\nChecking ${name}...`);
+  const npm = process.env.npm_execpath;
+  const child = spawn(
+    npm ? process.execPath : "npm",
+    [...(npm ? [npm] : []), "run", name],
+    {
+      cwd: root,
+      shell: !npm && process.platform === "win32",
+      stdio: ["inherit", "pipe", "pipe"],
+    },
+  );
+  let warnings = 0;
+
+  for (const [source, destination] of [
+    [child.stdout, process.stdout],
+    [child.stderr, process.stderr],
+  ]) {
+    let pending = "";
+    source.setEncoding("utf8");
+    source.on("data", (chunk) => {
+      destination.write(chunk);
+      const lines = (pending + chunk).split(/\r?\n|\r/);
+      pending = lines.pop();
+      for (const line of lines) {
+        if (isWarningLine(line)) warnings += 1;
+      }
+    });
+    source.on("end", () => {
+      if (isWarningLine(pending)) warnings += 1;
+    });
+  }
+
+  const code = await new Promise((resolve) => {
+    child.on("error", (error) => {
+      console.error(error.message);
+      resolve(1);
+    });
+    child.on("close", (status) => resolve(status ?? 1));
+  });
+  const passed = code === 0 && warnings === 0;
+  console.log(
+    `${passed ? "PASS" : "FAIL"}: ${name} (exit ${code}, ${warnings} warning diagnostics)`,
+  );
+  return passed;
+}
+
+let failed = false;
+for (const check of checks) {
+  if (!(await runCheck(check))) failed = true;
+}
+console.log(
+  failed
+    ? "Validation failed. Fix every error and warning before committing."
+    : "All validation checks passed without warnings.",
+);
+process.exitCode = failed ? 1 : 0;
