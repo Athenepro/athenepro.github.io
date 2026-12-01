@@ -13,7 +13,7 @@ test("Home: boots and reaches the app through mobile navigation", async ({
     page.getByRole("heading", { name: "Welcome to your desktop template" }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Open items", exact: true }).click();
-  await expect(page).toHaveURL(/\/items$/);
+  await expect(page).toHaveURL(/\/items\/?$/);
   await expect(
     page.getByRole("heading", { name: "Items", exact: true }),
   ).toBeVisible();

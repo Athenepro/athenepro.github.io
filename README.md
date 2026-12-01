@@ -94,6 +94,20 @@ See [native state](.agents/state/native.md) for SDK versions, architecture optio
 universal macOS output, identity synchronization, signing and CI Firebase variables.
 Compilation and runtime on other hosts still require their SDKs and verification.
 
+## GitHub Pages
+
+The static web export is generated in `out/`. GitHub Pages deploys that folder
+through `.github/workflows/pages.yml` using GitHub Actions; `/docs` remains product
+documentation and is never used as build output.
+
+In repository **Settings → Pages**, select **GitHub Actions** as the source. The
+workflow reads the site base path from `actions/configure-pages`, so the same export
+works for a project page or a custom domain. It runs on every push to `main` and can
+be dispatched manually. The export itself is not committed.
+
+Until a custom domain is configured, this repository's project page is served at
+`https://athene-byte.github.io/athenepro.github.io/`.
+
 ## Local commits and continuous integration
 
 The pre-commit hook runs project/documentation validators, tooling and unit/component tests,
@@ -176,6 +190,7 @@ builder/security models are recommended, not required; fresh review sessions rem
 | `src-tauri/`          | Native app, platform settings and icons                 |
 | `src-tauri/gen/`      | Android/iOS projects and generated schemas              |
 | `docs/`               | Product and domain knowledge, not implementation status |
+| `public/`             | Static public assets copied into the web export         |
 | `.agents/state/`      | Brief current state, one Markdown file per system       |
 | `.agents/commands.md` | Complete npm command inventory                          |
 | `.agents/`            | Agent rules, skills and decisions                       |

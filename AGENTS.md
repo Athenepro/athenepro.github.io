@@ -68,7 +68,8 @@ relevant to the task.
 | `scripts/`, `.githooks/` | Project tooling, web preview, local validation and commit receipts. |
 | `testing/`, `vitest.config.mts` | Shared unit/component test setup and rendering helpers; tests live in source-local `testing/` directories. |
 | `testing/e2e/`, `playwright.config.ts` | Critical per-view E2E against a fresh static export; Chromium in the local gate, full browser matrix manual. |
-| `.github/workflows/` | Receipt-based validation and manual testing builds. |
+| `public/` | Static public assets copied into the web export. |
+| `.github/workflows/` | Receipt-based validation, manual testing builds and GitHub Pages deployment. |
 | `.agents/rules/`, `.agents/adr/` | Scoped rules and architectural decisions. |
 | `.agents/state/` | Brief current state, one Markdown file per system. |
 | `.agents/commands.md` | Complete npm command inventory. |
