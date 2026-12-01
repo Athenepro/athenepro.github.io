@@ -10,9 +10,9 @@ current project behavior; this reference explains how to work with it.
 - `playwright.config.ts` owns the three projects, server, artifacts and run policy.
 - `testing/e2e/fixtures.ts` exports `test`/`expect`; import from it in E2E tests,
   rather than bypassing its browser launch configuration.
-- `testing/e2e/app.spec.ts` contains exactly four critical journeys: Home, Items,
-  Settings and Not found. Related keyboard/modal and storage recovery steps belong
-  to those journeys; there are no separate cosmetic contrast/reflow cases.
+- `testing/e2e/app.spec.ts` contains the critical login and not-found journeys.
+  Authenticated welcome states are covered by component tests; there are no separate
+  cosmetic contrast/reflow cases.
 - `.github/workflows/e2e.yml` is the manual hosted workflow; generated reports in
   `test-results/` and `playwright-report/` are ignored.
 
@@ -30,7 +30,7 @@ Run from the project root with locked dependencies installed:
 | `npm run test:e2e:install`                | Downloads the matching Chromium, Firefox and WebKit binaries.                    |
 | `npm run test:e2e:install -- --with-deps` | Also installs required OS packages on supported Linux hosts.                     |
 | `npm run test:e2e`                        | Builds static files, serves them, runs the configured matrix and writes reports. |
-| `npm run test:e2e:critical`               | Same fresh-export lifecycle, four journeys in Chromium with one worker; local gate default. |
+| `npm run test:e2e:critical`               | Same fresh-export lifecycle, two journeys in Chromium with one worker; local gate default. |
 | `npm run test:e2e -- --project=firefox`   | Same lifecycle, limited to the named project.                                    |
 | `npm run test:e2e:report`                 | Opens/serves the latest local report; stop when finished.                        |
 

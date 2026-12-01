@@ -13,20 +13,23 @@ Read when configuring Firebase, using its client/session or changing authorizati
   client and optional RTDB.
 - Rules restrict signed-in users to their UID namespace; unknown paths are denied;
   Storage uploads are limited to 10 MiB.
-- Items/preferences stay local; enabling Firebase does not migrate or sync them.
+- No app data is stored in Firestore yet; only temporary verification documents
+  have been written and removed.
 - Emulators: Auth 9099, Firestore 8080, Storage 9199 and RTDB 9000 for
   `demo-template`.
 - Local `.env.local` and the Pages workflow target project `athenepro-2f600`.
-- Cloud services are not initialized yet: the Auth API returns
-  `CONFIGURATION_NOT_FOUND` and the Firestore REST endpoint returns `404`.
+- Local `.env.local` contains a test email/password; never expose those values
+  through `NEXT_PUBLIC_*` or commit them.
+- The deployed Firestore rule allows any authenticated user to read and write the
+  entire database, without per-user isolation.
 
 ## Verified
 
 - 2026-11-24: `npm run test:firebase:rules` passed all 5 authorization tests.
-- 2026-12-01: the production build accepts the Firebase web configuration; cloud
-  Auth/Firestore activation is still pending.
-- Rules are not deployed to a cloud project. Cloud setup, billing, authorized
-  domains and production IAM remain external.
+- 2026-12-01: email/password sign-in succeeded for the local test account.
+- 2026-12-01: authenticated Firestore write, read and delete succeeded from both
+  Node and the live GitHub Pages origin. Test documents were removed.
+- Cloud setup, billing, authorized domains and production IAM remain external.
 
 ## Limits
 

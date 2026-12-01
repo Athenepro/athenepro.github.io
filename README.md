@@ -3,8 +3,8 @@
 A frontend starter for web, desktop and mobile apps. Built with Next.js, React,
 TypeScript and Tauri 2. No backend server is required.
 
-Includes Home, Items and Settings pages, light/dark themes, English/Spanish,
-validated forms, local persistence, and loading/error/404 screens.
+Includes Firebase email/password login, an authenticated welcome screen, light/dark
+themes, Spanish/English resources, and loading/error/404 screens.
 
 ## Get started
 
@@ -17,8 +17,8 @@ npm run hooks:install
 npm run web:dev
 ```
 
-Open **http://127.0.0.1:3000**. Start with `app/(workspace)/page.tsx` or the example
-feature in `features/items/`.
+Open **http://127.0.0.1:3000**. Start with `app/(workspace)/page.tsx` or the auth
+flow in `features/auth/`.
 
 Enable hooks once per clone. After dependency changes, run `npm ci` again.
 
@@ -59,7 +59,8 @@ UID namespace. Deploy them explicitly to your project after reviewing existing r
 See [Firebase setup and usage](.agents/state/firebase.md) for exact paths, auth helpers,
 deployment, emulator values and Tauri limitations. `npm run firebase:emulators` starts
 local services; `npm run test:firebase:rules` checks real allowed/denied client access
-(Java 21+ required). Items/preferences remain local until a feature adopts Firebase.
+(Java 21+ required). Firebase Auth owns the session; Firestore is available for
+authenticated data but no product records are stored there yet.
 
 ## Testing builds
 
@@ -110,7 +111,8 @@ The site is served at `https://athenepro.github.io/`.
 ## Local commits and continuous integration
 
 The pre-commit hook runs project/documentation validators, tooling and unit/component tests,
-formatting, lint, TypeScript, Rust and four critical Chromium E2E journeys (one per view).
+formatting, lint, TypeScript, Rust and critical Chromium E2E journeys for login and
+not-found.
 Install Chromium once with `npx playwright install chromium`.
 **Any failed check or warning blocks the commit.**
 The shared validation runner reports every check and rejects warning diagnostics
@@ -179,9 +181,9 @@ builder/security models are recommended, not required; fresh review sessions rem
 
 | Path                  | What to put there                                       |
 | --------------------- | ------------------------------------------------------- |
-| `app/`                | Routes, layouts, loading/error screens and global CSS   |
-| `features/`           | Feature components, schemas and stores                  |
-| `components/`         | Shared UI and navigation                                |
+| `app/`                | Login/welcome route, layouts, boundaries and global CSS |
+| `features/auth/`      | Login form, session gate and welcome view               |
+| `components/`         | Shared UI states and presentation primitives            |
 | `lib/`                | Translations, Query setup and utilities                 |
 | `providers/`          | App providers and startup                               |
 | `stores/`             | Shared preferences                                      |
@@ -197,13 +199,14 @@ builder/security models are recommended, not required; fresh review sessions rem
 ## How data and UI work
 
 - **Mantine + Lucide:** UI components and icons. Motion is available for animations.
-- **React Hook Form + Zod:** forms and validation.
-- **Zustand + localStorage:** Items and preferences, in both browser and native apps.
-- **TanStack Query:** ready for asynchronous data when a feature needs it.
-- **i18next:** English and Spanish resources in `lib/i18n/locales/`.
+- **React Hook Form + Zod:** login validation.
+- **Firebase Auth + Firestore:** email/password session and authenticated data access.
+- **Zustand:** persisted language/layout preferences.
+- **TanStack Query:** available for asynchronous data when a feature needs it.
+- **i18next:** Spanish by default, with English resources in `lib/i18n/locales/`.
 
-SQLite, Log and Opener plugins are installed for native features. **Items does not
-use SQLite**, and data does not sync between devices.
+SQLite, Log and Opener plugins are installed for native features. No current screen
+uses SQLite, and no app data syncs between devices yet.
 
 Next.js exports static files; Tauri embeds them. There is no bundled Next.js server,
 runtime API route or Server Action. Keep interactive code in client components and
@@ -211,22 +214,21 @@ use the platform adapters when accessing native features.
 
 ## Before starting a product
 
-1. Replace the example pages and Items feature with your product features.
+1. Customize the login copy, welcome screen and branding for your product.
 2. Synchronize native identity with `npm run native:identity -- --name "My App" --identifier com.company.myapp --write`.
    Update frontend names and icons; follow [native state](.agents/state/native.md).
-3. Add automated tests for your main user flows.
+3. Add product data and the authenticated flows that use it.
 4. Build, install and test on each target platform.
 
-**Verified locally (2026-11-24):** web export, macOS universal packaging/launch,
-Android all-ABI APK and emulator CRUD, iOS ARM64 simulator packaging/launch,
-33 browser E2E cases and Firebase emulator authorization (5 tests).
-**Pending:** Windows/Linux, physical devices, distribution signing and hosted workflows.
-See [verification limits](.agents/state/native.md#current-verification-status)
-for native coverage and build warnings.
-Firebase cloud resources and deployed rules still need project-specific setup.
+**Verified locally:** Firebase email/password login and authenticated Firestore
+write/read/delete from the GitHub Pages origin; login/not-found E2E and 31 unit
+tests pass. Native packaging was verified on 2026-11-24 before the login redesign.
+**Pending:** Windows/Linux, physical devices, native login verification, distribution
+signing and hosted workflows. See [verification limits](.agents/state/native.md#current-verification-status).
+Firebase cloud setup and rules are project-specific; see [Firebase state](.agents/state/firebase.md).
 Run `npm run test:unit` once or `npm run test:unit:watch` while developing.
-Tests cover Items CRUD/recovery, preferences, keyboard/form accessibility, platform
-adapter contracts and Firebase. Native bridges are mocked.
+Tests cover login validation/session states, preferences, platform adapters and
+Firebase configuration. Native bridges are mocked.
 Run `npm run test:e2e:install` once, then `npm run test:e2e` for Playwright browser
 tests against a fresh static export (Chromium, Firefox and WebKit). The manual
 **Browser E2E** workflow runs the same suite; use `npm run test:e2e:report` for results.

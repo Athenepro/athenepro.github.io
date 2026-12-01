@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import en from "@/lib/i18n/locales/en/common.json";
-import { HomeView } from "@/features/home/components/home-view";
+import es from "@/lib/i18n/locales/es/common.json";
+import { AuthPage } from "@/features/auth/components/auth-page";
 
-export const metadata: Metadata = { title: en.nav.home };
+export const metadata: Metadata = { title: es.auth.title };
 
-export default function HomePage() {
-  return <HomeView />;
+export default function Page() {
+  return <AuthPage />;
 }

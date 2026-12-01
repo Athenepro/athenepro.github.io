@@ -3,6 +3,29 @@
     "name": "Plantilla de Aplicación de Escritorio",
     "shortName": "Plantilla"
   },
+  "auth": {
+    "title": "Iniciar sesión",
+    "description": "Accede con tu cuenta para continuar.",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "signIn": "Entrar",
+    "welcome": "Bienvenido",
+    "signOut": "Cerrar sesión",
+    "disabled": "Firebase Authentication no está configurado.",
+    "unavailable": "La autenticación no está disponible temporalmente.",
+    "signOutError": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
+    "errors": {
+      "invalidCredentials": "El correo o la contraseña no son correctos.",
+      "tooManyRequests": "Demasiados intentos. Inténtalo más tarde.",
+      "network": "No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.",
+      "generic": "No se pudo iniciar sesión. Inténtalo de nuevo."
+    },
+    "validation": {
+      "emailRequired": "El correo electrónico es obligatorio",
+      "emailInvalid": "Introduce un correo electrónico válido",
+      "passwordRequired": "La contraseña es obligatoria"
+    }
+  },
   "nav": {
     "home": "Inicio",
     "items": "Elementos",

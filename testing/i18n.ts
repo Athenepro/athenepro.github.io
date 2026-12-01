@@ -1,12 +1,12 @@
 import { createInstance } from "i18next";
 import { resources } from "@/lib/i18n";
 
-export function createTestI18n() {
+export function createTestI18n(language: "en" | "es" = "en") {
   const instance = createInstance();
   void instance.init({
     resources,
-    lng: "en",
-    fallbackLng: "en",
+    lng: language,
+    fallbackLng: language,
     defaultNS: "common",
     initAsync: false,
     interpolation: { escapeValue: false },

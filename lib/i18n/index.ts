@@ -7,7 +7,7 @@ export const supportedLanguages = ["en", "es"] as const;
 
 export type SupportedLanguage = (typeof supportedLanguages)[number];
 
-export const defaultLanguage: SupportedLanguage = "en";
+export const defaultLanguage: SupportedLanguage = "es";
 
 export const resources = {
   en: { common: en },

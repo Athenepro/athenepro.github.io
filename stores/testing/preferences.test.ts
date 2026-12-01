@@ -20,7 +20,7 @@ it("restores language and sidebar, then persists reset defaults", async () => {
   store.getState().resetPreferences();
   expect(
     JSON.parse(localStorage.getItem("template.preferences")!).state,
-  ).toEqual({ language: "en", sidebarCollapsed: false });
+  ).toEqual({ language: "es", sidebarCollapsed: false });
 });
 
 it.each([0, 1])(
@@ -39,7 +39,7 @@ it.each([0, 1])(
     );
     await store.persist.rehydrate();
     expect(store.getState()).toMatchObject({
-      language: "en",
+      language: "es",
       sidebarCollapsed: false,
     });
     store.getState().setLanguage("es");
@@ -50,7 +50,7 @@ it.each([0, 1])(
 it("keeps defaults after malformed JSON and overwrites it on the next change", async () => {
   localStorage.setItem("template.preferences", "{");
   await store.persist.rehydrate();
-  expect(store.getState().language).toBe("en");
+  expect(store.getState().language).toBe("es");
   store.getState().setSidebarCollapsed(true);
   expect(
     JSON.parse(localStorage.getItem("template.preferences")!).state

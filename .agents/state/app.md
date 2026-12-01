@@ -1,33 +1,29 @@
 # Application State
 
-Read when changing routes, UI composition, client state, persistence or library
-ownership.
+Read when changing routes, UI composition, authentication or client state.
 
 ## Current
 
 - Next.js App Router static export; Tauri embeds `out/`. No backend, runtime API
   route or Server Actions.
-- Routes: Home, Items, Settings and not-found, with loading/error boundaries,
-  light/dark themes and English/Spanish copy.
-- Items: local CRUD/search with Zustand persisted to `localStorage`
-  (`template.items`); no SQL or database.
-- Preferences: separate persisted Zustand store for language/sidebar; theme is
-  managed by Mantine.
-- Forms: React Hook Form drafts plus Zod validation. UI: Mantine, Lucide, Motion
-  and i18next.
-- TanStack Query is configured for asynchronous data; no remote data source is
-  active.
-- Firebase is opt-in and separate; see [Firebase state](firebase.md).
+- `/` shows a Firebase email/password login when signed out and a welcome screen
+  when authenticated. Not-found still returns the shared 404 page.
+- Spanish is the default language; English resources remain available.
+- UI: Mantine and Lucide. The login form uses React Hook Form and Zod.
+- Firebase Auth owns the session. Firestore is available through the authenticated
+  client; no product data is persisted there yet.
+- No Items, Settings or workspace navigation is routed.
 - Web deployment: GitHub Pages Actions workflow uploads `out/` to
   `https://athenepro.github.io/`; `/docs` remains product documentation.
 
 ## Limits
 
-- Data is local-only and does not sync across devices.
-- No SSR, runtime API routes, Server Actions or production backend.
-- Items is the example feature; no product-specific domain is implemented.
+- The welcome screen is intentionally minimal; no product workflow exists yet.
+- Firestore access currently allows any authenticated user full read/write.
+- The login/welcome flow has not been verified in a native Tauri window.
 
 ## Verify
 
-- Unit/component tests and four critical E2E journeys cover the current routes.
-  See [quality state](quality.md).
+- Component tests cover login validation, session states and sign-out.
+- E2E covers login rendering/validation and the 404 return path. See
+  [quality state](quality.md).

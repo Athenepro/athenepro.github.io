@@ -4,17 +4,17 @@ import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
 import "@mantine/core/styles.css";
 import "./globals.css";
 import { AppProviders } from "@/providers/app-providers";
-import en from "@/lib/i18n/locales/en/common.json";
+import es from "@/lib/i18n/locales/es/common.json";
 
 export const metadata: Metadata = {
-  applicationName: en.app.name,
-  title: { default: en.app.name, template: `%s | ${en.app.name}` },
-  description: en.home.description,
+  applicationName: es.app.name,
+  title: { default: es.app.name, template: `%s | ${es.app.name}` },
+  description: es.auth.description,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" {...mantineHtmlProps}>
+    <html lang="es" {...mantineHtmlProps}>
       <head>
         <ColorSchemeScript defaultColorScheme="auto" />
       </head>

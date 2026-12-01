@@ -36,8 +36,8 @@ links, not whether a model selected the right context or every documented claim 
 ## Stack Summary
 
 Next.js/React/TypeScript + Tauri 2/Rust; Mantine, Lucide, Motion and i18next for UI;
-React Hook Form/Zod for forms; Zustand for client state and TanStack Query for async
-data. SQL, Log and Opener are installed native plugins; Items does not use SQL.
+React Hook Form/Zod for forms; Firebase Auth/Firestore for the authenticated flow.
+SQL, Log and Opener are installed native plugins; no current screen uses SQL.
 
 Read [application state](.agents/state/app.md) before changing library ownership or
 provider boundaries. Manifests/lockfiles own versions; consult
@@ -45,8 +45,8 @@ provider boundaries. Manifests/lockfiles own versions; consult
 
 ## Current State
 
-- Home, Items, Settings, localization and route fallbacks are implemented; data remains local.
-- Optional Firebase client/session and private rules are implemented; emulator authorization tests pass. Cloud setup is external.
+- Firebase email/password login and an authenticated welcome screen are implemented; Spanish is the default language.
+- Firestore accepts authenticated writes and reads with the current project rule; cloud setup remains external.
 - All five Tauri platforms have build targets, native env and signing connections; manual artifact CI is configured.
 - Local validation/receipt-based CI (ADR-0002), factory tooling, unit tests and critical per-view Chromium E2E in the local gate are configured; the multi-browser workflow is manual.
 - Web, macOS universal, Android and iOS simulator builds have local evidence; native flow coverage, other hosts, signing and hosted builds remain limited/unverified.
@@ -58,9 +58,9 @@ relevant to the task.
 
 | Path | Purpose |
 | --- | --- |
-| `app/` | Routes, layouts, metadata, loading/error/404 boundaries and global CSS. |
-| `features/` | Feature components, schemas, stores and utilities. |
-| `components/` | Shared UI and navigation shell. |
+| `app/` | Login/welcome route, layouts, metadata, loading/error/404 boundaries and global CSS. |
+| `features/auth/` | Login form, session gate and authenticated welcome view. |
+| `components/` | Shared UI states and presentation primitives. |
 | `lib/` | i18n resources, Query setup and utilities; `platform/` holds native/web adapters. |
 | `providers/`, `stores/`, `styles/` | App bootstrap/providers, global preferences and Mantine theme. |
 | `src-tauri/` | Rust shell, capabilities, icons and platform configuration overlays. |

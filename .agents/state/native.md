@@ -10,7 +10,7 @@ or signing.
   Android APK/AAB and iOS simulator/device.
 - Minimums: Windows 10 1809+ with WebView2 Edge 111+, macOS 13.3+, iOS 16.4+,
   Android 8/API 26 and Linux WebKitGTK 4.1/2.40+.
-- Plugins: SQL (SQLite), Log and Opener. Items does not use SQLite.
+- Plugins: SQL (SQLite), Log and Opener. No current screen uses SQLite.
 - Android and Apple native projects are versioned; init is only for deliberate
   regeneration.
 - Builds are debug by default; `--release` uses host signing inputs. No store
@@ -19,17 +19,19 @@ or signing.
 
 ## Current verification status
 
-Verified 2026-11-24 on macOS ARM64:
+Verified 2026-11-24 on macOS ARM64, before the login redesign:
 
-- Web export, macOS universal app/DMG, Android all-ABI APK on an emulator with
-  Items CRUD, and iOS ARM64 simulator launch.
+- Web export, macOS universal app/DMG, Android all-ABI APK on an emulator and
+  iOS ARM64 simulator launch.
 - 33 browser E2E cases across Chromium, Firefox and WebKit.
+
+The current login/welcome flow has not been exercised in a native window.
 
 ## Limits
 
 - Windows/Linux runtimes, physical devices, Intel iOS simulator, signing,
   notarization, store distribution and hosted workflows remain unverified.
-- Native CRUD/IPC, keyboard/rotation and screen-reader coverage are limited.
+- Native login/IPC, keyboard/rotation and screen-reader coverage are limited.
 - Android builds emit upstream deprecation warnings; Xcode emits an
   ambiguous-destination warning.
 

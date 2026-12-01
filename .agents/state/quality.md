@@ -20,8 +20,9 @@ constraints.
 
 ## Browser E2E
 
-Playwright covers Home, Items, Settings and not-found. Chromium runs in the local
-gate; the full Chromium/Firefox/WebKit matrix is manual.
+Playwright covers login rendering/validation and the not-found return path.
+Authenticated welcome states are covered by component tests. Chromium runs in the
+local gate; the full Chromium/Firefox/WebKit matrix is manual.
 
 ## Limits
 
