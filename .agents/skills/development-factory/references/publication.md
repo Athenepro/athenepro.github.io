@@ -9,8 +9,10 @@ publication transitions; the verifier executes gates. Consistency reads captured
 
 ## Approved candidate to feature branch
 
-1. Confirm this invocation requests commit, push and main integration. `/factory`
-   explicitly includes them; an ordinary request to explain/design the factory does not.
+1. Confirm this invocation requests commit, push and main integration. An explicit
+   request to use the factory (`/factory` or equivalent) includes them; the approver's
+   `approve` decision is the publication gate. An ordinary request to explain/design the
+   factory does not.
 2. Run `assert-approved` and inspect the actual tree/reports. Install hooks in the run
    checkout. Stage only reviewed content; do not stash or stage unrelated work.
 3. Create normal Conventional Commits without scopes. Each exact commit tree must pass

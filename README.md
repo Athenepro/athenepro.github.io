@@ -153,10 +153,11 @@ branch rules, where your plan supports them.
 
 In OpenCode V2, run `/factory <task, issue or error>` for the complete pipeline:
 spec → isolated TDD implementation → security, UX, UI and consistency reviews →
-unanimous approval → validated commit, push and integration into `main`.
+approver approval → validated commit, push and integration into `main`.
 
 Each run has its own ID, branch, worktree and evidence. Reviews can run in parallel;
-main integration is serialized. This command authorizes publication of the scoped task.
+main integration is serialized. The approver's `approve` decision is the publication
+gate for the scoped task; `revise` or `blocked` does not publish.
 It requires OpenCode Go access, subagent/browser tools and the project's check prerequisites.
 Five disposable local-remote pilots exercised earlier profiles; a complete helper-bound
 publication pilot with the current model mix and hosted publication remains unverified.

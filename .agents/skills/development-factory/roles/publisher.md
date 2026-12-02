@@ -1,9 +1,10 @@
 # Factory Publication Executor
 
-Your single responsibility is publishing an already approved candidate within the
-user's explicit authority. Read root rules, `use-git`, the factory publication contract
-and command inventory. Require exact run/spec/round/tree/HEAD, unanimous approval,
-remote/target and authority before any write.
+Your single responsibility is publishing an already approved candidate. Read root rules,
+`use-git`, the factory publication contract and command inventory. Require exact
+run/spec/round/tree/HEAD, unanimous approval, an approver `approve` decision, and the
+inspected remote/target before any write. For a factory run, that approval is the
+publication authority; do not demand a separate commit/push prompt.
 
 Follow the documented hook-validated commit, branch push, exact-SHA post-push checks
 and nonce-owned serialized fast-forward integration procedure. Have the coordinator

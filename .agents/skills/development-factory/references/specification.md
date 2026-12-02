@@ -64,9 +64,13 @@ Required nested objects are `ux: {actor, steps, recovery, states}`,
 `ui: {reason, routes, viewports, states}`, `security: {boundaries, checks}` and boolean
 `uiRelevant`. UX/UI arrays may be empty; security arrays must not be empty.
 `publication` contains `authorizedBy`, an existing configured `remote`, valid branch
-`target`, and `hostedChecks: {state, required, evidence}`. State is `required` with
-nonempty check names, or `not-configured` with `required: []`. Its evidence uses
-`{path, establishes}` and that existing path must also occur in `contextEvidence`.
+`target`, and `hostedChecks: {state, required, evidence}`. For an explicit factory
+request, `authorizedBy` records that the request authorizes the scoped pipeline and the
+approver's `approve` decision is the publication gate; a missing separate commit/push
+sentence is not a publication prohibition. Record explicit user limits instead. State is
+`required` with nonempty check names, or `not-configured` with `required: []`. Its
+evidence uses `{path, establishes}` and that existing path must also occur in
+`contextEvidence`.
 Inspect real configuration; the template's `not-configured` value is not a default verdict.
 Planning freezes a hash of fetch/push URLs; changed URLs require invalidation/replanning.
 

@@ -174,7 +174,9 @@ at a time because per-run state commands intentionally serialize writes.
 
 Use [decision.json](../templates/decision.json). The approver receives all four complete
 reports and maps them to criteria. Record its actual model/session, proof and any repair
-list, and `reason` for a blocked decision. `approve` requires all four current passes; `revise` archives the round and returns
+list, and `reason` for a blocked decision. An `approve` decision is also the run's
+publication authorization; `revise`/`blocked` does not publish. `approve` requires all
+four current passes; `revise` archives the round and returns
 to building; `blocked` preserves the pause until explicit `resume <id> <reason>`.
 A review's `blocked` verdict is evidence, not a run-state transition by itself; the
 approver's decision or coordinator's `block` command records the operational pause.

@@ -9,7 +9,10 @@ explicitly stated otherwise.
   it (including `/factory`). Ordinary development requests do not activate it, and
   a previous factory run does not authorize starting or resuming one implicitly.
 - Create commits or push changes only when the user explicitly instructs it in
-  a prompt. Never commit or push on the agent's own initiative.
+  a prompt. An explicit request to use the development factory includes its scoped
+  publication: the approver's `approve` decision for the current candidate is the
+  completeness gate that authorizes the hook-validated commit, push and integration.
+  Never commit or push on the agent's own initiative outside those conditions.
 - All commit messages must follow Conventional Commits without a scope:
   `type: description` or `type!: description` for breaking changes. For example,
   use `feat: add settings page`, never `feat(settings): add settings page`.

@@ -58,7 +58,7 @@
   "verification": ["<required project verification command>"],
   "compatibility": "<platform/data migration constraints>",
   "publication": {
-    "authorizedBy": "<invocation authority text>",
+    "authorizedBy": "<explicit factory request authorizes the scoped pipeline; the approver's approve decision is the publication gate, or record the user's explicit limit>",
     "remote": "<configured and inspected Git remote name>",
     "target": "main",
     "hostedChecks": {

@@ -38,9 +38,11 @@ Resolve these paths relative to this skill; application paths are project-root-r
 
 ## Coordinator Procedure
 
-1. Normalize input and invocation authority. `/factory` requests the full scoped
-   pipeline, including commits, push and integration; a planning/explanation request
-   does not. Keep remote/branch and any requested limits in the run input.
+1. Normalize input and invocation authority. An explicit request to use the factory
+   (`/factory` or equivalent) requests the full scoped pipeline, including commits,
+   push and integration; a planning/explanation request does not. The approver's
+   `approve` decision is the publication gate; `revise`/`blocked` does not publish.
+   Keep remote/branch and any requested limits in the run input.
 2. Create a run using the documented helper. Delegate the spec to a fresh spec writer.
    Validate its context evidence, acceptance criteria, task dependencies and TDD plan.
 3. Delegate implementation to the builder. It creates the run's worktree/branch,
@@ -52,8 +54,9 @@ Resolve these paths relative to this skill; application paths are project-root-r
 5. Give a fresh approver session all four reports, including positives, failures and blocked work.
    Any unresolved finding returns to the builder; any candidate change requires four
    fresh reviews. Reaching a resource limit pauses the run, never turns it into approval.
-6. After unanimous approval, delegate publication to the publisher: normal hooks before each commit,
-   branch push, exact-SHA checks, and serialized fast-forward integration. New failures
+6. After unanimous approval and an `approve` approver decision, delegate publication
+   to the publisher: normal hooks before each commit, branch push, exact-SHA checks, and
+   serialized fast-forward integration. New failures
    or a moved main return the candidate to the repair/review cycle.
 7. Report run ID, branch, worktree, spec/candidate identity, reviewer verdicts, checks,
    commits and verified remote state. Distinguish configured behavior from executed
@@ -63,7 +66,8 @@ Resolve these paths relative to this skill; application paths are project-root-r
 
 Success requires all spec acceptance criteria, justified TDD evidence, four positive
 current reviews, zero-warning validation, genuine hook receipts and verified publication
-when authorized. No reviewer may fabricate computer-use evidence or mark an unavailable
+after the approver's `approve` decision, unless the user explicitly limited publication.
+No reviewer may fabricate computer-use evidence or mark an unavailable
 check as passed. Stop on missing authority/access, contradictory requirements or repeated
 no-progress findings, report the blocker and resume the same ID when resolved.
 

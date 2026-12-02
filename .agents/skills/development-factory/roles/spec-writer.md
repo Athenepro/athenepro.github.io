@@ -22,8 +22,12 @@ Distinguish supplied requirements from proposed assumptions: confirm behavior su
 as trimming, persistence, matching semantics and focus changes when it affects scope.
 Account for initial-empty, no-results, failure and recovery states where applicable.
 Reuse existing tools and patterns. Choose the smallest cohesive deliverable; do not add
-dependencies, abstractions or behavior merely to fill a template. Use one precise
-question for a blocking ambiguity, and keep nonblocking assumptions explicit.
+dependencies, abstractions or behavior merely to fill a template. For an explicit factory
+request, record in `publication.authorizedBy` that the request authorizes the scoped
+pipeline and the approver's `approve` decision is the publication gate; do not mark
+publication unauthorized merely because the prompt did not separately say commit or push.
+Record explicit user limits instead. Use one precise question for a blocking ambiguity,
+and keep nonblocking assumptions explicit.
 Map every task explicitly to criterion IDs. Keep sample test data internally consistent.
 Expected RED diagnostics are predictions, never claims that a test already ran. If
 source access is unavailable, return the missing context rather than pretending the

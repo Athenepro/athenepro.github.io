@@ -46,9 +46,10 @@ is not approval. Do not quietly waive a review or change a negative verdict to p
 Send one deduplicated repair list to the builder, retaining finding IDs and criterion
 mapping. Conflicting findings need resolution against the spec, not arbitrary selection.
 
-Approval applies only to the reviewed content. Hooks, formatters, conflict resolution,
-spec updates or any later source changes invalidate it. Review again before publishing
-the new tree. The CLI verifies supplied metadata; compare it with real harness/tool
+The approver's `approve` decision authorizes the run's scoped commit, push and main
+integration. Approval applies only to the reviewed content. Hooks, formatters, conflict
+resolution, spec updates or any later source changes invalidate it. Review again before
+publishing the new tree. The CLI verifies supplied metadata; compare it with real harness/tool
 results because model identity and screenshot authenticity are not cryptographically proven.
 
 ## Final report serialization
