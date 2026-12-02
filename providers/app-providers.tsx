@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Center, Loader, MantineProvider } from "@mantine/core";
+import { Loader, MantineProvider } from "@mantine/core";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { I18nextProvider } from "react-i18next";
+import { Container } from "@/components/shared/container";
 import { i18n } from "@/lib/i18n";
 import { createQueryClient } from "@/lib/query/client";
 import { usePreferencesStore } from "@/stores/preferences";
@@ -55,9 +56,11 @@ export function AppProviders({ children }: { children: ReactNode }) {
           </QueryClientProvider>
         </I18nextProvider>
       ) : (
-        <Center mih="100vh">
+        <Container
+          style={{ minHeight: "100vh", display: "grid", placeItems: "center" }}
+        >
           <Loader size="lg" />
-        </Center>
+        </Container>
       )}
     </MantineProvider>
   );

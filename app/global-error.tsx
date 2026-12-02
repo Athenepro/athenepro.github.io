@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { Container } from "@/components/shared/container";
 import es from "@/lib/i18n/locales/es/common.json";
 
 /** Root recovery must work even when the theme/i18n providers fail. */
@@ -28,9 +29,7 @@ export default function GlobalError({
           fontFamily: "system-ui, sans-serif",
         }}
       >
-        <main
-          style={{ maxWidth: "40rem", margin: "10vh auto", padding: "2rem" }}
-        >
+        <Container role="main">
           <h1>{es.error.title}</h1>
           <p>{es.error.description}</p>
           <button
@@ -49,7 +48,7 @@ export default function GlobalError({
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a href="/">{es.notFound.backHome}</a>
           </p>
-        </main>
+        </Container>
       </body>
     </html>
   );

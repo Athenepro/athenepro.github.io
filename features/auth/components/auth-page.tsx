@@ -2,16 +2,17 @@
 
 import {
   Alert,
-  Center,
+  Group,
   NativeSelect,
   Paper,
-  SimpleGrid,
   Stack,
   Text,
   Title,
   useMantineColorScheme,
 } from "@mantine/core";
+import { Languages, Monitor, Moon, Sun } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Container } from "@/components/shared/container";
 import { LoadingState } from "@/components/shared/loading-state";
 import { isSupportedLanguage } from "@/lib/i18n";
 import { useFirebase } from "@/providers/firebase-provider";
@@ -25,15 +26,33 @@ function isMantineColorScheme(
   return value === "light" || value === "dark" || value === "auto";
 }
 
+function themeIcon(colorScheme: "light" | "dark" | "auto") {
+  if (colorScheme === "light") return { Icon: Sun, name: "sun" };
+  if (colorScheme === "dark") return { Icon: Moon, name: "moon" };
+  return { Icon: Monitor, name: "monitor" };
+}
+
 function LoginPreferences() {
   const { t } = useTranslation();
   const language = usePreferencesStore((state) => state.language);
   const setLanguage = usePreferencesStore((state) => state.setLanguage);
   const { colorScheme, setColorScheme } = useMantineColorScheme();
+  const { Icon: ThemeIcon, name: themeName } = themeIcon(colorScheme);
 
   return (
-    <SimpleGrid cols={{ base: 1, xs: 2 }} spacing="sm">
+    <Group
+      justify="flex-end"
+      gap="sm"
+      wrap="wrap"
+      role="group"
+      aria-label={t("home.settings.title")}
+    >
       <NativeSelect
+        w={150}
+        leftSection={
+          <Languages aria-hidden="true" className="language-icon" size={16} />
+        }
+        leftSectionPointerEvents="none"
         label={t("settings.language.title")}
         value={language}
         onChange={(event) => {
@@ -46,6 +65,15 @@ function LoginPreferences() {
         ]}
       />
       <NativeSelect
+        w={150}
+        leftSection={
+          <ThemeIcon
+            aria-hidden="true"
+            className={`theme-icon theme-icon-${themeName}`}
+            size={16}
+          />
+        }
+        leftSectionPointerEvents="none"
         label={t("settings.appearance.title")}
         value={colorScheme}
         onChange={(event) => {
@@ -58,7 +86,7 @@ function LoginPreferences() {
           { value: "auto", label: t("settings.appearance.auto") },
         ]}
       />
-    </SimpleGrid>
+    </Group>
   );
 }
 
@@ -75,13 +103,23 @@ export function AuthPage() {
   }
 
   return (
-    <Center component="main" mih="100vh" px="md">
-      <Paper withBorder radius="lg" p="xl" w="100%" maw={420}>
-        <Stack gap="lg">
-          <LoginPreferences />
+    <Container
+      role="main"
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        flexDirection: "column",
+        gap: "1.5rem",
+      }}
+    >
+      <LoginPreferences />
 
-          <Stack gap={4}>
-            <Title order={1}>{t("auth.title")}</Title>
+      <div style={{ flex: 1, display: "grid", placeItems: "center" }}>
+        <Stack gap="lg" w="100%" maw={420}>
+          <Stack gap={4} align="center" ta="center">
+            <Title order={1} id="login-title">
+              {t("auth.title")}
+            </Title>
             <Text c="dimmed">{t("auth.description")}</Text>
           </Stack>
 
@@ -96,9 +134,18 @@ export function AuthPage() {
             </Alert>
           ) : null}
 
-          <LoginForm />
+          <Paper
+            withBorder
+            radius="lg"
+            p="xl"
+            w="100%"
+            role="region"
+            aria-labelledby="login-title"
+          >
+            <LoginForm />
+          </Paper>
         </Stack>
-      </Paper>
-    </Center>
+      </div>
+    </Container>
   );
 }

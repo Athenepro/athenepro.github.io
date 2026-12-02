@@ -68,6 +68,50 @@ it("shows labeled language and theme controls above the login content", () => {
   ).toBeTruthy();
 });
 
+it("groups the labeled preference controls before the login content", () => {
+  setup();
+
+  const group = screen.queryByRole("group", { name: "Preferencias" });
+  expect(group).toBeInTheDocument();
+
+  const language = screen.getByRole("combobox", { name: "Idioma" });
+  const appearance = screen.getByRole("combobox", { name: "Apariencia" });
+  const heading = screen.getByRole("heading", { name: "Iniciar sesión" });
+
+  expect(group).toContainElement(language);
+  expect(group).toContainElement(appearance);
+  expect(
+    group!.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+});
+
+it("hides the decorative preference icons from assistive technology and follows the theme", async () => {
+  const { user } = setup();
+
+  const group = screen.queryByRole("group", { name: "Preferencias" });
+  expect(group).toBeInTheDocument();
+
+  expect(group!.querySelectorAll("svg[aria-hidden='true']")).toHaveLength(2);
+  expect(group!.querySelector(".language-icon")).not.toBeNull();
+  expect(group!.querySelector(".theme-icon-monitor")).not.toBeNull();
+
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Apariencia" }),
+    "dark",
+  );
+  await waitFor(() =>
+    expect(group!.querySelector(".theme-icon-moon")).not.toBeNull(),
+  );
+
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Apariencia" }),
+    "light",
+  );
+  await waitFor(() =>
+    expect(group!.querySelector(".theme-icon-sun")).not.toBeNull(),
+  );
+});
+
 it("switches language immediately, updates document lang and persists it", async () => {
   const { user } = setup();
   const language = screen.getByRole("combobox", { name: "Idioma" });

@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Button, Container, Stack, Text, Title } from "@mantine/core";
+import { Button, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
+import { Container } from "@/components/shared/container";
 
 export default function NotFoundPage() {
   const { t } = useTranslation();
 
   return (
-    <Container component="main" size="sm" py="xl">
+    <Container role="main">
       <Stack align="flex-start" gap="md">
         <Text fw={700} aria-hidden="true">
           404

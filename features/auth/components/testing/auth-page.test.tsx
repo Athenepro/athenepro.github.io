@@ -101,3 +101,64 @@ it("shows the welcome screen and signs out an authenticated user", async () => {
   await user.click(screen.getByRole("button", { name: "Cerrar sesión" }));
   await waitFor(() => expect(mocks.signOutFirebase).toHaveBeenCalledOnce());
 });
+
+it("places the title, description and preferences outside the named login card", () => {
+  mocks.useFirebase.mockReturnValue({
+    status: "unauthenticated",
+    user: null,
+    client: null,
+    error: null,
+  });
+  setup();
+
+  const card = screen.queryByRole("region", { name: "Iniciar sesión" });
+  expect(card).toBeInTheDocument();
+
+  const heading = screen.getByRole("heading", { name: "Iniciar sesión" });
+  const description = screen.getByText("Accede con tu cuenta para continuar.");
+
+  expect(card).not.toContainElement(heading);
+  expect(card).not.toContainElement(description);
+  expect(card).not.toContainElement(
+    screen.getByRole("combobox", { name: "Idioma" }),
+  );
+  expect(card).not.toContainElement(
+    screen.getByRole("combobox", { name: "Apariencia" }),
+  );
+  expect(card).toContainElement(
+    screen.getByRole("textbox", { name: /Correo electrónico/ }),
+  );
+  expect(card).toContainElement(screen.getByLabelText(/Contraseña/));
+  expect(card).toContainElement(
+    screen.getByRole("checkbox", { name: "Recuérdame" }),
+  );
+  expect(card).toContainElement(screen.getByRole("button", { name: "Entrar" }));
+});
+
+it.each([
+  ["disabled", "Firebase Authentication no está configurado."],
+  ["error", "La autenticación no está disponible temporalmente."],
+] as const)(
+  "keeps the %s status notice outside the card while the form stays available",
+  (status, message) => {
+    mocks.useFirebase.mockReturnValue({
+      status,
+      user: null,
+      client: null,
+      error: null,
+    });
+    setup();
+
+    const card = screen.queryByRole("region", { name: "Iniciar sesión" });
+    const notice = screen.getByText(message);
+
+    expect(card).toBeInTheDocument();
+    expect(card).not.toContainElement(notice);
+    expect(card).toContainElement(
+      screen.getByRole("textbox", { name: /Correo electrónico/ }),
+    );
+    expect(card).toContainElement(
+      screen.getByRole("button", { name: "Entrar" }),
+    );
+  },
+);

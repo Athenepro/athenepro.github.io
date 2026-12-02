@@ -1,14 +1,17 @@
 "use client";
 
-import { Center, Loader, Stack, Text } from "@mantine/core";
+import { Loader, Stack, Text } from "@mantine/core";
+import { Container } from "./container";
 
 export function LoadingState({ label }: { label: string }) {
   return (
-    <Center py="xl">
+    <Container
+      style={{ minHeight: "100vh", display: "grid", placeItems: "center" }}
+    >
       <Stack align="center" gap="sm">
         <Loader />
         <Text c="dimmed">{label}</Text>
       </Stack>
-    </Center>
+    </Container>
   );
 }

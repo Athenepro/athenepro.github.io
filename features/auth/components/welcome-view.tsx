@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Alert, Button, Center, Stack, Text, Title } from "@mantine/core";
+import { Alert, Button, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { signOutFirebase } from "@/lib/firebase/auth";
+import { Container } from "@/components/shared/container";
 
 export function WelcomeView({ email }: { email?: string | null }) {
   const { t } = useTranslation();
@@ -23,7 +24,14 @@ export function WelcomeView({ email }: { email?: string | null }) {
   };
 
   return (
-    <Center component="main" mih="100vh" px="md">
+    <Container
+      role="main"
+      style={{
+        minHeight: "100vh",
+        display: "grid",
+        placeItems: "center",
+      }}
+    >
       <Stack align="center" gap="md">
         <Title order={1}>{t("auth.welcome")}</Title>
         {email ? <Text c="dimmed">{email}</Text> : null}
@@ -36,6 +44,6 @@ export function WelcomeView({ email }: { email?: string | null }) {
           {t("auth.signOut")}
         </Button>
       </Stack>
-    </Center>
+    </Container>
   );
 }
