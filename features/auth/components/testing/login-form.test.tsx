@@ -15,10 +15,10 @@ beforeEach(() => {
   signIn.mockReset();
 });
 
-function setup() {
+function setup(language: "en" | "es" = "es") {
   const user = userEvent.setup();
   render(
-    <I18nextProvider i18n={createTestI18n("es")}>
+    <I18nextProvider i18n={createTestI18n(language)}>
       <LoginForm />
     </I18nextProvider>,
   );
@@ -48,7 +48,120 @@ it("submits the trimmed email and password", async () => {
   await user.click(screen.getByRole("button", { name: "Entrar" }));
 
   await waitFor(() =>
-    expect(signIn).toHaveBeenCalledWith("dev@example.com", "secret"),
+    expect(signIn).toHaveBeenCalledWith("dev@example.com", "secret", false),
+  );
+});
+
+it("defaults the remember-me option to unchecked and uses session persistence", async () => {
+  signIn.mockResolvedValue({} as never);
+  const user = setup();
+
+  expect(
+    screen.getByRole("checkbox", { name: "Recuérdame" }),
+  ).not.toBeChecked();
+
+  await user.type(
+    screen.getByRole("textbox", { name: /Correo electrónico/ }),
+    "dev@example.com",
+  );
+  await user.type(screen.getByLabelText(/Contraseña/), "secret");
+  await user.click(screen.getByRole("button", { name: "Entrar" }));
+
+  await waitFor(() =>
+    expect(signIn).toHaveBeenCalledWith("dev@example.com", "secret", false),
+  );
+});
+
+it("passes a checked remember-me choice to the sign-in service", async () => {
+  signIn.mockResolvedValue({} as never);
+  const user = setup();
+
+  await user.type(
+    screen.getByRole("textbox", { name: /Correo electrónico/ }),
+    "dev@example.com",
+  );
+  await user.type(screen.getByLabelText(/Contraseña/), "secret");
+  await user.click(screen.getByRole("checkbox", { name: "Recuérdame" }));
+  await user.click(screen.getByRole("button", { name: "Entrar" }));
+
+  await waitFor(() =>
+    expect(signIn).toHaveBeenCalledWith("dev@example.com", "secret", true),
+  );
+});
+
+it("keeps credentials and the remember-me choice for retry after failure", async () => {
+  signIn.mockRejectedValueOnce({ code: "auth/network-request-failed" });
+  const user = setup();
+  const email = screen.getByRole("textbox", { name: /Correo electrónico/ });
+  const password = screen.getByLabelText(/Contraseña/);
+  const remember = screen.getByRole("checkbox", { name: "Recuérdame" });
+
+  await user.type(email, "dev@example.com");
+  await user.type(password, "secret");
+  await user.click(remember);
+  await user.click(screen.getByRole("button", { name: "Entrar" }));
+
+  expect(
+    await screen.findByText(
+      "No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.",
+    ),
+  ).toBeInTheDocument();
+  expect(email).toHaveValue("dev@example.com");
+  expect(password).toHaveValue("secret");
+  expect(remember).toBeChecked();
+  expect(localStorage.getItem("template.preferences") ?? "").not.toContain(
+    "dev@example.com",
+  );
+  expect(localStorage.getItem("template.preferences") ?? "").not.toContain(
+    "secret",
+  );
+
+  signIn.mockResolvedValueOnce({} as never);
+  await user.click(screen.getByRole("button", { name: "Entrar" }));
+
+  await waitFor(() =>
+    expect(signIn).toHaveBeenLastCalledWith("dev@example.com", "secret", true),
+  );
+});
+
+it.each([
+  ["es", "La contraseña debe tener al menos 5 caracteres", "Entrar"],
+  ["en", "Password must be at least 5 characters", "Sign in"],
+] as const)(
+  "rejects a four-character password in %s",
+  async (language, message, submitLabel) => {
+    const user = setup(language);
+
+    await user.type(
+      screen.getByRole("textbox", {
+        name: language === "es" ? /Correo electrónico/ : /^Email$/,
+      }),
+      "dev@example.com",
+    );
+    await user.type(
+      screen.getByLabelText(language === "es" ? /Contraseña/ : /Password/),
+      "1234",
+    );
+    await user.click(screen.getByRole("button", { name: submitLabel }));
+
+    await waitFor(() => expect(screen.queryByText(message)).not.toBeNull());
+    expect(signIn).not.toHaveBeenCalled();
+  },
+);
+
+it("accepts an untrimmed five-character password", async () => {
+  signIn.mockResolvedValue({} as never);
+  const user = setup();
+
+  await user.type(
+    screen.getByRole("textbox", { name: /Correo electrónico/ }),
+    "dev@example.com",
+  );
+  await user.type(screen.getByLabelText(/Contraseña/), "1234 ");
+  await user.click(screen.getByRole("button", { name: "Entrar" }));
+
+  await waitFor(() =>
+    expect(signIn).toHaveBeenCalledWith("dev@example.com", "1234 ", false),
   );
 });
 

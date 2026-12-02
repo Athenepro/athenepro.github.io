@@ -6,7 +6,21 @@ export const loginSchema = z.object({
     .trim()
     .min(1, "auth.validation.emailRequired")
     .email("auth.validation.emailInvalid"),
-  password: z.string().min(1, "auth.validation.passwordRequired"),
+  password: z.string().superRefine((value, ctx) => {
+    if (value.length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        message: "auth.validation.passwordRequired",
+      });
+      return;
+    }
+    if (value.length < 5) {
+      ctx.addIssue({
+        code: "custom",
+        message: "auth.validation.passwordMinLength",
+      });
+    }
+  }),
 });
 
 export type LoginValues = z.infer<typeof loginSchema>;

@@ -8,6 +8,7 @@
     "description": "Accede con tu cuenta para continuar.",
     "email": "Correo electrónico",
     "password": "Contraseña",
+    "rememberMe": "Recuérdame",
     "signIn": "Entrar",
     "welcome": "Bienvenido",
     "signOut": "Cerrar sesión",
@@ -23,7 +24,8 @@
     "validation": {
       "emailRequired": "El correo electrónico es obligatorio",
       "emailInvalid": "Introduce un correo electrónico válido",
-      "passwordRequired": "La contraseña es obligatoria"
+      "passwordRequired": "La contraseña es obligatoria",
+      "passwordMinLength": "La contraseña debe tener al menos 5 caracteres"
     }
   },
   "nav": {

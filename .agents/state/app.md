@@ -10,6 +10,9 @@ Read when changing routes, UI composition, authentication or client state.
   when authenticated. Not-found still returns the shared 404 page.
 - Spanish is the default language; English resources remain available.
 - UI: Mantine and Lucide. The login form uses React Hook Form and Zod.
+- The signed-out login screen has language and light/dark/system controls above
+  the form; language uses the Zustand preference store and theme uses Mantine's
+  color-scheme manager.
 - Firebase Auth owns the session. Firestore is available through the authenticated
   client; no product data is persisted there yet.
 - No Items, Settings or workspace navigation is routed.

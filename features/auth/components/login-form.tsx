@@ -1,7 +1,15 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Alert, Button, PasswordInput, Stack, TextInput } from "@mantine/core";
+import {
+  Alert,
+  Button,
+  Checkbox,
+  PasswordInput,
+  Stack,
+  TextInput,
+} from "@mantine/core";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { signInWithEmail } from "@/lib/firebase/auth";
@@ -31,6 +39,7 @@ function authErrorMessage(error: unknown) {
 
 export function LoginForm() {
   const { t } = useTranslation();
+  const [remember, setRemember] = useState(false);
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
@@ -39,7 +48,7 @@ export function LoginForm() {
   const submit = form.handleSubmit(async ({ email, password }) => {
     form.clearErrors("root");
     try {
-      await signInWithEmail(email, password);
+      await signInWithEmail(email, password, remember);
       form.reset({ email, password: "" });
     } catch (error) {
       form.setError("root.auth", {
@@ -104,6 +113,13 @@ export function LoginForm() {
               required
             />
           )}
+        />
+
+        <Checkbox
+          label={t("auth.rememberMe")}
+          checked={remember}
+          onChange={(event) => setRemember(event.currentTarget.checked)}
+          disabled={form.formState.isSubmitting}
         />
 
         <Button type="submit" loading={form.formState.isSubmitting}>

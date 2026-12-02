@@ -9,6 +9,9 @@ Read when configuring Firebase, using its client/session or changing authorizati
 - `lib/firebase/` owns initialization and auth helpers;
   `providers/firebase-provider.tsx` exposes `useFirebase()` and
   `getFirebaseClient()`.
+- Each email/password sign-in applies Firebase browser session persistence by
+  default, or local persistence when the login form's remember-me option is
+  selected, before calling the sign-in API.
 - Services: Auth (email/password and custom token), Firestore, Storage, Functions
   client and optional RTDB.
 - Rules restrict signed-in users to their UID namespace; unknown paths are denied;

@@ -34,6 +34,19 @@ beforeEach(() => {
   mocks.signOutFirebase.mockReset();
 });
 
+it("shows the loading state without login preferences", () => {
+  mocks.useFirebase.mockReturnValue({
+    status: "loading",
+    user: null,
+    client: null,
+    error: null,
+  });
+  setup();
+
+  expect(screen.getByText("Cargando...")).toBeInTheDocument();
+  expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+});
+
 it("shows the login form when there is no session", () => {
   mocks.useFirebase.mockReturnValue({
     status: "unauthenticated",
@@ -63,6 +76,10 @@ it("shows configuration status without hiding the form", () => {
   ).toBeInTheDocument();
   expect(
     screen.getByRole("textbox", { name: /Correo electrónico/ }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("combobox", { name: "Idioma" })).toBeInTheDocument();
+  expect(
+    screen.getByRole("combobox", { name: "Apariencia" }),
   ).toBeInTheDocument();
 });
 

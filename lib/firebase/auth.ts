@@ -1,10 +1,18 @@
 import { getFirebaseClient } from "./client";
 
-export async function signInWithEmail(email: string, password: string) {
+export async function signInWithEmail(
+  email: string,
+  password: string,
+  remember: boolean,
+) {
   const [{ auth }, sdk] = await Promise.all([
     getFirebaseClient(),
     import("firebase/auth"),
   ]);
+  await sdk.setPersistence(
+    auth,
+    remember ? sdk.browserLocalPersistence : sdk.browserSessionPersistence,
+  );
   return sdk.signInWithEmailAndPassword(auth, email, password);
 }
 

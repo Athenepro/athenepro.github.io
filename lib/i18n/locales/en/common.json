@@ -8,6 +8,7 @@
     "description": "Use your account to continue.",
     "email": "Email",
     "password": "Password",
+    "rememberMe": "Remember me",
     "signIn": "Sign in",
     "welcome": "Welcome",
     "signOut": "Sign out",
@@ -23,7 +24,8 @@
     "validation": {
       "emailRequired": "Email is required",
       "emailInvalid": "Enter a valid email",
-      "passwordRequired": "Password is required"
+      "passwordRequired": "Password is required",
+      "passwordMinLength": "Password must be at least 5 characters"
     }
   },
   "nav": {
