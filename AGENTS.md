@@ -51,7 +51,7 @@ provider boundaries. Manifests/lockfiles own versions; consult
 
 ## Current State
 
-- Firebase email/password login and an authenticated welcome screen are implemented; Spanish is the default language. UI/UX criteria use the `how-design` skill; Mantine owns tokens and components. Notification infrastructure is configured; no current screen emits toasts.
+- Firebase email/password login and an authenticated dashboard shell for `/dashboard`, `/users` and `/ratings` are implemented; Spanish is the default language. UI/UX criteria use the `how-design` skill; Mantine owns tokens and components. Notification infrastructure is configured; no current screen emits toasts.
 - Firestore accepts authenticated writes and reads with the current project rule; cloud setup remains external.
 - All five Tauri platforms have build targets, native env and signing connections; manual artifact CI is configured.
 - Local validation/receipt-based CI (ADR-0002), factory tooling, unit tests and critical per-view Chromium E2E in the local gate are configured; the multi-browser workflow is manual.
@@ -64,8 +64,9 @@ relevant to the task.
 
 | Path | Purpose |
 | --- | --- |
-| `app/` | Login/welcome route, layouts, metadata, loading/error/404 boundaries and global CSS. |
-| `features/auth/` | Login form, session gate and authenticated welcome view. |
+| `app/` | Login and protected dashboard routes, layouts, metadata, loading/error/404 boundaries and global CSS. |
+| `features/auth/` | Login form, session gate and authenticated root redirect. |
+| `features/dashboard/` | Authenticated shell, responsive navigation, route guard and sign-out utility. |
 | `components/` | Shared UI states and presentation primitives. |
 | `lib/` | i18n resources, Query setup and utilities; `platform/` holds native/web adapters. |
 | `providers/`, `stores/`, `styles/` | App bootstrap/providers, global preferences and Nord/Mantine theme tokens. |

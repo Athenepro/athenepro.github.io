@@ -7,6 +7,7 @@ export const theme = createTheme({
   primaryShade: { light: 8, dark: 5 },
   autoContrast: true,
   luminanceThreshold: 0.18,
+  respectReducedMotion: true,
   white: nord.nord6,
   black: nord.nord0,
   spacing: {

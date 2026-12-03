@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   useFirebase: vi.fn(),
   signInWithEmail: vi.fn(),
   signOutFirebase: vi.fn(),
+  replace: vi.fn(),
 }));
 
 vi.mock("@/providers/firebase-provider", () => ({
@@ -21,6 +22,9 @@ vi.mock("@/providers/firebase-provider", () => ({
 vi.mock("@/lib/firebase/auth", () => ({
   signInWithEmail: mocks.signInWithEmail,
   signOutFirebase: mocks.signOutFirebase,
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: mocks.replace }),
 }));
 
 function setup(language: "en" | "es" = "es") {
@@ -260,7 +264,7 @@ it("keeps the preference controls when Firebase is disabled", () => {
   expect(screen.getByRole("combobox", { name: "Tema" })).toBeInTheDocument();
 });
 
-it("does not render login preferences for an authenticated user", () => {
+it("redirects an authenticated user without rendering login preferences", () => {
   mocks.useFirebase.mockReturnValue({
     status: "authenticated",
     user: { email: "dev@example.com" },
@@ -270,8 +274,7 @@ it("does not render login preferences for an authenticated user", () => {
 
   setup();
 
-  expect(
-    screen.getByRole("heading", { name: "Bienvenido" }),
-  ).toBeInTheDocument();
+  expect(mocks.replace).toHaveBeenCalledWith("/dashboard");
   expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  expect(screen.getByText("Cargando...")).toBeInTheDocument();
 });

@@ -3,8 +3,9 @@
 A frontend starter for web, desktop and mobile apps. Built with Next.js, React,
 TypeScript and Tauri 2. No backend server is required.
 
-Includes Firebase email/password login, an authenticated welcome screen, light/dark
-themes, Spanish/English resources, and loading/error/404 screens.
+Includes Firebase email/password login, an authenticated dashboard shell for
+`/dashboard`, `/users` and `/ratings`, light/dark themes, Spanish/English resources,
+and loading/error/404 screens.
 
 ## Get started
 
@@ -189,22 +190,23 @@ within a run, a role may continue across repair rounds.
 
 ## Where things live
 
-| Path                  | What to put there                                       |
-| --------------------- | ------------------------------------------------------- |
-| `app/`                | Login/welcome route, layouts, boundaries and global CSS |
-| `features/auth/`      | Login form, session gate and welcome view               |
-| `components/`         | Shared UI states and presentation primitives            |
-| `lib/`                | Translations, Query setup and utilities                 |
-| `providers/`          | App providers and startup                               |
-| `stores/`             | Shared preferences                                      |
-| `styles/`             | Mantine theme                                           |
-| `src-tauri/`          | Native app, platform settings and icons                 |
-| `src-tauri/gen/`      | Android/iOS projects and generated schemas              |
-| `docs/`               | Product and domain knowledge, not implementation status |
-| `public/`             | Static public assets copied into the web export         |
-| `.agents/state/`      | Brief current state, one Markdown file per system       |
-| `.agents/commands.md` | Complete npm command inventory                          |
-| `.agents/`            | Agent rules, skills and decisions                       |
+| Path                  | What to put there                                                        |
+| --------------------- | ------------------------------------------------------------------------ |
+| `app/`                | Login and protected dashboard routes, layouts, boundaries and global CSS |
+| `features/auth/`      | Login form, session gate and authenticated root redirect                 |
+| `features/dashboard/` | Authenticated shell, responsive navigation and route guard               |
+| `components/`         | Shared UI states and presentation primitives                             |
+| `lib/`                | Translations, Query setup and utilities                                  |
+| `providers/`          | App providers and startup                                                |
+| `stores/`             | Shared preferences                                                       |
+| `styles/`             | Mantine theme                                                            |
+| `src-tauri/`          | Native app, platform settings and icons                                  |
+| `src-tauri/gen/`      | Android/iOS projects and generated schemas                               |
+| `docs/`               | Product and domain knowledge, not implementation status                  |
+| `public/`             | Static public assets copied into the web export                          |
+| `.agents/state/`      | Brief current state, one Markdown file per system                        |
+| `.agents/commands.md` | Complete npm command inventory                                           |
+| `.agents/`            | Agent rules, skills and decisions                                        |
 
 ## How data and UI work
 
@@ -245,7 +247,7 @@ evidence or limitations.
 
 ## Before starting a product
 
-1. Customize the login copy, welcome screen and branding for your product.
+1. Customize the login copy, dashboard navigation labels and branding for your product.
 2. Synchronize native identity with `npm run native:identity -- --name "My App" --identifier com.company.myapp --write`.
    Update frontend names and icons; follow [native state](.agents/state/native.md).
 3. Add product data and the authenticated flows that use it.

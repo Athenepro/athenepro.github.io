@@ -7,8 +7,10 @@ guidance.
 
 - Next.js App Router static export; Tauri embeds `out/`. No backend, runtime API
   route or Server Actions.
-- `/` shows a Firebase email/password login when signed out and a welcome screen
-  when authenticated. Not-found still returns the shared 404 page.
+- `/` shows the Firebase email/password login when signed out; an authenticated
+  session is redirected to `/dashboard`. `/dashboard`, `/users` and `/ratings`
+  render one shared authenticated shell with a blank main region. Not-found still
+  returns the shared 404 page.
 - Spanish is the default language; English resources remain available.
 - UI: Mantine and Lucide. The login form uses React Hook Form and Zod.
 - The signed-out login screen has language and light/dark controls above the
@@ -20,7 +22,10 @@ guidance.
   Production exports receive no credentials.
 - Firebase Auth owns the session. Firestore is available through the authenticated
   client; no product data is persisted there yet.
-- No Items, Settings or workspace navigation is routed.
+- The authenticated shell has Dashboard/Panel, Users/Usuarios and
+  Ratings/Valoraciones links, a persistent left navigation from the Mantine `md`
+  breakpoint and a localized Drawer navigation below it. Sign-out remains a
+  separate utility inside the shell. No Items or Settings routes exist.
 - Feedback: `AppProviders` mounts one `@mantine/notifications` root and
   `lib/notifications.ts` exposes `showToast`. No current screen emits a toast;
   validation and storage failures remain inline.
@@ -45,9 +50,11 @@ guidance.
 
 ## Limits
 
-- The welcome screen is intentionally minimal; no product workflow exists yet.
+- The dashboard route bodies are intentionally blank; no product data, workflow,
+  metrics or explanatory empty-state copy exists yet.
 - Firestore access currently allows any authenticated user full read/write.
-- The login/welcome flow has not been verified in a native Tauri window.
+- The signed-out login flow and authenticated dashboard routes have not been
+  verified in a native Tauri window.
 - Design criteria are authoritative for intent, but do not replace browser
   verification or a real accessibility audit.
 - Nord's 16-base palette is extended into Mantine's 10-shade format; new UI colors
@@ -57,8 +64,10 @@ guidance.
 
 ## Verify
 
-- Component tests cover login validation, session states and sign-out.
-- E2E covers login rendering/validation and the 404 return path. See
-  [quality state](quality.md).
+- Component tests cover login validation, the authenticated root redirect,
+  session states, dashboard navigation/localization, narrow-screen dismissal and
+  focus return, sign-out failure recovery and protected-route gating.
+- E2E covers login rendering/validation, direct signed-out access to each
+  protected route and the 404 return path. See [quality state](quality.md).
 - `npm run check:agents` validates the local design skill's structure and links;
   no automated visual-conformance check exists.

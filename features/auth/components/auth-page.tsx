@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import {
   Alert,
   Group,
@@ -12,6 +13,7 @@ import {
   useMantineColorScheme,
 } from "@mantine/core";
 import { Languages, Moon, Sun } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { Container } from "@/components/shared/container";
 import { LoadingState } from "@/components/shared/loading-state";
@@ -19,7 +21,6 @@ import { isSupportedLanguage } from "@/lib/i18n";
 import { useFirebase } from "@/providers/firebase-provider";
 import { usePreferencesStore } from "@/stores/preferences";
 import { LoginForm } from "./login-form";
-import { WelcomeView } from "./welcome-view";
 
 function isThemeColorScheme(value: string): value is "light" | "dark" {
   return value === "light" || value === "dark";
@@ -95,15 +96,16 @@ type AuthPageProps = {
 };
 
 export function AuthPage({ loginDefaults }: AuthPageProps) {
-  const { status, user } = useFirebase();
+  const { status } = useFirebase();
+  const router = useRouter();
   const { t } = useTranslation();
 
-  if (status === "loading") {
-    return <LoadingState label={t("common.loading")} />;
-  }
+  useEffect(() => {
+    if (status === "authenticated") router.replace("/dashboard");
+  }, [router, status]);
 
-  if (status === "authenticated") {
-    return <WelcomeView email={user?.email} />;
+  if (status === "loading" || status === "authenticated") {
+    return <LoadingState label={t("common.loading")} />;
   }
 
   return (

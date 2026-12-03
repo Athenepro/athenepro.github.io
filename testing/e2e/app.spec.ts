@@ -38,3 +38,24 @@ test("Not found: returns to the login instead of trapping the user", async ({
     page.getByRole("heading", { name: "Iniciar sesión", exact: true }),
   ).toBeVisible();
 });
+
+for (const route of ["/dashboard", "/users", "/ratings"] as const) {
+  test(`Protected route ${route}: returns signed-out visitors to login`, async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    await page.goto(route);
+
+    await expect(page).toHaveURL("/");
+    await expect(
+      page.getByRole("heading", { name: "Iniciar sesión", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("navigation", { name: "Navegación principal" }),
+    ).toHaveCount(0);
+    await expect(page.getByText("Panel", { exact: true })).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+}

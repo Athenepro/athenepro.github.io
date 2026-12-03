@@ -20,10 +20,12 @@ constraints.
 
 ## Browser E2E
 
-Playwright covers login rendering/validation and the not-found return path.
-Authenticated welcome states are covered by component tests. Chromium runs in the
-local gate; the full Chromium/Firefox/WebKit matrix is manual. `E2E_PORT` overrides
-the default 4183 so concurrent worktrees can serve distinct previews.
+Playwright covers login rendering/validation, direct signed-out access to
+`/dashboard`, `/users` and `/ratings`, and the not-found return path. Dashboard
+shell, navigation, localization, responsive dismissal and route-guard behavior are
+covered by component tests. Chromium runs in the local gate; the full
+Chromium/Firefox/WebKit matrix is manual. `E2E_PORT` overrides the default 4183 so
+concurrent worktrees can serve distinct previews.
 
 ## Limits
 

@@ -32,6 +32,10 @@
     "home": "Inicio",
     "items": "Elementos",
     "settings": "Configuración",
+    "primary": "Navegación principal",
+    "dashboard": "Panel",
+    "users": "Usuarios",
+    "ratings": "Valoraciones",
     "openNavigation": "Abrir navegación",
     "closeNavigation": "Cerrar navegación",
     "toggleNavigation": "Alternar navegación"

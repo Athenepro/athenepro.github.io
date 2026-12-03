@@ -32,6 +32,10 @@
     "home": "Home",
     "items": "Items",
     "settings": "Settings",
+    "primary": "Main navigation",
+    "dashboard": "Dashboard",
+    "users": "Users",
+    "ratings": "Ratings",
     "openNavigation": "Open navigation",
     "closeNavigation": "Close navigation",
     "toggleNavigation": "Toggle navigation"

@@ -1,6 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { render } from "@/testing/render";
 import { createTestI18n } from "@/testing/i18n";
@@ -9,10 +8,14 @@ import { AuthPage } from "../auth-page";
 const mocks = vi.hoisted(() => ({
   useFirebase: vi.fn(),
   signOutFirebase: vi.fn(),
+  replace: vi.fn(),
 }));
 
 vi.mock("@/providers/firebase-provider", () => ({
   useFirebase: mocks.useFirebase,
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: mocks.replace }),
 }));
 vi.mock("@/lib/firebase/auth", () => ({
   signInWithEmail: vi.fn(),
@@ -20,18 +23,17 @@ vi.mock("@/lib/firebase/auth", () => ({
 }));
 
 function setup() {
-  const user = userEvent.setup();
   render(
     <I18nextProvider i18n={createTestI18n("es")}>
       <AuthPage />
     </I18nextProvider>,
   );
-  return user;
 }
 
 beforeEach(() => {
   mocks.useFirebase.mockReset();
   mocks.signOutFirebase.mockReset();
+  mocks.replace.mockReset();
 });
 
 it("shows the loading state without login preferences", () => {
@@ -81,23 +83,20 @@ it("shows configuration status without hiding the form", () => {
   expect(screen.getByRole("combobox", { name: "Tema" })).toBeInTheDocument();
 });
 
-it("shows the welcome screen and signs out an authenticated user", async () => {
+it("redirects an authenticated user to the dashboard", () => {
   mocks.useFirebase.mockReturnValue({
     status: "authenticated",
     user: { email: "dev@example.com" },
     client: null,
     error: null,
   });
-  mocks.signOutFirebase.mockResolvedValue(undefined);
-  const user = setup();
+  setup();
 
+  expect(mocks.replace).toHaveBeenCalledWith("/dashboard");
   expect(
-    screen.getByRole("heading", { name: "Bienvenido" }),
-  ).toBeInTheDocument();
-  expect(screen.getByText("dev@example.com")).toBeInTheDocument();
-
-  await user.click(screen.getByRole("button", { name: "Cerrar sesión" }));
-  await waitFor(() => expect(mocks.signOutFirebase).toHaveBeenCalledOnce());
+    screen.queryByRole("heading", { name: "Bienvenido" }),
+  ).not.toBeInTheDocument();
+  expect(screen.getByText("Cargando...")).toBeInTheDocument();
 });
 
 it("places the title, description and preferences outside the named login card", () => {

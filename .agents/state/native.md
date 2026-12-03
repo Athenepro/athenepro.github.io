@@ -25,7 +25,8 @@ Verified 2026-11-24 on macOS ARM64, before the login redesign:
   iOS ARM64 simulator launch.
 - 33 browser E2E cases across Chromium, Firefox and WebKit.
 
-The current login/welcome flow has not been exercised in a native window.
+The signed-out login flow and authenticated dashboard routes have not been
+exercised in a native window.
 
 ## Limits
 

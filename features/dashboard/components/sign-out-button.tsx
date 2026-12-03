@@ -1,0 +1,44 @@
+"use client";
+
+import { useState } from "react";
+import { Alert, Button, Stack } from "@mantine/core";
+import { LogOut } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { signOutFirebase } from "@/lib/firebase/auth";
+
+export function SignOutButton() {
+  const { t } = useTranslation();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState(false);
+
+  const signOut = async () => {
+    setPending(true);
+    setError(false);
+    try {
+      await signOutFirebase();
+    } catch {
+      setError(true);
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return (
+    <Stack gap="xs">
+      {error ? (
+        <Alert color="red" variant="light" role="alert">
+          {t("auth.signOutError")}
+        </Alert>
+      ) : null}
+      <Button
+        variant="subtle"
+        justify="flex-start"
+        onClick={signOut}
+        loading={pending}
+        leftSection={<LogOut aria-hidden="true" size={18} strokeWidth={1.8} />}
+      >
+        {t("auth.signOut")}
+      </Button>
+    </Stack>
+  );
+}
