@@ -15,6 +15,11 @@
     "disabled": "Firebase Authentication is not configured.",
     "unavailable": "Authentication is temporarily unavailable.",
     "signOutError": "Could not sign out. Try again.",
+    "toast": {
+      "successTitle": "Signed in",
+      "successMessage": "You are signed in as {{email}}.",
+      "errorTitle": "Sign-in failed"
+    },
     "errors": {
       "invalidCredentials": "The email or password is incorrect.",
       "tooManyRequests": "Too many attempts. Try again later.",

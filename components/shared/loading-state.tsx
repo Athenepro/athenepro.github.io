@@ -2,12 +2,11 @@
 
 import { Loader, Stack, Text } from "@mantine/core";
 import { Container } from "./container";
+import classes from "./loading-state.styles.module.css";
 
 export function LoadingState({ label }: { label: string }) {
   return (
-    <Container
-      style={{ minHeight: "100vh", display: "grid", placeItems: "center" }}
-    >
+    <Container className={classes.root}>
       <Stack align="center" gap="sm">
         <Loader />
         <Text c="dimmed">{label}</Text>

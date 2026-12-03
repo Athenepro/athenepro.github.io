@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Alert,
   Button,
   Checkbox,
   PasswordInput,
@@ -13,6 +12,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { signInWithEmail } from "@/lib/firebase/auth";
+import { showToast } from "@/lib/notifications";
 import { loginSchema, type LoginValues } from "../schemas/login";
 
 function authErrorMessage(error: unknown) {
@@ -54,13 +54,24 @@ export function LoginForm({
   });
 
   const submit = form.handleSubmit(async ({ email, password }) => {
-    form.clearErrors("root");
     try {
-      await signInWithEmail(email, password, remember);
+      const credential = await signInWithEmail(email, password, remember);
+      showToast({
+        id: "login-success",
+        titleKey: "auth.toast.successTitle",
+        messageKey: "auth.toast.successMessage",
+        values: { email: credential.user.email ?? email },
+        tone: "success",
+      });
       form.reset({ email, password: "" });
     } catch (error) {
-      form.setError("root.auth", {
-        message: authErrorMessage(error),
+      const messageKey = authErrorMessage(error);
+      showToast({
+        id: "login-error",
+        titleKey: "auth.toast.errorTitle",
+        messageKey,
+        tone:
+          messageKey === "auth.errors.tooManyRequests" ? "warning" : "error",
       });
     }
   });
@@ -68,12 +79,6 @@ export function LoginForm({
   return (
     <form onSubmit={submit} noValidate>
       <Stack gap="xl">
-        {form.formState.errors.root?.auth?.message ? (
-          <Alert color="red" variant="light" role="alert">
-            {t(form.formState.errors.root.auth.message)}
-          </Alert>
-        ) : null}
-
         <Controller
           control={form.control}
           name="email"

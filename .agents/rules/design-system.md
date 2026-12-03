@@ -3,7 +3,7 @@
 ## Scope
 
 Read before specifying, implementing or reviewing UI, UX, user-facing copy,
-iconography, motion or design-system guidance.
+iconography, motion, component styling or design-system guidance.
 
 ## Rules
 
@@ -21,6 +21,12 @@ iconography, motion or design-system guidance.
 - Never add or import an external design-system package, token layer, icon set or
   runtime. Design guidance is local; do not reintroduce an external design-system
   MCP without an explicit project decision.
+- All component-specific CSS lives in a sibling `NAME.styles.module.css` file
+  and is consumed through CSS Modules. Do not add static inline `style` objects,
+  component rules in `app/globals.css`, or a `.styles.ts` CSS-in-JS layer. Keep
+  simple Mantine layout/style props and theme tokens in composition, and limit
+  inline styles to runtime-derived CSS variables or deliberate pass-through on a
+  generic primitive. See [ADR-0004](../adr/0004-component-style-files.md).
 - Resolve conflicts in favor of project constraints, installed Mantine contracts
   and verified accessibility behavior. Document material deviations rather than
   silently mixing systems. The ownership matrix and change process live in
@@ -30,5 +36,7 @@ iconography, motion or design-system guidance.
   design decisions or limitations. Do not claim visual correctness or
   accessibility conformance from a checklist alone.
 - Transient feedback uses the single `@mantine/notifications` root and the project
-  `showToast` helper. Toasts complement persistent inline validation and error
-  states; a toast must never be the only place a failure appears.
+  `showToast` helper. Login Firebase success and failure responses use toasts. Local
+  Zod field validation and storage failures stay inline; field error helpers must
+  not be repurposed for server responses. Preserve retry context when a toast reports
+  a failed action.

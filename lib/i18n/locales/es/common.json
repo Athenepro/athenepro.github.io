@@ -15,6 +15,11 @@
     "disabled": "Firebase Authentication no está configurado.",
     "unavailable": "La autenticación no está disponible temporalmente.",
     "signOutError": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
+    "toast": {
+      "successTitle": "Sesión iniciada",
+      "successMessage": "Has iniciado sesión como {{email}}.",
+      "errorTitle": "No se pudo iniciar sesión"
+    },
     "errors": {
       "invalidCredentials": "El correo o la contraseña no son correctos.",
       "tooManyRequests": "Demasiados intentos. Inténtalo más tarde.",

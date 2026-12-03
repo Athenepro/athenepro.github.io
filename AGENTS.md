@@ -51,7 +51,7 @@ provider boundaries. Manifests/lockfiles own versions; consult
 
 ## Current State
 
-- Firebase email/password login and an authenticated dashboard shell for `/dashboard`, `/users` and `/ratings` are implemented; Spanish is the default language. UI/UX criteria use the `how-design` skill; Mantine owns tokens and components. Notification infrastructure is configured; no current screen emits toasts.
+- Firebase email/password login and an authenticated dashboard shell for `/dashboard`, `/users` and `/ratings` are implemented; Spanish is the default language. UI/UX criteria use the `how-design` skill; Mantine owns tokens and components. Login Firebase responses use tone-aware toasts.
 - Firestore accepts authenticated writes and reads with the current project rule; cloud setup remains external.
 - All five Tauri platforms have build targets, native env and signing connections; manual artifact CI is configured.
 - Local validation/receipt-based CI (ADR-0002), factory tooling, unit tests and critical per-view Chromium E2E in the local gate are configured; the multi-browser workflow is manual.
@@ -152,6 +152,7 @@ Consult relevant accepted decisions before changing their behavior or assumption
 | ADR-0001 | [Local validation and CI receipts](.agents/adr/0001-local-validation-receipts.md) | superseded | Understanding the original no-build gate and receipt rationale. |
 | ADR-0002 | [Critical E2E in the local gate](.agents/adr/0002-critical-e2e-local-gate.md) | accepted | Changing E2E scope, local/CI validation, receipts or commit policy. |
 | ADR-0003 | [Nord as the central theme](.agents/adr/0003-nord-central-theme.md) | accepted | Changing theme direction, palettes, color tokens, light/dark semantics or design-system ownership. |
+| ADR-0004 | [Component CSS in scoped style files](.agents/adr/0004-component-style-files.md) | accepted | Authoring, reviewing or extracting component CSS, or resolving inline-style and CSS Modules conflicts. |
 
 <!-- BEGIN:nextjs-agent-rules -->
 

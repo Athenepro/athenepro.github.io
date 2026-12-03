@@ -210,8 +210,8 @@ within a run, a role may continue across repair rounds.
 
 ## How data and UI work
 
-- **Mantine + Lucide:** UI components, icons and in-app toast infrastructure. Motion
-  is available for animations; Nord is the central light/dark theme
+- **Mantine + Lucide:** UI components, icons and tone-aware in-app toast feedback.
+  Motion is available for animations; Nord is the central light/dark theme
   ([ADR-0003](.agents/adr/0003-nord-central-theme.md)) with tokens in `styles/nord.ts`
   and `styles/theme.ts`, and the local `how-design` skill provides visual design
   guidance.
@@ -220,6 +220,7 @@ within a run, a role may continue across repair rounds.
 - **Zustand:** persisted language/layout preferences.
 - **TanStack Query:** available for asynchronous data when a feature needs it.
 - **i18next:** Spanish by default, with English resources in `lib/i18n/locales/`.
+- **Component styles:** custom CSS lives in `NAME.styles.module.css` next to the component; static inline styles are not used, and simple Mantine props and theme tokens stay in the JSX.
 
 SQLite, Log and Opener plugins are installed for native features. No current screen
 uses SQLite, and no app data syncs between devices yet.

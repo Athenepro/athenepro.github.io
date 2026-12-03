@@ -1,4 +1,5 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { Notifications, notifications } from "@mantine/notifications";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
@@ -10,17 +11,26 @@ import { LoginForm } from "../login-form";
 vi.mock("@/lib/firebase/auth", () => ({ signInWithEmail: vi.fn() }));
 
 const signIn = vi.mocked(signInWithEmail);
+const signedIn = { user: { email: "dev@example.com" } } as never;
 
 beforeEach(() => {
   signIn.mockReset();
+  notifications.clean();
+});
+
+afterEach(() => {
+  notifications.clean();
 });
 
 function setup(language: "en" | "es" = "es") {
   const user = userEvent.setup();
   render(
-    <I18nextProvider i18n={createTestI18n(language)}>
-      <LoginForm />
-    </I18nextProvider>,
+    <>
+      <Notifications position="bottom-right" />
+      <I18nextProvider i18n={createTestI18n(language)}>
+        <LoginForm />
+      </I18nextProvider>
+    </>,
   );
   return user;
 }
@@ -46,11 +56,14 @@ it("validates empty credentials before calling Firebase", async () => {
     await screen.findByText("El correo electrónico es obligatorio"),
   ).toBeInTheDocument();
   expect(screen.getByText("La contraseña es obligatoria")).toBeInTheDocument();
+  expect(
+    screen.queryByText("No se pudo iniciar sesión"),
+  ).not.toBeInTheDocument();
   expect(signIn).not.toHaveBeenCalled();
 });
 
 it("submits the trimmed email and password", async () => {
-  signIn.mockResolvedValue({} as never);
+  signIn.mockResolvedValue(signedIn);
   const user = setup();
 
   await user.type(
@@ -63,10 +76,13 @@ it("submits the trimmed email and password", async () => {
   await waitFor(() =>
     expect(signIn).toHaveBeenCalledWith("dev@example.com", "secret", false),
   );
+  expect(
+    await screen.findByText("Has iniciado sesión como dev@example.com."),
+  ).toBeInTheDocument();
 });
 
 it("defaults the remember-me option to unchecked and uses session persistence", async () => {
-  signIn.mockResolvedValue({} as never);
+  signIn.mockResolvedValue(signedIn);
   const user = setup();
 
   expect(
@@ -86,7 +102,7 @@ it("defaults the remember-me option to unchecked and uses session persistence", 
 });
 
 it("passes a checked remember-me choice to the sign-in service", async () => {
-  signIn.mockResolvedValue({} as never);
+  signIn.mockResolvedValue(signedIn);
   const user = setup();
 
   await user.type(
@@ -119,6 +135,7 @@ it("keeps credentials and the remember-me choice for retry after failure", async
       "No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.",
     ),
   ).toBeInTheDocument();
+  expect(email).not.toHaveAttribute("aria-invalid", "true");
   expect(email).toHaveValue("dev@example.com");
   expect(password).toHaveValue("secret");
   expect(remember).toBeChecked();
@@ -129,7 +146,7 @@ it("keeps credentials and the remember-me choice for retry after failure", async
     "secret",
   );
 
-  signIn.mockResolvedValueOnce({} as never);
+  signIn.mockResolvedValueOnce(signedIn);
   await user.click(screen.getByRole("button", { name: "Entrar" }));
 
   await waitFor(() =>
@@ -163,7 +180,7 @@ it.each([
 );
 
 it("accepts an untrimmed five-character password", async () => {
-  signIn.mockResolvedValue({} as never);
+  signIn.mockResolvedValue(signedIn);
   const user = setup();
 
   await user.type(
@@ -178,18 +195,20 @@ it("accepts an untrimmed five-character password", async () => {
   );
 });
 
-it("shows a friendly error for invalid credentials", async () => {
+it("shows Firebase failures as a toast instead of a field error", async () => {
   signIn.mockRejectedValue({ code: "auth/invalid-credential" });
   const user = setup();
+  const email = screen.getByRole("textbox", { name: /Correo electrónico/ });
 
-  await user.type(
-    screen.getByRole("textbox", { name: /Correo electrónico/ }),
-    "dev@example.com",
-  );
+  await user.type(email, "dev@example.com");
   await user.type(screen.getByLabelText(/Contraseña/), "wrong");
   await user.click(screen.getByRole("button", { name: "Entrar" }));
 
   expect(
-    await screen.findByText("El correo o la contraseña no son correctos."),
+    await screen.findByText("No se pudo iniciar sesión"),
   ).toBeInTheDocument();
+  expect(
+    screen.getByText("El correo o la contraseña no son correctos."),
+  ).toBeInTheDocument();
+  expect(email).not.toHaveAttribute("aria-invalid", "true");
 });

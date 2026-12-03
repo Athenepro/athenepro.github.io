@@ -20,6 +20,7 @@ import { LoadingState } from "@/components/shared/loading-state";
 import { isSupportedLanguage } from "@/lib/i18n";
 import { useFirebase } from "@/providers/firebase-provider";
 import { usePreferencesStore } from "@/stores/preferences";
+import classes from "./auth-page.styles.module.css";
 import { LoginForm } from "./login-form";
 
 function isThemeColorScheme(value: string): value is "light" | "dark" {
@@ -52,7 +53,7 @@ function LoginPreferences() {
       <NativeSelect
         w={150}
         leftSection={
-          <Languages aria-hidden="true" className="language-icon" size={16} />
+          <Languages data-icon="language" aria-hidden="true" size={16} />
         }
         leftSectionPointerEvents="none"
         label={t("settings.language.title")}
@@ -70,8 +71,8 @@ function LoginPreferences() {
         w={150}
         leftSection={
           <ThemeIcon
+            data-icon={`theme-${themeName}`}
             aria-hidden="true"
-            className={`theme-icon theme-icon-${themeName}`}
             size={16}
           />
         }
@@ -109,18 +110,10 @@ export function AuthPage({ loginDefaults }: AuthPageProps) {
   }
 
   return (
-    <Container
-      role="main"
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        gap: "var(--mantine-spacing-xl)",
-      }}
-    >
+    <Container role="main" className={classes.page}>
       <LoginPreferences />
 
-      <div style={{ flex: 1, display: "grid", placeItems: "center" }}>
+      <div className={classes.content}>
         <Stack gap="lg" w="100%" maw={420}>
           <Stack gap="sm" align="center" ta="center">
             <Title order={1} size="h2" id="login-title">

@@ -65,7 +65,10 @@ private subcomponents do not need their own package or duplicated documentation.
   `className`/`classNames`. Simple Mantine layout props may stay with composition;
   runtime-derived CSS variables or Motion values stay at their binding point.
   Do not move global theme defaults into a component or add CSS-in-JS merely for a
-  `.styles.ts` suffix. See [styling contracts](styling.md).
+  `.styles.ts` suffix. Every component-specific custom style belongs in this file;
+  static inline `style` objects and component rules in `app/globals.css` are not
+  allowed. See [ADR-0004](../../../adr/0004-component-style-files.md) and
+  [styling contracts](styling.md).
 - **`item-picker.constants.ts`: stable component configuration.** Put meaningful
   shared defaults, limits and identifiers here. Do not extract every literal or
   local `const`; derived values and state belong with their logic. User-facing copy

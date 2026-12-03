@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { Container } from "@/components/shared/container";
 import es from "@/lib/i18n/locales/es/common.json";
+import classes from "./global-error.styles.module.css";
 
 /** Root recovery must work even when the theme/i18n providers fail. */
 export default function GlobalError({
@@ -21,26 +22,11 @@ export default function GlobalError({
       <head>
         <title>{es.error.title}</title>
       </head>
-      <body
-        style={{
-          margin: 0,
-          background: "#f8fafc",
-          color: "#172033",
-          fontFamily: "system-ui, sans-serif",
-        }}
-      >
+      <body className={classes.body}>
         <Container role="main">
           <h1>{es.error.title}</h1>
           <p>{es.error.description}</p>
-          <button
-            type="button"
-            onClick={reset}
-            style={{
-              padding: "0.75rem 1rem",
-              font: "inherit",
-              cursor: "pointer",
-            }}
-          >
+          <button type="button" onClick={reset} className={classes.retry}>
             {es.common.retry}
           </button>
           <p>

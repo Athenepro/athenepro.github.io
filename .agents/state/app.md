@@ -20,15 +20,20 @@ guidance.
 - In development only, the login form prefills from private
   `FIREBASE_TEST_EMAIL`/`FIREBASE_TEST_PASSWORD` values in ignored `.env.local`.
   Production exports receive no credentials.
+- Custom component styles live in `NAME.styles.module.css` files
+  ([ADR-0004](../adr/0004-component-style-files.md)); simple Mantine
+  layout/style props and theme tokens stay in composition.
 - Firebase Auth owns the session. Firestore is available through the authenticated
   client; no product data is persisted there yet.
 - The authenticated shell has Dashboard/Panel, Users/Usuarios and
   Ratings/Valoraciones links, a persistent left navigation from the Mantine `md`
   breakpoint and a localized Drawer navigation below it. Sign-out remains a
   separate utility inside the shell. No Items or Settings routes exist.
-- Feedback: `AppProviders` mounts one `@mantine/notifications` root and
-  `lib/notifications.ts` exposes `showToast`. No current screen emits a toast;
-  validation and storage failures remain inline.
+- Feedback: `AppProviders` mounts one `@mantine/notifications` root at top-center
+  and `lib/notifications.ts` exposes tone-tinted `showToast` feedback with Nord
+  accents and Lucide icons. Login Firebase success and failure responses use toasts;
+  Zod field validation and storage failures remain inline. No other screen emits a
+  toast.
 - Design guidance: load the local `how-design` skill before any UI, component,
   copy, icon, motion or token change. It is the authoritative source for design
   intent, visual criteria and review severity. Mantine, Lucide, Motion and i18next

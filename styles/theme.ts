@@ -1,6 +1,9 @@
 import { createTheme } from "@mantine/core";
 import { nord, nordColors } from "./nord";
 
+const fontFamily =
+  'var(--font-roboto, Roboto), -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
+
 export const theme = createTheme({
   colors: nordColors,
   primaryColor: "accent",
@@ -14,9 +17,9 @@ export const theme = createTheme({
     "2xs": "0.25rem",
   },
   defaultRadius: "md",
-  fontFamily:
-    '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+  fontFamily,
   headings: {
+    fontFamily,
     fontWeight: "600",
   },
   components: {

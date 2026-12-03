@@ -97,8 +97,8 @@ it("renders preference icons inside their select fields", () => {
   expect(group).toBeInTheDocument();
 
   const cases = [
-    { name: "Idioma", selector: ".language-icon" },
-    { name: "Tema", selector: ".theme-icon-sun" },
+    { name: "Idioma", selector: '[data-icon="language"]' },
+    { name: "Tema", selector: '[data-icon="theme-sun"]' },
   ];
 
   for (const { name, selector } of cases) {
@@ -116,15 +116,15 @@ it("hides the decorative preference icons from assistive technology and follows 
   expect(group).toBeInTheDocument();
 
   expect(group!.querySelectorAll("svg[aria-hidden='true']")).toHaveLength(2);
-  expect(group!.querySelector(".language-icon")).not.toBeNull();
-  expect(group!.querySelector(".theme-icon-sun")).not.toBeNull();
+  expect(group!.querySelector('[data-icon="language"]')).not.toBeNull();
+  expect(group!.querySelector('[data-icon="theme-sun"]')).not.toBeNull();
 
   await user.selectOptions(
     screen.getByRole("combobox", { name: "Tema" }),
     "dark",
   );
   await waitFor(() =>
-    expect(group!.querySelector(".theme-icon-moon")).not.toBeNull(),
+    expect(group!.querySelector('[data-icon="theme-moon"]')).not.toBeNull(),
   );
 
   await user.selectOptions(
@@ -132,7 +132,7 @@ it("hides the decorative preference icons from assistive technology and follows 
     "light",
   );
   await waitFor(() =>
-    expect(group!.querySelector(".theme-icon-sun")).not.toBeNull(),
+    expect(group!.querySelector('[data-icon="theme-sun"]')).not.toBeNull(),
   );
 });
 

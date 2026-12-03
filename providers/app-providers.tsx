@@ -8,6 +8,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { I18nextProvider } from "react-i18next";
 import { Container } from "@/components/shared/container";
 import { i18n } from "@/lib/i18n";
+import classes from "./app-providers.styles.module.css";
 import { createQueryClient } from "@/lib/query/client";
 import { usePreferencesStore } from "@/stores/preferences";
 import { theme } from "@/styles/theme";
@@ -50,9 +51,11 @@ export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <MantineProvider theme={theme} defaultColorScheme="auto">
       <Notifications
-        position="bottom-right"
+        position="top-center"
+        containerWidth={420}
         limit={4}
         autoClose={5000}
+        withAutoCloseProgress
         transitionDuration={reduceMotion ? 0 : 250}
       />
       {ready ? (
@@ -65,9 +68,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
           </QueryClientProvider>
         </I18nextProvider>
       ) : (
-        <Container
-          style={{ minHeight: "100vh", display: "grid", placeItems: "center" }}
-        >
+        <Container className={classes.loading}>
           <Loader size="lg" />
         </Container>
       )}
