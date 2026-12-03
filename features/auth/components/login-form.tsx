@@ -37,12 +37,20 @@ function authErrorMessage(error: unknown) {
   return "auth.errors.generic";
 }
 
-export function LoginForm() {
+type LoginFormProps = {
+  defaultEmail?: string;
+  defaultPassword?: string;
+};
+
+export function LoginForm({
+  defaultEmail = "",
+  defaultPassword = "",
+}: LoginFormProps) {
   const { t } = useTranslation();
   const [remember, setRemember] = useState(false);
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "" },
+    defaultValues: { email: defaultEmail, password: defaultPassword },
   });
 
   const submit = form.handleSubmit(async ({ email, password }) => {
@@ -59,7 +67,7 @@ export function LoginForm() {
 
   return (
     <form onSubmit={submit} noValidate>
-      <Stack gap="md">
+      <Stack gap="xl">
         {form.formState.errors.root?.auth?.message ? (
           <Alert color="red" variant="light" role="alert">
             {t(form.formState.errors.root.auth.message)}
@@ -71,6 +79,7 @@ export function LoginForm() {
           name="email"
           render={({ field, fieldState }) => (
             <TextInput
+              size="md"
               label={t("auth.email")}
               value={field.value}
               name={field.name}
@@ -97,6 +106,7 @@ export function LoginForm() {
           name="password"
           render={({ field, fieldState }) => (
             <PasswordInput
+              size="md"
               label={t("auth.password")}
               value={field.value}
               name={field.name}
@@ -122,7 +132,7 @@ export function LoginForm() {
           disabled={form.formState.isSubmitting}
         />
 
-        <Button type="submit" loading={form.formState.isSubmitting}>
+        <Button type="submit" size="md" loading={form.formState.isSubmitting}>
           {t("auth.signIn")}
         </Button>
       </Stack>

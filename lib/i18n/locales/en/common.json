@@ -112,8 +112,8 @@
   "settings": {
     "title": "Settings",
     "description": "Preferences are stored in the browser profile of the desktop WebView.",
-    "appearance": {
-      "title": "Appearance",
+    "theme": {
+      "title": "Theme",
       "description": "Choose how the interface follows the system color scheme.",
       "light": "Light",
       "dark": "Dark",
@@ -134,6 +134,20 @@
       "title": "Reset preferences",
       "description": "Restore the default language, color scheme and layout.",
       "action": "Reset preferences"
+    }
+  },
+  "toast": {
+    "itemCreated": {
+      "title": "Item created",
+      "message": "{{title}} was saved locally."
+    },
+    "itemUpdated": {
+      "title": "Changes saved",
+      "message": "{{title}} was updated locally."
+    },
+    "itemDeleted": {
+      "title": "Item deleted",
+      "message": "{{title}} was removed from local storage."
     }
   },
   "error": {

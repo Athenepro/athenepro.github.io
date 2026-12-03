@@ -112,8 +112,8 @@
   "settings": {
     "title": "Configuración",
     "description": "Las preferencias se guardan en el perfil del WebView de escritorio.",
-    "appearance": {
-      "title": "Apariencia",
+    "theme": {
+      "title": "Tema",
       "description": "Elige cómo sigue la interfaz el esquema de color del sistema.",
       "light": "Claro",
       "dark": "Oscuro",
@@ -134,6 +134,20 @@
       "title": "Restablecer preferencias",
       "description": "Restaura el idioma, el esquema de color y el diseño predeterminados.",
       "action": "Restablecer preferencias"
+    }
+  },
+  "toast": {
+    "itemCreated": {
+      "title": "Elemento creado",
+      "message": "{{title}} se guardó localmente."
+    },
+    "itemUpdated": {
+      "title": "Cambios guardados",
+      "message": "{{title}} se actualizó localmente."
+    },
+    "itemDeleted": {
+      "title": "Elemento eliminado",
+      "message": "{{title}} se eliminó del almacenamiento local."
     }
   },
   "error": {

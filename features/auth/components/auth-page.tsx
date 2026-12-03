@@ -8,9 +8,10 @@ import {
   Stack,
   Text,
   Title,
+  useComputedColorScheme,
   useMantineColorScheme,
 } from "@mantine/core";
-import { Languages, Monitor, Moon, Sun } from "lucide-react";
+import { Languages, Moon, Sun } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Container } from "@/components/shared/container";
 import { LoadingState } from "@/components/shared/loading-state";
@@ -20,16 +21,13 @@ import { usePreferencesStore } from "@/stores/preferences";
 import { LoginForm } from "./login-form";
 import { WelcomeView } from "./welcome-view";
 
-function isMantineColorScheme(
-  value: string,
-): value is "light" | "dark" | "auto" {
-  return value === "light" || value === "dark" || value === "auto";
+function isThemeColorScheme(value: string): value is "light" | "dark" {
+  return value === "light" || value === "dark";
 }
 
-function themeIcon(colorScheme: "light" | "dark" | "auto") {
+function themeIcon(colorScheme: "light" | "dark") {
   if (colorScheme === "light") return { Icon: Sun, name: "sun" };
-  if (colorScheme === "dark") return { Icon: Moon, name: "moon" };
-  return { Icon: Monitor, name: "monitor" };
+  return { Icon: Moon, name: "moon" };
 }
 
 function LoginPreferences() {
@@ -37,7 +35,10 @@ function LoginPreferences() {
   const language = usePreferencesStore((state) => state.language);
   const setLanguage = usePreferencesStore((state) => state.setLanguage);
   const { colorScheme, setColorScheme } = useMantineColorScheme();
-  const { Icon: ThemeIcon, name: themeName } = themeIcon(colorScheme);
+  const computedColorScheme = useComputedColorScheme("light");
+  const selectedColorScheme =
+    colorScheme === "auto" ? computedColorScheme : colorScheme;
+  const { Icon: ThemeIcon, name: themeName } = themeIcon(selectedColorScheme);
 
   return (
     <Group
@@ -74,23 +75,26 @@ function LoginPreferences() {
           />
         }
         leftSectionPointerEvents="none"
-        label={t("settings.appearance.title")}
-        value={colorScheme}
+        label={t("settings.theme.title")}
+        value={selectedColorScheme}
         onChange={(event) => {
           const next = event.currentTarget.value;
-          if (isMantineColorScheme(next)) setColorScheme(next);
+          if (isThemeColorScheme(next)) setColorScheme(next);
         }}
         data={[
-          { value: "light", label: t("settings.appearance.light") },
-          { value: "dark", label: t("settings.appearance.dark") },
-          { value: "auto", label: t("settings.appearance.auto") },
+          { value: "light", label: t("settings.theme.light") },
+          { value: "dark", label: t("settings.theme.dark") },
         ]}
       />
     </Group>
   );
 }
 
-export function AuthPage() {
+type AuthPageProps = {
+  loginDefaults?: { email: string; password: string };
+};
+
+export function AuthPage({ loginDefaults }: AuthPageProps) {
   const { status, user } = useFirebase();
   const { t } = useTranslation();
 
@@ -109,15 +113,15 @@ export function AuthPage() {
         minHeight: "100vh",
         display: "flex",
         flexDirection: "column",
-        gap: "1.5rem",
+        gap: "var(--mantine-spacing-xl)",
       }}
     >
       <LoginPreferences />
 
       <div style={{ flex: 1, display: "grid", placeItems: "center" }}>
         <Stack gap="lg" w="100%" maw={420}>
-          <Stack gap={4} align="center" ta="center">
-            <Title order={1} id="login-title">
+          <Stack gap="sm" align="center" ta="center">
+            <Title order={1} size="h2" id="login-title">
               {t("auth.title")}
             </Title>
             <Text c="dimmed">{t("auth.description")}</Text>
@@ -142,7 +146,10 @@ export function AuthPage() {
             role="region"
             aria-labelledby="login-title"
           >
-            <LoginForm />
+            <LoginForm
+              defaultEmail={loginDefaults?.email}
+              defaultPassword={loginDefaults?.password}
+            />
           </Paper>
         </Stack>
       </div>

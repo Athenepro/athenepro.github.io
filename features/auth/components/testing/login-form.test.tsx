@@ -25,6 +25,19 @@ function setup(language: "en" | "es" = "es") {
   return user;
 }
 
+it("prefills login fields from explicit local defaults", () => {
+  render(
+    <I18nextProvider i18n={createTestI18n("es")}>
+      <LoginForm defaultEmail="demo@example.com" defaultPassword="secret" />
+    </I18nextProvider>,
+  );
+
+  expect(
+    screen.getByRole("textbox", { name: /Correo electrónico/ }),
+  ).toHaveValue("demo@example.com");
+  expect(screen.getByLabelText(/Contraseña/)).toHaveValue("secret");
+});
+
 it("validates empty credentials before calling Firebase", async () => {
   const user = setup();
   await user.click(screen.getByRole("button", { name: "Entrar" }));

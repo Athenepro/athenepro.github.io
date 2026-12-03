@@ -54,14 +54,15 @@ it("shows labeled language and theme controls above the login content", () => {
   setup();
 
   expect(screen.queryByRole("combobox", { name: "Idioma" })).not.toBeNull();
-  expect(screen.queryByRole("combobox", { name: "Apariencia" })).not.toBeNull();
+  expect(screen.queryByRole("combobox", { name: "Tema" })).not.toBeNull();
 
   const language = screen.getByRole("combobox", { name: "Idioma" });
-  const appearance = screen.getByRole("combobox", { name: "Apariencia" });
+  const appearance = screen.getByRole("combobox", { name: "Tema" });
   const heading = screen.getByRole("heading", { name: "Iniciar sesión" });
 
   expect(language).toHaveValue("es");
-  expect(appearance).toHaveValue("auto");
+  expect(appearance).toHaveValue("light");
+  expect(appearance.querySelector('option[value="auto"]')).toBeNull();
   expect(
     language.compareDocumentPosition(heading) &
       Node.DOCUMENT_POSITION_FOLLOWING,
@@ -75,7 +76,7 @@ it("groups the labeled preference controls before the login content", () => {
   expect(group).toBeInTheDocument();
 
   const language = screen.getByRole("combobox", { name: "Idioma" });
-  const appearance = screen.getByRole("combobox", { name: "Apariencia" });
+  const appearance = screen.getByRole("combobox", { name: "Tema" });
   const heading = screen.getByRole("heading", { name: "Iniciar sesión" });
 
   expect(group).toContainElement(language);
@@ -83,6 +84,25 @@ it("groups the labeled preference controls before the login content", () => {
   expect(
     group!.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
+});
+
+it("renders preference icons inside their select fields", () => {
+  setup();
+
+  const group = screen.queryByRole("group", { name: "Preferencias" });
+  expect(group).toBeInTheDocument();
+
+  const cases = [
+    { name: "Idioma", selector: ".language-icon" },
+    { name: "Tema", selector: ".theme-icon-sun" },
+  ];
+
+  for (const { name, selector } of cases) {
+    const select = screen.getByRole("combobox", { name });
+    const icon = group!.querySelector<SVGElement>(selector);
+    expect(icon).not.toBeNull();
+    expect(select.parentElement).toContainElement(icon);
+  }
 });
 
 it("hides the decorative preference icons from assistive technology and follows the theme", async () => {
@@ -93,10 +113,10 @@ it("hides the decorative preference icons from assistive technology and follows 
 
   expect(group!.querySelectorAll("svg[aria-hidden='true']")).toHaveLength(2);
   expect(group!.querySelector(".language-icon")).not.toBeNull();
-  expect(group!.querySelector(".theme-icon-monitor")).not.toBeNull();
+  expect(group!.querySelector(".theme-icon-sun")).not.toBeNull();
 
   await user.selectOptions(
-    screen.getByRole("combobox", { name: "Apariencia" }),
+    screen.getByRole("combobox", { name: "Tema" }),
     "dark",
   );
   await waitFor(() =>
@@ -104,7 +124,7 @@ it("hides the decorative preference icons from assistive technology and follows 
   );
 
   await user.selectOptions(
-    screen.getByRole("combobox", { name: "Apariencia" }),
+    screen.getByRole("combobox", { name: "Tema" }),
     "light",
   );
   await waitFor(() =>
@@ -166,9 +186,9 @@ it("keeps form drafts and focus when the language changes", async () => {
   expect(language).toHaveFocus();
 });
 
-it("applies and persists light, dark and system schemes through Mantine", async () => {
+it("applies and persists light and dark schemes through Mantine", async () => {
   const { user } = setup();
-  const appearance = screen.getByRole("combobox", { name: "Apariencia" });
+  const appearance = screen.getByRole("combobox", { name: "Tema" });
 
   await user.selectOptions(appearance, "dark");
   await waitFor(() =>
@@ -189,22 +209,12 @@ it("applies and persists light, dark and system schemes through Mantine", async 
   );
   expect(appearance).toHaveValue("light");
   expect(localStorage.getItem("mantine-color-scheme-value")).toBe("light");
-
-  await user.selectOptions(appearance, "auto");
-  await waitFor(() =>
-    expect(document.documentElement).toHaveAttribute(
-      "data-mantine-color-scheme",
-      "light",
-    ),
-  );
-  expect(appearance).toHaveValue("auto");
-  expect(localStorage.getItem("mantine-color-scheme-value")).toBe("auto");
 });
 
 it("restores the saved Mantine scheme on a later mount", async () => {
   const first = setup();
   await first.user.selectOptions(
-    screen.getByRole("combobox", { name: "Apariencia" }),
+    screen.getByRole("combobox", { name: "Tema" }),
     "dark",
   );
   await waitFor(() =>
@@ -214,9 +224,7 @@ it("restores the saved Mantine scheme on a later mount", async () => {
 
   setup();
 
-  expect(screen.getByRole("combobox", { name: "Apariencia" })).toHaveValue(
-    "dark",
-  );
+  expect(screen.getByRole("combobox", { name: "Tema" })).toHaveValue("dark");
 });
 
 it("keeps the preference controls in the keyboard tab order", async () => {
@@ -227,7 +235,7 @@ it("keeps the preference controls in the keyboard tab order", async () => {
   expect(language).toHaveFocus();
 
   await user.tab();
-  expect(screen.getByRole("combobox", { name: "Apariencia" })).toHaveFocus();
+  expect(screen.getByRole("combobox", { name: "Tema" })).toHaveFocus();
 
   await user.tab();
   expect(
@@ -249,9 +257,7 @@ it("keeps the preference controls when Firebase is disabled", () => {
     screen.getByText("Firebase Authentication no está configurado."),
   ).toBeInTheDocument();
   expect(screen.getByRole("combobox", { name: "Idioma" })).toBeInTheDocument();
-  expect(
-    screen.getByRole("combobox", { name: "Apariencia" }),
-  ).toBeInTheDocument();
+  expect(screen.getByRole("combobox", { name: "Tema" })).toBeInTheDocument();
 });
 
 it("does not render login preferences for an authenticated user", () => {

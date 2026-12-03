@@ -4,6 +4,14 @@ import { AuthPage } from "@/features/auth/components/auth-page";
 
 export const metadata: Metadata = { title: es.auth.title };
 
+function getLocalLoginDefaults() {
+  if (process.env.NODE_ENV !== "development") return undefined;
+
+  const email = process.env.FIREBASE_TEST_EMAIL?.trim() ?? "";
+  const password = process.env.FIREBASE_TEST_PASSWORD ?? "";
+  return email && password ? { email, password } : undefined;
+}
+
 export default function Page() {
-  return <AuthPage />;
+  return <AuthPage loginDefaults={getLocalLoginDefaults()} />;
 }

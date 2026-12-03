@@ -11,13 +11,17 @@ body {
   box-sizing: border-box;
 }
 
-/* Keep secondary text readable on both body and card surfaces (WCAG AA). */
+/* Map Nord semantic states onto Mantine tokens for both color schemes. */
 :root[data-mantine-color-scheme="light"] {
   --mantine-color-dimmed: var(--mantine-color-gray-7);
   --mantine-color-placeholder: var(--mantine-color-gray-7);
+  --mantine-color-error: var(--mantine-color-red-6);
+  --mantine-color-success: var(--mantine-color-green-8);
 }
 
 :root[data-mantine-color-scheme="dark"] {
-  --mantine-color-dimmed: var(--mantine-color-dark-1);
-  --mantine-color-placeholder: var(--mantine-color-dark-1);
+  --mantine-color-dimmed: var(--mantine-color-dark-2);
+  --mantine-color-placeholder: var(--mantine-color-dark-3);
+  --mantine-color-error: var(--mantine-color-red-4);
+  --mantine-color-success: var(--mantine-color-green-4);
 }

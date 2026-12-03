@@ -78,9 +78,7 @@ it("shows configuration status without hiding the form", () => {
     screen.getByRole("textbox", { name: /Correo electrónico/ }),
   ).toBeInTheDocument();
   expect(screen.getByRole("combobox", { name: "Idioma" })).toBeInTheDocument();
-  expect(
-    screen.getByRole("combobox", { name: "Apariencia" }),
-  ).toBeInTheDocument();
+  expect(screen.getByRole("combobox", { name: "Tema" })).toBeInTheDocument();
 });
 
 it("shows the welcome screen and signs out an authenticated user", async () => {
@@ -123,7 +121,7 @@ it("places the title, description and preferences outside the named login card",
     screen.getByRole("combobox", { name: "Idioma" }),
   );
   expect(card).not.toContainElement(
-    screen.getByRole("combobox", { name: "Apariencia" }),
+    screen.getByRole("combobox", { name: "Tema" }),
   );
   expect(card).toContainElement(
     screen.getByRole("textbox", { name: /Correo electrónico/ }),
