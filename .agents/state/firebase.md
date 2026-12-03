@@ -21,8 +21,10 @@ Read when configuring Firebase, using its client/session or changing authorizati
 - Emulators: Auth 9099, Firestore 8080, Storage 9199 and RTDB 9000 for
   `demo-template`.
 - Local `.env.local` and the Pages workflow target project `athenepro-2f600`.
-- Local `.env.local` contains a test email/password; never expose those values
-  through `NEXT_PUBLIC_*` or commit them.
+- Local `.env.local` stores private `FIREBASE_TEST_*` credentials for automated
+  tests and development-only login prefill. The server page passes them only when
+  `NODE_ENV=development`; production exports contain no values. Never expose them
+  through `NEXT_PUBLIC_*` or commit `.env.local`.
 - The deployed Firestore rule allows any authenticated user to read and write the
   entire database, without per-user isolation.
 

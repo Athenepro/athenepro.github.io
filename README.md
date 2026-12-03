@@ -62,6 +62,11 @@ local services; `npm run test:firebase:rules` checks real allowed/denied client 
 (Java 21+ required). Firebase Auth owns the session; Firestore is available for
 authenticated data but no product records are stored there yet.
 
+Login credentials must never be embedded in the exported web/Tauri bundle. In
+development only, the login form can prefill from private `FIREBASE_TEST_*` values
+in ignored `.env.local`; production builds omit them. Enter credentials at runtime
+for deployed apps.
+
 ## Testing builds
 
 Native build commands default to **debug mode**. Copy `.env.example` to
@@ -118,11 +123,12 @@ Install Chromium once with `npx playwright install chromium`.
 The shared validation runner reports every check and rejects warning diagnostics
 even when the tool exits successfully. ESLint also rejects unused disable comments.
 
-The local E2E step builds a fresh static export and uses port 4183; do not run another
-export/preview on that port concurrently, including from other worktrees. Stop this
-checkout's dev server before the gate. Native packaging and unrelated builds remain
-explicit tasks. CI uses `npm run check:ci`, which excludes E2E/export; the full browser
-matrix stays in the manual Browser E2E workflow. Type-checking generates Next.js
+The local E2E step builds a fresh static export and uses port 4183 by default. Set
+`E2E_PORT` to an available port for concurrent runs or worktrees; each run must use a
+distinct port and must not share another checkout's export/preview. Stop this checkout's
+dev server before the gate. Native packaging and unrelated builds remain explicit tasks.
+CI uses `npm run check:ci`, which excludes E2E/export; the full browser matrix stays in
+the manual Browser E2E workflow. Type-checking generates Next.js
 declarations; Clippy may write compilation caches.
 
 Stage all intended changes first. The hook rejects unstaged changes and non-ignored
@@ -153,12 +159,14 @@ branch rules, where your plan supports them.
 
 In OpenCode V2, run `/factory <task, issue or error>` for the complete pipeline:
 spec → isolated TDD implementation → security, UX, UI and consistency reviews →
-approver approval → validated commit, push and integration into `main`.
+approver approval → validated commits, push, integration into `main` and cleanup of the
+verified worktree/branch.
 
 Each run has its own ID, branch, worktree and evidence. Reviews can run in parallel;
 main integration is serialized. The approver's `approve` decision is the publication
 gate for the scoped task; `revise` or `blocked` does not publish.
-It requires OpenCode Go access, subagent/browser tools and the project's check prerequisites.
+It requires OpenCode Go access, subagent/browser tools, the local `how-design` skill
+for UI/UX reviews and the project's check prerequisites.
 Five disposable local-remote pilots exercised earlier profiles; a complete helper-bound
 publication pilot with the current model mix and hosted publication remains unverified.
 See [factory state](.agents/state/factory.md) for setup and limitations.
@@ -176,7 +184,8 @@ Control model costs in `.opencode/factory-models.json`: choose each agent's `tie
 (`low`, `medium`, `high`), edit its three catalog choices, or set `modelOverride`.
 Apply with `node scripts/configure-factory-models.mjs --write`. All profiles initially
 use DeepSeek V4.1 Flash; Luna is also available in the low-cost catalog. Distinct
-builder/security models are recommended, not required; fresh review sessions remain mandatory.
+builder/security models are recommended, not required. Each run needs new sessions;
+within a run, a role may continue across repair rounds.
 
 ## Where things live
 
@@ -199,7 +208,11 @@ builder/security models are recommended, not required; fresh review sessions rem
 
 ## How data and UI work
 
-- **Mantine + Lucide:** UI components and icons. Motion is available for animations.
+- **Mantine + Lucide:** UI components, icons and in-app toast infrastructure. Motion
+  is available for animations; Nord is the central light/dark theme
+  ([ADR-0003](.agents/adr/0003-nord-central-theme.md)) with tokens in `styles/nord.ts`
+  and `styles/theme.ts`, and the local `how-design` skill provides visual design
+  guidance.
 - **React Hook Form + Zod:** login validation.
 - **Firebase Auth + Firestore:** email/password session and authenticated data access.
 - **Zustand:** persisted language/layout preferences.
@@ -212,6 +225,23 @@ uses SQLite, and no app data syncs between devices yet.
 Next.js exports static files; Tauri embeds them. There is no bundled Next.js server,
 runtime API route or Server Action. Keep interactive code in client components and
 use the platform adapters when accessing native features.
+
+## Design guidance skill
+
+The template includes the local `how-design` skill in `.agents/skills/how-design/`.
+Load it before any component, screen, copy, icon, motion or design-token work. It is
+the authoritative source for design intent and review criteria: hierarchy, spacing
+logic, typography roles, color roles, depth, imagery, states and finishing decisions,
+with an audit playbook and component recipes.
+
+Mantine remains the implementation source of truth for tokens, components and
+runtime behavior. Use the project's Mantine theme and CSS variables; do not add a
+parallel design system or external component packages. The ownership matrix and
+change process are in the
+[design system contract](.agents/skills/how-design/references/design-system-contract.md).
+No external MCP or network connection is required for design guidance. The
+factory's UI/UX reviewers apply the skill's audit playbook and record their
+evidence or limitations.
 
 ## Before starting a product
 

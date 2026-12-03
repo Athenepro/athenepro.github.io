@@ -15,6 +15,8 @@ That inventory owns command descriptions; this file owns when checks are require
   and the small Chromium suite. This is the sole build exception in the gate; other
   web builds and native packaging require an explicit task. Receipt-aware CI uses
   `check:ci` without E2E/export; the multi-browser E2E workflow remains manual.
+  For concurrent runs/worktrees, set a distinct free `E2E_PORT` (default 4183) and never
+  share another checkout's preview/export.
 - For frontend/tooling changes, run lint and formatting checks; for Rust changes,
   also run rustfmt and Clippy. Run `npm run test:unit` for application logic/component
    or test-configuration changes. For E2E changes, run `test:e2e:critical`; run the
@@ -23,6 +25,10 @@ That inventory owns command descriptions; this file owns when checks are require
 - For validator changes, run `npm run check:agents` and `npm run test:validation`,
   including valid and invalid isolated fixtures for changed contracts. These Node.js
    scripts do not require a frontend build. See [quality state](../state/quality.md).
+- For auth, environment, build or bundle changes, inspect the generated web/native
+  output for known credentials and private values before reporting completion. A
+  match blocks the change; remove the exposure, rebuild and recheck. Follow
+  [security rules](security.md).
 
 ## Critical E2E budget
 
