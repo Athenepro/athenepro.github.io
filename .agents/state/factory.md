@@ -12,9 +12,15 @@ Read when running, resuming or maintaining the development factory.
   `node scripts/configure-factory-models.mjs --write`.
 - Runs use isolated branches/worktrees under `.factory/`; state and evidence live
   under the Git common directory.
-- Flow: spec, isolated TDD, verification, four fresh reviews, approver decision,
-  then a hook-validated commit, push and integration. Approval authorizes those Git
+- Flow: spec, isolated TDD, verification, four independent reviews (new sessions per
+  run, reusable by role across repair rounds), approver decision, then hook-validated
+  commits, push, integration and worktree cleanup. Approval authorizes those Git
   transitions without a separate prompt; explicit user limits still apply.
+- The publisher may split delivery into multiple hook-validated commits; the helper
+  verifies the linear chain, each receipt and the reviewed final tree. `cleanup` removes
+  the verified clean worktree and local branch while retaining artifacts.
+- UI/UX reviewers apply the local `how-design` audit playbook; missing evidence
+  is recorded, not claimed as a pass.
 - `test:factory` and `test:models` are part of `check:all`; `test:validation`
   covers hooks and validators.
 - Five disposable AI-driven pilots on 2026-11-25 reached local bare-remote
@@ -22,12 +28,15 @@ Read when running, resuming or maintaining the development factory.
 
 ## Limits
 
+- The default repair budget is two approver-requested rounds; exhaustion pauses the run
+  until explicit user authorization extends it through `resume`.
 - Hosted publication, direct child desktop attachment and native visual review
   remain unverified.
 - The helper checks evidence structure and Git identity, not model identity or the
   truth of a claim.
 - Model access, transport, browser tools and remote permissions are per-run
-  prerequisites.
+  prerequisites. Design criteria are local and govern review intent; Mantine
+  remains the implementation source of truth.
 
 ## More
 

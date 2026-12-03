@@ -22,7 +22,8 @@ constraints.
 
 Playwright covers login rendering/validation and the not-found return path.
 Authenticated welcome states are covered by component tests. Chromium runs in the
-local gate; the full Chromium/Firefox/WebKit matrix is manual.
+local gate; the full Chromium/Firefox/WebKit matrix is manual. `E2E_PORT` overrides
+the default 4183 so concurrent worktrees can serve distinct previews.
 
 ## Limits
 

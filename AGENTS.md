@@ -29,15 +29,21 @@ links, not whether a model selected the right context or every documented claim 
 | --- | --- |
 | [.agents/rules/core.md](.agents/rules/core.md) | Always: scope, commits, hooks and command inventory maintenance. |
 | [.agents/rules/architecture.md](.agents/rules/architecture.md) | Changing code, dependencies or application configuration. |
+| [.agents/rules/design-system.md](.agents/rules/design-system.md) | Always before specifying, implementing, reviewing or changing UI/UX, components, copy, iconography, motion or design-system guidance. |
 | [.agents/rules/documentation.md](.agents/rules/documentation.md) | Changing documentation, rules, skills, templates or indexes. |
+| [.agents/rules/security.md](.agents/rules/security.md) | Handling authentication, credentials, environment variables, logging, build configuration or client/native bundle contents. |
 | [.agents/rules/verification.md](.agents/rules/verification.md) | Modifying or verifying code, dependencies or application configuration. |
 | [.agents/rules/adr.md](.agents/rules/adr.md) | Evaluating architectural choices or changing decision records. |
 
 ## Stack Summary
 
-Next.js/React/TypeScript + Tauri 2/Rust; Mantine, Lucide, Motion and i18next for UI;
-React Hook Form/Zod for forms; Firebase Auth/Firestore for the authenticated flow.
+Next.js/React/TypeScript + Tauri 2/Rust; Mantine (including notifications), Lucide,
+Motion and i18next for UI; React Hook Form/Zod for forms;
+Firebase Auth/Firestore for the authenticated flow.
 SQL, Log and Opener are installed native plugins; no current screen uses SQL.
+UI/UX design criteria come from the local `how-design` skill; Mantine remains the
+implementation source of truth for tokens and components, and no external
+design-system runtime or packages are used.
 
 Read [application state](.agents/state/app.md) before changing library ownership or
 provider boundaries. Manifests/lockfiles own versions; consult
@@ -45,7 +51,7 @@ provider boundaries. Manifests/lockfiles own versions; consult
 
 ## Current State
 
-- Firebase email/password login and an authenticated welcome screen are implemented; Spanish is the default language.
+- Firebase email/password login and an authenticated welcome screen are implemented; Spanish is the default language. UI/UX criteria use the `how-design` skill; Mantine owns tokens and components. Notification infrastructure is configured; no current screen emits toasts.
 - Firestore accepts authenticated writes and reads with the current project rule; cloud setup remains external.
 - All five Tauri platforms have build targets, native env and signing connections; manual artifact CI is configured.
 - Local validation/receipt-based CI (ADR-0002), factory tooling, unit tests and critical per-view Chromium E2E in the local gate are configured; the multi-browser workflow is manual.
@@ -62,7 +68,7 @@ relevant to the task.
 | `features/auth/` | Login form, session gate and authenticated welcome view. |
 | `components/` | Shared UI states and presentation primitives. |
 | `lib/` | i18n resources, Query setup and utilities; `platform/` holds native/web adapters. |
-| `providers/`, `stores/`, `styles/` | App bootstrap/providers, global preferences and Mantine theme. |
+| `providers/`, `stores/`, `styles/` | App bootstrap/providers, global preferences and Nord/Mantine theme tokens. |
 | `src-tauri/` | Rust shell, capabilities, icons and platform configuration overlays. |
 | `src-tauri/gen/android/`, `src-tauri/gen/apple/` | Included native project sources; generated outputs are ignored separately. |
 | `scripts/`, `.githooks/` | Project tooling, web preview, local validation and commit receipts. |
@@ -75,7 +81,7 @@ relevant to the task.
 | `.agents/commands.md` | Complete npm command inventory. |
 | `docs/` | Durable product and domain knowledge in Markdown. |
 | `.agents/skills/` | Reusable skills and selectively loaded references. |
-| `.opencode/opencode.json` | OpenCode V2 factory profiles and `/factory` prompt command. |
+| `.opencode/opencode.json` | OpenCode V2 factory profiles, `/factory` prompt command and permissions. |
 | `.opencode/factory-models.json` | Editable per-agent cost tiers/catalog/overrides; apply with `scripts/configure-factory-models.mjs --write`. |
 | `.agents/scripts/`, `.agents/templates/` | Agent-resource validators and authoring templates. |
 | `package.json`, `next.config.ts`, `tsconfig.json` | Frontend dependencies, scripts and configuration. |
@@ -85,13 +91,16 @@ relevant to the task.
 
 ## Skills Index
 
-Load the skill matching the task, then only its relevant references. Firebase client
+Load the skill matching the task, then only its relevant references. Before any UI,
+component, copy, iconography, motion or design-token work, load `how-design` first;
+then load the implementation skill for the actual library contract. Firebase client
 wiring is opt-in; read its project guide before changing services or authorization.
 Specta guidance does not install or configure that integration.
 
 | Skill | Path | Load when |
 | --- | --- | --- |
 | `make-skill` | [.agents/skills/make-skill/SKILL.md](.agents/skills/make-skill/SKILL.md) | Authoring, reviewing or troubleshooting skills. |
+| `how-design` | [.agents/skills/how-design/SKILL.md](.agents/skills/how-design/SKILL.md) | Authoritative design criteria and review guidance for UI: hierarchy, layout, type, color, depth, imagery, states and finish. |
 | `development-factory` | [.agents/skills/development-factory/SKILL.md](.agents/skills/development-factory/SKILL.md) | Factory runs, repairs/resume, parallel orchestration or workflow maintenance; activation is governed by core rules. |
 | `use-quality-tools` | [.agents/skills/use-quality-tools/SKILL.md](.agents/skills/use-quality-tools/SKILL.md) | Lint, formatting, types, native checks or agent validators. |
 | `use-vitest` | [.agents/skills/use-vitest/SKILL.md](.agents/skills/use-vitest/SKILL.md) | Unit/component tests, React hooks/interactions, mocks, timers, isolation, test configuration or diagnostics. |
@@ -127,11 +136,11 @@ preload the directory.
 
 | System | State file | Read when |
 | --- | --- | --- |
-| App | [Application](.agents/state/app.md) | Changing routes, UI, client state, persistence or library ownership. |
+| App | [Application](.agents/state/app.md) | Changing routes, UI, client state, persistence, design guidance or library ownership. |
 | Native | [Native](.agents/state/native.md) | Changing Tauri configuration, plugins, platform support, builds or signing. |
 | Firebase | [Firebase](.agents/state/firebase.md) | Configuring Firebase, its client/session or authorization. |
 | Quality | [Quality](.agents/state/quality.md) | Changing commands, tests, validators, CI or toolchain constraints. |
-| Factory | [Factory](.agents/state/factory.md) | Running, resuming or maintaining the development factory. |
+| Factory | [Factory](.agents/state/factory.md) | Running, resuming or maintaining the development factory, including UI/UX review access. |
 
 ## Decisions Index (ADR)
 
@@ -141,6 +150,7 @@ Consult relevant accepted decisions before changing their behavior or assumption
 | --- | --- | --- | --- |
 | ADR-0001 | [Local validation and CI receipts](.agents/adr/0001-local-validation-receipts.md) | superseded | Understanding the original no-build gate and receipt rationale. |
 | ADR-0002 | [Critical E2E in the local gate](.agents/adr/0002-critical-e2e-local-gate.md) | accepted | Changing E2E scope, local/CI validation, receipts or commit policy. |
+| ADR-0003 | [Nord as the central theme](.agents/adr/0003-nord-central-theme.md) | accepted | Changing theme direction, palettes, color tokens, light/dark semantics or design-system ownership. |
 
 <!-- BEGIN:nextjs-agent-rules -->
 
