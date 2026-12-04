@@ -11,10 +11,17 @@ constraints.
   CLI and ESLint 9.
 - Unit/component: Vitest, jsdom and React Testing Library; tests live in
   source-local `testing/` directories.
-- Local gate: `check:all` runs validators, unit tests, formatting, lint, types,
-  Rust and critical E2E. CI `check:ci` omits E2E.
-- Validators: `check:agents`, `test:validation` and `test:factory`; hooks generate
-  tree-bound receipts under ADR-0002.
+- Local gate: `check:all` runs validators/regressions, unit tests, formatting, lint,
+  types, Rust and critical E2E. CI `check:ci` omits E2E.
+- Validation suites: `check:agents`, `test:validation`, `test:factory`, `test:models`,
+  `test:template` and `test:council`; hooks generate final-tree receipts. Multi-commit
+  change sets use one `validate:batch` gate under ADR-0005; intermediate commits reuse
+  the batch receipt and the final commit receives the trailer.
+- Template updates: `template:sync` applies only the paths in `template-sync.json`
+  with a 3-way patch; `test:template` covers the manifest and conflict logic offline.
+- Template baseline: template main through `5882d8e` (unreleased at sync time); the
+  last published tag is `v0.1.0-template`. Record the next release tag after an
+  official sync.
 - Known audit limits: the full npm audit is not clean; development
   dependency-chain findings remain.
 

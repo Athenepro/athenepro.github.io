@@ -6,22 +6,23 @@ files; Tauri embeds them without a backend server. No product-specific domain ye
 ## Start Here
 
 1. Read `.agents/rules/core.md`, then select rules using their **Read when** conditions.
-2. Locate the task's source with the navigation map and targeted searches. Read any
-   scoped `AGENTS.md` files applying to the files being changed.
+2. Locate the task's source with the navigation map and targeted searches. If present,
+   read any scoped `AGENTS.md` files applying to the files being changed.
 3. Choose the skill matching the task's responsibility from its description below;
-   load its `SKILL.md`, then only the references it routes to for this task. Add a
-   companion skill only when its contract is involved. Follow the selective-loading
-   procedure in core rules; do not preload `.agents/` or entire reference catalogs.
+   load it with the harness skill tool, then only the references it routes to for
+   this task. If no loader is available, read the indexed `SKILL.md` directly and
+   resolve its links relative to that file. Add a companion skill only when its
+   contract is involved. Follow the selective-loading procedure in core rules; do
+   not preload `.agents/` or entire reference catalogs.
 4. Consult product docs and current state only when their conditions match. Read
    `.agents/commands.md` before running project commands; select required checks
    from `.agents/rules/verification.md`. Do not preload `docs/` or `.agents/state/`.
 5. Execute within the requested scope, address check failures, and report actual
    changes, results and blockers. Update affected context/indexes when facts change.
 
-Skill loaders depend on the agent harness. If no loader is available, read the indexed
-`SKILL.md` directly and resolve its links relative to that file. Resource validation
-runs through `check:agents` and the existing commit/CI gate; it checks structure and
-links, not whether a model selected the right context or every documented claim is true.
+Resource validation runs through `check:agents` and the existing commit/CI gate; it
+checks structure and links, not whether a model selected the right context or every
+documented claim is true.
 
 ## Rules Index
 
@@ -38,8 +39,8 @@ links, not whether a model selected the right context or every documented claim 
 ## Stack Summary
 
 Next.js/React/TypeScript + Tauri 2/Rust; Mantine (including notifications), Lucide,
-Motion and i18next for UI; React Hook Form/Zod for forms;
-Firebase Auth/Firestore for the authenticated flow.
+Motion and i18next for UI; React Hook Form/Zod for forms; Zustand for client state
+and TanStack Query for async data; Firebase Auth/Firestore for the authenticated flow.
 SQL, Log and Opener are installed native plugins; no current screen uses SQL.
 UI/UX design criteria come from the local `how-design` skill; Mantine remains the
 implementation source of truth for tokens and components, and no external
@@ -53,8 +54,8 @@ provider boundaries. Manifests/lockfiles own versions; consult
 
 - Firebase email/password login and an authenticated dashboard shell for `/dashboard`, `/users` and `/ratings` are implemented; Spanish is the default language. UI/UX criteria use the `how-design` skill; Mantine owns tokens and components. Login Firebase responses use tone-aware toasts.
 - Firestore accepts authenticated writes and reads with the current project rule; cloud setup remains external.
-- All five Tauri platforms have build targets, native env and signing connections; manual artifact CI is configured.
-- Local validation/receipt-based CI (ADR-0002), factory tooling, unit tests and critical per-view Chromium E2E in the local gate are configured; the multi-browser workflow is manual.
+- All five Tauri platforms have build targets, native environment configuration and signing inputs; manual artifact CI is configured.
+- Local validation/receipt-based CI (ADR-0002, ADR-0005), factory tooling, council deliberation (five proposers, one adversarial opponent, preflight, locked state, helper/config freeze, harness session check, citation/hash revalidation and audit manifest), unit tests, critical per-view Chromium E2E in the local gate and scoped template sync are configured; the multi-browser workflow is manual.
 - Web, macOS universal, Android and iOS simulator builds have local evidence; native flow coverage, other hosts, signing and hosted builds remain limited/unverified.
 
 Current state is split by system in the State Index below. Read only the system
@@ -72,13 +73,14 @@ relevant to the task.
 | `providers/`, `stores/`, `styles/` | App bootstrap/providers, global preferences and Nord/Mantine theme tokens. |
 | `src-tauri/` | Rust shell, capabilities, icons and platform configuration overlays. |
 | `src-tauri/gen/android/`, `src-tauri/gen/apple/` | Included native project sources; generated outputs are ignored separately. |
-| `scripts/`, `.githooks/` | Project tooling, web preview, local validation and commit receipts. |
+| `scripts/`, `.githooks/` | Project tooling, template sync, web preview, local validation and commit receipts. |
 | `testing/`, `vitest.config.mts` | Shared unit/component test setup and rendering helpers; tests live in source-local `testing/` directories. |
 | `testing/e2e/`, `playwright.config.ts` | Critical per-view E2E against a fresh static export; Chromium in the local gate, full browser matrix manual. |
 | `public/` | Static public assets copied into the web export. |
 | `.github/workflows/` | Receipt-based validation, manual testing builds and GitHub Pages deployment. |
 | `.agents/rules/`, `.agents/adr/` | Scoped rules and architectural decisions. |
 | `.agents/state/` | Brief current state, one Markdown file per system. |
+| `.council/` | Ignored council run artifacts: briefs, proposals, opponent challenges, votes, audit manifest, report and plan. |
 | `.agents/commands.md` | Complete npm command inventory. |
 | `docs/` | Durable product and domain knowledge in Markdown. |
 | `.agents/skills/` | Reusable skills and selectively loaded references. |
@@ -86,6 +88,7 @@ relevant to the task.
 | `.opencode/factory-models.json` | Editable per-agent cost tiers/catalog/overrides; apply with `scripts/configure-factory-models.mjs --write`. |
 | `.agents/scripts/`, `.agents/templates/` | Agent-resource validators and authoring templates. |
 | `package.json`, `next.config.ts`, `tsconfig.json` | Frontend dependencies, scripts and configuration. |
+| `template-sync.json` | Template sync ownership manifest: shared, regenerated and project-local paths. |
 | `README.md` | Practical human setup and usage guide. |
 | `node_modules/next/dist/docs/` | Installed, version-matched Next.js documentation. |
 | `.next/`, `out/`, `src-tauri/target/`, `src-tauri/gen/schemas/` | Generated artifacts; not application source. |
@@ -103,6 +106,7 @@ Specta guidance does not install or configure that integration.
 | `make-skill` | [.agents/skills/make-skill/SKILL.md](.agents/skills/make-skill/SKILL.md) | Authoring, reviewing or troubleshooting skills. |
 | `how-design` | [.agents/skills/how-design/SKILL.md](.agents/skills/how-design/SKILL.md) | Authoritative design criteria and review guidance for UI: hierarchy, layout, type, color, depth, imagery, states and finish. |
 | `development-factory` | [.agents/skills/development-factory/SKILL.md](.agents/skills/development-factory/SKILL.md) | Factory runs, repairs/resume, parallel orchestration or workflow maintenance; activation is governed by core rules. |
+| `council` | [.agents/skills/council/SKILL.md](.agents/skills/council/SKILL.md) | Explicit five-proposer council with one adversarial opponent, deterministic unanimity and optional plan; activation is governed by core rules. |
 | `use-quality-tools` | [.agents/skills/use-quality-tools/SKILL.md](.agents/skills/use-quality-tools/SKILL.md) | Lint, formatting, types, native checks or agent validators. |
 | `use-vitest` | [.agents/skills/use-vitest/SKILL.md](.agents/skills/use-vitest/SKILL.md) | Unit/component tests, React hooks/interactions, mocks, timers, isolation, test configuration or diagnostics. |
 | `use-playwright` | [.agents/skills/use-playwright/SKILL.md](.agents/skills/use-playwright/SKILL.md) | Browser E2E/automation, fixtures, locators, authentication, network, accessibility/visual checks, traces, CI or Android WebView tests. |
@@ -129,6 +133,7 @@ domain knowledge; implementation status and verification evidence stay in
 | Document | Read when |
 | --- | --- |
 | [Product documentation scope](docs/README.md) | Adding or locating product or domain knowledge, or deciding whether content belongs in `docs/`. |
+| [Template updates](docs/template-updates.md) | Releasing a template version or syncing a derived project. |
 
 ## State Index
 
@@ -141,7 +146,9 @@ preload the directory.
 | Native | [Native](.agents/state/native.md) | Changing Tauri configuration, plugins, platform support, builds or signing. |
 | Firebase | [Firebase](.agents/state/firebase.md) | Configuring Firebase, its client/session or authorization. |
 | Quality | [Quality](.agents/state/quality.md) | Changing commands, tests, validators, CI or toolchain constraints. |
+| Template | [Template](.agents/state/template.md) | Releasing the template, syncing a derived project or changing template ownership. |
 | Factory | [Factory](.agents/state/factory.md) | Running, resuming or maintaining the development factory, including UI/UX review access. |
+| Council | [Council](.agents/state/council.md) | Convening or maintaining the five-proposer council with one adversarial opponent, its models, unanimity rules or artifacts. |
 
 ## Decisions Index (ADR)
 
@@ -153,6 +160,9 @@ Consult relevant accepted decisions before changing their behavior or assumption
 | ADR-0002 | [Critical E2E in the local gate](.agents/adr/0002-critical-e2e-local-gate.md) | accepted | Changing E2E scope, local/CI validation, receipts or commit policy. |
 | ADR-0003 | [Nord as the central theme](.agents/adr/0003-nord-central-theme.md) | accepted | Changing theme direction, palettes, color tokens, light/dark semantics or design-system ownership. |
 | ADR-0004 | [Component CSS in scoped style files](.agents/adr/0004-component-style-files.md) | accepted | Authoring, reviewing or extracting component CSS, or resolving inline-style and CSS Modules conflicts. |
+| ADR-0005 | [Batch local validation](.agents/adr/0005-batch-local-validation.md) | accepted | Splitting one validated change set into multiple commits or changing batch/receipt behavior. |
+| ADR-0006 | [Council deliberation](.agents/adr/0006-council-deliberation.md) | accepted | Convening the six-model council or changing its roster, unanimity protocol or artifacts. |
+| ADR-0007 | [Council adversarial opposition](.agents/adr/0007-council-adversarial-opposition.md) | accepted | Assigning proposer/opponent roles, challenge objections or changing the council role composition. |
 
 <!-- BEGIN:nextjs-agent-rules -->
 

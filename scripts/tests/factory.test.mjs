@@ -1930,7 +1930,28 @@ function approve(fx) {
   return candidate;
 }
 
-test("publication accepts a linear multi-commit delivery when every tree is review-compatible", (t) => {
+test("batch seeds the single validation receipt from the latest gate check capture", (t) => {
+  const fx = initialize(fixture(t));
+  const candidate = submitCandidate(fx);
+  submitAllReviews(fx, candidate);
+  ok(decide(fx, candidate));
+  const output = JSON.parse(
+    ok(cli(fx.worktree, "batch", fx.id, fx.gateCapture.id)),
+  );
+  assert.equal(output.tree, candidate.tree);
+  assert.equal(output.captureId, fx.gateCapture.id);
+  const receiptFile = path.resolve(
+    fx.worktree,
+    git(fx.worktree, "rev-parse", "--git-path", "local-validation-batch"),
+  );
+  const receipt = JSON.parse(fs.readFileSync(receiptFile, "utf8"));
+  assert.equal(receipt.tree, candidate.tree);
+  assert.equal(receipt.captureId, fx.gateCapture.id);
+  assert.equal(receipt.source, "factory-gate");
+  fs.rmSync(receiptFile, { force: true });
+});
+
+test("publication accepts a linear multi-commit delivery with one final-tree receipt", (t) => {
   const fx = initialize(fixture(t));
   const report = stageCandidate(fx, [["second.txt", "reviewed second file\n"]]);
   ok(
@@ -1975,8 +1996,6 @@ test("publication accepts a linear multi-commit delivery when every tree is revi
     report.head,
     "-m",
     "feat: add the fixture value",
-    "-m",
-    `Local-Validation: v1 ${firstTree}`,
   );
   const second = git(
     fx.worktree,
@@ -5136,10 +5155,13 @@ test("artifact templates carry the required candidate, review and blocked-decisi
   assert.equal(JSON.parse(ok(cli(fx.root, "status", fx.id))).status, "blocked");
 });
 
-test("strict specification and capture templates use calibrated models and immutable capture references", () => {
+test("strict specification and capture templates use configured models and immutable capture references", () => {
   const templates = path.join(
     projectRoot,
     ".agents/skills/development-factory/templates",
+  );
+  const openCode = JSON.parse(
+    fs.readFileSync(path.join(projectRoot, ".opencode/opencode.json"), "utf8"),
   );
   const spec = JSON.parse(
     fs.readFileSync(path.join(templates, "spec.json"), "utf8"),
@@ -5151,13 +5173,15 @@ test("strict specification and capture templates use calibrated models and immut
     fs.readFileSync(path.join(templates, "capture.json"), "utf8"),
   );
   assert.equal(spec.schemaVersion, 1);
-  assert.equal(spec.models.specWriter, "opencode-go/gpt-6-luna#high");
-  assert.equal(spec.models.builder, "opencode-go/gpt-6-luna#high");
-  assert.equal(spec.models.security, "opencode-go/claude-haiku-5-5#high");
-  assert.equal(spec.models.ux, "opencode-go/gpt-6-luna#medium");
-  assert.equal(spec.models.consistency, "opencode-go/gpt-6-luna#high");
-  assert.equal(spec.models.approver, "opencode-go/gpt-6-luna#high");
-  assert.equal(spec.models.ui, "opencode-go/minimax-m3.1-flash#high");
+  assert.deepEqual(spec.models, {
+    specWriter: openCode.agents["factory-spec-writer"].model,
+    builder: openCode.agents["factory-builder"].model,
+    security: openCode.agents["factory-security"].model,
+    ux: openCode.agents["factory-ux"].model,
+    ui: openCode.agents["factory-ui"].model,
+    consistency: openCode.agents["factory-consistency"].model,
+    approver: openCode.agents["factory-approver"].model,
+  });
   assert.equal(spec.publication.hostedChecks.state, "not-configured");
   assert.ok(candidate.tasks[0].red.captureId);
   assert.ok(candidate.tasks[0].green.captureId);

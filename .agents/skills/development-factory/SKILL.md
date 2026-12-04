@@ -9,8 +9,10 @@ description: Orchestrate an explicitly requested development factory from a prom
 
 Coordinate spec writer → builder → four independent reviewers → approver. Iterate repairs
 until all four approve the same candidate. Keep each run isolated and integrate only
-validated commits. This skill requires a primary coordinator capable of spawning
-subagents; a Markdown file or the helper CLI alone does not execute AI work.
+validated commits. This skill is explicit-only: `/factory` or a direct user request must
+activate it; ordinary development requests do not. It requires a primary coordinator
+capable of spawning subagents; a Markdown file or the helper CLI alone does not execute
+AI work.
 
 Read root instructions, the [factory state](../../state/factory.md),
 and the task's applicable rules. Verify the Git checkout, selected remote/main target,
@@ -59,10 +61,11 @@ Resolve these paths relative to this skill; application paths are project-root-r
    current reviews, and prior verdicts never carry over. Reaching a resource limit pauses
    the run, never turns it into approval.
 6. After unanimous approval and an `approve` approver decision, delegate publication
-   to the publisher: one or more hook-validated commits, branch push, exact-SHA checks,
-   serialized fast-forward integration, then cleanup of the verified worktree and local
-   run branch. New failures or a moved main return the candidate to the repair/review
-   cycle.
+   to the publisher: seed the single batch receipt from the verifier's latest gate check
+   capture, create one or more hook-validated commits, push the branch, run exact-SHA
+   checks, serialize fast-forward integration, then clean up the verified worktree and
+   local run branch. New failures or a moved main return the candidate to the
+   repair/review cycle.
 7. Report run ID, branch, worktree, spec/candidate identity, reviewer verdicts, checks,
    commits and verified remote state. Run `metrics` and retain its elapsed-time, finding
    and gate summary for calibration. Distinguish configured behavior from executed
@@ -73,12 +76,13 @@ Resolve these paths relative to this skill; application paths are project-root-r
 Success requires all spec acceptance criteria, justified TDD evidence, four positive
 current reviews, zero-warning validation, genuine hook receipts and verified publication
 after the approver's `approve` decision, unless the user explicitly limited publication.
-UI/UX reviews must include the visual-design evidence defined by their roles or a
-recorded limitation. No reviewer may fabricate computer-use evidence or mark an
-unavailable check as passed. The default budget pauses after two approver-requested
-repair rounds; `resume` extends it by one round only with explicit user authorization.
-Stop on missing authority/access, contradictory requirements or repeated no-progress
-findings, report the blocker and resume the same ID when resolved.
+UI/UX reviews must include the evidence defined by their roles: visual-design evidence
+for UI-relevant work, or an applicability assessment and any recorded limitation for
+non-UI work. No reviewer may fabricate computer-use evidence or mark an unavailable
+check as passed. The default budget pauses after two approver-requested repair rounds;
+`resume` extends it by one round only with explicit user authorization. Stop on missing
+authority/access, contradictory requirements or repeated no-progress findings, report
+the blocker and resume the same ID when resolved.
 
 Do not force-push, bypass hooks, weaken tests, fabricate receipts, steal locks or remove
 dirty/unpublished worktrees. Preserve unrelated work in every checkout. The helper checks
