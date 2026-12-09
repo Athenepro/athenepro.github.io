@@ -57,7 +57,8 @@ guidance.
 
 - The dashboard route bodies are intentionally blank; no product data, workflow,
   metrics or explanatory empty-state copy exists yet.
-- Firestore access currently allows any authenticated user full read/write.
+- Firestore access intentionally allows any authenticated account full read/write
+  (admin-only app; accounts are provisioned manually, not self-registered).
 - The signed-out login flow and authenticated dashboard routes have not been
   verified in a native Tauri window.
 - Design criteria are authoritative for intent, but do not replace browser

@@ -14,8 +14,10 @@ Read when configuring Firebase, using its client/session or changing authorizati
   selected, before calling the sign-in API.
 - Services: Auth (email/password and custom token), Firestore, Storage, Functions
   client and optional RTDB.
-- Rules restrict signed-in users to their UID namespace; unknown paths are denied;
-  Storage uploads are limited to 10 MiB.
+- Admin-only model: Firestore grants any signed-in account full read/write access to
+  every path; signed-out requests are denied. Storage and RTDB stay scoped to each
+  UID namespace, and Storage uploads are limited to 10 MiB. Accounts are provisioned
+  manually; public registration must stay disabled in Firebase Console.
 - No app data is stored in Firestore yet; only temporary verification documents
   have been written and removed.
 - Emulators: Auth 9099, Firestore 8080, Storage 9199 and RTDB 9000 for
@@ -26,11 +28,14 @@ Read when configuring Firebase, using its client/session or changing authorizati
   `NODE_ENV=development`; production exports contain no values. Never expose them
   through `NEXT_PUBLIC_*` or commit `.env.local`.
 - The deployed Firestore rule allows any authenticated user to read and write the
-  entire database, without per-user isolation.
+  entire database, without per-user isolation. The repository rule now matches that
+  behavior intentionally; no per-UID isolation or admin claim exists.
 
 ## Verified
 
 - 2026-11-24: `npm run test:firebase:rules` passed all 5 authorization tests.
+- 2026-12-09: the same suite passed with the admin full-access Firestore rule,
+  including cross-account read/write on arbitrary paths and signed-out denial.
 - 2026-12-01: email/password sign-in succeeded for the local test account.
 - 2026-12-01: authenticated Firestore write, read and delete succeeded from both
   Node and the live GitHub Pages origin. Test documents were removed.
@@ -38,6 +43,9 @@ Read when configuring Firebase, using its client/session or changing authorizati
 
 ## Limits
 
+- The admin boundary depends on the Firebase Console Email/Password provider staying
+  closed to self-registration; no allowlist, custom claim or in-app role check exists.
+  Any account created by another path inherits full Firestore access.
 - No App Check, Analytics, Messaging, Remote Config, AI, SQL Connect or Function
   implementation.
 - No native permissions were added; OAuth popup/redirect on Tauri origins is not

@@ -17,6 +17,7 @@ import {
   getDocs,
   collection,
   deleteDoc,
+  terminate,
 } from "firebase/firestore";
 import {
   getStorage,
@@ -37,7 +38,7 @@ import {
 } from "firebase/database";
 
 // No Admin context: every assertion uses the actual authenticated/unauthenticated client.
-test("Firebase emulators enforce private namespaces and deny all other paths", async (t) => {
+test("Firebase emulators grant admins full Firestore access and keep files per UID", async (t) => {
   assert.equal(
     process.env.FIRESTORE_EMULATOR_HOST,
     "127.0.0.1:8080",
@@ -78,34 +79,47 @@ test("Firebase emulators enforce private namespaces and deny all other paths", a
     const denied = (operation, code) =>
       assert.rejects(operation, (error) => error.code === code);
     await t.test(
-      "Firestore owner CRUD/list succeeds; outsider, anonymous and undeclared paths fail",
+      "Administrator CRUD/list succeeds on any path; signed-out access fails",
       async () => {
         const path = `users/${user.uid}/data/example`;
-        await setDoc(doc(owner.db, path), { value: "private" });
+        await setDoc(doc(owner.db, path), { value: "shared" });
         assert.equal(
           (await getDoc(doc(owner.db, path))).data().value,
-          "private",
+          "shared",
         );
         assert.equal(
           (await getDocs(collection(owner.db, `users/${user.uid}/data`))).size,
           1,
         );
-        await denied(getDoc(doc(outsider.db, path)), "permission-denied");
-        await denied(
-          setDoc(doc(outsider.db, path), { value: "spoof" }),
-          "permission-denied",
+        assert.equal(
+          (await getDoc(doc(outsider.db, path))).data().value,
+          "shared",
         );
-        await denied(deleteDoc(doc(outsider.db, path)), "permission-denied");
+        await setDoc(doc(outsider.db, path), { value: "updated" });
+        assert.equal(
+          (await getDoc(doc(owner.db, path))).data().value,
+          "updated",
+        );
+        await setDoc(doc(owner.db, "settings/app"), { theme: "nord" });
+        assert.equal(
+          (await getDoc(doc(outsider.db, "settings/app"))).data().theme,
+          "nord",
+        );
+        await setDoc(doc(owner.db, `users/${user.uid}`), { role: "admin" });
+        await setDoc(doc(owner.db, "public/example"), { open: true });
         await denied(getDoc(doc(guest.db, path)), "permission-denied");
         await denied(
-          setDoc(doc(owner.db, `users/${user.uid}`), { role: "admin" }),
+          setDoc(doc(guest.db, path), { value: "guest" }),
           "permission-denied",
         );
         await denied(
-          setDoc(doc(owner.db, "public/example"), {}),
+          getDocs(collection(guest.db, "settings")),
           "permission-denied",
         );
         await deleteDoc(doc(owner.db, path));
+        await deleteDoc(doc(owner.db, "settings/app"));
+        await deleteDoc(doc(owner.db, `users/${user.uid}`));
+        await deleteDoc(doc(owner.db, "public/example"));
       },
     );
     await t.test(
@@ -188,8 +202,12 @@ test("Firebase emulators enforce private namespaces and deny all other paths", a
     );
   } finally {
     await Promise.all(
-      clients.map(async ({ app, rtdb }) => {
+      clients.map(async ({ app, auth, db, rtdb }) => {
+        // Signing out cancels Auth's session-refresh timer; otherwise the Node
+        // process stays alive after every assertion has already completed.
+        await signOut(auth);
         goOffline(rtdb);
+        await terminate(db);
         await deleteApp(app);
       }),
     );

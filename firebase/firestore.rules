@@ -1,10 +1,13 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Generic private namespace. Add field validation when introducing a domain schema.
-    // Client-owned fields here must never be used as roles or authorization claims.
-    match /users/{uid}/data/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    // Admin-only application: every account is a manually provisioned administrator.
+    // Any signed-in account has full read/write access; public and signed-out
+    // requests on any path are denied. Public registration must stay disabled in
+    // Firebase Console so no additional account can be created outside provisioning.
+    // See .agents/state/firebase.md before changing this model.
+    match /{document=**} {
+      allow read, write: if request.auth != null;
     }
   }
 }
