@@ -1,96 +1,15 @@
 "use client";
 
 import { useEffect } from "react";
-import {
-  Alert,
-  Group,
-  NativeSelect,
-  Paper,
-  Stack,
-  Text,
-  Title,
-  useComputedColorScheme,
-  useMantineColorScheme,
-} from "@mantine/core";
-import { Languages, Moon, Sun } from "lucide-react";
+import { Alert, Paper, Stack, Text, Title } from "@mantine/core";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
+import { AppPreferences } from "@/components/shared/app-preferences";
 import { Container } from "@/components/shared/container";
 import { LoadingState } from "@/components/shared/loading-state";
-import { isSupportedLanguage } from "@/lib/i18n";
 import { useFirebase } from "@/providers/firebase-provider";
-import { usePreferencesStore } from "@/stores/preferences";
 import classes from "./auth-page.styles.module.css";
 import { LoginForm } from "./login-form";
-
-function isThemeColorScheme(value: string): value is "light" | "dark" {
-  return value === "light" || value === "dark";
-}
-
-function themeIcon(colorScheme: "light" | "dark") {
-  if (colorScheme === "light") return { Icon: Sun, name: "sun" };
-  return { Icon: Moon, name: "moon" };
-}
-
-function LoginPreferences() {
-  const { t } = useTranslation();
-  const language = usePreferencesStore((state) => state.language);
-  const setLanguage = usePreferencesStore((state) => state.setLanguage);
-  const { colorScheme, setColorScheme } = useMantineColorScheme();
-  const computedColorScheme = useComputedColorScheme("light");
-  const selectedColorScheme =
-    colorScheme === "auto" ? computedColorScheme : colorScheme;
-  const { Icon: ThemeIcon, name: themeName } = themeIcon(selectedColorScheme);
-
-  return (
-    <Group
-      justify="flex-end"
-      gap="sm"
-      wrap="wrap"
-      role="group"
-      aria-label={t("home.settings.title")}
-    >
-      <NativeSelect
-        w={150}
-        leftSection={
-          <Languages data-icon="language" aria-hidden="true" size={16} />
-        }
-        leftSectionPointerEvents="none"
-        label={t("settings.language.title")}
-        value={language}
-        onChange={(event) => {
-          const next = event.currentTarget.value;
-          if (isSupportedLanguage(next)) setLanguage(next);
-        }}
-        data={[
-          { value: "es", label: t("settings.language.spanish") },
-          { value: "en", label: t("settings.language.english") },
-        ]}
-      />
-      <NativeSelect
-        w={150}
-        leftSection={
-          <ThemeIcon
-            data-icon={`theme-${themeName}`}
-            aria-hidden="true"
-            size={16}
-          />
-        }
-        leftSectionPointerEvents="none"
-        label={t("settings.theme.title")}
-        value={selectedColorScheme}
-        onChange={(event) => {
-          const next = event.currentTarget.value;
-          if (isThemeColorScheme(next)) setColorScheme(next);
-        }}
-        data={[
-          { value: "light", label: t("settings.theme.light") },
-          { value: "dark", label: t("settings.theme.dark") },
-        ]}
-      />
-    </Group>
-  );
-}
 
 type AuthPageProps = {
   loginDefaults?: { email: string; password: string };
@@ -111,7 +30,7 @@ export function AuthPage({ loginDefaults }: AuthPageProps) {
 
   return (
     <Container role="main" className={classes.page}>
-      <LoginPreferences />
+      <AppPreferences />
 
       <div className={classes.content}>
         <Stack gap="lg" w="100%" maw={420}>

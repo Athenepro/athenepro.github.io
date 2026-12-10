@@ -46,7 +46,9 @@ it("shows the loading state without login preferences", () => {
   setup();
 
   expect(screen.getByText("Cargando...")).toBeInTheDocument();
-  expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("group", { name: "Preferencias" }),
+  ).not.toBeInTheDocument();
 });
 
 it("shows the login form when there is no session", () => {
@@ -79,8 +81,10 @@ it("shows configuration status without hiding the form", () => {
   expect(
     screen.getByRole("textbox", { name: /Correo electrónico/ }),
   ).toBeInTheDocument();
-  expect(screen.getByRole("combobox", { name: "Idioma" })).toBeInTheDocument();
-  expect(screen.getByRole("combobox", { name: "Tema" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Idioma" })).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Cambiar a modo oscuro" }),
+  ).toBeInTheDocument();
 });
 
 it("redirects an authenticated user to the dashboard", () => {
@@ -117,10 +121,10 @@ it("places the title, description and preferences outside the named login card",
   expect(card).not.toContainElement(heading);
   expect(card).not.toContainElement(description);
   expect(card).not.toContainElement(
-    screen.getByRole("combobox", { name: "Idioma" }),
+    screen.getByRole("button", { name: "Idioma" }),
   );
   expect(card).not.toContainElement(
-    screen.getByRole("combobox", { name: "Tema" }),
+    screen.getByRole("button", { name: "Cambiar a modo oscuro" }),
   );
   expect(card).toContainElement(
     screen.getByRole("textbox", { name: /Correo electrónico/ }),

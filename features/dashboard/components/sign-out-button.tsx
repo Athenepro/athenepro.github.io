@@ -31,11 +31,14 @@ export function SignOutButton() {
         </Alert>
       ) : null}
       <Button
-        variant="subtle"
-        justify="flex-start"
+        variant="light"
+        color="red"
+        size="xs"
+        fullWidth
+        justify="center"
         onClick={signOut}
         loading={pending}
-        leftSection={<LogOut aria-hidden="true" size={18} strokeWidth={1.8} />}
+        leftSection={<LogOut aria-hidden="true" size={16} strokeWidth={1.8} />}
       >
         {t("auth.signOut")}
       </Button>

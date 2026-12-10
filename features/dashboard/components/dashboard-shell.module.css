@@ -1,3 +1,37 @@
+.brand {
+  padding: 0;
+}
+
+.brandMark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 11px;
+  background: linear-gradient(
+    135deg,
+    var(--mantine-primary-color-filled),
+    var(--mantine-primary-color-filled-hover)
+  );
+  color: var(--mantine-primary-color-contrast);
+  font-size: 18px;
+  font-weight: 800;
+  box-shadow: 0 6px 14px
+    color-mix(in srgb, var(--mantine-primary-color-filled) 28%, transparent);
+}
+
+.main {
+  background: var(--app-content-bg);
+}
+
+.drawerBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .navigationLink {
   border-inline-start: 3px solid transparent;
   border-radius: var(--mantine-radius-md);
@@ -12,4 +46,17 @@
 .navigationLink:focus-visible {
   outline: 2px solid var(--mantine-primary-color-filled);
   outline-offset: 2px;
+}
+
+@media (max-width: 61.99em) {
+  .brandMark {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    font-size: 15px;
+  }
+
+  .brandSubtitle {
+    display: none;
+  }
 }

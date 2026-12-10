@@ -5,8 +5,10 @@ import { AppShell, Burger, Drawer, Group, Stack, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
+import { AppPreferences } from "@/components/shared/app-preferences";
 import { DashboardNavigation } from "./dashboard-navigation";
 import { SignOutButton } from "./sign-out-button";
+import classes from "./dashboard-shell.module.css";
 
 const MOBILE_NAVIGATION_ID = "dashboard-mobile-navigation";
 
@@ -39,6 +41,7 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
           collapsed: { mobile: true },
         }}
         padding="lg"
+        withBorder={false}
       >
         <AppShell.Header>
           <Group h="100%" px="md" justify="space-between" wrap="nowrap">
@@ -54,10 +57,22 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
                 aria-expanded={opened}
                 aria-controls={MOBILE_NAVIGATION_ID}
               />
-              <Text fw={600} size="sm">
-                {t("app.shortName")}
-              </Text>
+              <Group gap="sm" wrap="nowrap" className={classes.brand}>
+                <div className={classes.brandMark} aria-hidden="true">
+                  A
+                </div>
+                <div>
+                  <Text fw={700} size="sm" lh={1.1}>
+                    {t("app.brandName")}
+                  </Text>
+                  <Text size="xs" c="dimmed" className={classes.brandSubtitle}>
+                    {t("app.brandSubtitle")}
+                  </Text>
+                </div>
+              </Group>
             </Group>
+
+            <AppPreferences />
           </Group>
         </AppShell.Header>
 
@@ -70,7 +85,7 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
           </AppShell.Section>
         </AppShell.Navbar>
 
-        <AppShell.Main>{children}</AppShell.Main>
+        <AppShell.Main className={classes.main}>{children}</AppShell.Main>
       </AppShell>
 
       <Drawer
@@ -82,10 +97,14 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
         size="xs"
         padding="md"
         closeButtonProps={{ "aria-label": t("nav.closeNavigation") }}
+        classNames={{ body: classes.drawerBody }}
       >
         <Stack h="100%" justify="space-between" gap="xl">
           <DashboardNavigation onNavigate={closeNavigation} />
-          <SignOutButton />
+          <Stack gap="sm">
+            <AppPreferences justify="flex-start" />
+            <SignOutButton />
+          </Stack>
         </Stack>
       </Drawer>
     </>

@@ -17,6 +17,7 @@ body {
   --mantine-color-placeholder: var(--mantine-color-gray-7);
   --mantine-color-error: var(--mantine-color-red-6);
   --mantine-color-success: var(--mantine-color-green-8);
+  --app-content-bg: var(--mantine-color-gray-1);
 }
 
 :root[data-mantine-color-scheme="dark"] {
@@ -24,4 +25,5 @@ body {
   --mantine-color-placeholder: var(--mantine-color-dark-3);
   --mantine-color-error: var(--mantine-color-red-4);
   --mantine-color-success: var(--mantine-color-green-4);
+  --app-content-bg: var(--mantine-color-dark-8);
 }

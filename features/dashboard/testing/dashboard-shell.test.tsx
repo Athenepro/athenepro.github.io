@@ -6,6 +6,7 @@ import { I18nextProvider } from "react-i18next";
 import { render } from "@/testing/render";
 import { createTestI18n } from "@/testing/i18n";
 import { DashboardShell } from "../components/dashboard-shell";
+import { usePreferencesStore } from "@/stores/preferences";
 
 const mocks = vi.hoisted(() => ({
   pathname: "/dashboard/",
@@ -18,6 +19,18 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/lib/firebase/auth", () => ({
   signOutFirebase: mocks.signOutFirebase,
+}));
+
+vi.mock("@/providers/firebase-provider", () => ({
+  useFirebase: () => ({
+    status: "authenticated",
+    user: {
+      email: "lucia@athenapro.com",
+      displayName: "Lucía Gómez",
+    },
+    client: null,
+    error: null,
+  }),
 }));
 
 vi.mock("next/link", async () => {
@@ -101,6 +114,28 @@ describe("localized navigation", () => {
     });
 
     expect(within(navigation).getAllByRole("link")).toHaveLength(3);
+  });
+});
+
+describe("shell identity controls", () => {
+  it("renders the brand, language menu and theme control", () => {
+    setup();
+
+    expect(screen.getAllByText("AthenaPro").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Idioma" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Cambiar a modo oscuro" }),
+    ).toBeInTheDocument();
+  });
+
+  it("changes the persisted language from the menu", async () => {
+    usePreferencesStore.setState({ language: "es", sidebarCollapsed: false });
+    const { user } = setup();
+
+    await user.click(screen.getByRole("button", { name: "Idioma" }));
+    await user.click(screen.getByRole("menuitem", { name: "Inglés" }));
+
+    expect(usePreferencesStore.getState().language).toBe("en");
   });
 });
 
