@@ -1,7 +1,9 @@
 {
   "app": {
     "name": "Desktop App Template",
-    "shortName": "Template"
+    "shortName": "Template",
+    "brandName": "AthenaPro",
+    "brandSubtitle": "Administration"
   },
   "auth": {
     "title": "Sign in",
@@ -143,6 +145,105 @@
       "title": "Reset preferences",
       "description": "Restore the default language, color scheme and layout.",
       "action": "Reset preferences"
+    }
+  },
+  "users": {
+    "title": "Users",
+    "description": "Manage user records, edits and account status.",
+    "new": "New user",
+    "search": "Search by name, email or phone",
+    "filterLabel": "Filter by status",
+    "filters": {
+      "all": "All",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "count_one": "{{count}} user",
+    "count_other": "{{count}} users",
+    "empty": {
+      "title": "No users yet",
+      "description": "Create the first user to start managing the panel.",
+      "action": "Create user"
+    },
+    "noMatches": "No users match the search.",
+    "select": {
+      "title": "Select a user",
+      "description": "Choose a user from the list to view and edit their profile."
+    },
+    "detail": {
+      "profile": "Profile",
+      "contact": "Contact",
+      "status": "Status",
+      "edit": "Edit",
+      "delete": "Delete",
+      "createdAt": "Created",
+      "updatedAt": "Updated",
+      "ageValue": "{{age}} years old",
+      "statusLabel": "Account status"
+    },
+    "form": {
+      "createTitle": "New user",
+      "editTitle": "Edit user",
+      "personalSection": "Personal details",
+      "emergencySection": "Emergency contact",
+      "accountSection": "Account status",
+      "fullName": "Full name",
+      "fullNamePlaceholder": "e.g. Ana Perez",
+      "email": "Email",
+      "emailPlaceholder": "ana@example.com",
+      "phoneNumber": "Phone",
+      "phoneNumberPlaceholder": "+5491123456789",
+      "age": "Age",
+      "agePlaceholder": "34",
+      "gender": "Gender",
+      "genderPlaceholder": "Select",
+      "genderFemale": "Female",
+      "genderMale": "Male",
+      "emergencyContactName": "Contact name",
+      "emergencyContactNamePlaceholder": "e.g. Luis Perez",
+      "emergencyContactPhone": "Contact phone",
+      "emergencyContactPhonePlaceholder": "+5491198765432",
+      "status": "Status",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "create": "Create user",
+      "save": "Save changes",
+      "saving": "Saving...",
+      "cancel": "Cancel",
+      "delete": "Delete user",
+      "deleteTitle": "Delete user",
+      "deleteDescription": "The profile for {{name}} will be deleted. Payments and tests are managed in their own modules. This action cannot be undone.",
+      "deleteConfirm": "Delete user",
+      "deleting": "Deleting..."
+    },
+    "validation": {
+      "fullNameRequired": "Name is required",
+      "nameTooLong": "Name must be 120 characters or fewer",
+      "emailRequired": "Email is required",
+      "emailInvalid": "Enter a valid email address",
+      "phoneRequired": "Phone is required",
+      "phoneInvalid": "Use the international format, for example +5491123456789",
+      "ageRequired": "Age is required",
+      "ageInvalid": "Age must be a whole number",
+      "ageRange": "Age must be between 0 and 120",
+      "genderRequired": "Select a gender",
+      "emergencyContactNameRequired": "Emergency contact is required"
+    },
+    "toast": {
+      "createdTitle": "User created",
+      "createdMessage": "{{name}} was saved successfully.",
+      "updatedTitle": "Changes saved",
+      "updatedMessage": "{{name}} was updated successfully.",
+      "deletedTitle": "User deleted",
+      "deletedMessage": "{{name}} was deleted successfully.",
+      "errorTitle": "The action could not be completed",
+      "createError": "The user could not be created. Try again.",
+      "updateError": "The user could not be saved. Try again.",
+      "deleteError": "The user could not be deleted. Try again."
+    },
+    "errors": {
+      "load": "Users could not be loaded.",
+      "loadDescription": "Check your connection and try again."
     }
   },
   "toast": {

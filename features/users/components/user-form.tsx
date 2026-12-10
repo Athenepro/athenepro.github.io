@@ -1,0 +1,262 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Button, Select, Text, TextInput, Title } from "@mantine/core";
+import { Save, X } from "lucide-react";
+import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import type { UserDocument } from "@/lib/firebase/schemas";
+import {
+  userFormSchema,
+  type UserFormInput,
+  type UserFormOutput,
+} from "../schemas/user-form";
+import classes from "./users-page.module.css";
+
+function defaultValues(user?: UserDocument | null): UserFormInput {
+  if (!user) {
+    return {
+      fullName: "",
+      age: "",
+      phoneNumber: "",
+      email: "",
+      gender: "",
+      emergencyContactName: "",
+      emergencyContactPhone: "",
+      status: "active",
+    };
+  }
+
+  return {
+    fullName: user.fullName,
+    age: String(user.age),
+    phoneNumber: user.phoneNumber,
+    email: user.email,
+    gender: user.gender,
+    emergencyContactName: user.emergencyContactName,
+    emergencyContactPhone: user.emergencyContactPhone,
+    status: user.status,
+  };
+}
+
+type UserFormProps = {
+  user?: UserDocument | null;
+  title?: string;
+  isSubmitting?: boolean;
+  onSubmit: (values: UserFormOutput) => Promise<void> | void;
+  onCancel: () => void;
+};
+
+export function UserForm({
+  user,
+  title,
+  isSubmitting = false,
+  onSubmit,
+  onCancel,
+}: UserFormProps) {
+  const { t } = useTranslation();
+  const form = useForm<UserFormInput, unknown, UserFormOutput>({
+    resolver: zodResolver(userFormSchema),
+    defaultValues: defaultValues(user),
+  });
+
+  const submit = form.handleSubmit(async (values) => {
+    try {
+      await onSubmit(values);
+    } catch {
+      // The page owns the failure toast and keeps the form values for retry.
+    }
+  });
+
+  const error = (message?: string) => (message ? t(message) : undefined);
+
+  return (
+    <form onSubmit={submit} noValidate className={classes.form}>
+      {title ? (
+        <Title order={2} size="h3">
+          {title}
+        </Title>
+      ) : null}
+
+      <div className={classes.formSection}>
+        <Text fw={600} size="sm">
+          {t("users.form.personalSection")}
+        </Text>
+        <div className={classes.formGrid}>
+          <Controller
+            control={form.control}
+            name="fullName"
+            render={({ field, fieldState }) => (
+              <TextInput
+                {...field}
+                label={t("users.form.fullName")}
+                placeholder={t("users.form.fullNamePlaceholder")}
+                error={error(fieldState.error?.message)}
+                disabled={isSubmitting}
+                required
+              />
+            )}
+          />
+          <Controller
+            control={form.control}
+            name="email"
+            render={({ field, fieldState }) => (
+              <TextInput
+                {...field}
+                label={t("users.form.email")}
+                placeholder={t("users.form.emailPlaceholder")}
+                error={error(fieldState.error?.message)}
+                type="email"
+                autoComplete="email"
+                disabled={isSubmitting}
+                required
+              />
+            )}
+          />
+          <Controller
+            control={form.control}
+            name="phoneNumber"
+            render={({ field, fieldState }) => (
+              <TextInput
+                {...field}
+                label={t("users.form.phoneNumber")}
+                placeholder={t("users.form.phoneNumberPlaceholder")}
+                error={error(fieldState.error?.message)}
+                type="tel"
+                autoComplete="tel"
+                disabled={isSubmitting}
+                required
+              />
+            )}
+          />
+          <Controller
+            control={form.control}
+            name="age"
+            render={({ field, fieldState }) => (
+              <TextInput
+                {...field}
+                label={t("users.form.age")}
+                placeholder={t("users.form.agePlaceholder")}
+                error={error(fieldState.error?.message)}
+                inputMode="numeric"
+                disabled={isSubmitting}
+                required
+              />
+            )}
+          />
+          <Controller
+            control={form.control}
+            name="gender"
+            render={({ field, fieldState }) => (
+              <Select
+                label={t("users.form.gender")}
+                placeholder={t("users.form.genderPlaceholder")}
+                value={field.value}
+                onChange={(value) => field.onChange(value ?? "")}
+                onBlur={field.onBlur}
+                name={field.name}
+                ref={field.ref}
+                error={error(fieldState.error?.message)}
+                data={[
+                  { value: "female", label: t("users.form.genderFemale") },
+                  { value: "male", label: t("users.form.genderMale") },
+                ]}
+                allowDeselect={false}
+                disabled={isSubmitting}
+                required
+              />
+            )}
+          />
+        </div>
+      </div>
+
+      <div className={classes.formSection}>
+        <Text fw={600} size="sm">
+          {t("users.form.emergencySection")}
+        </Text>
+        <div className={classes.formGrid}>
+          <Controller
+            control={form.control}
+            name="emergencyContactName"
+            render={({ field, fieldState }) => (
+              <TextInput
+                {...field}
+                label={t("users.form.emergencyContactName")}
+                placeholder={t("users.form.emergencyContactNamePlaceholder")}
+                error={error(fieldState.error?.message)}
+                disabled={isSubmitting}
+                required
+              />
+            )}
+          />
+          <Controller
+            control={form.control}
+            name="emergencyContactPhone"
+            render={({ field, fieldState }) => (
+              <TextInput
+                {...field}
+                label={t("users.form.emergencyContactPhone")}
+                placeholder={t("users.form.emergencyContactPhonePlaceholder")}
+                error={error(fieldState.error?.message)}
+                type="tel"
+                disabled={isSubmitting}
+                required
+              />
+            )}
+          />
+        </div>
+      </div>
+
+      <div className={classes.formSection}>
+        <Text fw={600} size="sm">
+          {t("users.form.accountSection")}
+        </Text>
+        <Controller
+          control={form.control}
+          name="status"
+          render={({ field, fieldState }) => (
+            <Select
+              label={t("users.form.status")}
+              value={field.value}
+              onChange={(value) => field.onChange(value ?? "active")}
+              onBlur={field.onBlur}
+              name={field.name}
+              ref={field.ref}
+              error={error(fieldState.error?.message)}
+              data={[
+                { value: "active", label: t("users.form.statusActive") },
+                { value: "inactive", label: t("users.form.statusInactive") },
+              ]}
+              allowDeselect={false}
+              disabled={isSubmitting}
+              required
+            />
+          )}
+        />
+      </div>
+
+      <div className={classes.formActions}>
+        <Button
+          type="button"
+          variant="default"
+          leftSection={<X size={16} aria-hidden="true" />}
+          onClick={onCancel}
+          disabled={isSubmitting}
+        >
+          {t("users.form.cancel")}
+        </Button>
+        <Button
+          type="submit"
+          leftSection={<Save size={16} aria-hidden="true" />}
+          loading={isSubmitting}
+        >
+          {isSubmitting
+            ? t("users.form.saving")
+            : user
+              ? t("users.form.save")
+              : t("users.form.create")}
+        </Button>
+      </div>
+    </form>
+  );
+}
