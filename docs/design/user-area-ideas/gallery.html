@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ideas de diseño · Área de usuarios</title>
+    <style>
+      @font-face {
+        font-family: "Roboto";
+        src: url("../../../app/fonts/roboto-latin-variable.woff2")
+          format("woff2");
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: #1f242d;
+        color: #eceff4;
+        font-family: "Roboto", sans-serif;
+      }
+
+      main {
+        width: min(1440px, calc(100% - 48px));
+        margin: 0 auto;
+        padding: 56px 0 80px;
+      }
+
+      .eyebrow {
+        color: #88c0d0;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 10px 0 12px;
+        font-size: clamp(32px, 4vw, 52px);
+        line-height: 1.05;
+        letter-spacing: -0.04em;
+      }
+
+      .lead {
+        max-width: 760px;
+        margin: 0;
+        color: #b5c0cf;
+        font-size: 16px;
+        line-height: 1.65;
+      }
+
+      .note {
+        margin-top: 18px;
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        padding: 7px 10px;
+        border: 1px solid #434c5e;
+        border-radius: 8px;
+        background: #2e3440;
+        color: #98a5b8;
+        font-size: 12px;
+      }
+
+      .grid {
+        display: grid;
+        gap: 34px;
+        margin-top: 44px;
+      }
+
+      .idea {
+        display: grid;
+        grid-template-columns: 1fr 320px;
+        gap: 24px;
+        align-items: start;
+        padding: 18px;
+        background: #272d38;
+        border: 1px solid #3b4252;
+        border-radius: 16px;
+      }
+
+      .shot {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 10px;
+        border: 1px solid #434c5e;
+        background: #eceff4;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      .media {
+        display: grid;
+        grid-template-columns: 1fr 240px;
+        gap: 18px;
+        align-items: start;
+      }
+
+      .mobile-wrap {
+        min-width: 0;
+      }
+
+      .mobile-label {
+        margin-bottom: 7px;
+        color: #88c0d0;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .shot.phone {
+        border-radius: 18px;
+        border-color: #4c566a;
+        box-shadow: 0 22px 50px rgba(0, 0, 0, 0.34);
+      }
+
+      .mobile-note {
+        margin-top: 14px !important;
+        padding-top: 12px;
+        border-top: 1px solid #3b4252;
+        color: #98a5b8 !important;
+        font-size: 12px !important;
+      }
+
+      .copy {
+        padding: 8px 4px;
+      }
+
+      .number {
+        display: inline-grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: #3b4252;
+        color: #88c0d0;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+
+      h2 {
+        margin: 0 0 8px;
+        font-size: 21px;
+        letter-spacing: -0.02em;
+      }
+
+      .copy p {
+        margin: 0;
+        color: #b5c0cf;
+        font-size: 13.5px;
+        line-height: 1.6;
+      }
+
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 16px;
+      }
+
+      .tag {
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: #2e3440;
+        border: 1px solid #434c5e;
+        color: #98a5b8;
+        font-size: 10.5px;
+        font-weight: 600;
+      }
+
+      .recommendation {
+        margin-top: 44px;
+        padding: 22px 24px;
+        border-radius: 14px;
+        border: 1px solid #4c6e99;
+        background: linear-gradient(135deg, #2e3440, #303a49);
+      }
+
+      .recommendation strong {
+        color: #88c0d0;
+      }
+
+      .recommendation p {
+        margin: 8px 0 0;
+        color: #b5c0cf;
+        font-size: 14px;
+        line-height: 1.65;
+      }
+
+      @media (max-width: 980px) {
+        .idea {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="eyebrow">AthenaPro · exploración visual</div>
+      <h1>Área de usuarios: 5 ideas</h1>
+      <p class="lead">
+        Cinco aproximaciones para listar, crear, editar y eliminar usuarios
+        usando la base actual: Nord, Mantine, Lucide, navegación lateral y el
+        panel administrativo existente. Cada propuesta incluye su adaptación a
+        mobile.
+      </p>
+      <div class="note">
+        Mockups estáticos de exploración · no representan implementación final
+      </div>
+      <div class="note" style="margin-left: 8px">
+        Solo usuarios · pagos y tests se gestionan en módulos separados
+      </div>
+
+      <div class="grid">
+        <article class="idea">
+          <div class="media">
+            <a href="01-tabla-drawer.png"
+              ><img
+                class="shot"
+                src="01-tabla-drawer.png"
+                alt="Tabla operativa con drawer de edición"
+            /></a>
+            <div class="mobile-wrap">
+              <div class="mobile-label">Mobile</div>
+              <a href="01-mobile-tabla-drawer.png"
+                ><img
+                  class="shot phone"
+                  src="01-mobile-tabla-drawer.png"
+                  alt="Versión mobile de tabla con hoja de edición"
+              /></a>
+            </div>
+          </div>
+          <div class="copy">
+            <div class="number">01</div>
+            <h2>Tabla operativa + drawer</h2>
+            <p>
+              La opción más directa: tabla densa para escanear, acciones por
+              fila y un drawer lateral para editar sin abandonar el listado.
+              Crear queda siempre visible arriba a la derecha.
+            </p>
+            <div class="tags">
+              <span class="tag">Densidad media</span>
+              <span class="tag">Edición contextual</span>
+              <span class="tag">Familiar</span>
+            </div>
+            <p class="mobile-note">
+              <strong>Mobile:</strong> la tabla se convierte en tarjetas y la
+              edición pasa a una hoja inferior.
+            </p>
+          </div>
+        </article>
+
+        <article class="idea">
+          <div class="media">
+            <a href="02-master-detail.png"
+              ><img
+                class="shot"
+                src="02-master-detail.png"
+                alt="Vista maestro-detalle de usuarios"
+            /></a>
+            <div class="mobile-wrap">
+              <div class="mobile-label">Mobile</div>
+              <a href="02-mobile-master-detail.png"
+                ><img
+                  class="shot phone"
+                  src="02-mobile-master-detail.png"
+                  alt="Versión mobile de detalle de usuario"
+              /></a>
+            </div>
+          </div>
+          <div class="copy">
+            <div class="number">02</div>
+            <h2>Lista + detalle maestro</h2>
+            <p>
+              Lista a la izquierda y ficha editable a la derecha. Ideal para
+              revisar y editar el perfil sin perder la selección. La eliminación
+              vive en una zona de peligro clara.
+            </p>
+            <div class="tags">
+              <span class="tag">Contexto persistente</span>
+              <span class="tag">Ficha completa</span>
+              <span class="tag">Escritorio</span>
+            </div>
+            <p class="mobile-note">
+              <strong>Mobile:</strong> la lista y el detalle se separan en dos
+              pantallas; la ficha conserva las pestañas y la zona de peligro.
+            </p>
+          </div>
+        </article>
+
+        <article class="idea">
+          <div class="media">
+            <a href="03-cards-wizard.png"
+              ><img
+                class="shot"
+                src="03-cards-wizard.png"
+                alt="Tarjetas de usuarios con wizard de creación"
+            /></a>
+            <div class="mobile-wrap">
+              <div class="mobile-label">Mobile</div>
+              <a href="03-mobile-cards-wizard.png"
+                ><img
+                  class="shot phone"
+                  src="03-mobile-cards-wizard.png"
+                  alt="Versión mobile del wizard de creación"
+              /></a>
+            </div>
+          </div>
+          <div class="copy">
+            <div class="number">03</div>
+            <h2>Tarjetas + alta por pasos</h2>
+            <p>
+              Más visual para reconocer personas de un vistazo. La creación se
+              divide en datos personales, contacto y estado. El feedback de
+              eliminación aparece como toast con opción de deshacer.
+            </p>
+            <div class="tags">
+              <span class="tag">Visual</span>
+              <span class="tag">Onboarding</span>
+              <span class="tag">Creación guiada</span>
+            </div>
+            <p class="mobile-note">
+              <strong>Mobile:</strong> el wizard ocupa toda la pantalla y las
+              tarjetas se apilan en una sola columna.
+            </p>
+          </div>
+        </article>
+
+        <article class="idea">
+          <div class="media">
+            <a href="04-tabla-inline-bulk.png"
+              ><img
+                class="shot"
+                src="04-tabla-inline-bulk.png"
+                alt="Tabla densa con edición en línea y acciones masivas"
+            /></a>
+            <div class="mobile-wrap">
+              <div class="mobile-label">Mobile</div>
+              <a href="04-mobile-tabla-inline-bulk.png"
+                ><img
+                  class="shot phone"
+                  src="04-mobile-tabla-inline-bulk.png"
+                  alt="Versión mobile de edición en línea y acciones masivas"
+              /></a>
+            </div>
+          </div>
+          <div class="copy">
+            <div class="number">04</div>
+            <h2>Tabla densa + edición inline</h2>
+            <p>
+              Para corregir rápido: una fila se edita en el lugar, hay selección
+              múltiple y una barra flotante para exportar o eliminar en lote.
+              Menos clics para tareas repetitivas.
+            </p>
+            <div class="tags">
+              <span class="tag">Power users</span>
+              <span class="tag">Edición rápida</span>
+              <span class="tag">Acciones masivas</span>
+            </div>
+            <p class="mobile-note">
+              <strong>Mobile:</strong> la edición en línea se vuelve una tarjeta
+              expandida y las acciones masivas quedan fijas abajo.
+            </p>
+          </div>
+        </article>
+
+        <article class="idea">
+          <div class="media">
+            <a href="05-kanban-dark.png"
+              ><img
+                class="shot"
+                src="05-kanban-dark.png"
+                alt="Kanban oscuro de usuarios con confirmación de eliminación"
+            /></a>
+            <div class="mobile-wrap">
+              <div class="mobile-label">Mobile</div>
+              <a href="05-mobile-kanban-dark.png"
+                ><img
+                  class="shot phone"
+                  src="05-mobile-kanban-dark.png"
+                  alt="Versión mobile del kanban oscuro con confirmación"
+              /></a>
+            </div>
+          </div>
+          <div class="copy">
+            <div class="number">05</div>
+            <h2>Kanban por estado + modo oscuro</h2>
+            <p>
+              Agrupa activos e inactivos como un tablero. Sirve si el estado es
+              la dimensión principal del trabajo. La eliminación pide
+              confirmación explícita y el modo oscuro Nord se siente propio.
+            </p>
+            <div class="tags">
+              <span class="tag">Estado primero</span>
+              <span class="tag">Dark mode</span>
+              <span class="tag">Confirmación</span>
+            </div>
+            <p class="mobile-note">
+              <strong>Mobile:</strong> el kanban se convierte en tabs
+              Activos/Inactivos y la confirmación es una hoja inferior.
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <div class="recommendation">
+        <strong>Recomendación de producto:</strong>
+        <p>
+          Para el panel actual, empezaría por la idea 01 y tomaría la zona de
+          peligro de la 02 para la eliminación. Si el equipo va a editar
+          perfiles seguido, la 02 escala mejor como espacio de trabajo. La 03 es
+          la más amable para alta de usuarios; la 04 conviene solo si hay
+          volumen o necesidad real de edición masiva.
+        </p>
+      </div>
+    </main>
+  </body>
+</html>

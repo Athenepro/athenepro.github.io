@@ -1,0 +1,1483 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ideas mobile · Usuarios</title>
+    <style>
+      @font-face {
+        font-family: "Roboto";
+        src: url("../../../app/fonts/roboto-latin-variable.woff2")
+          format("woff2");
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        background: #1f242d;
+        font-family: "Roboto", sans-serif;
+      }
+
+      .icon {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+
+      .mobile-idea {
+        --bg: #eceff4;
+        --surface: #ffffff;
+        --surface-2: #f7fafc;
+        --surface-3: #e5e9f0;
+        --text: #2e3440;
+        --muted: #4c566a;
+        --faint: #6c7a8c;
+        --border: #d8dee9;
+        --primary: #5e81ac;
+        --primary-strong: #4c6e99;
+        --primary-soft: #e8f0f4;
+        --success: #6f8b5c;
+        --success-bg: #e8f3e1;
+        --danger: #bf616a;
+        --danger-bg: #fbf1f2;
+        --shadow:
+          0 1px 2px rgba(46, 52, 64, 0.05), 0 10px 24px rgba(46, 52, 64, 0.08);
+        width: 390px;
+        height: 844px;
+        overflow: hidden;
+        position: relative;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      .mobile-idea.dark {
+        --bg: #242a34;
+        --surface: #2e3440;
+        --surface-2: #353d4a;
+        --surface-3: #3b4252;
+        --text: #eceff4;
+        --muted: #b5c0cf;
+        --faint: #98a5b8;
+        --border: #434c5e;
+        --primary: #88c0d0;
+        --primary-strong: #8fbcbb;
+        --primary-soft: #3b4252;
+        --success: #a3be8c;
+        --success-bg: #3a4638;
+        --danger: #bf616a;
+        --danger-bg: #45353a;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 14px 30px rgba(0, 0, 0, 0.22);
+      }
+
+      .statusbar {
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text);
+        background: var(--surface);
+      }
+
+      .status-right {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .signal {
+        display: flex;
+        align-items: flex-end;
+        gap: 2px;
+        height: 9px;
+      }
+
+      .signal i {
+        display: block;
+        width: 3px;
+        border-radius: 1px;
+        background: currentColor;
+      }
+
+      .signal i:nth-child(1) {
+        height: 4px;
+      }
+
+      .signal i:nth-child(2) {
+        height: 6px;
+      }
+
+      .signal i:nth-child(3) {
+        height: 8px;
+      }
+
+      .signal i:nth-child(4) {
+        height: 10px;
+      }
+
+      .wifi {
+        width: 12px;
+        height: 9px;
+        border: 1.5px solid currentColor;
+        border-bottom: 0;
+        border-radius: 9px 9px 0 0;
+        position: relative;
+      }
+
+      .wifi::after {
+        content: "";
+        position: absolute;
+        left: 3px;
+        top: 3px;
+        width: 4px;
+        height: 4px;
+        border: 1.5px solid currentColor;
+        border-bottom: 0;
+        border-radius: 5px 5px 0 0;
+      }
+
+      .battery {
+        width: 20px;
+        height: 9px;
+        border: 1.5px solid currentColor;
+        border-radius: 2px;
+        position: relative;
+      }
+
+      .battery::before {
+        content: "";
+        position: absolute;
+        right: -4px;
+        top: 2px;
+        width: 2px;
+        height: 3px;
+        background: currentColor;
+        border-radius: 0 1px 1px 0;
+      }
+
+      .battery::after {
+        content: "";
+        position: absolute;
+        left: 2px;
+        top: 2px;
+        bottom: 2px;
+        width: 12px;
+        background: currentColor;
+        border-radius: 1px;
+      }
+
+      .m-header {
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+      }
+
+      .m-header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .m-title {
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+
+      .m-sub {
+        font-size: 10.5px;
+        color: var(--faint);
+        margin-top: 1px;
+      }
+
+      .m-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .m-icon-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--muted);
+        display: grid;
+        place-items: center;
+      }
+
+      .m-icon-btn.primary {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+        box-shadow: 0 4px 10px rgba(94, 129, 172, 0.24);
+      }
+
+      .dark .m-icon-btn.primary {
+        color: #2e3440;
+      }
+
+      .m-content {
+        padding: 14px 16px;
+      }
+
+      .m-search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 42px;
+        padding: 0 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--faint);
+      }
+
+      .m-search input {
+        border: 0;
+        outline: 0;
+        background: transparent;
+        font: inherit;
+        font-size: 12.5px;
+        color: var(--text);
+        width: 100%;
+      }
+
+      .m-search .icon {
+        width: 17px;
+        height: 17px;
+      }
+
+      .m-chips {
+        display: flex;
+        gap: 7px;
+        margin-top: 10px;
+        overflow: hidden;
+      }
+
+      .m-chip {
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--muted);
+        font-size: 10.5px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .m-chip.active {
+        background: var(--primary-soft);
+        border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+        color: var(--primary-strong);
+      }
+
+      .m-count {
+        margin: 12px 0 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--faint);
+        font-size: 10.5px;
+      }
+
+      .m-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .m-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+        box-shadow: var(--shadow);
+      }
+
+      .m-user {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .m-user > div:not(.avatar):not(.m-check) {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .m-user-name {
+        font-size: 12.5px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .m-user-email {
+        font-size: 10.5px;
+        color: var(--faint);
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .avatar {
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(135deg, #5e81ac, #8fbcbb);
+        flex: none;
+      }
+
+      .avatar-sm {
+        width: 34px;
+        height: 34px;
+        font-size: 10px;
+      }
+
+      .avatar-md {
+        width: 44px;
+        height: 44px;
+        font-size: 12px;
+      }
+
+      .avatar-lg {
+        width: 58px;
+        height: 58px;
+        font-size: 17px;
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 7px;
+        border-radius: 999px;
+        font-size: 9.5px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .status::before {
+        content: "";
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+
+      .status.active {
+        background: var(--success-bg);
+        color: var(--success);
+      }
+
+      .status.inactive {
+        background: var(--danger-bg);
+        color: var(--danger);
+      }
+
+      .m-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 10px;
+        padding-top: 9px;
+        border-top: 1px solid var(--border);
+        color: var(--faint);
+        font-size: 10px;
+      }
+
+      .m-row-actions {
+        display: flex;
+        gap: 4px;
+      }
+
+      .m-row-actions .m-icon-btn {
+        width: 30px;
+        height: 30px;
+        border-color: transparent;
+        background: transparent;
+      }
+
+      .m-btn {
+        height: 42px;
+        padding: 0 14px;
+        border-radius: 9px;
+        border: 1px solid transparent;
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        white-space: nowrap;
+      }
+
+      .m-btn .icon {
+        width: 16px;
+        height: 16px;
+      }
+
+      .m-btn-primary {
+        background: var(--primary);
+        color: #fff;
+        box-shadow: 0 4px 10px rgba(94, 129, 172, 0.24);
+      }
+
+      .dark .m-btn-primary {
+        color: #2e3440;
+      }
+
+      .m-btn-ghost {
+        background: var(--surface);
+        border-color: var(--border);
+        color: var(--muted);
+      }
+
+      .m-btn-danger {
+        background: var(--danger);
+        color: #fff;
+      }
+
+      .m-btn-danger-ghost {
+        background: var(--danger-bg);
+        color: var(--danger);
+        border-color: transparent;
+      }
+
+      .m-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(46, 52, 64, 0.34);
+        z-index: 10;
+      }
+
+      .dark .m-backdrop {
+        background: rgba(15, 18, 23, 0.34);
+      }
+
+      .m-sheet {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--surface);
+        border-radius: 20px 20px 0 0;
+        box-shadow: 0 -20px 50px rgba(23, 28, 36, 0.24);
+        padding: 8px 18px 22px;
+        z-index: 11;
+      }
+
+      .m-handle {
+        width: 38px;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--border);
+        margin: 0 auto 12px;
+      }
+
+      .m-sheet-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .eyebrow {
+        font-size: 9px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--faint);
+        font-weight: 700;
+      }
+
+      .m-sheet h2 {
+        margin: 4px 0 0;
+        font-size: 18px;
+        letter-spacing: -0.02em;
+      }
+
+      .m-field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        font-size: 10.5px;
+        color: var(--muted);
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      .m-input {
+        height: 40px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface-2);
+        padding: 0 10px;
+        font: inherit;
+        font-size: 12.5px;
+        color: var(--text);
+        outline: 0;
+        width: 100%;
+      }
+
+      .m-sheet-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 6px;
+      }
+
+      .m-sheet-actions .m-btn {
+        flex: 1;
+      }
+
+      .m-detail-head {
+        padding: 14px 16px 16px;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+      }
+
+      .m-detail-person {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .m-detail-name {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .m-detail-meta {
+        font-size: 10.5px;
+        color: var(--faint);
+        margin-top: 3px;
+      }
+
+      .m-tabs {
+        display: flex;
+        gap: 22px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+      }
+
+      .m-tab {
+        padding: 11px 0 10px;
+        font-size: 11.5px;
+        color: var(--faint);
+        font-weight: 600;
+        border-bottom: 2px solid transparent;
+      }
+
+      .m-tab.active {
+        color: var(--primary-strong);
+        border-bottom-color: var(--primary);
+      }
+
+      .m-form {
+        padding: 14px 16px;
+      }
+
+      .m-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+      }
+
+      .m-form-grid .span-2 {
+        grid-column: span 2;
+      }
+
+      .m-danger {
+        margin-top: 13px;
+        padding: 12px;
+        border: 1px solid color-mix(in srgb, var(--danger) 25%, var(--border));
+        background: var(--danger-bg);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .m-danger-title {
+        color: var(--danger);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .m-danger-sub {
+        color: var(--muted);
+        font-size: 10px;
+        margin-top: 3px;
+        line-height: 1.35;
+      }
+
+      .m-steps {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 14px 0 16px;
+      }
+
+      .m-step {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--faint);
+        font-size: 9.5px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .m-step-dot {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        display: grid;
+        place-items: center;
+        font-size: 9px;
+        background: var(--surface-2);
+      }
+
+      .m-step.active {
+        color: var(--primary-strong);
+      }
+
+      .m-step.active .m-step-dot {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+      }
+
+      .m-step-line {
+        height: 1px;
+        flex: 1;
+        background: var(--border);
+      }
+
+      .m-wizard-footer {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 12px 16px 20px;
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .m-check {
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        border: 1.5px solid var(--border);
+        background: var(--surface);
+        display: grid;
+        place-items: center;
+        color: transparent;
+        flex: none;
+      }
+
+      .m-check.checked {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+      }
+
+      .m-check .icon {
+        width: 13px;
+        height: 13px;
+      }
+
+      .m-bulk-bar {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 18px;
+        background: var(--text);
+        color: var(--surface);
+        border-radius: 12px;
+        padding: 9px 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 16px 40px rgba(23, 28, 36, 0.3);
+        z-index: 4;
+      }
+
+      .m-bulk-bar .m-btn {
+        height: 30px;
+        font-size: 11px;
+        padding: 0 9px;
+      }
+
+      .m-segmented {
+        display: flex;
+        gap: 3px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 3px;
+        margin-top: 12px;
+      }
+
+      .m-segment {
+        flex: 1;
+        text-align: center;
+        padding: 7px 4px;
+        border-radius: 7px;
+        font-size: 10.5px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .m-segment.active {
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+
+      .m-kanban {
+        margin-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .m-kanban-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+        box-shadow: var(--shadow);
+      }
+
+      .m-kanban-meta {
+        margin-top: 9px;
+        display: flex;
+        justify-content: space-between;
+        color: var(--faint);
+        font-size: 9.5px;
+      }
+
+      .m-delete-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--danger-bg);
+        color: var(--danger);
+        display: grid;
+        place-items: center;
+        margin-bottom: 12px;
+      }
+
+      .m-home {
+        position: absolute;
+        bottom: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--text);
+        opacity: 0.2;
+        z-index: 30;
+      }
+    </style>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none">
+      <symbol id="i-menu" viewBox="0 0 24 24">
+        <path d="M4 6h16" />
+        <path d="M4 12h16" />
+        <path d="M4 18h16" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+        <path d="M12 5v14" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24">
+        <path d="M12 20h9" />
+        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M3 6h18" />
+        <path d="M8 6V4h8v2" />
+        <path d="M19 6l-1 14H6L5 6" />
+        <path d="M10 11v6" />
+        <path d="M14 11v6" />
+      </symbol>
+      <symbol id="i-more" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="1" />
+        <circle cx="19" cy="12" r="1" />
+        <circle cx="5" cy="12" r="1" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24">
+        <path d="m15 18-6-6 6-6" />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24">
+        <path d="m6 9 6 6 6-6" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <path
+          d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+        />
+        <path d="M12 9v4" />
+        <path d="M12 17h.01" />
+      </symbol>
+      <symbol id="i-grip" viewBox="0 0 24 24">
+        <circle cx="9" cy="6" r="1" />
+        <circle cx="15" cy="6" r="1" />
+        <circle cx="9" cy="12" r="1" />
+        <circle cx="15" cy="12" r="1" />
+        <circle cx="9" cy="18" r="1" />
+        <circle cx="15" cy="18" r="1" />
+      </symbol>
+    </svg>
+
+    <!-- Mobile 1: table becomes cards + edit sheet -->
+    <section class="mobile-idea" id="m-1">
+      <div class="statusbar">
+        <span>9:41</span>
+        <div class="status-right">
+          <span class="signal"><i></i><i></i><i></i><i></i></span>
+          <span class="wifi"></span>
+          <span class="battery"></span>
+        </div>
+      </div>
+      <header class="m-header">
+        <div class="m-header-left">
+          <button class="m-icon-btn">
+            <svg class="icon"><use href="#i-menu" /></svg>
+          </button>
+          <div>
+            <div class="m-title">Usuarios</div>
+            <div class="m-sub">6 cuentas</div>
+          </div>
+        </div>
+        <div class="m-actions">
+          <button class="m-icon-btn">
+            <svg class="icon"><use href="#i-search" /></svg>
+          </button>
+          <button class="m-icon-btn primary">
+            <svg class="icon"><use href="#i-plus" /></svg>
+          </button>
+        </div>
+      </header>
+      <div class="m-content">
+        <div class="m-chips">
+          <div class="m-chip active">Todos</div>
+          <div class="m-chip">Activos</div>
+          <div class="m-chip">Inactivos</div>
+        </div>
+        <div class="m-count">
+          <span>6 usuarios</span><span>Ordenar: recientes</span>
+        </div>
+        <div class="m-list">
+          <div class="m-card">
+            <div class="m-user">
+              <div class="avatar avatar-sm">AP</div>
+              <div>
+                <div class="m-user-name">Ana Pérez</div>
+                <div class="m-user-email">ana.perez@example.com</div>
+              </div>
+              <span class="status active">Activo</span>
+            </div>
+            <div class="m-meta">
+              <span>34 años · Femenino</span><span>+54 9 11 2345-6789</span>
+            </div>
+          </div>
+          <div class="m-card">
+            <div class="m-user">
+              <div
+                class="avatar avatar-sm"
+                style="background: linear-gradient(135deg, #b48ead, #5e81ac)"
+              >
+                BG
+              </div>
+              <div>
+                <div class="m-user-name">Bruno Gómez</div>
+                <div class="m-user-email">bruno.gomez@example.com</div>
+              </div>
+              <span class="status active">Activo</span>
+            </div>
+            <div class="m-meta">
+              <span>41 años · Masculino</span><span>+54 9 11 3456-7890</span>
+            </div>
+          </div>
+          <div class="m-card">
+            <div class="m-user">
+              <div
+                class="avatar avatar-sm"
+                style="background: linear-gradient(135deg, #d08770, #bf616a)"
+              >
+                CR
+              </div>
+              <div>
+                <div class="m-user-name">Carla Rodríguez</div>
+                <div class="m-user-email">carla.rodriguez@example.com</div>
+              </div>
+              <span class="status inactive">Inactivo</span>
+            </div>
+            <div class="m-meta">
+              <span>29 años · Femenino</span><span>+54 9 11 4567-8901</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="m-backdrop"></div>
+      <div class="m-sheet">
+        <div class="m-handle"></div>
+        <div class="m-sheet-head">
+          <div>
+            <div class="eyebrow">Editar usuario</div>
+            <h2>Ana Pérez</h2>
+          </div>
+          <div class="m-actions">
+            <button class="m-icon-btn" style="color: var(--danger)">
+              <svg class="icon"><use href="#i-trash" /></svg>
+            </button>
+            <button class="m-icon-btn">
+              <svg class="icon"><use href="#i-x" /></svg>
+            </button>
+          </div>
+        </div>
+        <label class="m-field"
+          ><span>Nombre completo</span><input class="m-input" value="Ana Pérez"
+        /></label>
+        <label class="m-field"
+          ><span>Email</span
+          ><input class="m-input" value="ana.perez@example.com"
+        /></label>
+        <div class="m-form-grid">
+          <label class="m-field"
+            ><span>Teléfono</span
+            ><input class="m-input" value="+54 9 11 2345-6789"
+          /></label>
+          <label class="m-field"
+            ><span>Estado</span
+            ><select class="m-input">
+              <option>Activo</option>
+              <option>Inactivo</option>
+            </select></label
+          >
+        </div>
+        <div class="m-sheet-actions">
+          <button class="m-btn m-btn-ghost">Cancelar</button>
+          <button class="m-btn m-btn-primary">Guardar cambios</button>
+        </div>
+      </div>
+      <div class="m-home"></div>
+    </section>
+
+    <!-- Mobile 2: master-detail becomes detail screen -->
+    <section class="mobile-idea" id="m-2">
+      <div class="statusbar">
+        <span>9:41</span>
+        <div class="status-right">
+          <span class="signal"><i></i><i></i><i></i><i></i></span
+          ><span class="wifi"></span><span class="battery"></span>
+        </div>
+      </div>
+      <header class="m-header">
+        <div class="m-header-left">
+          <button class="m-icon-btn">
+            <svg class="icon"><use href="#i-arrow-left" /></svg>
+          </button>
+          <div>
+            <div class="m-title">Usuario</div>
+            <div class="m-sub">Detalle y edición</div>
+          </div>
+        </div>
+        <div class="m-actions">
+          <button class="m-icon-btn" style="color: var(--danger)">
+            <svg class="icon"><use href="#i-trash" /></svg>
+          </button>
+          <button class="m-icon-btn">
+            <svg class="icon"><use href="#i-more" /></svg>
+          </button>
+        </div>
+      </header>
+      <div class="m-detail-head">
+        <div class="m-detail-person">
+          <div class="avatar avatar-lg">AP</div>
+          <div>
+            <div class="m-detail-name">Ana Pérez</div>
+            <div class="m-detail-meta">ana.perez@example.com · 34 años</div>
+            <div style="margin-top: 6px">
+              <span class="status active">Activo</span>
+            </div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 14px">
+          <button class="m-btn m-btn-primary" style="flex: 1">
+            <svg class="icon"><use href="#i-edit" /></svg> Editar
+          </button>
+          <button class="m-btn m-btn-danger-ghost" style="flex: 1">
+            <svg class="icon"><use href="#i-trash" /></svg> Eliminar
+          </button>
+        </div>
+      </div>
+      <div class="m-tabs">
+        <div class="m-tab active">Perfil</div>
+        <div class="m-tab">Contacto</div>
+        <div class="m-tab">Estado</div>
+      </div>
+      <div class="m-form">
+        <div class="m-form-grid">
+          <label class="m-field span-2"
+            ><span>Nombre completo</span
+            ><input class="m-input" value="Ana Pérez"
+          /></label>
+          <label class="m-field span-2"
+            ><span>Email</span
+            ><input class="m-input" value="ana.perez@example.com"
+          /></label>
+          <label class="m-field"
+            ><span>Teléfono</span
+            ><input class="m-input" value="+54 9 11 2345-6789"
+          /></label>
+          <label class="m-field"
+            ><span>Edad</span><input class="m-input" value="34"
+          /></label>
+          <label class="m-field"
+            ><span>Género</span
+            ><select class="m-input">
+              <option>Femenino</option>
+              <option>Masculino</option>
+            </select></label
+          >
+          <label class="m-field"
+            ><span>Estado</span
+            ><select class="m-input">
+              <option>Activo</option>
+              <option>Inactivo</option>
+            </select></label
+          >
+          <label class="m-field span-2"
+            ><span>Contacto de emergencia</span
+            ><input class="m-input" value="Luis Pérez · +54 9 11 8765-4321"
+          /></label>
+        </div>
+        <div class="m-danger">
+          <div>
+            <div class="m-danger-title">Eliminar usuario</div>
+            <div class="m-danger-sub">
+              Se eliminará el perfil y el acceso del usuario.
+            </div>
+          </div>
+          <button class="m-btn m-btn-danger-ghost" style="height: 34px">
+            Eliminar
+          </button>
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 12px">
+          <button class="m-btn m-btn-ghost" style="flex: 1">Cancelar</button>
+          <button class="m-btn m-btn-primary" style="flex: 1">Guardar</button>
+        </div>
+      </div>
+      <div class="m-home"></div>
+    </section>
+
+    <!-- Mobile 3: wizard full screen -->
+    <section class="mobile-idea" id="m-3">
+      <div class="statusbar">
+        <span>9:41</span>
+        <div class="status-right">
+          <span class="signal"><i></i><i></i><i></i><i></i></span
+          ><span class="wifi"></span><span class="battery"></span>
+        </div>
+      </div>
+      <header class="m-header">
+        <div class="m-header-left">
+          <button class="m-icon-btn">
+            <svg class="icon"><use href="#i-x" /></svg>
+          </button>
+          <div>
+            <div class="m-title">Nuevo usuario</div>
+            <div class="m-sub">Paso 1 de 3</div>
+          </div>
+        </div>
+        <button class="m-icon-btn">
+          <svg class="icon"><use href="#i-more" /></svg>
+        </button>
+      </header>
+      <div class="m-content" style="padding-bottom: 96px">
+        <div class="m-steps">
+          <div class="m-step active">
+            <div class="m-step-dot">1</div>
+            Datos
+          </div>
+          <div class="m-step-line"></div>
+          <div class="m-step">
+            <div class="m-step-dot">2</div>
+            Contacto
+          </div>
+          <div class="m-step-line"></div>
+          <div class="m-step">
+            <div class="m-step-dot">3</div>
+            Estado
+          </div>
+        </div>
+        <div class="m-form-grid">
+          <label class="m-field span-2"
+            ><span>Nombre completo</span
+            ><input class="m-input" placeholder="Ej. Ana Pérez"
+          /></label>
+          <label class="m-field span-2"
+            ><span>Email</span
+            ><input class="m-input" placeholder="ana@example.com"
+          /></label>
+          <label class="m-field span-2"
+            ><span>Teléfono</span
+            ><input class="m-input" placeholder="+54 9 11 ..."
+          /></label>
+          <label class="m-field"
+            ><span>Edad</span><input class="m-input" placeholder="34"
+          /></label>
+          <label class="m-field"
+            ><span>Género</span
+            ><select class="m-input">
+              <option>Femenino</option>
+              <option>Masculino</option>
+            </select></label
+          >
+          <label class="m-field span-2"
+            ><span>Contacto de emergencia</span
+            ><input class="m-input" placeholder="Nombre y teléfono"
+          /></label>
+        </div>
+        <div
+          class="m-card"
+          style="
+            margin-top: 4px;
+            box-shadow: none;
+            background: var(--surface-2);
+          "
+        >
+          <div class="m-user">
+            <div
+              class="avatar avatar-sm"
+              style="
+                background: var(--primary-soft);
+                color: var(--primary-strong);
+              "
+            >
+              <svg class="icon"><use href="#i-check" /></svg>
+            </div>
+            <div>
+              <div class="m-user-name">
+                Los datos se pueden completar después
+              </div>
+              <div class="m-user-email">
+                Podés guardar el usuario como borrador y volver luego.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="m-wizard-footer">
+        <span class="m-sub">Paso 1 de 3</span>
+        <button class="m-btn m-btn-primary">
+          Continuar <svg class="icon"><use href="#i-chevron" /></svg>
+        </button>
+      </div>
+      <div class="m-home"></div>
+    </section>
+
+    <!-- Mobile 4: inline edit + bulk actions -->
+    <section class="mobile-idea" id="m-4">
+      <div class="statusbar">
+        <span>9:41</span>
+        <div class="status-right">
+          <span class="signal"><i></i><i></i><i></i><i></i></span
+          ><span class="wifi"></span><span class="battery"></span>
+        </div>
+      </div>
+      <header class="m-header">
+        <div class="m-header-left">
+          <button class="m-icon-btn">
+            <svg class="icon"><use href="#i-menu" /></svg>
+          </button>
+          <div>
+            <div class="m-title">Usuarios</div>
+            <div class="m-sub">2 seleccionados</div>
+          </div>
+        </div>
+        <div class="m-actions">
+          <button class="m-icon-btn">
+            <svg class="icon"><use href="#i-search" /></svg>
+          </button>
+          <button class="m-icon-btn primary">
+            <svg class="icon"><use href="#i-plus" /></svg>
+          </button>
+        </div>
+      </header>
+      <div class="m-content">
+        <div class="m-chips">
+          <div class="m-chip active">Todos</div>
+          <div class="m-chip">Activos</div>
+          <div class="m-chip">Inactivos</div>
+        </div>
+        <div class="m-count">
+          <span>6 usuarios</span><span>Modo edición</span>
+        </div>
+        <div class="m-list">
+          <div class="m-card" style="border-color: var(--primary)">
+            <div class="m-user">
+              <div class="m-check checked">
+                <svg class="icon"><use href="#i-check" /></svg>
+              </div>
+              <div><input class="m-input" value="Ana Pérez" /></div>
+            </div>
+            <label class="m-field" style="margin: 8px 0 0"
+              ><span>Email</span
+              ><input class="m-input" value="ana.perez@example.com"
+            /></label>
+            <div class="m-meta">
+              <span>34 años · Femenino</span
+              ><span style="color: var(--success); font-weight: 600"
+                >Guardar</span
+              >
+            </div>
+          </div>
+          <div class="m-card">
+            <div class="m-user">
+              <div class="m-check checked">
+                <svg class="icon"><use href="#i-check" /></svg>
+              </div>
+              <div
+                class="avatar avatar-sm"
+                style="background: linear-gradient(135deg, #b48ead, #5e81ac)"
+              >
+                BG
+              </div>
+              <div>
+                <div class="m-user-name">Bruno Gómez</div>
+                <div class="m-user-email">bruno.gomez@example.com</div>
+              </div>
+              <span class="status active">Activo</span>
+            </div>
+            <div class="m-meta">
+              <span>41 años · Masculino</span><span>+54 9 11 3456-7890</span>
+            </div>
+          </div>
+          <div class="m-card">
+            <div class="m-user">
+              <div class="m-check"></div>
+              <div
+                class="avatar avatar-sm"
+                style="background: linear-gradient(135deg, #d08770, #bf616a)"
+              >
+                CR
+              </div>
+              <div>
+                <div class="m-user-name">Carla Rodríguez</div>
+                <div class="m-user-email">carla.rodriguez@example.com</div>
+              </div>
+              <span class="status inactive">Inactivo</span>
+            </div>
+            <div class="m-meta">
+              <span>29 años · Femenino</span><span>+54 9 11 4567-8901</span>
+            </div>
+          </div>
+          <div class="m-card">
+            <div class="m-user">
+              <div class="m-check"></div>
+              <div
+                class="avatar avatar-sm"
+                style="background: linear-gradient(135deg, #8fbcbb, #a3be8c)"
+              >
+                DF
+              </div>
+              <div>
+                <div class="m-user-name">Diego Fernández</div>
+                <div class="m-user-email">diego.fernandez@example.com</div>
+              </div>
+              <span class="status active">Activo</span>
+            </div>
+            <div class="m-meta">
+              <span>38 años · Masculino</span><span>+54 9 11 5678-9012</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="m-bulk-bar">
+        <span style="font-size: 11px; font-weight: 600">2 seleccionados</span>
+        <div style="flex: 1"></div>
+        <button class="m-btn m-btn-ghost">Exportar</button>
+        <button class="m-btn m-btn-danger">
+          <svg class="icon"><use href="#i-trash" /></svg> Eliminar
+        </button>
+      </div>
+      <div class="m-home"></div>
+    </section>
+
+    <!-- Mobile 5: dark kanban + delete confirmation -->
+    <section class="mobile-idea dark" id="m-5">
+      <div class="statusbar">
+        <span>9:41</span>
+        <div class="status-right">
+          <span class="signal"><i></i><i></i><i></i><i></i></span
+          ><span class="wifi"></span><span class="battery"></span>
+        </div>
+      </div>
+      <header class="m-header">
+        <div class="m-header-left">
+          <button class="m-icon-btn">
+            <svg class="icon"><use href="#i-menu" /></svg>
+          </button>
+          <div>
+            <div class="m-title">Usuarios</div>
+            <div class="m-sub">4 activos · 2 inactivos</div>
+          </div>
+        </div>
+        <div class="m-actions">
+          <button class="m-icon-btn">
+            <svg class="icon"><use href="#i-search" /></svg>
+          </button>
+          <button class="m-icon-btn primary">
+            <svg class="icon"><use href="#i-plus" /></svg>
+          </button>
+        </div>
+      </header>
+      <div class="m-content">
+        <div class="m-segmented">
+          <div class="m-segment">Activos · 4</div>
+          <div class="m-segment active">Inactivos · 2</div>
+        </div>
+        <div class="m-kanban">
+          <div class="m-kanban-card">
+            <div class="m-user">
+              <div
+                class="avatar avatar-sm"
+                style="background: linear-gradient(135deg, #d08770, #bf616a)"
+              >
+                CR
+              </div>
+              <div>
+                <div class="m-user-name">Carla Rodríguez</div>
+                <div class="m-user-email">carla.rodriguez@example.com</div>
+              </div>
+              <span class="status inactive">Inactivo</span>
+            </div>
+            <div class="m-kanban-meta">
+              <span>29 años · Femenino</span><span>Alta 28 feb</span>
+            </div>
+          </div>
+          <div class="m-kanban-card">
+            <div class="m-user">
+              <div
+                class="avatar avatar-sm"
+                style="background: linear-gradient(135deg, #81a1c1, #b48ead)"
+              >
+                FL
+              </div>
+              <div>
+                <div class="m-user-name">Facundo López</div>
+                <div class="m-user-email">facundo.lopez@example.com</div>
+              </div>
+              <span class="status inactive">Inactivo</span>
+            </div>
+            <div class="m-kanban-meta">
+              <span>31 años · Masculino</span><span>Alta 05 feb</span>
+            </div>
+          </div>
+          <div
+            class="m-card"
+            style="background: var(--surface-2); box-shadow: none"
+          >
+            <div class="m-user">
+              <div
+                class="avatar avatar-sm"
+                style="background: var(--surface-3); color: var(--muted)"
+              >
+                <svg class="icon"><use href="#i-grip" /></svg>
+              </div>
+              <div>
+                <div class="m-user-name">Arrastrá para mover</div>
+                <div class="m-user-email">
+                  Usá el menú de la tarjeta para cambiar el estado.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="m-backdrop"></div>
+      <div class="m-sheet">
+        <div class="m-handle"></div>
+        <div class="m-sheet-head">
+          <div>
+            <div class="m-delete-icon">
+              <svg class="icon"><use href="#i-alert" /></svg>
+            </div>
+            <h2>Eliminar usuario</h2>
+          </div>
+          <button class="m-icon-btn">
+            <svg class="icon"><use href="#i-x" /></svg>
+          </button>
+        </div>
+        <p
+          style="
+            margin: 0 0 14px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+          "
+        >
+          Vas a eliminar a <strong>Carla Rodríguez</strong>. Se eliminará el
+          perfil y el acceso del usuario. Esta acción no se puede deshacer.
+        </p>
+        <div class="m-sheet-actions">
+          <button class="m-btn m-btn-ghost">Cancelar</button>
+          <button class="m-btn m-btn-danger">
+            <svg class="icon"><use href="#i-trash" /></svg> Eliminar
+          </button>
+        </div>
+      </div>
+      <div class="m-home"></div>
+    </section>
+  </body>
+</html>

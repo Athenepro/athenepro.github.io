@@ -8,32 +8,37 @@ guidance.
 - Next.js App Router static export; Tauri embeds `out/`. No backend, runtime API
   route or Server Actions.
 - `/` shows the Firebase email/password login when signed out; an authenticated
-  session is redirected to `/dashboard`. `/dashboard`, `/users` and `/ratings`
-  render one shared authenticated shell with a blank main region. Not-found still
-  returns the shared 404 page.
+  session is redirected to `/dashboard`. The shared authenticated shell hosts
+  `/dashboard`, `/users` and `/ratings`; `/users` is implemented, while the other
+  two route bodies remain blank. Not-found still returns the shared 404 page.
 - Spanish is the default language; English resources remain available.
 - UI: Mantine and Lucide. The login form uses React Hook Form and Zod.
-- The signed-out login screen has language and light/dark controls above the
-  form; language uses the Zustand preference store and theme uses Mantine's
-  color-scheme manager. An automatic Mantine preference displays its effective
-  scheme in the two-option theme select.
+- The signed-out login screen uses the same language menu and light/dark toggle
+  as the authenticated shell, positioned above the form. Language persists through
+  the Zustand preference store; Mantine manages the color scheme.
 - In development only, the login form prefills from private
   `FIREBASE_TEST_EMAIL`/`FIREBASE_TEST_PASSWORD` values in ignored `.env.local`.
   Production exports receive no credentials.
 - Custom component styles live in `NAME.styles.module.css` files
   ([ADR-0004](../adr/0004-component-style-files.md)); simple Mantine
   layout/style props and theme tokens stay in composition.
-- Firebase Auth owns the session. Firestore is available through the authenticated
-  client; no product data is persisted there yet.
+- Firebase Auth owns the session. The `/users` workspace persists user profiles
+  in Firestore through TanStack Query: master-detail list, search/status filter,
+  create, edit, deletion from the header or mobile sheet with a confirmation
+  modal (no danger zone), loading/empty/error states and a mobile bottom-sheet
+  editor. `uid` mirrors the Firestore document ID; profiles are not
+  Firebase Auth accounts and do not create or delete Auth users. Tests and
+  payments remain separate, unimplemented modules.
 - The authenticated shell has Dashboard/Panel, Users/Usuarios and
   Ratings/Valoraciones links, a persistent left navigation from the Mantine `md`
-  breakpoint and a localized Drawer navigation below it. Sign-out remains a
-  separate utility inside the shell. No Items or Settings routes exist.
+  breakpoint and a localized Drawer navigation below it. The topbar carries the
+  AthenaPro brand, language menu, light/dark toggle and signed-in account summary.
+  The sidebar starts with the navigation; page breadcrumbs live with the page
+  content. Sign-out remains a separate utility. No Items or Settings routes exist.
 - Feedback: `AppProviders` mounts one `@mantine/notifications` root at top-center
   and `lib/notifications.ts` exposes tone-tinted `showToast` feedback with Nord
-  accents and Lucide icons. Login Firebase success and failure responses use toasts;
-  Zod field validation and storage failures remain inline. No other screen emits a
-  toast.
+  accents and Lucide icons. Login and `/users` CRUD success/failure responses use
+  toasts; Zod field validation remains inline in the form.
 - Design guidance: load the local `how-design` skill before any UI, component,
   copy, icon, motion or token change. It is the authoritative source for design
   intent, visual criteria and review severity. Mantine, Lucide, Motion and i18next
@@ -44,19 +49,21 @@ guidance.
   `styles/nord.ts` contains the official palette plus Mantine-compatible 10-shade
   extensions; `styles/theme.ts` exposes a scheme-aware `accent` primary, Nord
   neutrals and Aurora state colors. `app/globals.css` maps dimmed, placeholder,
-  error and success semantics for both schemes.
+  error and success semantics plus a scheme-aware module content background for
+  both schemes.
 - Typography: Roboto variable (latin, normal and italic) is self-hosted with
   `next/font/local` in `app/fonts.ts` and `app/fonts/`, exposed as
   `--font-roboto`; `styles/theme.ts` uses it as the body and heading family.
-- TanStack Query is configured for asynchronous data; no remote data source is
-  active.
+- TanStack Query owns the Firestore user list and mutation cache invalidation;
+  keys are scoped by Firebase project and signed-in UID.
 - Web deployment: GitHub Pages Actions workflow uploads `out/` to
   `https://athenepro.github.io/`; `/docs` remains product documentation.
 
 ## Limits
 
-- The dashboard route bodies are intentionally blank; no product data, workflow,
-  metrics or explanatory empty-state copy exists yet.
+- `/dashboard` and `/ratings` remain blank; tests and payments have no UI yet.
+- User profiles are Firestore documents only. Creating or deleting Firebase Auth
+  accounts requires an Admin SDK or backend outside this static client.
 - Firestore access intentionally allows any authenticated account full read/write
   (admin-only app; accounts are provisioned manually, not self-registered).
 - The signed-out login flow and authenticated dashboard routes have not been
@@ -72,8 +79,12 @@ guidance.
 
 - Component tests cover login validation, the authenticated root redirect,
   session states, dashboard navigation/localization, narrow-screen dismissal and
-  focus return, sign-out failure recovery and protected-route gating.
+  focus return, sign-out failure recovery, protected-route gating and `/users`
+  empty/create/edit/validation/delete/filter/mobile-sheet flows.
 - E2E covers login rendering/validation, direct signed-out access to each
-  protected route and the 404 return path. See [quality state](quality.md).
+  protected route and the 404 return path. The authenticated `/users` CRUD journey
+  was exercised manually in Chromium against the configured Firebase project with
+  temporary data, then cleaned up; it is not in the automated E2E suite.
+  See [quality state](quality.md).
 - `npm run check:agents` validates the local design skill's structure and links;
   no automated visual-conformance check exists.

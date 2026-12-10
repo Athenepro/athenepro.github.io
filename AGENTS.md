@@ -52,7 +52,7 @@ provider boundaries. Manifests/lockfiles own versions; consult
 
 ## Current State
 
-- Firebase email/password login and an authenticated dashboard shell for `/dashboard`, `/users` and `/ratings` are implemented; Spanish is the default language. UI/UX criteria use the `how-design` skill; Mantine owns tokens and components. Login Firebase responses use tone-aware toasts.
+- Firebase email/password login, the authenticated dashboard shell and a Firestore-backed `/users` CRUD workspace (desktop master-detail plus mobile edit sheet) are implemented; `/dashboard` and `/ratings` remain blank. Spanish is the default language. UI/UX criteria use the `how-design` skill; Mantine owns tokens and components. Login and user CRUD responses use tone-aware toasts.
 - Firestore accepts authenticated writes and reads with the current project rule; cloud setup remains external.
 - All five Tauri platforms have build targets, native environment configuration and signing inputs; manual artifact CI is configured.
 - Local validation/receipt-based CI (ADR-0002, ADR-0005), factory tooling, council deliberation (five proposers, one adversarial opponent, preflight, locked state, helper/config freeze, harness session check, citation/hash revalidation and audit manifest), unit tests, critical per-view Chromium E2E in the local gate and scoped template sync are configured; the multi-browser workflow is manual.
@@ -133,6 +133,7 @@ domain knowledge; implementation status and verification evidence stay in
 | Document | Read when |
 | --- | --- |
 | [Product documentation scope](docs/README.md) | Adding or locating product or domain knowledge, or deciding whether content belongs in `docs/`. |
+| [Firestore data contract](docs/firestore-data-contract.md) | Designing, implementing, reviewing or changing the Firestore collections, document fields, types or invariants. |
 | [Template updates](docs/template-updates.md) | Releasing a template version or syncing a derived project. |
 
 ## State Index

@@ -18,8 +18,10 @@ Read when configuring Firebase, using its client/session or changing authorizati
   every path; signed-out requests are denied. Storage and RTDB stay scoped to each
   UID namespace, and Storage uploads are limited to 10 MiB. Accounts are provisioned
   manually; public registration must stay disabled in Firebase Console.
-- No app data is stored in Firestore yet; only temporary verification documents
-  have been written and removed.
+- The `/users` workspace stores profile documents in the top-level `users`
+  collection. Each document ID is a unique profile ID mirrored by `uid`; profiles
+  do not create or delete Firebase Auth accounts. Tests and payments are not
+  implemented. Temporary CRUD verification documents were removed.
 - Emulators: Auth 9099, Firestore 8080, Storage 9199 and RTDB 9000 for
   `demo-template`.
 - Local `.env.local` and the Pages workflow target project `athenepro-2f600`.
@@ -39,6 +41,9 @@ Read when configuring Firebase, using its client/session or changing authorizati
 - 2026-12-01: email/password sign-in succeeded for the local test account.
 - 2026-12-01: authenticated Firestore write, read and delete succeeded from both
   Node and the live GitHub Pages origin. Test documents were removed.
+- 2026-12-09: the `/users` create, list, update and delete flow passed manually in
+  Chromium at desktop and mobile widths against the configured project. The
+  temporary profile document was deleted.
 - Cloud setup, billing, authorized domains and production IAM remain external.
 
 ## Limits

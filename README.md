@@ -3,8 +3,8 @@
 A frontend starter for web, desktop and mobile apps. Built with Next.js, React,
 TypeScript and Tauri 2. No backend server is required.
 
-Includes Firebase email/password login, an authenticated dashboard shell for
-`/dashboard`, `/users` and `/ratings`, light/dark themes, Spanish/English resources,
+Includes Firebase email/password login, an authenticated dashboard shell with a
+Firestore-backed `/users` workspace, light/dark themes, Spanish/English resources,
 and loading/error/404 screens.
 
 ## Get started
@@ -66,8 +66,9 @@ helpers, emulator values and Tauri limitations; deployment commands live in the
 [command inventory](.agents/commands.md#firebase). `npm run firebase:emulators` starts
 local Auth, Firestore, Storage and RTDB services; it does not start a Functions backend.
 `npm run test:firebase:rules` checks real allowed/denied client access (Java 21+
-required). Firebase Auth owns the session; Firestore is available for authenticated
-data but no product records are stored there yet.
+required). Firebase Auth owns the session; Firestore stores the user profiles managed
+by `/users`. The app does not create or delete Firebase Auth accounts. Tests and
+payments remain separate modules and are not implemented.
 
 Login credentials must never be embedded in the exported web/Tauri bundle. In
 development only, the login form can prefill from private `FIREBASE_TEST_*` values
