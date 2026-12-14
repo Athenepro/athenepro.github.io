@@ -114,19 +114,19 @@ Creating or deleting Firebase Auth accounts is outside this client contract; the
 administrator app manages profile documents only. To link an existing Auth
 account, create the profile with the Auth UID as its document ID.
 
-| Field                   | Firestore type | TypeScript type | Required | Constraint                                                           |
-| ----------------------- | -------------- | --------------- | -------- | -------------------------------------------------------------------- |
-| `uid`                   | string         | `string`        | yes      | Must equal the document ID. Use the Auth UID when linked to Auth.    |
-| `fullName`              | string         | `string`        | yes      | Trimmed, 1-120 characters.                                           |
-| `age`                   | number         | `number`        | yes      | Integer from 0 to 120. See [Age](#age).                              |
-| `phoneNumber`           | string         | `string`        | yes      | E.164 format, for example `+5491123456789`.                          |
-| `email`                 | string         | `string`        | yes      | Lower-case profile copy of the Auth email. Auth owns login identity. |
-| `gender`                | string         | `Gender`        | yes      | Value from the `Gender` union.                                       |
-| `emergencyContactName`  | string         | `string`        | yes      | Trimmed, 1-120 characters.                                           |
-| `emergencyContactPhone` | string         | `string`        | yes      | E.164 format.                                                        |
-| `status`                | string         | `UserStatus`    | yes      | Value from the `UserStatus` union.                                   |
-| `createdAt`             | timestamp      | `Timestamp`     | yes      | Written with `serverTimestamp()` on create.                          |
-| `updatedAt`             | timestamp      | `Timestamp`     | yes      | Written with `serverTimestamp()` on every update.                    |
+| Field                   | Firestore type | TypeScript type | Required | Constraint                                                                  |
+| ----------------------- | -------------- | --------------- | -------- | --------------------------------------------------------------------------- |
+| `uid`                   | string         | `string`        | yes      | Must equal the document ID. Use the Auth UID when linked to Auth.           |
+| `fullName`              | string         | `string`        | yes      | Trimmed, 1-120 characters.                                                  |
+| `age`                   | number         | `number`        | yes      | Integer from 0 to 120. See [Age](#age).                                     |
+| `phoneNumber`           | string         | `string`        | yes      | 10-digit Colombian phone (e.g. `3001234567`) or E.164 international format. |
+| `email`                 | string         | `string`        | yes      | Lower-case profile copy of the Auth email. Auth owns login identity.        |
+| `gender`                | string         | `Gender`        | yes      | Value from the `Gender` union.                                              |
+| `emergencyContactName`  | string         | `string`        | yes      | Trimmed, 1-120 characters.                                                  |
+| `emergencyContactPhone` | string         | `string`        | yes      | 10-digit Colombian phone (e.g. `3009876543`) or E.164 international format. |
+| `status`                | string         | `UserStatus`    | yes      | Value from the `UserStatus` union.                                          |
+| `createdAt`             | timestamp      | `Timestamp`     | yes      | Written with `serverTimestamp()` on create.                                 |
+| `updatedAt`             | timestamp      | `Timestamp`     | yes      | Written with `serverTimestamp()` on every update.                           |
 
 ```ts
 export type UserDocument = {
@@ -480,11 +480,11 @@ paymentId` and `tests/{testId}.testId == testId`. The mirror fields must never
   "uid": "UID",
   "fullName": "Ana Perez",
   "age": 34,
-  "phoneNumber": "+5491123456789",
+  "phoneNumber": "3001234567",
   "email": "ana@example.com",
   "gender": "female",
   "emergencyContactName": "Luis Perez",
-  "emergencyContactPhone": "+5491198765432",
+  "emergencyContactPhone": "3009876543",
   "status": "active",
   "createdAt": "<server timestamp>",
   "updatedAt": "<server timestamp>",

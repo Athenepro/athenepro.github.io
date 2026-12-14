@@ -144,6 +144,26 @@ describe("userSchema", () => {
     expect(
       userSchema.safeParse({ ...validUser, phoneNumber: "123" }).success,
     ).toBe(false);
+    expect(
+      userSchema.safeParse({ ...validUser, phoneNumber: "300123456" }).success,
+    ).toBe(false);
+    expect(
+      userSchema.safeParse({
+        ...validUser,
+        phoneNumber: "3001234567",
+        emergencyContactPhone: "3009876543",
+      }).success,
+    ).toBe(true);
+    expect(
+      userSchema.parse({
+        ...validUser,
+        phoneNumber: "300 123 4567",
+        emergencyContactPhone: "300 987 6543",
+      }),
+    ).toMatchObject({
+      phoneNumber: "3001234567",
+      emergencyContactPhone: "3009876543",
+    });
   });
 
   it("rejects unknown fields", () => {

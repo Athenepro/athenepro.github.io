@@ -24,10 +24,24 @@ export const paymentMethodSchema = z.enum([
 
 export const documentIdSchema = z.string().trim().min(1);
 
-const e164Schema = z
+const phoneNumberPattern = /^(?:\+[1-9]\d{7,14}|\d{10})$/;
+
+export function normalizePhoneNumber(value: string) {
+  return value.replace(/[\s().-]/g, "");
+}
+
+export function isValidPhoneNumber(value: string) {
+  return phoneNumberPattern.test(normalizePhoneNumber(value));
+}
+
+const phoneNumberSchema = z
   .string()
   .trim()
-  .regex(/^\+[1-9]\d{7,14}$/, "Enter a phone number in E.164 format");
+  .transform(normalizePhoneNumber)
+  .refine(
+    isValidPhoneNumber,
+    "Enter a 10-digit phone number or an E.164 phone number",
+  );
 
 const emailSchema = z
   .string()
@@ -66,11 +80,11 @@ export const settingsSchema = z.strictObject({
 const userProfileShape = {
   fullName: nameSchema,
   age: z.number().int().min(0).max(120),
-  phoneNumber: e164Schema,
+  phoneNumber: phoneNumberSchema,
   email: emailSchema,
   gender: genderSchema,
   emergencyContactName: nameSchema,
-  emergencyContactPhone: e164Schema,
+  emergencyContactPhone: phoneNumberSchema,
   status: userStatusSchema,
 };
 

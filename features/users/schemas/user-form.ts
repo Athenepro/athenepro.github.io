@@ -1,15 +1,17 @@
 import { z } from "zod";
-import { genderSchema, userStatusSchema } from "@/lib/firebase/schemas";
+import {
+  genderSchema,
+  isValidPhoneNumber,
+  normalizePhoneNumber,
+  userStatusSchema,
+} from "@/lib/firebase/schemas";
 
 const normalizedPhoneSchema = z
   .string()
   .trim()
   .min(1, "users.validation.phoneRequired")
-  .transform((value) => value.replace(/[\s().-]/g, ""))
-  .refine(
-    (value) => /^\+[1-9]\d{7,14}$/.test(value),
-    "users.validation.phoneInvalid",
-  );
+  .transform(normalizePhoneNumber)
+  .refine(isValidPhoneNumber, "users.validation.phoneInvalid");
 
 const personNameSchema = (requiredMessage: string) =>
   z
