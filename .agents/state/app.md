@@ -22,6 +22,13 @@ guidance.
 - Custom component styles live in `NAME.styles.module.css` files
   ([ADR-0004](../adr/0004-component-style-files.md)); simple Mantine
   layout/style props and theme tokens stay in composition.
+- Authenticated route bodies render inside the shared `Container` (max-width
+  80rem with responsive design-system padding). The shell content container is
+  viewport-bounded and scrolls internally when its content exceeds the screen.
+  The `/users` list is a bordered `Paper` panel; view, edit and create share the
+  same flat right-hand content area without a panel border or background, and its
+  height follows content. Light mode keeps its content background distinct from
+  panel surfaces.
 - Firebase Auth owns the session. The `/users` workspace persists user profiles
   in Firestore through TanStack Query: master-detail list, search/status filter,
   create, edit, deletion from the header or mobile sheet with a confirmation

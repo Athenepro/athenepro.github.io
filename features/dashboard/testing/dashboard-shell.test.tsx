@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { render } from "@/testing/render";
 import { createTestI18n } from "@/testing/i18n";
+import containerClasses from "@/components/shared/container.styles.module.css";
 import { DashboardShell } from "../components/dashboard-shell";
 import { usePreferencesStore } from "@/stores/preferences";
 
@@ -148,6 +149,14 @@ describe("blank route body", () => {
     expect(main.textContent).toBe("");
     expect(within(main).queryByRole("heading")).not.toBeInTheDocument();
     expect(within(main).queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("wraps route content in the shared layout container", () => {
+    setup("es", <p>Contenido</p>);
+
+    expect(screen.getByText("Contenido").parentElement).toHaveClass(
+      containerClasses.frame,
+    );
   });
 });
 

@@ -9,19 +9,12 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  max-height: calc(100dvh - 190px);
+  max-height: calc(100dvh - 228px);
 }
 
 .detailPane {
-  min-height: 520px;
-  max-height: calc(100dvh - 190px);
+  max-height: calc(100dvh - 228px);
   overflow: auto;
-}
-
-.createPane {
-  width: 100%;
-  max-width: 920px;
-  margin-inline: auto;
 }
 
 .emptyWorkspace {
@@ -30,8 +23,8 @@
 
 .emptyListPane {
   width: 100%;
-  min-height: calc(100dvh - 190px);
-  max-height: calc(100dvh - 190px);
+  min-height: calc(100dvh - 228px);
+  max-height: calc(100dvh - 228px);
 }
 
 .emptyState {
@@ -67,11 +60,8 @@
   width: 100%;
   padding: 10px;
   text-align: start;
-  border: 1px solid transparent;
   border-radius: var(--mantine-radius-md);
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease;
+  transition: background-color 120ms ease;
 }
 
 .listItem:hover {
@@ -85,8 +75,8 @@
 
 .listItemActive,
 .listItemActive:hover {
-  background: var(--mantine-color-accent-light);
-  border-color: var(--mantine-color-accent-light-hover);
+  background: var(--app-selected-bg);
+  --mantine-color-dimmed: var(--app-selected-dimmed);
 }
 
 .listItemBody {
@@ -100,6 +90,10 @@
 
 .detail {
   padding: 24px;
+}
+
+.breadcrumb {
+  color: var(--app-caption-color);
 }
 
 .detailHeader {

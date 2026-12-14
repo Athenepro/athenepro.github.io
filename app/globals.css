@@ -17,7 +17,14 @@ body {
   --mantine-color-placeholder: var(--mantine-color-gray-7);
   --mantine-color-error: var(--mantine-color-red-6);
   --mantine-color-success: var(--mantine-color-green-8);
-  --app-content-bg: var(--mantine-color-gray-1);
+  --app-content-bg: var(--mantine-color-gray-2);
+  --app-selected-bg: var(--mantine-color-accent-3);
+  --app-selected-dimmed: var(--mantine-color-gray-7);
+  --app-caption-color: color-mix(
+    in srgb,
+    var(--mantine-color-gray-7) 88%,
+    var(--mantine-color-gray-2)
+  );
 }
 
 :root[data-mantine-color-scheme="dark"] {
@@ -26,4 +33,7 @@ body {
   --mantine-color-error: var(--mantine-color-red-4);
   --mantine-color-success: var(--mantine-color-green-4);
   --app-content-bg: var(--mantine-color-dark-8);
+  --app-selected-bg: var(--mantine-color-accent-9);
+  --app-selected-dimmed: var(--mantine-color-dark-1);
+  --app-caption-color: var(--mantine-color-dark-3);
 }

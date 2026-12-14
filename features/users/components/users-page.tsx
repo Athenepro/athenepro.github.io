@@ -58,7 +58,7 @@ function PageHeader({ onCreate }: { onCreate: () => void }) {
   return (
     <Group justify="space-between" align="flex-start" gap="md" wrap="wrap">
       <div>
-        <Text size="xs" c="dimmed" mb={4}>
+        <Text size="xs" className={classes.breadcrumb} mb={4}>
           {t("nav.dashboard")} / {t("nav.users")}
         </Text>
         <Title order={1} size="h2">
@@ -91,14 +91,14 @@ function UsersSkeleton({ mobile }: { mobile: boolean }) {
         </div>
       </Paper>
       {mobile ? null : (
-        <Paper radius="lg" className={classes.detailPane}>
+        <div className={classes.detailPane}>
           <div className={classes.skeletonDetail}>
             <Skeleton height={64} width={64} circle />
             <Skeleton height={28} width="40%" />
             <Skeleton height={18} width="60%" />
             <Skeleton height={220} radius="md" />
           </div>
-        </Paper>
+        </div>
       )}
     </div>
   );
@@ -264,34 +264,7 @@ export function UsersPage() {
           onSelect={openUser}
           onCreate={openCreate}
         />
-      ) : mode === "create" ? (
-        <div className={classes.createPane}>
-          <div className={classes.formPane}>
-            <UserForm
-              key="create"
-              title={t("users.form.createTitle")}
-              isSubmitting={createUser.isPending}
-              onSubmit={handleSubmit}
-              onCancel={closeForm}
-            />
-          </div>
-        </div>
-      ) : users.length === 0 ? (
-        <div className={classes.emptyWorkspace}>
-          <UsersList
-            users={filteredUsers}
-            total={users.length}
-            selectedUid={effectiveSelectedUid}
-            search={search}
-            onSearchChange={setSearch}
-            statusFilter={statusFilter}
-            onStatusFilterChange={setStatusFilter}
-            onSelect={openUser}
-            onCreate={openCreate}
-            className={classes.emptyListPane}
-          />
-        </div>
-      ) : (
+      ) : mode === "create" || users.length > 0 ? (
         <div className={classes.workspace}>
           <UsersList
             users={filteredUsers}
@@ -305,8 +278,18 @@ export function UsersPage() {
             onCreate={openCreate}
             showEmptyState={false}
           />
-          <Paper radius="lg" className={classes.detailPane}>
-            {selected ? (
+          <div className={classes.detailPane}>
+            {mode === "create" ? (
+              <div className={classes.formPane}>
+                <UserForm
+                  key="create"
+                  title={t("users.form.createTitle")}
+                  isSubmitting={createUser.isPending}
+                  onSubmit={handleSubmit}
+                  onCancel={closeForm}
+                />
+              </div>
+            ) : selected ? (
               mode === "edit" ? (
                 <div className={classes.formPane}>
                   <UserForm
@@ -328,7 +311,22 @@ export function UsersPage() {
             ) : (
               <SelectUserEmpty />
             )}
-          </Paper>
+          </div>
+        </div>
+      ) : (
+        <div className={classes.emptyWorkspace}>
+          <UsersList
+            users={filteredUsers}
+            total={users.length}
+            selectedUid={effectiveSelectedUid}
+            search={search}
+            onSearchChange={setSearch}
+            statusFilter={statusFilter}
+            onStatusFilterChange={setStatusFilter}
+            onSelect={openUser}
+            onCreate={openCreate}
+            className={classes.emptyListPane}
+          />
         </div>
       )}
 

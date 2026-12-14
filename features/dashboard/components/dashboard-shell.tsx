@@ -6,6 +6,7 @@ import { useDisclosure } from "@mantine/hooks";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { AppPreferences } from "@/components/shared/app-preferences";
+import { Container } from "@/components/shared/container";
 import { DashboardNavigation } from "./dashboard-navigation";
 import { SignOutButton } from "./sign-out-button";
 import classes from "./dashboard-shell.module.css";
@@ -40,7 +41,7 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
           breakpoint: "md",
           collapsed: { mobile: true },
         }}
-        padding="lg"
+        padding={0}
         withBorder={false}
       >
         <AppShell.Header>
@@ -85,7 +86,9 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
           </AppShell.Section>
         </AppShell.Navbar>
 
-        <AppShell.Main className={classes.main}>{children}</AppShell.Main>
+        <AppShell.Main className={classes.main}>
+          <Container className={classes.content}>{children}</Container>
+        </AppShell.Main>
       </AppShell>
 
       <Drawer

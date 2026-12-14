@@ -2,6 +2,7 @@ import {
   Box,
   Button,
   Group,
+  Paper,
   ScrollArea,
   SegmentedControl,
   Stack,
@@ -49,7 +50,11 @@ export function UsersList({
   const { t } = useTranslation();
 
   return (
-    <div className={[classes.listPane, className].filter(Boolean).join(" ")}>
+    <Paper
+      withBorder
+      radius="lg"
+      className={[classes.listPane, className].filter(Boolean).join(" ")}
+    >
       <div className={classes.listHeader}>
         <TextInput
           value={search}
@@ -93,7 +98,7 @@ export function UsersList({
                   onClick={() => onSelect(user)}
                   aria-pressed={selected}
                 >
-                  <Group gap="sm" wrap="nowrap" align="flex-start">
+                  <Group gap="sm" wrap="nowrap" align="center">
                     <UserAvatar fullName={user.fullName} size={38} />
                     <div className={classes.listItemBody}>
                       <Group
@@ -154,6 +159,6 @@ export function UsersList({
           </Text>
         ) : null}
       </ScrollArea>
-    </div>
+    </Paper>
   );
 }

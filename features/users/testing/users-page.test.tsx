@@ -100,6 +100,26 @@ describe("users workspace", () => {
     ).toBeInTheDocument();
   });
 
+  it("keeps the user list and filters visible while creating a user", async () => {
+    mocks.usersQuery.data = [ana];
+    const user = setup();
+
+    await screen.findByRole("heading", { name: "Ana Pérez" });
+    await user.click(screen.getByRole("button", { name: "Nuevo usuario" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Nuevo usuario" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("textbox", {
+        name: "Buscar por nombre, email o teléfono",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Ana Pérez/ }),
+    ).toBeInTheDocument();
+  });
+
   it("creates a user with normalized values", async () => {
     const user = setup();
 
@@ -109,10 +129,7 @@ describe("users workspace", () => {
       "Ana Pérez",
     );
     await user.type(screen.getByLabelText(/^Email/), "ANA@Example.com");
-    await user.type(
-      screen.getByLabelText(/^Teléfono(?! del)/),
-      "+54 9 11 2345-6789",
-    );
+    await user.type(screen.getByLabelText(/^Teléfono(?! del)/), "300 123 4567");
     await user.type(screen.getByLabelText(/^Edad/), "34");
     await user.click(screen.getByRole("combobox", { name: /^Género/ }));
     await user.click(await screen.findByRole("option", { name: "Femenino" }));
@@ -122,7 +139,7 @@ describe("users workspace", () => {
     );
     await user.type(
       screen.getByLabelText(/^Teléfono del contacto/),
-      "+54 9 11 8765-4321",
+      "300 987 6543",
     );
     await user.click(screen.getByRole("button", { name: "Crear usuario" }));
 
@@ -132,11 +149,11 @@ describe("users workspace", () => {
     expect(mocks.createUser.mutateAsync).toHaveBeenCalledWith({
       fullName: "Ana Pérez",
       age: 34,
-      phoneNumber: "+5491123456789",
+      phoneNumber: "3001234567",
       email: "ana@example.com",
       gender: "female",
       emergencyContactName: "Luis Pérez",
-      emergencyContactPhone: "+5491187654321",
+      emergencyContactPhone: "3009876543",
       status: "active",
     });
   });
