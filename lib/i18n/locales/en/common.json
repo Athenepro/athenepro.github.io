@@ -134,7 +134,9 @@
       "title": "Language",
       "description": "The selected language is applied immediately and persisted for the next launch.",
       "english": "English",
-      "spanish": "Spanish"
+      "spanish": "Spanish",
+      "switchToEnglish": "Switch to English",
+      "switchToSpanish": "Switch to Spanish"
     },
     "layout": {
       "title": "Layout",

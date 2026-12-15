@@ -134,7 +134,9 @@
       "title": "Idioma",
       "description": "El idioma seleccionado se aplica de inmediato y se conserva para el próximo inicio.",
       "english": "Inglés",
-      "spanish": "Español"
+      "spanish": "Español",
+      "switchToEnglish": "Cambiar a inglés",
+      "switchToSpanish": "Cambiar a español"
     },
     "layout": {
       "title": "Diseño",

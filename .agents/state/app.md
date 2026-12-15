@@ -13,9 +13,10 @@ guidance.
   two route bodies remain blank. Not-found still returns the shared 404 page.
 - Spanish is the default language; English resources remain available.
 - UI: Mantine and Lucide. The login form uses React Hook Form and Zod.
-- The signed-out login screen uses the same language menu and light/dark toggle
-  as the authenticated shell, positioned above the form. Language persists through
-  the Zustand preference store; Mantine manages the color scheme.
+- The signed-out login screen uses the same language toggle and light/dark control
+  as the authenticated shell, positioned above the form. The language button
+  switches between Spanish and English on each activation and persists the choice
+  through the Zustand preference store; Mantine manages the color scheme.
 - In development only, the login form prefills from private
   `FIREBASE_TEST_EMAIL`/`FIREBASE_TEST_PASSWORD` values in ignored `.env.local`.
   Production exports receive no credentials.
@@ -40,7 +41,7 @@ guidance.
 - The authenticated shell has Dashboard/Panel, Users/Usuarios and
   Ratings/Valoraciones links, a persistent left navigation from the Mantine `lg`
   breakpoint and a localized Drawer navigation below it. The topbar carries the
-  AthenaPro brand, language menu, light/dark toggle and signed-in account summary.
+  AthenaPro brand, language toggle, light/dark toggle and signed-in account summary.
   The sidebar starts with the navigation; page breadcrumbs live with the page
   content. Sign-out remains a separate utility. No Items or Settings routes exist.
 - Feedback: `AppProviders` mounts one `@mantine/notifications` root at top-center
