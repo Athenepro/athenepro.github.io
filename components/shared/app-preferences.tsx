@@ -3,53 +3,38 @@
 import {
   ActionIcon,
   Group,
-  Menu,
   Tooltip,
   useComputedColorScheme,
   useMantineColorScheme,
   type GroupProps,
 } from "@mantine/core";
-import { Check, Languages, Moon, Sun } from "lucide-react";
+import { Languages, Moon, Sun } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { usePreferencesStore } from "@/stores/preferences";
 
-export function LanguageMenu() {
+export function LanguageToggle() {
   const { t } = useTranslation();
   const language = usePreferencesStore((state) => state.language);
   const setLanguage = usePreferencesStore((state) => state.setLanguage);
+  const nextLanguage = language === "es" ? "en" : "es";
+  const label = t(
+    nextLanguage === "en"
+      ? "settings.language.switchToEnglish"
+      : "settings.language.switchToSpanish",
+  );
 
   return (
-    <Menu position="bottom-end" withArrow>
-      <Menu.Target>
-        <ActionIcon
-          variant="default"
-          size="lg"
-          radius="md"
-          aria-label={t("settings.language.title")}
-        >
-          <Languages size={18} aria-hidden="true" />
-        </ActionIcon>
-      </Menu.Target>
-      <Menu.Dropdown>
-        <Menu.Label>{t("settings.language.title")}</Menu.Label>
-        <Menu.Item
-          onClick={() => setLanguage("es")}
-          rightSection={
-            language === "es" ? <Check size={14} aria-hidden="true" /> : null
-          }
-        >
-          {t("settings.language.spanish")}
-        </Menu.Item>
-        <Menu.Item
-          onClick={() => setLanguage("en")}
-          rightSection={
-            language === "en" ? <Check size={14} aria-hidden="true" /> : null
-          }
-        >
-          {t("settings.language.english")}
-        </Menu.Item>
-      </Menu.Dropdown>
-    </Menu>
+    <Tooltip label={label}>
+      <ActionIcon
+        variant="default"
+        size="lg"
+        radius="md"
+        aria-label={label}
+        onClick={() => setLanguage(nextLanguage)}
+      >
+        <Languages size={18} aria-hidden="true" />
+      </ActionIcon>
+    </Tooltip>
   );
 }
 
@@ -94,7 +79,7 @@ export function AppPreferences({
       role="group"
       aria-label={t("home.settings.title")}
     >
-      <LanguageMenu />
+      <LanguageToggle />
       <ThemeToggle />
     </Group>
   );

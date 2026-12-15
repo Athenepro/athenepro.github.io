@@ -3,16 +3,23 @@ import { Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { UserDocument } from "@/lib/firebase/schemas";
 
+export const USERS_MODAL_OVERLAY_PROPS = {
+  backgroundOpacity: 0.7,
+  blur: 4,
+};
+
 export function DeleteUserModal({
   user,
   opened,
   loading,
+  returnFocus = true,
   onClose,
   onConfirm,
 }: {
   user: UserDocument | null;
   opened: boolean;
   loading: boolean;
+  returnFocus?: boolean;
   onClose: () => void;
   onConfirm: () => void;
 }) {
@@ -24,6 +31,8 @@ export function DeleteUserModal({
       onClose={onClose}
       title={t("users.form.deleteTitle")}
       centered
+      overlayProps={USERS_MODAL_OVERLAY_PROPS}
+      returnFocus={returnFocus}
       closeButtonProps={{ "aria-label": t("common.close") }}
     >
       <Stack gap="lg">

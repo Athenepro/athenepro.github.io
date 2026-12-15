@@ -1,0 +1,21 @@
+.breadcrumb {
+  color: var(--app-caption-color);
+}
+
+.skeletonPane {
+  max-height: calc(100dvh - 228px);
+  overflow: hidden;
+}
+
+.skeletonList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+@media (max-width: 47.99em) {
+  .skeletonPane {
+    max-height: none;
+  }
+}

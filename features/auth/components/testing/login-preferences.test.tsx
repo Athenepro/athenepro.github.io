@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { MantineProvider } from "@mantine/core";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { LanguageSync } from "@/providers/language-sync";
@@ -62,10 +62,11 @@ it("shows language and theme controls above the login content", () => {
   setup();
 
   const group = screen.getByRole("group", { name: "Preferencias" });
-  const language = screen.getByRole("button", { name: "Idioma" });
+  const language = screen.queryByRole("button", { name: "Cambiar a inglés" });
   const appearance = themeButton("Cambiar a modo oscuro");
   const heading = screen.getByRole("heading", { name: "Iniciar sesión" });
 
+  expect(language).not.toBeNull();
   expect(group).toContainElement(language);
   expect(group).toContainElement(appearance);
   expect(
@@ -82,23 +83,39 @@ it("uses the same icon-button language and theme controls as the admin shell", (
   expect(group.querySelector(".lucide-moon")).not.toBeNull();
   expect(group.querySelectorAll("svg[aria-hidden='true']")).toHaveLength(2);
   expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  expect(screen.queryByRole("menu")).not.toBeInTheDocument();
 });
 
-it("switches language immediately, updates document lang and persists it", async () => {
+it("cycles language on activation, updates document lang and persists it", async () => {
   const { user } = setup();
 
-  await user.click(screen.getByRole("button", { name: "Idioma" }));
-  fireEvent.click((await screen.findByText("Inglés")).closest("button")!);
+  await user.click(screen.getByRole("button", { name: "Cambiar a inglés" }));
 
   await waitFor(() =>
     expect(
       screen.getByRole("heading", { name: "Sign in" }),
     ).toBeInTheDocument(),
   );
+  expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  expect(screen.queryByRole("menuitem")).not.toBeInTheDocument();
   expect(document.documentElement.lang).toBe("en");
   expect(usePreferencesStore.getState().language).toBe("en");
   expect(localStorage.getItem("template.preferences")).toContain(
     '"language":"en"',
+  );
+
+  await user.click(screen.getByRole("button", { name: "Switch to Spanish" }));
+
+  await waitFor(() =>
+    expect(
+      screen.getByRole("heading", { name: "Iniciar sesión" }),
+    ).toBeInTheDocument(),
+  );
+  expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  expect(document.documentElement.lang).toBe("es");
+  expect(usePreferencesStore.getState().language).toBe("es");
+  expect(localStorage.getItem("template.preferences")).toContain(
+    '"language":"es"',
   );
 });
 
@@ -116,7 +133,7 @@ it("restores the persisted language through preference hydration", async () => {
 
   await waitFor(() =>
     expect(
-      screen.getByRole("button", { name: "Language" }),
+      screen.getByRole("button", { name: "Switch to Spanish" }),
     ).toBeInTheDocument(),
   );
   expect(screen.getByRole("heading", { name: "Sign in" })).toBeInTheDocument();
@@ -128,8 +145,7 @@ it("keeps form drafts when the language changes", async () => {
   const email = screen.getByRole("textbox", { name: /Correo electrónico/ });
 
   await user.type(email, "dev@example.com");
-  await user.click(screen.getByRole("button", { name: "Idioma" }));
-  fireEvent.click((await screen.findByText("Inglés")).closest("button")!);
+  await user.click(screen.getByRole("button", { name: "Cambiar a inglés" }));
 
   await waitFor(() => expect(document.documentElement.lang).toBe("en"));
   expect(screen.getByRole("textbox", { name: /^Email$/ })).toHaveValue(
@@ -178,7 +194,9 @@ it("keeps the preference controls in the keyboard tab order", async () => {
   const { user } = setup();
 
   await user.tab();
-  expect(screen.getByRole("button", { name: "Idioma" })).toHaveFocus();
+  expect(
+    screen.getByRole("button", { name: "Cambiar a inglés" }),
+  ).toHaveFocus();
 
   await user.tab();
   expect(themeButton("Cambiar a modo oscuro")).toHaveFocus();
@@ -187,6 +205,34 @@ it("keeps the preference controls in the keyboard tab order", async () => {
   expect(
     screen.getByRole("textbox", { name: /Correo electrónico/ }),
   ).toHaveFocus();
+});
+
+it("switches language from the keyboard and retains focus", async () => {
+  const { user } = setup();
+
+  await user.tab();
+  const language = screen.getByRole("button", { name: "Cambiar a inglés" });
+  expect(language).toHaveFocus();
+
+  await user.keyboard("{Enter}");
+
+  await waitFor(() => expect(document.documentElement.lang).toBe("en"));
+  const switched = screen.getByRole("button", { name: "Switch to Spanish" });
+  expect(switched).toHaveFocus();
+  expect(usePreferencesStore.getState().language).toBe("en");
+});
+
+it("names the language toggle and its tooltip for the target locale", async () => {
+  const { user } = setup();
+  const language = screen.getByRole("button", { name: "Cambiar a inglés" });
+
+  await user.hover(language);
+
+  await waitFor(
+    () =>
+      expect(screen.getByRole("tooltip")).toHaveTextContent("Cambiar a inglés"),
+    { timeout: 5000 },
+  );
 });
 
 it("keeps the preference controls when Firebase is disabled", () => {
@@ -202,7 +248,9 @@ it("keeps the preference controls when Firebase is disabled", () => {
   expect(
     screen.getByText("Firebase Authentication no está configurado."),
   ).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Idioma" })).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Cambiar a inglés" }),
+  ).toBeInTheDocument();
   expect(themeButton("Cambiar a modo oscuro")).toBeInTheDocument();
 });
 

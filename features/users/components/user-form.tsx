@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Select, Text, TextInput, Title } from "@mantine/core";
+import { Button, Select, Text, TextInput } from "@mantine/core";
 import { Save, X } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -11,7 +11,7 @@ import {
   type UserFormInput,
   type UserFormOutput,
 } from "../schemas/user-form";
-import classes from "./users-page.module.css";
+import classes from "./user-form.styles.module.css";
 
 function defaultValues(user?: UserDocument | null): UserFormInput {
   if (!user) {
@@ -41,7 +41,6 @@ function defaultValues(user?: UserDocument | null): UserFormInput {
 
 type UserFormProps = {
   user?: UserDocument | null;
-  title?: string;
   isSubmitting?: boolean;
   onSubmit: (values: UserFormOutput) => Promise<void> | void;
   onCancel: () => void;
@@ -49,7 +48,6 @@ type UserFormProps = {
 
 export function UserForm({
   user,
-  title,
   isSubmitting = false,
   onSubmit,
   onCancel,
@@ -72,12 +70,6 @@ export function UserForm({
 
   return (
     <form onSubmit={submit} noValidate className={classes.form}>
-      {title ? (
-        <Title order={2} size="h3">
-          {title}
-        </Title>
-      ) : null}
-
       <div className={classes.formSection}>
         <Text fw={600} size="sm">
           {t("users.form.personalSection")}

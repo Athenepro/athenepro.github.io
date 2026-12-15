@@ -134,7 +134,9 @@
       "title": "Language",
       "description": "The selected language is applied immediately and persisted for the next launch.",
       "english": "English",
-      "spanish": "Spanish"
+      "spanish": "Spanish",
+      "switchToEnglish": "Switch to English",
+      "switchToSpanish": "Switch to Spanish"
     },
     "layout": {
       "title": "Layout",
@@ -151,6 +153,7 @@
     "title": "Users",
     "description": "Manage user records, edits and account status.",
     "new": "New user",
+    "deleteNamed": "Delete {{name}}",
     "search": "Search by name, email or phone",
     "filterLabel": "Filter by status",
     "filters": {
@@ -166,21 +169,6 @@
       "action": "Create user"
     },
     "noMatches": "No users match the search.",
-    "select": {
-      "title": "Select a user",
-      "description": "Choose a user from the list to view and edit their profile."
-    },
-    "detail": {
-      "profile": "Profile",
-      "contact": "Contact",
-      "status": "Status",
-      "edit": "Edit",
-      "delete": "Delete",
-      "createdAt": "Created",
-      "updatedAt": "Updated",
-      "ageValue": "{{age}} years old",
-      "statusLabel": "Account status"
-    },
     "form": {
       "createTitle": "New user",
       "editTitle": "Edit user",

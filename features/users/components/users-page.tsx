@@ -1,21 +1,17 @@
 "use client";
 
 import {
-  ActionIcon,
   Button,
-  Drawer,
   Group,
+  Modal,
   Paper,
-  ScrollArea,
   Skeleton,
   Stack,
   Text,
-  ThemeIcon,
   Title,
 } from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
-import { Plus, Trash2, UserRound } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Plus } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/shared/error-state";
 import { showToast } from "@/lib/notifications";
@@ -27,30 +23,16 @@ import {
   useUsers,
 } from "../hooks/use-users";
 import type { UserFormOutput } from "../schemas/user-form";
-import type { UserPaneMode, UserStatusFilter } from "../types";
-import { DeleteUserModal } from "./delete-user-modal";
-import { UserDetail } from "./user-detail";
+import type { UserStatusFilter } from "../types";
+import {
+  DeleteUserModal,
+  USERS_MODAL_OVERLAY_PROPS,
+} from "./delete-user-modal";
 import { UserForm } from "./user-form";
 import { UsersList } from "./users-list";
-import classes from "./users-page.module.css";
+import classes from "./users-page.styles.module.css";
 
-function SelectUserEmpty() {
-  const { t } = useTranslation();
-
-  return (
-    <Stack align="center" justify="center" h="100%" gap="sm" p="xl">
-      <ThemeIcon size={48} radius="xl" variant="light" color="accent">
-        <UserRound size={24} aria-hidden="true" />
-      </ThemeIcon>
-      <Title order={2} size="h4">
-        {t("users.select.title")}
-      </Title>
-      <Text c="dimmed" size="sm" ta="center" maw={360}>
-        {t("users.select.description")}
-      </Text>
-    </Stack>
-  );
-}
+type FormMode = "create" | "edit";
 
 function PageHeader({ onCreate }: { onCreate: () => void }) {
   const { t } = useTranslation();
@@ -78,53 +60,38 @@ function PageHeader({ onCreate }: { onCreate: () => void }) {
   );
 }
 
-function UsersSkeleton({ mobile }: { mobile: boolean }) {
+function UsersSkeleton() {
   return (
-    <div className={classes.workspace}>
-      <Paper withBorder radius="lg" className={classes.listPane}>
-        <div className={classes.skeletonList}>
-          <Skeleton height={38} radius="md" />
-          <Skeleton height={32} radius="md" />
-          {[1, 2, 3, 4, 5].map((item) => (
-            <Skeleton key={item} height={64} radius="md" />
-          ))}
-        </div>
-      </Paper>
-      {mobile ? null : (
-        <div className={classes.detailPane}>
-          <div className={classes.skeletonDetail}>
-            <Skeleton height={64} width={64} circle />
-            <Skeleton height={28} width="40%" />
-            <Skeleton height={18} width="60%" />
-            <Skeleton height={220} radius="md" />
-          </div>
-        </div>
-      )}
-    </div>
+    <Paper withBorder radius="lg" className={classes.skeletonPane}>
+      <div className={classes.skeletonList}>
+        <Skeleton height={38} radius="md" />
+        <Skeleton height={32} radius="md" />
+        {[1, 2, 3, 4, 5].map((item) => (
+          <Skeleton key={item} height={64} radius="md" />
+        ))}
+      </div>
+    </Paper>
   );
 }
 
 export function UsersPage() {
   const { t } = useTranslation();
-  const isMobile = useMediaQuery("(max-width: 47.99em)");
   const usersQuery = useUsers();
   const createUser = useCreateUser();
   const updateUser = useUpdateUser();
   const deleteUser = useDeleteUser();
 
-  const [selectedUid, setSelectedUid] = useState<string | null>(null);
-  const [mode, setMode] = useState<UserPaneMode>("view");
+  const [formMode, setFormMode] = useState<FormMode | null>(null);
+  const [editTarget, setEditTarget] = useState<UserDocument | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<UserStatusFilter>("all");
-  const [mobileOpened, setMobileOpened] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<UserDocument | null>(null);
+  const [returnFocusToDeleteTrigger, setReturnFocusToDeleteTrigger] =
+    useState(true);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const focusListAfterDeleteRef = useRef(false);
 
   const users = useMemo(() => usersQuery.data ?? [], [usersQuery.data]);
-  const effectiveSelectedUid =
-    selectedUid ??
-    (!isMobile && mode !== "create" ? (users[0]?.uid ?? null) : null);
-  const selected =
-    users.find((user) => user.uid === effectiveSelectedUid) ?? null;
 
   const filteredUsers = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
@@ -139,43 +106,51 @@ export function UsersPage() {
     });
   }, [search, statusFilter, users]);
 
+  useEffect(() => {
+    if (deleteTarget === null && focusListAfterDeleteRef.current) {
+      focusListAfterDeleteRef.current = false;
+      searchInputRef.current?.focus();
+    }
+  }, [deleteTarget]);
+
   const openCreate = () => {
-    setMode("create");
-    setSelectedUid(null);
-    if (isMobile) setMobileOpened(true);
+    setEditTarget(null);
+    setFormMode("create");
   };
 
-  const openUser = (user: UserDocument) => {
-    setSelectedUid(user.uid);
-    setMode(isMobile ? "edit" : "view");
-    if (isMobile) setMobileOpened(true);
-  };
-
-  const openEdit = () => {
-    setMode("edit");
-    if (isMobile) setMobileOpened(true);
+  const openEdit = (user: UserDocument) => {
+    setEditTarget(user);
+    setFormMode("edit");
   };
 
   const closeForm = () => {
-    setMode("view");
-    setMobileOpened(false);
+    setFormMode(null);
+    setEditTarget(null);
+  };
+
+  const openDelete = (user: UserDocument) => {
+    setDeleteTarget(user);
+    setReturnFocusToDeleteTrigger(true);
+  };
+
+  const closeDelete = () => {
+    setDeleteTarget(null);
   };
 
   const handleSubmit = async (values: UserFormOutput) => {
     const profile: UserProfile = values;
 
     try {
-      if (mode === "create") {
-        const uid = await createUser.mutateAsync(profile);
-        setSelectedUid(uid);
+      if (formMode === "create") {
+        await createUser.mutateAsync(profile);
         showToast({
           tone: "success",
           titleKey: "users.toast.createdTitle",
           messageKey: "users.toast.createdMessage",
           values: { name: values.fullName },
         });
-      } else if (selected) {
-        await updateUser.mutateAsync({ uid: selected.uid, profile });
+      } else if (editTarget) {
+        await updateUser.mutateAsync({ uid: editTarget.uid, profile });
         showToast({
           tone: "success",
           titleKey: "users.toast.updatedTitle",
@@ -184,14 +159,13 @@ export function UsersPage() {
         });
       }
 
-      setMode("view");
-      setMobileOpened(false);
+      closeForm();
     } catch (error) {
       showToast({
         tone: "error",
         titleKey: "users.toast.errorTitle",
         messageKey:
-          mode === "create"
+          formMode === "create"
             ? "users.toast.createError"
             : "users.toast.updateError",
       });
@@ -206,10 +180,9 @@ export function UsersPage() {
 
     try {
       await deleteUser.mutateAsync(deleteTarget.uid);
+      focusListAfterDeleteRef.current = true;
+      setReturnFocusToDeleteTrigger(false);
       setDeleteTarget(null);
-      setSelectedUid(null);
-      setMode("view");
-      setMobileOpened(false);
       showToast({
         tone: "success",
         titleKey: "users.toast.deletedTitle",
@@ -229,7 +202,7 @@ export function UsersPage() {
     return (
       <Stack gap="lg">
         <PageHeader onCreate={openCreate} />
-        <UsersSkeleton mobile={isMobile} />
+        <UsersSkeleton />
       </Stack>
     );
   }
@@ -252,137 +225,56 @@ export function UsersPage() {
     <Stack gap="lg">
       <PageHeader onCreate={openCreate} />
 
-      {isMobile ? (
-        <UsersList
-          users={filteredUsers}
-          total={users.length}
-          selectedUid={effectiveSelectedUid}
-          search={search}
-          onSearchChange={setSearch}
-          statusFilter={statusFilter}
-          onStatusFilterChange={setStatusFilter}
-          onSelect={openUser}
-          onCreate={openCreate}
-        />
-      ) : mode === "create" || users.length > 0 ? (
-        <div className={classes.workspace}>
-          <UsersList
-            users={filteredUsers}
-            total={users.length}
-            selectedUid={effectiveSelectedUid}
-            search={search}
-            onSearchChange={setSearch}
-            statusFilter={statusFilter}
-            onStatusFilterChange={setStatusFilter}
-            onSelect={openUser}
-            onCreate={openCreate}
-            showEmptyState={false}
-          />
-          <div className={classes.detailPane}>
-            {mode === "create" ? (
-              <div className={classes.formPane}>
-                <UserForm
-                  key="create"
-                  title={t("users.form.createTitle")}
-                  isSubmitting={createUser.isPending}
-                  onSubmit={handleSubmit}
-                  onCancel={closeForm}
-                />
-              </div>
-            ) : selected ? (
-              mode === "edit" ? (
-                <div className={classes.formPane}>
-                  <UserForm
-                    key={selected.uid}
-                    user={selected}
-                    title={t("users.form.editTitle")}
-                    isSubmitting={updateUser.isPending}
-                    onSubmit={handleSubmit}
-                    onCancel={closeForm}
-                  />
-                </div>
-              ) : (
-                <UserDetail
-                  user={selected}
-                  onEdit={openEdit}
-                  onDelete={() => setDeleteTarget(selected)}
-                />
-              )
-            ) : (
-              <SelectUserEmpty />
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className={classes.emptyWorkspace}>
-          <UsersList
-            users={filteredUsers}
-            total={users.length}
-            selectedUid={effectiveSelectedUid}
-            search={search}
-            onSearchChange={setSearch}
-            statusFilter={statusFilter}
-            onStatusFilterChange={setStatusFilter}
-            onSelect={openUser}
-            onCreate={openCreate}
-            className={classes.emptyListPane}
-          />
-        </div>
-      )}
+      <UsersList
+        users={filteredUsers}
+        total={users.length}
+        search={search}
+        onSearchChange={setSearch}
+        statusFilter={statusFilter}
+        onStatusFilterChange={setStatusFilter}
+        onSelect={openEdit}
+        onDelete={openDelete}
+        onCreate={openCreate}
+        searchInputRef={searchInputRef}
+      />
 
-      <Drawer
-        opened={mobileOpened}
+      <Modal
+        opened={formMode !== null}
         onClose={closeForm}
-        position="bottom"
-        size="92%"
-        padding="md"
         title={
-          <Group gap="xs" wrap="nowrap">
-            <Text fw={600} size="sm">
-              {mode === "create"
-                ? t("users.form.createTitle")
-                : t("users.form.editTitle")}
-            </Text>
-            {mode === "edit" && selected ? (
-              <ActionIcon
-                color="red"
-                variant="subtle"
-                aria-label={t("users.detail.delete")}
-                onClick={() => setDeleteTarget(selected)}
-              >
-                <Trash2 size={18} aria-hidden="true" />
-              </ActionIcon>
-            ) : null}
-          </Group>
+          formMode === "edit"
+            ? t("users.form.editTitle")
+            : t("users.form.createTitle")
         }
+        centered
+        size="lg"
+        overlayProps={USERS_MODAL_OVERLAY_PROPS}
         closeButtonProps={{ "aria-label": t("common.close") }}
-        classNames={{ body: classes.drawerBody }}
       >
-        <ScrollArea h="100%" type="auto" offsetScrollbars>
-          {mode === "create" ? (
-            <UserForm
-              key="create"
-              isSubmitting={createUser.isPending}
-              onSubmit={handleSubmit}
-              onCancel={closeForm}
-            />
-          ) : selected ? (
-            <UserForm
-              key={selected.uid}
-              user={selected}
-              isSubmitting={updateUser.isPending}
-              onSubmit={handleSubmit}
-              onCancel={closeForm}
-            />
-          ) : null}
-        </ScrollArea>
-      </Drawer>
+        {formMode === "create" ? (
+          <UserForm
+            key="create"
+            isSubmitting={createUser.isPending}
+            onSubmit={handleSubmit}
+            onCancel={closeForm}
+          />
+        ) : editTarget ? (
+          <UserForm
+            key={editTarget.uid}
+            user={editTarget}
+            isSubmitting={updateUser.isPending}
+            onSubmit={handleSubmit}
+            onCancel={closeForm}
+          />
+        ) : null}
+      </Modal>
 
       <DeleteUserModal
         user={deleteTarget}
         opened={Boolean(deleteTarget)}
         loading={deleteUser.isPending}
-        onClose={() => setDeleteTarget(null)}
+        returnFocus={returnFocusToDeleteTrigger}
+        onClose={closeDelete}
         onConfirm={() => void confirmDelete()}
       />
     </Stack>

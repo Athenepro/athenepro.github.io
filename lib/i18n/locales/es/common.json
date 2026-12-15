@@ -134,7 +134,9 @@
       "title": "Idioma",
       "description": "El idioma seleccionado se aplica de inmediato y se conserva para el próximo inicio.",
       "english": "Inglés",
-      "spanish": "Español"
+      "spanish": "Español",
+      "switchToEnglish": "Cambiar a inglés",
+      "switchToSpanish": "Cambiar a español"
     },
     "layout": {
       "title": "Diseño",
@@ -151,6 +153,7 @@
     "title": "Usuarios",
     "description": "Gestioná altas, ediciones y estado de las cuentas.",
     "new": "Nuevo usuario",
+    "deleteNamed": "Eliminar a {{name}}",
     "search": "Buscar por nombre, email o teléfono",
     "filterLabel": "Filtrar por estado",
     "filters": {
@@ -166,21 +169,6 @@
       "action": "Crear usuario"
     },
     "noMatches": "Ningún usuario coincide con la búsqueda.",
-    "select": {
-      "title": "Seleccioná un usuario",
-      "description": "Elegí un usuario de la lista para ver y editar su perfil."
-    },
-    "detail": {
-      "profile": "Perfil",
-      "contact": "Contacto",
-      "status": "Estado",
-      "edit": "Editar",
-      "delete": "Eliminar",
-      "createdAt": "Creado",
-      "updatedAt": "Actualizado",
-      "ageValue": "{{age}} años",
-      "statusLabel": "Estado de la cuenta"
-    },
     "form": {
       "createTitle": "Nuevo usuario",
       "editTitle": "Editar usuario",

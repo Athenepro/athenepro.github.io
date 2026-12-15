@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { render } from "@/testing/render";
 import { createTestI18n } from "@/testing/i18n";
+import { LanguageSync } from "@/providers/language-sync";
 import containerClasses from "@/components/shared/container.styles.module.css";
 import { DashboardShell } from "../components/dashboard-shell";
 import { usePreferencesStore } from "@/stores/preferences";
@@ -74,9 +75,11 @@ function getNarrowNavigationToggle(name: string) {
 }
 
 function setup(language: "en" | "es" = "es", children?: ReactNode) {
+  usePreferencesStore.setState({ language, sidebarCollapsed: false });
   const user = userEvent.setup();
   const view = render(
     <I18nextProvider i18n={createTestI18n(language)}>
+      <LanguageSync />
       <DashboardShell>{children}</DashboardShell>
     </I18nextProvider>,
   );
@@ -87,6 +90,8 @@ function setup(language: "en" | "es" = "es", children?: ReactNode) {
 beforeEach(() => {
   mocks.pathname = "/dashboard/";
   mocks.signOutFirebase.mockReset();
+  usePreferencesStore.setState({ language: "es", sidebarCollapsed: false });
+  document.documentElement.lang = "es";
 });
 
 describe("localized navigation", () => {
@@ -128,24 +133,61 @@ describe("localized navigation", () => {
 });
 
 describe("shell identity controls", () => {
-  it("renders the brand, language menu and theme control", () => {
+  it("renders the brand, language toggle and theme control", () => {
     setup();
 
     expect(screen.getAllByText("AthenaPro").length).toBeGreaterThan(0);
-    expect(screen.getByRole("button", { name: "Idioma" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Cambiar a inglés" }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Cambiar a modo oscuro" }),
     ).toBeInTheDocument();
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem")).not.toBeInTheDocument();
   });
 
-  it("changes the persisted language from the menu", async () => {
-    usePreferencesStore.setState({ language: "es", sidebarCollapsed: false });
+  it("cycles the persisted language from the toggle", async () => {
     const { user } = setup();
 
-    await user.click(screen.getByRole("button", { name: "Idioma" }));
-    await user.click(screen.getByRole("menuitem", { name: "Inglés" }));
+    await user.click(screen.getByRole("button", { name: "Cambiar a inglés" }));
 
+    await waitFor(() => expect(document.documentElement.lang).toBe("en"));
     expect(usePreferencesStore.getState().language).toBe("en");
+    expect(localStorage.getItem("template.preferences")).toContain(
+      '"language":"en"',
+    );
+    expect(
+      screen.getByRole("button", { name: "Switch to Spanish" }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Switch to Spanish" }));
+
+    await waitFor(() => expect(document.documentElement.lang).toBe("es"));
+    expect(usePreferencesStore.getState().language).toBe("es");
+    expect(localStorage.getItem("template.preferences")).toContain(
+      '"language":"es"',
+    );
+    expect(
+      screen.getByRole("button", { name: "Cambiar a inglés" }),
+    ).toBeInTheDocument();
+  });
+
+  it("localizes the language toggle and its tooltip in English", async () => {
+    const { user } = setup("en");
+    const language = screen.getByRole("button", {
+      name: "Switch to Spanish",
+    });
+
+    await user.hover(language);
+
+    await waitFor(
+      () =>
+        expect(screen.getByRole("tooltip")).toHaveTextContent(
+          "Switch to Spanish",
+        ),
+      { timeout: 5000 },
+    );
   });
 });
 
@@ -243,5 +285,24 @@ describe("narrow navigation controls", () => {
     setup("en");
 
     expect(getNarrowNavigationToggle("Open navigation")).toBeInTheDocument();
+  });
+
+  it("shares the language toggle inside the narrow navigation drawer", async () => {
+    const { user } = setup();
+    await user.click(getNarrowNavigationToggle("Abrir navegación"));
+    const dialog = await screen.findByRole("dialog", {
+      name: "Navegación principal",
+    });
+    const language = within(dialog).getByRole("button", {
+      name: "Cambiar a inglés",
+    });
+
+    await user.click(language);
+
+    await waitFor(() => expect(document.documentElement.lang).toBe("en"));
+    expect(usePreferencesStore.getState().language).toBe("en");
+    expect(
+      within(dialog).getByRole("button", { name: "Switch to Spanish" }),
+    ).toBeInTheDocument();
   });
 });
