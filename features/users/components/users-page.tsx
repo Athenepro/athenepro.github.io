@@ -106,7 +106,7 @@ function UsersSkeleton({ mobile }: { mobile: boolean }) {
 
 export function UsersPage() {
   const { t } = useTranslation();
-  const isMobile = useMediaQuery("(max-width: 62em)");
+  const isMobile = useMediaQuery("(max-width: 47.99em)");
   const usersQuery = useUsers();
   const createUser = useCreateUser();
   const updateUser = useUpdateUser();

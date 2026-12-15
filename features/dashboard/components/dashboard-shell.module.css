@@ -19,6 +19,16 @@
   font-weight: 800;
 }
 
+.headerPreferences {
+  display: none;
+}
+
+@media (min-width: 75em) {
+  .headerPreferences {
+    display: flex;
+  }
+}
+
 .main {
   height: 100dvh;
   min-height: 0;
@@ -54,7 +64,7 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 61.99em) {
+@media (max-width: 47.99em) {
   .brandMark {
     width: 30px;
     height: 30px;

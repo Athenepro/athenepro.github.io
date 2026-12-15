@@ -38,7 +38,7 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
         header={{ height: 64 }}
         navbar={{
           width: 264,
-          breakpoint: "md",
+          breakpoint: "lg",
           collapsed: { mobile: true },
         }}
         padding={0}
@@ -49,7 +49,7 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
             <Group gap="sm" wrap="nowrap">
               <Burger
                 ref={toggleRef}
-                hiddenFrom="md"
+                hiddenFrom="lg"
                 opened={opened}
                 onClick={opened ? closeNavigation : open}
                 aria-label={
@@ -73,11 +73,13 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
               </Group>
             </Group>
 
-            <AppPreferences />
+            <div className={classes.headerPreferences}>
+              <AppPreferences />
+            </div>
           </Group>
         </AppShell.Header>
 
-        <AppShell.Navbar p="sm" aria-label={t("nav.primary")} visibleFrom="md">
+        <AppShell.Navbar p="sm" aria-label={t("nav.primary")} visibleFrom="lg">
           <AppShell.Section grow>
             <DashboardNavigation />
           </AppShell.Section>
@@ -105,7 +107,7 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
         <Stack h="100%" justify="space-between" gap="xl">
           <DashboardNavigation onNavigate={closeNavigation} />
           <Stack gap="sm">
-            <AppPreferences justify="flex-start" />
+            <AppPreferences justify="center" />
             <SignOutButton />
           </Stack>
         </Stack>

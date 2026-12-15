@@ -57,11 +57,19 @@ vi.mock("next/link", async () => {
   return { default: MockLink };
 });
 
+function showDesktopNavigation() {
+  // jsdom evaluates Mantine's responsive classes at a 1024px viewport, below the
+  // lg sidebar breakpoint. Remove the class to exercise the desktop-sidebar state.
+  document
+    .querySelectorAll(".mantine-visible-from-lg")
+    .forEach((element) => element.classList.remove("mantine-visible-from-lg"));
+}
+
 function getNarrowNavigationToggle(name: string) {
   const toggle = screen.getByLabelText(name);
   // jsdom applies Mantine's responsive hidden class without evaluating the media
   // query. Remove it to exercise the control visible at narrow viewport widths.
-  toggle.classList.remove("mantine-hidden-from-md");
+  toggle.classList.remove("mantine-hidden-from-lg");
   return toggle;
 }
 
@@ -72,6 +80,7 @@ function setup(language: "en" | "es" = "es", children?: ReactNode) {
       <DashboardShell>{children}</DashboardShell>
     </I18nextProvider>,
   );
+  showDesktopNavigation();
   return { user, ...view };
 }
 

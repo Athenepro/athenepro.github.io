@@ -33,11 +33,12 @@ guidance.
   in Firestore through TanStack Query: master-detail list, search/status filter,
   create, edit, deletion from the header or mobile sheet with a confirmation
   modal (no danger zone), loading/empty/error states and a mobile bottom-sheet
-  editor. `uid` mirrors the Firestore document ID; profiles are not
+  editor. Master-detail starts at the Mantine `sm` breakpoint; below it the page
+  switches to a full-width list with the bottom-sheet editor. `uid` mirrors the Firestore document ID; profiles are not
   Firebase Auth accounts and do not create or delete Auth users. Tests and
   payments remain separate, unimplemented modules.
 - The authenticated shell has Dashboard/Panel, Users/Usuarios and
-  Ratings/Valoraciones links, a persistent left navigation from the Mantine `md`
+  Ratings/Valoraciones links, a persistent left navigation from the Mantine `lg`
   breakpoint and a localized Drawer navigation below it. The topbar carries the
   AthenaPro brand, language menu, light/dark toggle and signed-in account summary.
   The sidebar starts with the navigation; page breadcrumbs live with the page
