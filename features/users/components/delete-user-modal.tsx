@@ -1,12 +1,8 @@
 import { Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
 import type { UserDocument } from "@/lib/firebase/schemas";
-
-export const USERS_MODAL_OVERLAY_PROPS = {
-  backgroundOpacity: 0.7,
-  blur: 4,
-};
 
 export function DeleteUserModal({
   user,
@@ -31,7 +27,7 @@ export function DeleteUserModal({
       onClose={onClose}
       title={t("users.form.deleteTitle")}
       centered
-      overlayProps={USERS_MODAL_OVERLAY_PROPS}
+      overlayProps={APP_OVERLAY_PROPS}
       returnFocus={returnFocus}
       closeButtonProps={{ "aria-label": t("common.close") }}
     >

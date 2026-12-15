@@ -89,6 +89,20 @@ function rowButtonFor(email: string) {
   return screen.findByRole("button", { name: new RegExp(email) });
 }
 
+async function openDeleteFromEdit(
+  user: ReturnType<typeof userEvent.setup>,
+  email = "ana@example.com",
+) {
+  await user.click(await rowButtonFor(email));
+  const editDialog = await screen.findByRole("dialog", {
+    name: "Editar usuario",
+  });
+  await user.click(
+    within(editDialog).getByRole("button", { name: "Eliminar usuario" }),
+  );
+  return screen.findByRole("dialog", { name: "Eliminar usuario" });
+}
+
 async function fillCreateForm(
   user: ReturnType<typeof userEvent.setup>,
   dialog: HTMLElement,
@@ -116,9 +130,10 @@ async function fillCreateForm(
 }
 
 function modalOverlayStyle() {
-  const overlay = document.querySelector<HTMLElement>(
+  const overlays = document.querySelectorAll<HTMLElement>(
     '[style*="--overlay-filter"]',
   );
+  const overlay = overlays[overlays.length - 1];
   return overlay?.getAttribute("style") ?? null;
 }
 
@@ -271,8 +286,8 @@ describe("users workspace", () => {
 
     const row = await rowButtonFor("ana@example.com");
     expect(
-      screen.getByRole("button", { name: "Eliminar a Ana Pérez" }),
-    ).toBeInTheDocument();
+      screen.queryByRole("button", { name: "Eliminar a Ana Pérez" }),
+    ).not.toBeInTheDocument();
 
     await user.click(row);
     const dialog = await screen.findByRole("dialog", {
@@ -281,6 +296,9 @@ describe("users workspace", () => {
     expect(within(dialog).getByLabelText(/^Nombre completo/)).toHaveValue(
       "Ana Pérez",
     );
+    expect(
+      within(dialog).getByRole("button", { name: "Eliminar usuario" }),
+    ).toBeInTheDocument();
   });
 
   it("opens a row in the edit modal on desktop widths", async () => {
@@ -297,20 +315,16 @@ describe("users workspace", () => {
     expect(within(dialog).getByLabelText(/^Email/)).toHaveValue(
       "carla@example.com",
     );
+    expect(
+      screen.queryByRole("button", { name: "Eliminar a Carla Rodríguez" }),
+    ).not.toBeInTheDocument();
   });
 
-  it("deletes a row user after confirmation from its user-named action", async () => {
+  it("deletes a user after confirmation from inside the edit modal", async () => {
     mocks.usersQuery.data = [ana];
     const user = setup();
 
-    await screen.findByRole("list");
-    await user.click(
-      screen.getByRole("button", { name: "Eliminar a Ana Pérez" }),
-    );
-
-    const dialog = await screen.findByRole("dialog", {
-      name: "Eliminar usuario",
-    });
+    const dialog = await openDeleteFromEdit(user);
     expect(dialog).toHaveTextContent("Se eliminará el perfil de Ana Pérez");
 
     await user.click(
@@ -339,16 +353,25 @@ describe("users workspace", () => {
     mocks.usersQuery.data = [ana];
     const user = setup();
 
-    const deleteButton = await screen.findByRole("button", {
-      name: "Eliminar a Ana Pérez",
+    await user.click(await rowButtonFor("ana@example.com"));
+    const editDialog = await screen.findByRole("dialog", {
+      name: "Editar usuario",
+    });
+    const deleteButton = within(editDialog).getByRole("button", {
+      name: "Eliminar usuario",
     });
     await user.click(deleteButton);
     await screen.findByRole("dialog", { name: "Eliminar usuario" });
     await user.keyboard("{Escape}");
 
     await waitFor(() =>
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+      expect(
+        screen.queryByRole("dialog", { name: "Eliminar usuario" }),
+      ).not.toBeInTheDocument(),
     );
+    expect(
+      screen.getByRole("dialog", { name: "Editar usuario" }),
+    ).toBeInTheDocument();
     expect(mocks.deleteUser.mutateAsync).not.toHaveBeenCalled();
 
     await user.click(deleteButton);
@@ -358,7 +381,9 @@ describe("users workspace", () => {
     await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
 
     await waitFor(() =>
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+      expect(
+        screen.queryByRole("dialog", { name: "Eliminar usuario" }),
+      ).not.toBeInTheDocument(),
     );
     expect(mocks.deleteUser.mutateAsync).not.toHaveBeenCalled();
   });
@@ -368,12 +393,7 @@ describe("users workspace", () => {
     mocks.deleteUser.mutateAsync.mockRejectedValueOnce(new Error("network"));
     const user = setup();
 
-    await user.click(
-      await screen.findByRole("button", { name: "Eliminar a Ana Pérez" }),
-    );
-    const dialog = await screen.findByRole("dialog", {
-      name: "Eliminar usuario",
-    });
+    const dialog = await openDeleteFromEdit(user);
     await user.click(
       within(dialog).getByRole("button", { name: "Eliminar usuario" }),
     );
@@ -412,15 +432,12 @@ describe("users workspace", () => {
     );
 
     await user.click(await rowButtonFor("ana@example.com"));
-    await screen.findByRole("dialog", { name: "Editar usuario" });
+    const editDialog = await screen.findByRole("dialog", {
+      name: "Editar usuario",
+    });
     const editOverlay = modalOverlayStyle();
-    await user.keyboard("{Escape}");
-    await waitFor(() =>
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
-    );
-
     await user.click(
-      screen.getByRole("button", { name: "Eliminar a Ana Pérez" }),
+      within(editDialog).getByRole("button", { name: "Eliminar usuario" }),
     );
     await screen.findByRole("dialog", { name: "Eliminar usuario" });
     const deleteOverlay = modalOverlayStyle();

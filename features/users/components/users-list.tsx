@@ -1,9 +1,7 @@
 import {
-  ActionIcon,
   Box,
   Button,
   Group,
-  Paper,
   ScrollArea,
   SegmentedControl,
   Stack,
@@ -13,7 +11,7 @@ import {
   Title,
   UnstyledButton,
 } from "@mantine/core";
-import { Plus, Search, Trash2, Users } from "lucide-react";
+import { Plus, Search, Users } from "lucide-react";
 import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
 import type { UserDocument } from "@/lib/firebase/schemas";
@@ -30,7 +28,6 @@ type UsersListProps = {
   statusFilter: UserStatusFilter;
   onStatusFilterChange: (value: UserStatusFilter) => void;
   onSelect: (user: UserDocument) => void;
-  onDelete: (user: UserDocument) => void;
   onCreate: () => void;
   searchInputRef?: Ref<HTMLInputElement>;
 };
@@ -43,36 +40,41 @@ export function UsersList({
   statusFilter,
   onStatusFilterChange,
   onSelect,
-  onDelete,
   onCreate,
   searchInputRef,
 }: UsersListProps) {
   const { t } = useTranslation();
 
   return (
-    <Paper withBorder radius="lg" className={classes.listPane}>
+    <Box className={classes.listPane}>
       <div className={classes.listHeader}>
-        <TextInput
-          ref={searchInputRef}
-          value={search}
-          onChange={(event) => onSearchChange(event.currentTarget.value)}
-          placeholder={t("users.search")}
-          aria-label={t("users.search")}
-          leftSection={<Search size={16} aria-hidden="true" />}
-          radius="md"
-        />
-        <SegmentedControl
-          fullWidth
-          size="xs"
-          value={statusFilter}
-          onChange={(value) => onStatusFilterChange(value as UserStatusFilter)}
-          aria-label={t("users.filterLabel")}
-          data={[
-            { value: "all", label: t("users.filters.all") },
-            { value: "active", label: t("users.filters.active") },
-            { value: "inactive", label: t("users.filters.inactive") },
-          ]}
-        />
+        <div className={classes.listControls}>
+          <TextInput
+            ref={searchInputRef}
+            value={search}
+            onChange={(event) => onSearchChange(event.currentTarget.value)}
+            placeholder={t("users.search")}
+            aria-label={t("users.search")}
+            leftSection={<Search size={16} aria-hidden="true" />}
+            radius="md"
+            className={classes.searchInput}
+          />
+          <SegmentedControl
+            fullWidth
+            size="xs"
+            value={statusFilter}
+            onChange={(value) =>
+              onStatusFilterChange(value as UserStatusFilter)
+            }
+            aria-label={t("users.filterLabel")}
+            className={classes.statusFilter}
+            data={[
+              { value: "all", label: t("users.filters.all") },
+              { value: "active", label: t("users.filters.active") },
+              { value: "inactive", label: t("users.filters.inactive") },
+            ]}
+          />
+        </div>
         <Text size="xs" c="dimmed">
           {t("users.count", { count: total })}
         </Text>
@@ -81,7 +83,7 @@ export function UsersList({
       <ScrollArea className={classes.listScroll} type="auto">
         <Stack component="ul" className={classes.list} gap={4}>
           {users.map((user) => (
-            <Box component="li" key={user.uid} className={classes.listRow}>
+            <Box component="li" key={user.uid}>
               <UnstyledButton
                 className={classes.listItem}
                 onClick={() => onSelect(user)}
@@ -109,18 +111,6 @@ export function UsersList({
                   </div>
                 </Group>
               </UnstyledButton>
-              <ActionIcon
-                variant="subtle"
-                color="red"
-                size="xl"
-                className={classes.rowDelete}
-                aria-label={t("users.deleteNamed", {
-                  name: user.fullName,
-                })}
-                onClick={() => onDelete(user)}
-              >
-                <Trash2 size={18} aria-hidden="true" />
-              </ActionIcon>
             </Box>
           ))}
         </Stack>
@@ -156,6 +146,6 @@ export function UsersList({
           </Text>
         ) : null}
       </ScrollArea>
-    </Paper>
+    </Box>
   );
 }

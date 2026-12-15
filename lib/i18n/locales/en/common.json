@@ -153,7 +153,6 @@
     "title": "Users",
     "description": "Manage user records, edits and account status.",
     "new": "New user",
-    "deleteNamed": "Delete {{name}}",
     "search": "Search by name, email or phone",
     "filterLabel": "Filter by status",
     "filters": {

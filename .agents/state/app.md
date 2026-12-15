@@ -26,13 +26,14 @@ guidance.
 - Authenticated route bodies render inside the shared `Container` (max-width
   80rem with responsive design-system padding). The shell content container is
   viewport-bounded and scrolls internally when its content exceeds the screen.
-  The `/users` workspace is one responsive list-only bordered `Paper` panel with
-  search and status filters at every width; there is no inline detail pane or
-  mobile sheet.
+  The `/users` workspace is one responsive flat list-only region aligned with
+  the page title and create action, with no panel border, background, outer
+  padding or margin. Search and status filters share one row above the mobile
+  breakpoint and stack on mobile; there is no inline detail pane or mobile sheet.
 - Firebase Auth owns the session. The `/users` workspace persists user profiles
   in Firestore through TanStack Query (`features/users/hooks/use-users.ts` and
   `api/users.ts`): search/status filtering, create and edit in centered Mantine
-  modals, and a separate user-named per-row delete action that opens a
+  modals, and a delete action inside the edit modal footer that opens a
   confirmation modal. Dismissing delete confirmation cancels only; the explicit
   confirmation button invokes the mutation. Activating a row opens its prefilled
   edit modal, and the page header or empty state opens the blank create modal.
@@ -44,16 +45,18 @@ guidance.
   normalization and retain their draft and modal context on validation or
   mutation failure; delete failures retain the target for retry. Create/edit/
   delete use the existing TanStack Query mutations and toast feedback. Create,
-  edit and delete modals share the same blurred, darker backdrop; dismissing a
-  modal returns focus to its trigger when it remains, while successful deletion
+  edit and delete modals share the same blurred, darker backdrop as the narrow
+  navigation drawer overlay; dismissing a modal returns focus to its trigger when it remains, while successful deletion
   moves focus to the list search control. `uid` mirrors the Firestore document
   ID; profiles are not Firebase Auth accounts and do not create or delete Auth
   users. Tests and payments remain separate, unimplemented modules.
 - The authenticated shell has Dashboard/Panel, Users/Usuarios and
   Ratings/Valoraciones links, a persistent left navigation from the Mantine `lg`
   breakpoint and a localized Drawer navigation below it. The topbar carries the
-  AthenaPro brand, language toggle, light/dark toggle and signed-in account summary.
-  The sidebar starts with the navigation; page breadcrumbs live with the page
+  AthenaPro brand from `lg` up, preference controls from `sm` up, and signed-in
+  account summary. Below `lg`, the brand moves into the open navigation drawer at
+  its top; preferences move into the drawer footer only below `sm`. The sidebar
+  starts with the navigation; page breadcrumbs live with the page
   content. Sign-out remains a separate utility. No Items or Settings routes exist.
 - Feedback: `AppProviders` mounts one `@mantine/notifications` root at top-center
   and `lib/notifications.ts` exposes tone-tinted `showToast` feedback with Nord

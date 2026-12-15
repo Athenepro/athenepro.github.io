@@ -1,19 +1,11 @@
 "use client";
 
-import {
-  Button,
-  Group,
-  Modal,
-  Paper,
-  Skeleton,
-  Stack,
-  Text,
-  Title,
-} from "@mantine/core";
+import { Button, Modal, Skeleton, Stack, Text, Title } from "@mantine/core";
 import { Plus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/shared/error-state";
+import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
 import { showToast } from "@/lib/notifications";
 import type { UserDocument, UserProfile } from "@/lib/firebase/schemas";
 import {
@@ -24,10 +16,7 @@ import {
 } from "../hooks/use-users";
 import type { UserFormOutput } from "../schemas/user-form";
 import type { UserStatusFilter } from "../types";
-import {
-  DeleteUserModal,
-  USERS_MODAL_OVERLAY_PROPS,
-} from "./delete-user-modal";
+import { DeleteUserModal } from "./delete-user-modal";
 import { UserForm } from "./user-form";
 import { UsersList } from "./users-list";
 import classes from "./users-page.styles.module.css";
@@ -38,10 +27,10 @@ function PageHeader({ onCreate }: { onCreate: () => void }) {
   const { t } = useTranslation();
 
   return (
-    <Group justify="space-between" align="flex-start" gap="md" wrap="wrap">
-      <div>
+    <div className={classes.pageHeader}>
+      <div className={classes.pageHeaderText}>
         <Text size="xs" className={classes.breadcrumb} mb={4}>
-          {t("nav.dashboard")} / {t("nav.users")}
+          {t("nav.users")}
         </Text>
         <Title order={1} size="h2">
           {t("users.title")}
@@ -56,13 +45,13 @@ function PageHeader({ onCreate }: { onCreate: () => void }) {
       >
         {t("users.new")}
       </Button>
-    </Group>
+    </div>
   );
 }
 
 function UsersSkeleton() {
   return (
-    <Paper withBorder radius="lg" className={classes.skeletonPane}>
+    <div className={classes.skeletonPane}>
       <div className={classes.skeletonList}>
         <Skeleton height={38} radius="md" />
         <Skeleton height={32} radius="md" />
@@ -70,7 +59,7 @@ function UsersSkeleton() {
           <Skeleton key={item} height={64} radius="md" />
         ))}
       </div>
-    </Paper>
+    </div>
   );
 }
 
@@ -182,6 +171,9 @@ export function UsersPage() {
       await deleteUser.mutateAsync(deleteTarget.uid);
       focusListAfterDeleteRef.current = true;
       setReturnFocusToDeleteTrigger(false);
+      if (formMode === "edit" && editTarget?.uid === deleteTarget.uid) {
+        closeForm();
+      }
       setDeleteTarget(null);
       showToast({
         tone: "success",
@@ -233,7 +225,6 @@ export function UsersPage() {
         statusFilter={statusFilter}
         onStatusFilterChange={setStatusFilter}
         onSelect={openEdit}
-        onDelete={openDelete}
         onCreate={openCreate}
         searchInputRef={searchInputRef}
       />
@@ -248,7 +239,9 @@ export function UsersPage() {
         }
         centered
         size="lg"
-        overlayProps={USERS_MODAL_OVERLAY_PROPS}
+        closeOnEscape={deleteTarget === null}
+        closeOnClickOutside={deleteTarget === null}
+        overlayProps={APP_OVERLAY_PROPS}
         closeButtonProps={{ "aria-label": t("common.close") }}
       >
         {formMode === "create" ? (
@@ -265,6 +258,7 @@ export function UsersPage() {
             isSubmitting={updateUser.isPending}
             onSubmit={handleSubmit}
             onCancel={closeForm}
+            onDelete={() => openDelete(editTarget)}
           />
         ) : null}
       </Modal>

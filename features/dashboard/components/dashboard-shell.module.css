@@ -2,6 +2,10 @@
   padding: 0;
 }
 
+.headerBrand {
+  display: flex;
+}
+
 .brandMark {
   display: grid;
   place-items: center;
@@ -23,9 +27,20 @@
   display: none;
 }
 
-@media (min-width: 75em) {
+@media (min-width: 48em) {
   .headerPreferences {
     display: flex;
+  }
+}
+
+.drawerPreferences {
+  display: flex;
+  justify-content: center;
+}
+
+@media (min-width: 48em) {
+  .drawerPreferences {
+    display: none;
   }
 }
 
@@ -64,15 +79,17 @@
   outline-offset: 2px;
 }
 
+@media (max-width: 74.99em) {
+  .headerBrand {
+    display: none;
+  }
+}
+
 @media (max-width: 47.99em) {
   .brandMark {
     width: 30px;
     height: 30px;
     border-radius: 9px;
     font-size: 15px;
-  }
-
-  .brandSubtitle {
-    display: none;
   }
 }

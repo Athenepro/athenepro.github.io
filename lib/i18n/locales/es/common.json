@@ -153,7 +153,6 @@
     "title": "Usuarios",
     "description": "Gestioná altas, ediciones y estado de las cuentas.",
     "new": "Nuevo usuario",
-    "deleteNamed": "Eliminar a {{name}}",
     "search": "Buscar por nombre, email o teléfono",
     "filterLabel": "Filtrar por estado",
     "filters": {
