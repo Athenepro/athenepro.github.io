@@ -21,7 +21,7 @@ import {
   Save,
   Trash2,
 } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Controller,
   useForm,
@@ -63,6 +63,8 @@ import {
 } from "../metrics";
 import type { RatingImageUploads } from "../api/ratings";
 import { formatRatingDate, formatRatingNumber } from "../format";
+import { uiTokens } from "@/styles/theme";
+import { progressBarStyle } from "./rating-wizard.style";
 import classes from "./rating-wizard.styles.module.css";
 
 type RatingWizardModalProps = {
@@ -262,7 +264,7 @@ function ImageSlotField({
         disabled={disabled}
       >
         <span className={classes.imagePlus}>
-          <ImagePlus size={16} aria-hidden="true" />
+          <ImagePlus size={uiTokens.icons.control} aria-hidden="true" />
         </span>
         <Text size="xs" fw={600}>
           {label}
@@ -332,7 +334,7 @@ function ReferenceSection({
         onRemove={onRemove}
         compact
       />
-      <Text size="xs" c="dimmed" mt={6}>
+      <Text size="xs" c="dimmed" mt="xxs">
         {t("ratings.reference.hint")}
       </Text>
     </div>
@@ -697,7 +699,7 @@ export function RatingWizardModal({
         </div>
         {painKeys.length > 0 ? (
           <div className={classes.warningCallout} role="status">
-            <AlertTriangle size={16} aria-hidden="true" />
+            <AlertTriangle size={uiTokens.icons.control} aria-hidden="true" />
             <div>
               <strong>{t("ratings.steps.fms.painTitle")}</strong>
               <div>
@@ -854,9 +856,9 @@ export function RatingWizardModal({
           ].join(" ")}
         >
           {complete ? (
-            <Check size={16} aria-hidden="true" />
+            <Check size={uiTokens.icons.control} aria-hidden="true" />
           ) : (
-            <AlertTriangle size={16} aria-hidden="true" />
+            <AlertTriangle size={uiTokens.icons.control} aria-hidden="true" />
           )}
           <div>
             <strong>
@@ -962,11 +964,7 @@ export function RatingWizardModal({
           </div>
           <div className={classes.progressBar}>
             <span
-              style={
-                {
-                  "--rating-progress": `${((step + 1) / RATING_STEPS.length) * 100}%`,
-                } as CSSProperties
-              }
+              style={progressBarStyle(((step + 1) / RATING_STEPS.length) * 100)}
             />
           </div>
         </div>
@@ -995,7 +993,7 @@ export function RatingWizardModal({
         </ol>
 
         <div className={classes.stepContent}>
-          <Text component="h3" fw={700} size="lg" mt={0} mb={4}>
+          <Text component="h3" fw={700} size="lg" mb="xxs">
             {stepTitle(step)}
           </Text>
           {renderStep()}
@@ -1009,7 +1007,9 @@ export function RatingWizardModal({
                 variant="subtle"
                 color="red"
                 size="sm"
-                leftSection={<Trash2 size={15} aria-hidden="true" />}
+                leftSection={
+                  <Trash2 size={uiTokens.icons.detail} aria-hidden="true" />
+                }
                 onClick={onDelete}
                 disabled={loading}
               >
@@ -1032,7 +1032,12 @@ export function RatingWizardModal({
                 type="button"
                 variant="default"
                 size="sm"
-                leftSection={<ChevronLeft size={15} aria-hidden="true" />}
+                leftSection={
+                  <ChevronLeft
+                    size={uiTokens.icons.detail}
+                    aria-hidden="true"
+                  />
+                }
                 onClick={() => goToStep(step - 1)}
                 disabled={loading}
               >
@@ -1044,7 +1049,9 @@ export function RatingWizardModal({
                 type="submit"
                 size="sm"
                 loading={loading}
-                leftSection={<Save size={15} aria-hidden="true" />}
+                leftSection={
+                  <Save size={uiTokens.icons.detail} aria-hidden="true" />
+                }
               >
                 {loading
                   ? t("ratings.wizard.saving")
@@ -1056,7 +1063,12 @@ export function RatingWizardModal({
               <Button
                 type="button"
                 size="sm"
-                rightSection={<ChevronRight size={15} aria-hidden="true" />}
+                rightSection={
+                  <ChevronRight
+                    size={uiTokens.icons.detail}
+                    aria-hidden="true"
+                  />
+                }
                 onClick={() => void handleNext()}
                 disabled={loading}
               >

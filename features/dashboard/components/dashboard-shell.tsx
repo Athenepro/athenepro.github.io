@@ -28,7 +28,7 @@ function Brand() {
   return (
     <Group gap="sm" wrap="nowrap" className={classes.brand}>
       <div className={classes.brandMark} aria-hidden="true">
-        A
+        {t("app.brandName").slice(0, 1)}
       </div>
       <div>
         <Text fw={700} size="sm" lh={1.1}>

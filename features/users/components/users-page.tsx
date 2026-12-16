@@ -20,6 +20,7 @@ import { DeleteUserModal } from "./delete-user-modal";
 import { UserForm } from "./user-form";
 import { UsersList } from "./users-list";
 import classes from "./users-page.styles.module.css";
+import { uiTokens } from "@/styles/theme";
 
 type FormMode = "create" | "edit";
 
@@ -29,18 +30,18 @@ function PageHeader({ onCreate }: { onCreate: () => void }) {
   return (
     <div className={classes.pageHeader}>
       <div className={classes.pageHeaderText}>
-        <Text size="xs" className={classes.breadcrumb} mb={4}>
+        <Text size="xs" className={classes.breadcrumb} mb="xxs">
           {t("nav.users")}
         </Text>
         <Title order={1} size="h2">
           {t("users.title")}
         </Title>
-        <Text c="dimmed" size="sm" mt={4}>
+        <Text c="dimmed" size="sm" mt="xxs">
           {t("users.description")}
         </Text>
       </div>
       <Button
-        leftSection={<Plus size={16} aria-hidden="true" />}
+        leftSection={<Plus size={uiTokens.icons.control} aria-hidden="true" />}
         onClick={onCreate}
       >
         {t("users.new")}

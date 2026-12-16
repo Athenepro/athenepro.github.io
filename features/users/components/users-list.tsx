@@ -19,6 +19,7 @@ import type { UserStatusFilter } from "../types";
 import { UserAvatar } from "./user-avatar";
 import { UserStatusBadge } from "./user-status-badge";
 import classes from "./users-list.styles.module.css";
+import { uiTokens } from "@/styles/theme";
 
 type UsersListProps = {
   users: UserDocument[];
@@ -55,7 +56,9 @@ export function UsersList({
             onChange={(event) => onSearchChange(event.currentTarget.value)}
             placeholder={t("users.search")}
             aria-label={t("users.search")}
-            leftSection={<Search size={16} aria-hidden="true" />}
+            leftSection={
+              <Search size={uiTokens.icons.control} aria-hidden="true" />
+            }
             radius="md"
             className={classes.searchInput}
           />
@@ -81,7 +84,7 @@ export function UsersList({
       </div>
 
       <ScrollArea className={classes.listScroll} type="auto">
-        <Stack component="ul" className={classes.list} gap={4}>
+        <Stack component="ul" className={classes.list} gap="xxs">
           {users.map((user) => (
             <Box component="li" key={user.uid}>
               <UnstyledButton
@@ -89,7 +92,7 @@ export function UsersList({
                 onClick={() => onSelect(user)}
               >
                 <Group gap="sm" wrap="nowrap" align="center">
-                  <UserAvatar fullName={user.fullName} size={38} />
+                  <UserAvatar fullName={user.fullName} size="md" />
                   <div className={classes.listItemBody}>
                     <Group
                       justify="space-between"
@@ -121,20 +124,31 @@ export function UsersList({
             justify="center"
             gap="sm"
             p="xl"
-            mih={360}
             className={classes.emptyState}
           >
-            <ThemeIcon size={56} radius="xl" variant="light" color="accent">
-              <Users size={28} aria-hidden="true" />
+            <ThemeIcon
+              size={uiTokens.iconTiles.empty}
+              radius="xl"
+              variant="light"
+              color="accent"
+            >
+              <Users size={uiTokens.icons.empty} aria-hidden="true" />
             </ThemeIcon>
             <Title order={2} size="h3" ta="center">
               {t("users.empty.title")}
             </Title>
-            <Text c="dimmed" size="sm" ta="center" maw={420}>
+            <Text
+              c="dimmed"
+              size="sm"
+              ta="center"
+              maw={uiTokens.layout.emptyStateMaxWidth}
+            >
               {t("users.empty.description")}
             </Text>
             <Button
-              leftSection={<Plus size={16} aria-hidden="true" />}
+              leftSection={
+                <Plus size={uiTokens.icons.control} aria-hidden="true" />
+              }
               onClick={onCreate}
             >
               {t("users.empty.action")}

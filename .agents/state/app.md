@@ -21,8 +21,10 @@ guidance.
   `FIREBASE_TEST_EMAIL`/`FIREBASE_TEST_PASSWORD` values in ignored `.env.local`.
   Production exports receive no credentials.
 - Custom component styles live in `NAME.styles.module.css` files
-  ([ADR-0004](../adr/0004-component-style-files.md)); simple Mantine
-  layout/style props and theme tokens stay in composition.
+  ([ADR-0004](../adr/0004-component-style-files.md)); `*.style.ts` modules hold
+  shared/runtime style helpers and value maps, and simple Mantine layout/style
+  props and theme tokens stay in composition. The `project/design-system` lint
+  enforces tokens, spacing, copy, icon and reduced-motion constraints.
 - Authenticated route bodies render inside the shared `Container` (max-width
   80rem with responsive design-system padding). The shell content container is
   viewport-bounded and scrolls internally when its content exceeds the screen.
@@ -145,12 +147,14 @@ guidance.
   and `lib/notifications.ts` exposes tone-tinted `showToast` feedback with Nord
   accents and Lucide icons. Login, `/users` CRUD and `/ratings` CRUD success/failure
   responses use toasts; Zod field validation remains inline in the form.
-- Design guidance: load the local `how-design` skill before any UI, component,
-  copy, icon, motion or token change. It is the authoritative source for design
-  intent, visual criteria and review severity. Mantine, Lucide, Motion and i18next
-  remain the implementation stack; Mantine theme values and components are the
-  source of truth for tokens and behavior. No external design-system MCP or
-  external design-system packages are configured.
+- Design guidance: UI/UX work starts with the local `design-ui-ux` workflow,
+  which applies `how-design` criteria, `docs/ui-patterns.md` patterns,
+  `docs/content-and-ux.md` content rules and the template style profiles. Mantine,
+  Lucide, Motion and i18next remain the implementation stack; Mantine theme
+  values and components are the source of truth for tokens and behavior. The
+  shared `styles/theme.ts` exposes `uiTokens` and profile defaults while this
+  project keeps Nord as its central palette and Roboto typography (ADR-0003). No
+  external design-system MCP or external design-system packages are configured.
 - Theme: Nord is the central light/dark theme ([ADR-0003](../adr/0003-nord-central-theme.md)).
   `styles/nord.ts` contains the official palette plus Mantine-compatible 10-shade
   extensions; `styles/theme.ts` exposes a scheme-aware `accent` primary, Nord

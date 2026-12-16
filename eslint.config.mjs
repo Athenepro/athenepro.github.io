@@ -4,6 +4,7 @@ import nextTs from "eslint-config-next/typescript";
 import prettier from "eslint-config-prettier/flat";
 import { fileURLToPath } from "node:url";
 import { componentPrivacyRule } from "./scripts/eslint/component-privacy.mjs";
+import { designSystemRule } from "./scripts/eslint/design-system.mjs";
 
 export default defineConfig([
   ...nextVitals,
@@ -16,10 +17,27 @@ export default defineConfig([
           "component-privacy": componentPrivacyRule(
             fileURLToPath(new URL(".", import.meta.url)),
           ),
+          "design-system": designSystemRule,
         },
       },
     },
     rules: { "project/component-privacy": "error" },
+  },
+  {
+    files: [
+      "app/**/*.{ts,tsx}",
+      "components/**/*.{ts,tsx}",
+      "features/**/*.{ts,tsx}",
+      "providers/**/*.{ts,tsx}",
+    ],
+    ignores: [
+      "**/testing/**",
+      "**/*.style.ts",
+      "**/*.style.tsx",
+      "**/*.style.js",
+      "**/*.style.jsx",
+    ],
+    rules: { "project/design-system": "error" },
   },
   {
     linterOptions: {

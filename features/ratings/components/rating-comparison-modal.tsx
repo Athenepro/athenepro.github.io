@@ -46,7 +46,6 @@ import {
   getSummaryMetrics,
   getSummaryNoteKey,
   type ComparisonField,
-  type DeltaTone,
 } from "../comparison";
 import { PHOTO_SLOTS } from "../constants";
 import {
@@ -56,24 +55,14 @@ import {
 } from "../export/comparison-export";
 import { formatRatingDate, formatRuffierIndex } from "../format";
 import { isRatingComplete } from "../metrics";
+import { uiTokens } from "@/styles/theme";
+import {
+  comparisonModalClassNames,
+  toneClass,
+} from "./rating-comparison-modal.style";
 import classes from "./rating-comparison-modal.styles.module.css";
 
 type ComparisonFormat = "pdf" | "csv" | "jpg";
-
-function toneClass(tone: DeltaTone) {
-  switch (tone) {
-    case "favorable":
-      return classes.toneFavorable;
-    case "unfavorable":
-      return classes.toneUnfavorable;
-    case "unchanged":
-      return classes.toneUnchanged;
-    case "missing":
-      return classes.toneMissing;
-    default:
-      return classes.toneNeutral;
-  }
-}
 
 function ComparisonStatusBadge({ rating }: { rating: Test }) {
   const { t } = useTranslation();
@@ -86,9 +75,9 @@ function ComparisonStatusBadge({ rating }: { rating: Test }) {
       radius="sm"
       leftSection={
         complete ? (
-          <CheckCircle2 size={11} aria-hidden="true" />
+          <CheckCircle2 size={uiTokens.icons.detail} aria-hidden="true" />
         ) : (
-          <AlertTriangle size={11} aria-hidden="true" />
+          <AlertTriangle size={uiTokens.icons.detail} aria-hidden="true" />
         )
       }
     >
@@ -431,11 +420,7 @@ export function RatingComparisonModal({
       returnFocus={returnFocus}
       overlayProps={APP_OVERLAY_PROPS}
       closeButtonProps={{ "aria-label": t("common.close") }}
-      classNames={{
-        content: classes.modalContent,
-        body: classes.modalBody,
-        header: classes.modalHeader,
-      }}
+      classNames={comparisonModalClassNames}
     >
       <div className={classes.compareFrame}>
         <div className={classes.compareTop}>
@@ -476,7 +461,7 @@ export function RatingComparisonModal({
               aria-label={t("ratings.compare.swap")}
               title={t("ratings.compare.swap")}
             >
-              <ArrowUpDown size={16} aria-hidden="true" />
+              <ArrowUpDown size={uiTokens.icons.control} aria-hidden="true" />
             </UnstyledButton>
             <div className={[classes.pairCard, classes.pairFollow].join(" ")}>
               <div className={classes.pairTop}>
@@ -531,7 +516,7 @@ export function RatingComparisonModal({
               role="status"
             >
               <CheckCircle2
-                size={16}
+                size={uiTokens.icons.control}
                 className={classes.calloutIcon}
                 aria-hidden="true"
               />
@@ -550,7 +535,7 @@ export function RatingComparisonModal({
               role="status"
             >
               <AlertTriangle
-                size={16}
+                size={uiTokens.icons.control}
                 className={classes.calloutIcon}
                 aria-hidden="true"
               />
@@ -609,13 +594,6 @@ export function RatingComparisonModal({
                           metric,
                           language,
                         )}${metric.unitKey ? ` ${t(metric.unitKey)}` : ""}`;
-                const deltaClass =
-                  delta.status === "changed"
-                    ? toneClass(delta.tone)
-                    : delta.status === "missing"
-                      ? classes.toneMissing
-                      : classes.toneUnchanged;
-
                 return (
                   <div key={metric.key} className={classes.summaryCard}>
                     <Text size="xs" c="dimmed" fw={600}>
@@ -626,7 +604,7 @@ export function RatingComparisonModal({
                         className={
                           metric.baseValue === null
                             ? classes.summaryMissing
-                            : undefined
+                            : ""
                         }
                       >
                         {baseText}
@@ -636,7 +614,7 @@ export function RatingComparisonModal({
                         className={
                           metric.followValue === null
                             ? classes.summaryMissing
-                            : undefined
+                            : ""
                         }
                       >
                         {followText}
@@ -645,7 +623,11 @@ export function RatingComparisonModal({
                     <span
                       className={[
                         classes.summaryDelta,
-                        deltaClass,
+                        delta.status === "changed"
+                          ? toneClass(delta.tone)
+                          : delta.status === "missing"
+                            ? classes.toneMissing
+                            : classes.toneUnchanged,
                         delta.status !== "changed"
                           ? [
                               classes.summaryDeltaMuted,
@@ -752,7 +734,7 @@ export function RatingComparisonModal({
                   {t("ratings.compare.painBase")}
                 </Text>
                 {basePain.length > 0 ? (
-                  <Group gap={4} mt={4}>
+                  <Group gap="xxs" mt="xxs">
                     {basePain.map((label) => (
                       <span key={label} className={classes.painTag}>
                         {t("ratings.compare.painItem", { label })}
@@ -760,7 +742,7 @@ export function RatingComparisonModal({
                     ))}
                   </Group>
                 ) : (
-                  <Text size="xs" c="dimmed" mt={4}>
+                  <Text size="xs" c="dimmed" mt="xxs">
                     {t("ratings.compare.painNone")}
                   </Text>
                 )}
@@ -770,7 +752,7 @@ export function RatingComparisonModal({
                   {t("ratings.compare.painFollow")}
                 </Text>
                 {followPain.length > 0 ? (
-                  <Group gap={4} mt={4}>
+                  <Group gap="xxs" mt="xxs">
                     {followPain.map((label) => (
                       <span key={label} className={classes.painTag}>
                         {t("ratings.compare.painItem", { label })}
@@ -778,7 +760,7 @@ export function RatingComparisonModal({
                     ))}
                   </Group>
                 ) : (
-                  <Text size="xs" c="dimmed" mt={4}>
+                  <Text size="xs" c="dimmed" mt="xxs">
                     {t("ratings.compare.painNone")}
                   </Text>
                 )}
@@ -897,7 +879,9 @@ export function RatingComparisonModal({
                   type="button"
                   variant="default"
                   size="sm"
-                  leftSection={<Download size={15} aria-hidden="true" />}
+                  leftSection={
+                    <Download size={uiTokens.icons.detail} aria-hidden="true" />
+                  }
                   loading={downloading !== null}
                   disabled={downloading !== null}
                 >
@@ -908,19 +892,31 @@ export function RatingComparisonModal({
               </Menu.Target>
               <Menu.Dropdown>
                 <Menu.Item
-                  leftSection={<FileText size={15} aria-hidden="true" />}
+                  leftSection={
+                    <FileText size={uiTokens.icons.detail} aria-hidden="true" />
+                  }
                   onClick={() => void handleDownload("pdf")}
                 >
                   {t("ratings.export.pdf")}
                 </Menu.Item>
                 <Menu.Item
-                  leftSection={<FileSpreadsheet size={15} aria-hidden="true" />}
+                  leftSection={
+                    <FileSpreadsheet
+                      size={uiTokens.icons.detail}
+                      aria-hidden="true"
+                    />
+                  }
                   onClick={() => void handleDownload("csv")}
                 >
                   {t("ratings.export.csv")}
                 </Menu.Item>
                 <Menu.Item
-                  leftSection={<ImageIcon size={15} aria-hidden="true" />}
+                  leftSection={
+                    <ImageIcon
+                      size={uiTokens.icons.detail}
+                      aria-hidden="true"
+                    />
+                  }
                   onClick={() => void handleDownload("jpg")}
                 >
                   {t("ratings.export.jpg")}
@@ -931,7 +927,12 @@ export function RatingComparisonModal({
               type="button"
               variant="default"
               size="sm"
-              leftSection={<GitCompareArrows size={15} aria-hidden="true" />}
+              leftSection={
+                <GitCompareArrows
+                  size={uiTokens.icons.detail}
+                  aria-hidden="true"
+                />
+              }
               onClick={onChangeSelection}
               disabled={downloading !== null}
             >

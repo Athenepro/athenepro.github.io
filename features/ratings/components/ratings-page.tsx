@@ -23,6 +23,7 @@ import type { RatingImageUploads } from "../api/ratings";
 import { compareRatingChronology } from "../comparison";
 import { formatRatingDate } from "../format";
 import { isRatingComplete } from "../metrics";
+import { uiTokens } from "@/styles/theme";
 import { DeleteRatingModal } from "./delete-rating-modal";
 import { RatingComparisonModal } from "./rating-comparison-modal";
 import { RatingDetailModal } from "./rating-detail-modal";
@@ -57,18 +58,18 @@ function PageHeader({
   return (
     <div className={classes.pageHeader}>
       <div className={classes.pageHeaderText}>
-        <Text size="xs" className={classes.breadcrumb} mb={4}>
+        <Text size="xs" className={classes.breadcrumb} mb="xxs">
           {t("nav.ratings")}
         </Text>
         <Title order={1} size="h2">
           {t("ratings.title")}
         </Title>
-        <Text c="dimmed" size="sm" mt={4}>
+        <Text c="dimmed" size="sm" mt="xxs">
           {t("ratings.description")}
         </Text>
       </div>
       <Button
-        leftSection={<Plus size={16} aria-hidden="true" />}
+        leftSection={<Plus size={uiTokens.icons.control} aria-hidden="true" />}
         onClick={onCreate}
         disabled={disabled}
       >
@@ -96,7 +97,12 @@ function EmptyState({
       gap="sm"
       className={classes.emptyState}
     >
-      <ThemeIcon size={56} radius="xl" variant="light" color="accent">
+      <ThemeIcon
+        size={uiTokens.iconTiles.empty}
+        radius="xl"
+        variant="light"
+        color="accent"
+      >
         {icon}
       </ThemeIcon>
       <Title order={2} size="h3" ta="center">
@@ -118,7 +124,7 @@ function EmptyState({
 function LoadingStatus({ label }: { label: string }) {
   return (
     <div className={classes.loadingStatus} role="status" aria-live="polite">
-      <Loader size={14} color="accent" aria-hidden="true" />
+      <Loader size={uiTokens.icons.detail} color="accent" aria-hidden="true" />
       <Text size="xs" c="dimmed">
         {label}
       </Text>
@@ -471,14 +477,16 @@ export function RatingsPage() {
       <Stack gap="lg">
         <PageHeader disabled onCreate={openCreate} />
         <EmptyState
-          icon={<Users size={28} aria-hidden="true" />}
+          icon={<Users size={uiTokens.icons.empty} aria-hidden="true" />}
           title={t("ratings.noUsersTitle")}
           description={t("ratings.noUsersDescription")}
           action={
             <Button
               component={Link}
               href="/users"
-              leftSection={<Users size={16} aria-hidden="true" />}
+              leftSection={
+                <Users size={uiTokens.icons.control} aria-hidden="true" />
+              }
             >
               {t("ratings.goToUsers")}
             </Button>
@@ -523,7 +531,7 @@ export function RatingsPage() {
               {t("ratings.selectUserHint")}
             </Text>
             <EmptyState
-              icon={<Users size={28} aria-hidden="true" />}
+              icon={<Users size={uiTokens.icons.empty} aria-hidden="true" />}
               title={t("ratings.selectEmptyTitle")}
               description={t("ratings.selectEmptyDescription")}
             />
@@ -531,7 +539,7 @@ export function RatingsPage() {
         ) : (
           <>
             <div className={classes.selectedUser}>
-              <UserAvatar fullName={selectedUser.fullName} size={38} />
+              <UserAvatar fullName={selectedUser.fullName} size="md" />
               <Text fw={600} size="sm">
                 {selectedUser.fullName}
               </Text>
@@ -562,7 +570,11 @@ export function RatingsPage() {
                       role="status"
                       aria-live="polite"
                     >
-                      <Loader size={12} color="accent" aria-hidden="true" />
+                      <Loader
+                        size={uiTokens.icons.detail}
+                        color="accent"
+                        aria-hidden="true"
+                      />
                       <Text size="xs" c="dimmed">
                         {t("ratings.loading.refreshing")}
                       </Text>
@@ -574,7 +586,10 @@ export function RatingsPage() {
                     {compareMode ? (
                       <>
                         <Text size="xs" className={classes.compareHint}>
-                          <GitCompareArrows size={14} aria-hidden="true" />
+                          <GitCompareArrows
+                            size={uiTokens.icons.detail}
+                            aria-hidden="true"
+                          />
                           {t("ratings.compare.modeHint")}
                         </Text>
                         <Button
@@ -600,7 +615,10 @@ export function RatingsPage() {
                           variant="default"
                           size="xs"
                           leftSection={
-                            <GitCompareArrows size={14} aria-hidden="true" />
+                            <GitCompareArrows
+                              size={uiTokens.icons.detail}
+                              aria-hidden="true"
+                            />
                           }
                           onClick={enterCompareMode}
                           disabled={ratings.length < 2}
@@ -613,12 +631,22 @@ export function RatingsPage() {
                 ) : null}
                 {ratings.length === 0 ? (
                   <EmptyState
-                    icon={<HeartPulse size={28} aria-hidden="true" />}
+                    icon={
+                      <HeartPulse
+                        size={uiTokens.icons.empty}
+                        aria-hidden="true"
+                      />
+                    }
                     title={t("ratings.emptyTitle")}
                     description={t("ratings.emptyDescription")}
                     action={
                       <Button
-                        leftSection={<Plus size={16} aria-hidden="true" />}
+                        leftSection={
+                          <Plus
+                            size={uiTokens.icons.control}
+                            aria-hidden="true"
+                          />
+                        }
                         onClick={openCreate}
                       >
                         {t("ratings.createFirst")}
@@ -685,7 +713,10 @@ export function RatingsPage() {
                       <Button
                         size="xs"
                         leftSection={
-                          <GitCompareArrows size={14} aria-hidden="true" />
+                          <GitCompareArrows
+                            size={uiTokens.icons.detail}
+                            aria-hidden="true"
+                          />
                         }
                         onClick={openCompareFromSelection}
                         disabled={selectedForCompare.length !== 2}

@@ -5,6 +5,7 @@ import { NavLink, Stack } from "@mantine/core";
 import { usePathname } from "next/navigation";
 import { HeartPulse, LayoutDashboard, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { uiTokens } from "@/styles/theme";
 import classes from "./dashboard-shell.module.css";
 
 const items = [
@@ -27,11 +28,7 @@ export function DashboardNavigation({
   const { t } = useTranslation();
 
   return (
-    <Stack
-      component="ul"
-      gap={4}
-      style={{ listStyle: "none", margin: 0, padding: 0 }}
-    >
+    <Stack component="ul" gap="xxs" className={classes.navigationList}>
       {items.map(({ key, href, Icon }) => {
         const active = pathname === href;
 
@@ -45,7 +42,11 @@ export function DashboardNavigation({
               className={classes.navigationLink}
               label={t(`nav.${key}`)}
               leftSection={
-                <Icon aria-hidden="true" size={18} strokeWidth={1.8} />
+                <Icon
+                  aria-hidden="true"
+                  size={uiTokens.icons.action}
+                  strokeWidth={1.8}
+                />
               }
               onClick={onNavigate}
             />

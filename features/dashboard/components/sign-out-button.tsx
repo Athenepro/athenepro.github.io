@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Alert, Button, Stack } from "@mantine/core";
 import { LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { uiTokens } from "@/styles/theme";
 import { signOutFirebase } from "@/lib/firebase/auth";
 
 export function SignOutButton() {
@@ -38,7 +39,13 @@ export function SignOutButton() {
         justify="center"
         onClick={signOut}
         loading={pending}
-        leftSection={<LogOut aria-hidden="true" size={16} strokeWidth={1.8} />}
+        leftSection={
+          <LogOut
+            aria-hidden="true"
+            size={uiTokens.icons.control}
+            strokeWidth={1.8}
+          />
+        }
       >
         {t("auth.signOut")}
       </Button>

@@ -21,7 +21,8 @@ item-picker/
   README.md
   AGENTS.md
   item-picker.tsx
-  item-picker.styles.module.css
+  item-picker.style.module.css
+  item-picker.style.ts
   item-picker.constants.ts
   item-picker.types.ts
   storybook/
@@ -60,14 +61,16 @@ private subcomponents do not need their own package or duplicated documentation.
   function per file. Do not define child components inside the render function.
   Props, callbacks and optionally a deliberate ref handle are the component's API;
   function components do not expose arbitrary instance methods.
-- **`item-picker.styles.module.css`: owned visual rules.** Centralize custom static
-  styles, selectors, states and responsive rules here, using Mantine tokens and
-  `className`/`classNames`. Simple Mantine layout props may stay with composition;
-  runtime-derived CSS variables or Motion values stay at their binding point.
-  Do not move global theme defaults into a component or add CSS-in-JS merely for a
-  `.styles.ts` suffix. Every component-specific custom style belongs in this file;
-  static inline `style` objects and component rules in `app/globals.css` are not
-  allowed. See [ADR-0004](../../../adr/0004-component-style-files.md) and
+- **`item-picker.style.module.css` / `item-picker.styles.module.css` /
+  `item-picker.style.ts`: owned styles.** Follow the project
+  [design-system rule](../../../rules/design-system.md): component-specific
+  style values live in imported `*.style.ts`, `*.style.module.css` or
+  `*.styles.module.css` modules, never inline in JSX. Centralize static custom
+  rules in the style module using Mantine tokens/selectors/state attributes and
+  export JS style/class maps needed by the component. Mantine token props stay
+  with composition; do not move global theme defaults into a component. Existing
+  CSS Modules keep the sibling `NAME.styles.module.css` naming from
+  [ADR-0004](../../../adr/0004-component-style-files.md). See
   [styling contracts](styling.md).
 - **`item-picker.constants.ts`: stable component configuration.** Put meaningful
   shared defaults, limits and identifiers here. Do not extract every literal or

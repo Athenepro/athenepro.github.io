@@ -1,6 +1,7 @@
 import { Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { uiTokens } from "@/styles/theme";
 import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
 import type { UserDocument } from "@/lib/firebase/schemas";
 
@@ -44,7 +45,9 @@ export function DeleteUserModal({
           <Button
             color="red"
             loading={loading}
-            leftSection={<Trash2 size={16} aria-hidden="true" />}
+            leftSection={
+              <Trash2 size={uiTokens.icons.control} aria-hidden="true" />
+            }
             onClick={onConfirm}
           >
             {loading ? t("users.form.deleting") : t("users.form.deleteConfirm")}

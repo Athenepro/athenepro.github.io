@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { Container } from "@/components/shared/container";
 import es from "@/lib/i18n/locales/es/common.json";
-import classes from "./global-error.styles.module.css";
+import { globalErrorStyles } from "./global-error.style";
 
 /** Root recovery must work even when the theme/i18n providers fail. */
 export default function GlobalError({
@@ -22,11 +21,15 @@ export default function GlobalError({
       <head>
         <title>{es.error.title}</title>
       </head>
-      <body className={classes.body}>
-        <Container role="main">
+      <body style={globalErrorStyles.body}>
+        <main style={globalErrorStyles.main}>
           <h1>{es.error.title}</h1>
           <p>{es.error.description}</p>
-          <button type="button" onClick={reset} className={classes.retry}>
+          <button
+            type="button"
+            onClick={reset}
+            style={globalErrorStyles.button}
+          >
             {es.common.retry}
           </button>
           <p>
@@ -34,7 +37,7 @@ export default function GlobalError({
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a href="/">{es.notFound.backHome}</a>
           </p>
-        </Container>
+        </main>
       </body>
     </html>
   );

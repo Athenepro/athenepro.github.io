@@ -11,7 +11,7 @@ import { i18n } from "@/lib/i18n";
 import classes from "./app-providers.styles.module.css";
 import { createQueryClient } from "@/lib/query/client";
 import { usePreferencesStore } from "@/stores/preferences";
-import { theme } from "@/styles/theme";
+import { theme, uiTokens } from "@/styles/theme";
 import { LanguageSync } from "./language-sync";
 import { FirebaseProvider } from "./firebase-provider";
 
@@ -53,10 +53,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
       <Notifications
         position="top-center"
         containerWidth={420}
-        limit={4}
-        autoClose={5000}
+        limit={uiTokens.feedback.toastLimit}
+        autoClose={uiTokens.feedback.toastAutoClose}
         withAutoCloseProgress
-        transitionDuration={reduceMotion ? 0 : 250}
+        transitionDuration={reduceMotion ? 0 : uiTokens.motion.normal}
       />
       {ready ? (
         <I18nextProvider i18n={i18n}>

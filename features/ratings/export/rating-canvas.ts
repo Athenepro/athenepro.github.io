@@ -18,6 +18,11 @@ import {
 import { fmsPainKeys, fmsTotal, isRatingComplete } from "../metrics";
 import { calcRuffierIndex } from "../schemas/rating-form";
 import { layoutPhotoRow } from "./rating-photo-layout";
+import {
+  reportOverlay,
+  reportWarningSoft,
+  reportWhite,
+} from "./report-palette.style";
 
 export const REPORT_WIDTH = 1240;
 export const REPORT_HEIGHT = 1754;
@@ -25,7 +30,7 @@ export const REPORT_HEIGHT = 1754;
 const MARGIN = 64;
 const FONT_FAMILY =
   '"Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-const WHITE = "#FFFFFF";
+const WHITE = reportWhite;
 
 const colors = {
   page: nord.nord6,
@@ -37,8 +42,8 @@ const colors = {
   accentSoft: nord.nord8,
   complete: nord.nord14,
   incomplete: nord.nord13,
-  warningSoft: "rgba(235, 203, 139, 0.32)",
-  overlay: "rgba(46, 52, 64, 0.78)",
+  warningSoft: reportWarningSoft,
+  overlay: reportOverlay,
   photoPlaceholder: nord.nord5,
 };
 

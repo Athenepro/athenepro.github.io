@@ -19,9 +19,10 @@ constraints.
   the batch receipt and the final commit receives the trailer.
 - Template updates: `template:sync` applies only the paths in `template-sync.json`
   with a 3-way patch; `test:template` covers the manifest and conflict logic offline.
-- Template baseline: template main through `5882d8e` (unreleased at sync time); the
-  last published tag is `v0.1.0-template`. Record the next release tag after an
-  official sync.
+- Template baseline: synced to `v0.2.0-template`; project-owned features, Firebase
+  configuration, native identity and Nord theme overrides remain local. The new
+  `ui:audit` and `score:design-review` commands are registered by the synced
+  command inventory.
 - Known audit limits: the full npm audit is not clean; development
   dependency-chain findings remain.
 

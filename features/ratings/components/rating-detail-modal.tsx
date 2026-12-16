@@ -46,6 +46,7 @@ import {
 } from "../export/rating-export";
 import { fmsPainKeys, fmsTotal, isRatingComplete } from "../metrics";
 import { calcRuffierIndex } from "../schemas/rating-form";
+import { uiTokens } from "@/styles/theme";
 import classes from "./rating-detail-modal.styles.module.css";
 
 function DetailField({
@@ -287,9 +288,12 @@ export function RatingDetailModal({
             radius="sm"
             leftSection={
               complete ? (
-                <CheckCircle2 size={12} aria-hidden="true" />
+                <CheckCircle2 size={uiTokens.icons.detail} aria-hidden="true" />
               ) : (
-                <AlertTriangle size={12} aria-hidden="true" />
+                <AlertTriangle
+                  size={uiTokens.icons.detail}
+                  aria-hidden="true"
+                />
               )
             }
           >
@@ -337,7 +341,7 @@ export function RatingDetailModal({
           <Text component="h3" fw={600} size="sm" mb="xs">
             {t("ratings.steps.anthropometry.title")}
           </Text>
-          <Text size="xs" fw={600} c="dimmed" mb={6}>
+          <Text size="xs" fw={600} c="dimmed" mb="xxs">
             {t("ratings.steps.anthropometry.basics")}
           </Text>
           <div className={classes.detailGridTwo}>
@@ -358,7 +362,7 @@ export function RatingDetailModal({
               )}
             />
           </div>
-          <Text size="xs" fw={600} c="dimmed" mt="sm" mb={6}>
+          <Text size="xs" fw={600} c="dimmed" mt="sm" mb="xxs">
             {t("ratings.steps.anthropometry.girths")}
           </Text>
           <div className={classes.detailGrid}>
@@ -374,7 +378,7 @@ export function RatingDetailModal({
               />
             ))}
           </div>
-          <Text size="xs" fw={600} c="dimmed" mt="sm" mb={6}>
+          <Text size="xs" fw={600} c="dimmed" mt="sm" mb="xxs">
             {t("ratings.steps.anthropometry.skinfolds")}
           </Text>
           <div className={classes.detailGrid}>
@@ -445,7 +449,7 @@ export function RatingDetailModal({
           </Text>
           {painKeys.length > 0 ? (
             <div className={classes.warningCallout} role="status">
-              <AlertTriangle size={16} aria-hidden="true" />
+              <AlertTriangle size={uiTokens.icons.control} aria-hidden="true" />
               <div>
                 <strong>{t("ratings.detail.painTitle")}</strong>
                 <div>
@@ -526,7 +530,9 @@ export function RatingDetailModal({
                   type="button"
                   variant="default"
                   size="sm"
-                  leftSection={<Download size={15} aria-hidden="true" />}
+                  leftSection={
+                    <Download size={uiTokens.icons.detail} aria-hidden="true" />
+                  }
                   loading={downloading !== null}
                   disabled={downloading !== null}
                 >
@@ -537,19 +543,31 @@ export function RatingDetailModal({
               </Menu.Target>
               <Menu.Dropdown>
                 <Menu.Item
-                  leftSection={<FileText size={15} aria-hidden="true" />}
+                  leftSection={
+                    <FileText size={uiTokens.icons.detail} aria-hidden="true" />
+                  }
                   onClick={() => void handleDownload("pdf")}
                 >
                   {t("ratings.export.pdf")}
                 </Menu.Item>
                 <Menu.Item
-                  leftSection={<FileSpreadsheet size={15} aria-hidden="true" />}
+                  leftSection={
+                    <FileSpreadsheet
+                      size={uiTokens.icons.detail}
+                      aria-hidden="true"
+                    />
+                  }
                   onClick={() => void handleDownload("csv")}
                 >
                   {t("ratings.export.csv")}
                 </Menu.Item>
                 <Menu.Item
-                  leftSection={<ImageIcon size={15} aria-hidden="true" />}
+                  leftSection={
+                    <ImageIcon
+                      size={uiTokens.icons.detail}
+                      aria-hidden="true"
+                    />
+                  }
                   onClick={() => void handleDownload("jpg")}
                 >
                   {t("ratings.export.jpg")}
@@ -559,7 +577,9 @@ export function RatingDetailModal({
             <Button
               type="button"
               size="sm"
-              leftSection={<Pencil size={15} aria-hidden="true" />}
+              leftSection={
+                <Pencil size={uiTokens.icons.detail} aria-hidden="true" />
+              }
               onClick={onEdit}
             >
               {t("ratings.detail.edit")}

@@ -9,6 +9,7 @@ import { Container } from "@/components/shared/container";
 import { LoadingState } from "@/components/shared/loading-state";
 import { useFirebase } from "@/providers/firebase-provider";
 import classes from "./auth-page.styles.module.css";
+import { uiTokens } from "@/styles/theme";
 import { LoginForm } from "./login-form";
 
 type AuthPageProps = {
@@ -33,7 +34,7 @@ export function AuthPage({ loginDefaults }: AuthPageProps) {
       <AppPreferences />
 
       <div className={classes.content}>
-        <Stack gap="lg" w="100%" maw={420}>
+        <Stack gap="lg" w="100%" maw={uiTokens.layout.emptyStateMaxWidth}>
           <Stack gap="sm" align="center" ta="center">
             <Title order={1} size="h2" id="login-title">
               {t("auth.title")}

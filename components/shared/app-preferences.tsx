@@ -11,6 +11,7 @@ import {
 import { Languages, Moon, Sun } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { usePreferencesStore } from "@/stores/preferences";
+import { uiTokens } from "@/styles/theme";
 
 export function LanguageToggle() {
   const { t } = useTranslation();
@@ -32,7 +33,7 @@ export function LanguageToggle() {
         aria-label={label}
         onClick={() => setLanguage(nextLanguage)}
       >
-        <Languages size={18} aria-hidden="true" />
+        <Languages size={uiTokens.icons.action} aria-hidden="true" />
       </ActionIcon>
     </Tooltip>
   );
@@ -55,9 +56,9 @@ export function ThemeToggle() {
         onClick={() => setColorScheme(dark ? "light" : "dark")}
       >
         {dark ? (
-          <Sun size={18} aria-hidden="true" />
+          <Sun size={uiTokens.icons.action} aria-hidden="true" />
         ) : (
-          <Moon size={18} aria-hidden="true" />
+          <Moon size={uiTokens.icons.action} aria-hidden="true" />
         )}
       </ActionIcon>
     </Tooltip>

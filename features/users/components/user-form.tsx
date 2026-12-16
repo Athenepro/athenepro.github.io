@@ -12,6 +12,7 @@ import {
   type UserFormOutput,
 } from "../schemas/user-form";
 import classes from "./user-form.styles.module.css";
+import { uiTokens } from "@/styles/theme";
 
 function defaultValues(user?: UserDocument | null): UserFormInput {
   if (!user) {
@@ -235,7 +236,9 @@ export function UserForm({
             type="button"
             variant="subtle"
             color="red"
-            leftSection={<Trash2 size={16} aria-hidden="true" />}
+            leftSection={
+              <Trash2 size={uiTokens.icons.control} aria-hidden="true" />
+            }
             onClick={onDelete}
             disabled={isSubmitting}
           >
@@ -246,7 +249,7 @@ export function UserForm({
           <Button
             type="button"
             variant="default"
-            leftSection={<X size={16} aria-hidden="true" />}
+            leftSection={<X size={uiTokens.icons.control} aria-hidden="true" />}
             onClick={onCancel}
             disabled={isSubmitting}
           >
@@ -254,7 +257,9 @@ export function UserForm({
           </Button>
           <Button
             type="submit"
-            leftSection={<Save size={16} aria-hidden="true" />}
+            leftSection={
+              <Save size={uiTokens.icons.control} aria-hidden="true" />
+            }
             loading={isSubmitting}
           >
             {isSubmitting

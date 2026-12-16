@@ -3,6 +3,7 @@
 import { Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { uiTokens } from "@/styles/theme";
 import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
 import type { Test, UserDocument } from "@/lib/firebase/schemas";
 import { formatRatingDate } from "../format";
@@ -43,7 +44,7 @@ export function DeleteRatingModal({
               {owner.fullName}
             </Text>
           ) : null}
-          <Text size="sm" c="dimmed" mt={4}>
+          <Text size="sm" c="dimmed" mt="xxs">
             {t("ratings.delete.description", {
               date: rating
                 ? formatRatingDate(rating.createdAt, i18n.language)
@@ -58,7 +59,9 @@ export function DeleteRatingModal({
           <Button
             color="red"
             loading={loading}
-            leftSection={<Trash2 size={16} aria-hidden="true" />}
+            leftSection={
+              <Trash2 size={uiTokens.icons.control} aria-hidden="true" />
+            }
             onClick={onConfirm}
           >
             {loading

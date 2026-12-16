@@ -11,6 +11,7 @@ import {
 } from "../format";
 import { chipValues, isRatingComplete, sectionStats } from "../metrics";
 import classes from "./ratings-list.styles.module.css";
+import { uiTokens } from "@/styles/theme";
 
 export function RatingsList({
   ratings,
@@ -32,7 +33,7 @@ export function RatingsList({
 
   return (
     <ScrollArea className={classes.listScroll} type="auto">
-      <Stack component="ul" className={classes.list} gap={4}>
+      <Stack component="ul" className={classes.list} gap="xxs">
         {ratings.map((rating) => {
           const complete = isRatingComplete(rating);
           const { weight, height, ruffier, fms, photos } = chipValues(rating);
@@ -140,9 +141,15 @@ export function RatingsList({
                     radius="sm"
                     leftSection={
                       complete ? (
-                        <CheckCircle2 size={11} aria-hidden="true" />
+                        <CheckCircle2
+                          size={uiTokens.icons.detail}
+                          aria-hidden="true"
+                        />
                       ) : (
-                        <AlertTriangle size={11} aria-hidden="true" />
+                        <AlertTriangle
+                          size={uiTokens.icons.detail}
+                          aria-hidden="true"
+                        />
                       )
                     }
                   >
@@ -151,7 +158,7 @@ export function RatingsList({
                 </span>
                 {selectable ? null : (
                   <span className={classes.rowChevron} aria-hidden="true">
-                    <ChevronRight size={17} />
+                    <ChevronRight size={uiTokens.icons.action} />
                   </span>
                 )}
               </UnstyledButton>

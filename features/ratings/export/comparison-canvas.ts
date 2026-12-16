@@ -26,6 +26,7 @@ import {
   reportColors,
   roundedPath,
 } from "./rating-canvas";
+import { comparisonSemanticColors } from "./report-palette.style";
 
 export const COMPARISON_REPORT_WIDTH = 1754;
 export const COMPARISON_REPORT_HEIGHT = 1240;
@@ -38,11 +39,11 @@ const TABLE_ROW_HEIGHT = 25;
 const FMS_EXTRA_HEIGHT = 32;
 
 const semantic = {
-  favorable: "#3F6B4A",
-  unfavorable: "#A5525D",
+  favorable: comparisonSemanticColors.favorable,
+  unfavorable: comparisonSemanticColors.unfavorable,
   neutral: nord.nord10,
   muted: nord.nord3,
-  warning: "#7B5C21",
+  warning: comparisonSemanticColors.warning,
 };
 
 type Translate = TFunction;

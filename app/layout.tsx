@@ -6,7 +6,7 @@ import "@mantine/notifications/styles.css";
 import "./globals.css";
 import { AppProviders } from "@/providers/app-providers";
 import es from "@/lib/i18n/locales/es/common.json";
-import { roboto } from "./fonts";
+import { rootFontClassName } from "./layout.style";
 
 export const metadata: Metadata = {
   applicationName: es.app.name,
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es" {...mantineHtmlProps} className={roboto.variable}>
+    <html lang="es" {...mantineHtmlProps} className={rootFontClassName}>
       <head>
         <ColorSchemeScript defaultColorScheme="auto" />
       </head>
