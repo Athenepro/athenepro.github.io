@@ -9,8 +9,8 @@ guidance.
   route or Server Actions.
 - `/` shows the Firebase email/password login when signed out; an authenticated
   session is redirected to `/dashboard`. The shared authenticated shell hosts
-  `/dashboard`, `/users` and `/ratings`; `/users` is implemented, while the other
-  two route bodies remain blank. Not-found still returns the shared 404 page.
+  `/dashboard`, `/users` and `/ratings`; `/users` and `/ratings` are implemented,
+  while `/dashboard` remains blank. Not-found still returns the shared 404 page.
 - Spanish is the default language; English resources remain available.
 - UI: Mantine and Lucide. The login form uses React Hook Form and Zod.
 - The signed-out login screen uses the same language toggle and light/dark control
@@ -49,19 +49,73 @@ guidance.
   navigation drawer overlay; dismissing a modal returns focus to its trigger when it remains, while successful deletion
   moves focus to the list search control. `uid` mirrors the Firestore document
   ID; profiles are not Firebase Auth accounts and do not create or delete Auth
-  users. Tests and payments remain separate, unimplemented modules.
+  users. Payments remain an unimplemented module.
+- The `/ratings` workspace selects a user with a searchable, clearable Mantine
+  combobox whose options show only the user's full name, and loads that user's
+  `users/{uid}/tests` documents newest first
+  through TanStack Query (`features/ratings/hooks/use-ratings.ts` and
+  `api/ratings.ts`). It reuses the flat, borderless list treatment with responsive
+  rows showing created/updated dates, metric chips, and Complete/Incomplete
+  badges. Distinct states cover no users, no selected user, loading, ratings load
+  errors with retry, and an empty selected-user list with a create action. The
+  header action is disabled until a user is selected; selection and open-modal
+  state are local to `RatingsPage`, and wizard draft/step state is local to the
+  modal and resets on each opening; none of it is persisted.
+- The `/ratings` detail modal is read-only and shows photos, anthropometry,
+  Ruffier pulses with the derived index, FMS scores with pain callouts and total,
+  pattern-capacity scores and attached protocol reference images, using an
+  explicit "not captured" state for every null measurement. Photos support both
+  portrait and landscape orientations: the detail gallery detects each image's
+  natural orientation and preserves it with contained images (portrait 3:4,
+  landscape 4:3, up to four columns on desktop and two on mobile); wizard
+  previews use contained frames; empty list photos default to portrait frames. Its Edit action opens
+  the six-step wizard prefilled; the page header or empty state opens it in create
+  mode. Steps are Photos, Anthropometry, Cardiovascular Ruffier, FMS movement
+  quality, Pattern capacity and Review. Empty fields persist as `null`; the
+  Ruffier index is computed as `((P0 + P1 + P2) - 200) / 10` and is not editable;
+  FMS scores are integer 0-3 where `0` is labeled pain; pattern-capacity values
+  use free numeric inputs because the contract leaves the scale open. The Review
+  step lists per-section capture counts, marks incomplete ratings as still
+  savable and can jump back to any step. Invalid steps are flagged in the desktop
+  stepper, inline errors block step navigation, and review submission jumps to the
+  first invalid step.
+- Rating create/edit/delete use the existing TanStack Query mutations with root
+  invalidation and tone-aware toasts; forms retain values and modal context on
+  validation or mutation failure. Photos and the optional protocol reference
+  images upload to Storage and their download URLs are written to the rating
+  document. `testId` mirrors the Firestore document ID, create writes both
+  timestamps with `serverTimestamp()`, and update preserves `createdAt`. Delete is
+  available only as a subtle footer action inside the edit wizard, opens a
+  confirmation modal, keeps both modals and target on failure, and on success
+  closes both and moves focus to the ratings workspace region. Dismissing the
+  confirmation returns focus to the wizard trigger; normal modal dismissal
+  returns focus to its trigger when it remains. Wizard and detail modals are
+  full-screen on mobile, and detail, wizard and delete modals share the same
+  blurred, darker overlay as other app modals.
+- The rating detail footer exposes a Download menu with PDF, CSV and JPG actions.
+  CSV exports UTF-8 (with BOM) section/field/value/unit rows for metadata, photos,
+  anthropometry, Ruffier, FMS and pattern capacity, marking nulls as not captured.
+  JPG renders a 1240x1754 light Nord-styled report card on Canvas with summary
+  metrics, photos, pain callouts and all sections; its photo row measures each
+  loaded image and lays out portrait and landscape photos at their natural aspect
+  ratio without cropping, scaling the row down to fit when needed. PDF wraps that
+  JPEG as a single-page A4 PDF without external libraries. Downloads are named from the
+  user, creation date and short rating ID; image previews that cannot load with
+  CORS show an unavailable placeholder rather than failing the export. Export
+  failures use an error toast and reset the download button for retry.
 - The authenticated shell has Dashboard/Panel, Users/Usuarios and
   Ratings/Valoraciones links, a persistent left navigation from the Mantine `lg`
   breakpoint and a localized Drawer navigation below it. The topbar carries the
-  AthenaPro brand from `lg` up, preference controls from `sm` up, and signed-in
-  account summary. Below `lg`, the brand moves into the open navigation drawer at
-  its top; preferences move into the drawer footer only below `sm`. The sidebar
+  AthenaPro brand and preference controls from `sm` up, plus the signed-in account
+  summary. On tablet widths the brand stays in the topbar and is omitted from the
+  open navigation drawer; only below `sm` does the brand move into the drawer at
+  its top, alongside the preference controls in the drawer footer. The sidebar
   starts with the navigation; page breadcrumbs live with the page
   content. Sign-out remains a separate utility. No Items or Settings routes exist.
 - Feedback: `AppProviders` mounts one `@mantine/notifications` root at top-center
   and `lib/notifications.ts` exposes tone-tinted `showToast` feedback with Nord
-  accents and Lucide icons. Login and `/users` CRUD success/failure responses use
-  toasts; Zod field validation remains inline in the form.
+  accents and Lucide icons. Login, `/users` CRUD and `/ratings` CRUD success/failure
+  responses use toasts; Zod field validation remains inline in the form.
 - Design guidance: load the local `how-design` skill before any UI, component,
   copy, icon, motion or token change. It is the authoritative source for design
   intent, visual criteria and review severity. Mantine, Lucide, Motion and i18next
@@ -77,14 +131,25 @@ guidance.
 - Typography: Roboto variable (latin, normal and italic) is self-hosted with
   `next/font/local` in `app/fonts.ts` and `app/fonts/`, exposed as
   `--font-roboto`; `styles/theme.ts` uses it as the body and heading family.
-- TanStack Query owns the Firestore user list and mutation cache invalidation;
-  keys are scoped by Firebase project and signed-in UID.
+- TanStack Query owns the Firestore user list, the selected user's rating list
+  and mutation cache invalidation; keys are scoped by Firebase project, signed-in
+  UID and, for ratings, the selected profile UID.
 - Web deployment: GitHub Pages Actions workflow uploads `out/` to
   `https://athenepro.github.io/`; `/docs` remains product documentation.
 
 ## Limits
 
-- `/dashboard` and `/ratings` remain blank; tests and payments have no UI yet.
+- `/dashboard` remains blank; payments have no UI yet. The `/ratings` photos and
+  protocol references are stored as download URLs; deleting or replacing images
+  does not garbage-collect old Storage objects.
+- The `/ratings` UI and its Firestore/Storage calls are covered by component and
+  unit tests. The authenticated signed-out-empty, wizard-step, populated-list,
+  detail and export flows were inspected manually in the development browser;
+  a full authenticated CRUD journey against live Firebase (including Storage
+  uploads from the wizard) remains unverified.
+- PDF and JPG exports rasterize the report canvas, so their text is not
+  selectable; remote photo/reference previews require CORS-enabled URLs to be
+  embedded and otherwise fall back to placeholders.
 - User profiles are Firestore documents only. Creating or deleting Firebase Auth
   accounts requires an Admin SDK or backend outside this static client.
 - Firestore access intentionally allows any authenticated account full read/write
@@ -105,10 +170,20 @@ guidance.
   focus return, sign-out failure recovery, protected-route gating and `/users`
   list-only create/edit/delete modal, validation, mutation-failure retry,
   dismissal/confirmation, shared-backdrop, focus-return and search/filter flows.
+- Ratings tests cover schema null handling and validation, Ruffier derivation,
+  FMS totals/pain detection, completeness and section counts, Firestore/Storage
+  API paths and payloads, plus the `/ratings` workspace user selection, list
+  metrics, detail view, PDF/CSV/JPG download menu and failure toast, prefilled
+  edit, incomplete creation with photo upload, inline/review validation, delete
+  confirmation/failure/focus, shared overlays, mobile full-screen modals and
+  loading/error/empty states. Export tests cover CSV escaping, null labels,
+  localized labels and filenames, plus PDF structure, embedded JPEG bytes and
+  cross-reference offsets.
 - E2E covers login rendering/validation, direct signed-out access to each
   protected route and the 404 return path. The authenticated `/users` CRUD journey
   was exercised manually in Chromium against the configured Firebase project with
-  temporary data, then cleaned up; it is not in the automated E2E suite.
+  temporary data, then cleaned up; it is not in the automated E2E suite. The
+  authenticated `/ratings` journey is not in the automated E2E suite either.
   See [quality state](quality.md).
 - `npm run check:agents` validates the local design skill's structure and links;
   no automated visual-conformance check exists.

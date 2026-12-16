@@ -20,8 +20,13 @@ Read when configuring Firebase, using its client/session or changing authorizati
   manually; public registration must stay disabled in Firebase Console.
 - The `/users` workspace stores profile documents in the top-level `users`
   collection. Each document ID is a unique profile ID mirrored by `uid`; profiles
-  do not create or delete Firebase Auth accounts. Tests and payments are not
-  implemented. Temporary CRUD verification documents were removed.
+  do not create or delete Firebase Auth accounts. The `/ratings` workspace stores
+  rating documents in each profile's `users/{uid}/tests` subcollection, with
+  document IDs mirrored by `testId`. Rating photos upload to
+  `users/{uid}/tests/{testId}/` and protocol reference images to
+  `users/{uid}/tests/{testId}/references/`; the resulting download URLs are stored
+  in Firestore. Payments are not implemented. Temporary `/users` CRUD
+  verification documents were removed.
 - Emulators: Auth 9099, Firestore 8080, Storage 9199 and RTDB 9000 for
   `demo-template`.
 - Local `.env.local` and the Pages workflow target project `athenepro-2f600`.
@@ -55,4 +60,7 @@ Read when configuring Firebase, using its client/session or changing authorizati
   implementation.
 - No native permissions were added; OAuth popup/redirect on Tauri origins is not
   assumed.
+- Rating deletion removes only the Firestore document; previously uploaded
+  Storage objects are not deleted or replaced when a rating is deleted or an image
+  is swapped.
 - Emulator evidence does not prove cloud or installed-device behavior.

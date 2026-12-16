@@ -52,7 +52,7 @@ provider boundaries. Manifests/lockfiles own versions; consult
 
 ## Current State
 
-- Firebase email/password login, the authenticated dashboard shell and a Firestore-backed list-only `/users` CRUD workspace with create/edit/delete modals are implemented; `/dashboard` and `/ratings` remain blank. Spanish is the default language. UI/UX criteria use the `how-design` skill; Mantine owns tokens and components. Login and user CRUD responses use tone-aware toasts.
+- Firebase email/password login, the authenticated dashboard shell, a Firestore-backed list-only `/users` CRUD workspace and a `/ratings` workspace with a six-step rating wizard, detail view, PDF/CSV/JPG report downloads, delete confirmation and Storage-backed photo uploads are implemented; `/dashboard` remains blank and payments have no UI. Spanish is the default language. UI/UX criteria use the `how-design` skill; Mantine owns tokens and components. Auth and CRUD responses use tone-aware toasts.
 - Firestore accepts authenticated writes and reads with the current project rule; cloud setup remains external.
 - All five Tauri platforms have build targets, native environment configuration and signing inputs; manual artifact CI is configured.
 - Local validation/receipt-based CI (ADR-0002, ADR-0005), factory tooling, council deliberation (five proposers, one adversarial opponent, preflight, locked state, helper/config freeze, harness session check, citation/hash revalidation and audit manifest), unit tests, critical per-view Chromium E2E in the local gate and scoped template sync are configured; the multi-browser workflow is manual.
@@ -68,6 +68,7 @@ relevant to the task.
 | `app/` | Login and protected dashboard routes, layouts, metadata, loading/error/404 boundaries and global CSS. |
 | `features/auth/` | Login form, session gate and authenticated root redirect. |
 | `features/dashboard/` | Authenticated shell, responsive navigation, route guard and sign-out utility. |
+| `features/ratings/` | Ratings workspace, six-step wizard, detail/delete modals, Firestore/Storage API, validation and tests. |
 | `components/` | Shared UI states and presentation primitives. |
 | `lib/` | i18n resources, Query setup and utilities; `platform/` holds native/web adapters. |
 | `providers/`, `stores/`, `styles/` | App bootstrap/providers, global preferences and Nord/Mantine theme tokens. |

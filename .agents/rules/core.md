@@ -8,6 +8,11 @@ explicitly stated otherwise.
 - Use the development factory only when the current user prompt explicitly requests
   it (including `/factory`). Ordinary development requests do not activate it, and
   a previous factory run does not authorize starting or resuming one implicitly.
+- Do not create, use, or leave ad-hoc Git worktrees, extra branches, or worktree
+  directories. Work directly in the current checkout and branch; isolated
+  worktrees are permitted only through the explicitly requested development-factory
+  workflow, which owns their creation, publication, and cleanup. Keep only the
+  current branch after cleanup unless the user explicitly requests otherwise.
 - Use the council only when the current user prompt explicitly requests it (including
   `/council`). Ordinary research, review or decision requests do not activate it, and a
   previous council run does not authorize another implicitly. The council is read-only;
