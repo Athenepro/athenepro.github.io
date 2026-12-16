@@ -247,7 +247,7 @@ function ComparePhoto({ url, label }: { url: string | null; label: string }) {
           classes.photoThumbMissing,
         ].join(" ")}
       >
-        <Text size="xs" c="dimmed" ta="center">
+        <Text size="xs" ta="center" className={classes.missing}>
           {t("ratings.detail.notCaptured")}
         </Text>
       </div>
@@ -576,6 +576,16 @@ export function RatingComparisonModal({
             className={classes.section}
             aria-label={t("ratings.compare.sectionSummary")}
           >
+            <div className={classes.sectionHead}>
+              <div>
+                <Text component="h3" fw={600} size="sm">
+                  {t("ratings.compare.sectionSummary")}
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {t("ratings.compare.summaryDescription")}
+                </Text>
+              </div>
+            </div>
             <div className={classes.summaryGrid}>
               {summaryMetrics.map((metric) => {
                 const delta = getDelta(
@@ -612,14 +622,30 @@ export function RatingComparisonModal({
                       {t(metric.labelKey)}
                     </Text>
                     <Text size="sm" fw={600} className={classes.summaryFlow}>
-                      <span>{baseText}</span>
+                      <span
+                        className={
+                          metric.baseValue === null
+                            ? classes.summaryMissing
+                            : undefined
+                        }
+                      >
+                        {baseText}
+                      </span>
                       <span className={classes.summaryArrow}>→</span>
-                      <span>{followText}</span>
+                      <span
+                        className={
+                          metric.followValue === null
+                            ? classes.summaryMissing
+                            : undefined
+                        }
+                      >
+                        {followText}
+                      </span>
                     </Text>
                     <span
                       className={[
                         classes.summaryDelta,
-                        delta.status === "changed" ? deltaClass : "",
+                        deltaClass,
                         delta.status !== "changed"
                           ? [
                               classes.summaryDeltaMuted,

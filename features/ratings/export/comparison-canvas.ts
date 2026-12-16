@@ -168,6 +168,7 @@ function drawSummaryStrip(
     let deltaColor: string = semantic.muted;
     if (delta.status === "missing") {
       deltaText = t("ratings.compare.notComparable");
+      deltaColor = semantic.warning;
     } else if (delta.status === "unchanged") {
       deltaText = t("ratings.compare.noChanges");
     } else {
@@ -286,13 +287,13 @@ function drawTableCard(
       field.kind === "fmsScore" && baseValue === 0
         ? semantic.warning
         : baseValue === null
-          ? reportColors.muted
+          ? semantic.warning
           : reportColors.text;
     const followColor =
       field.kind === "fmsScore" && followValue === 0
         ? semantic.warning
         : followValue === null
-          ? reportColors.muted
+          ? semantic.warning
           : reportColors.text;
 
     drawText(ctx, t(field.labelKey), positions[0], baseline, {
@@ -319,6 +320,7 @@ function drawTableCard(
     let deltaColor: string = semantic.muted;
     if (delta.status === "missing") {
       deltaText = t("ratings.compare.notComparable");
+      deltaColor = semantic.warning;
     } else if (delta.status === "unchanged") {
       deltaText = t("ratings.compare.noChanges");
     } else {
@@ -419,7 +421,7 @@ function drawPhotoThumb(
       {
         size: 10,
         weight: 500,
-        color: reportColors.muted,
+        color: url ? reportColors.muted : semantic.warning,
         align: "center",
         maxWidth: width - 16,
       },

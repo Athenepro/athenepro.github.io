@@ -23,7 +23,6 @@ import type { RatingImageUploads } from "../api/ratings";
 import { compareRatingChronology } from "../comparison";
 import { formatRatingDate } from "../format";
 import { isRatingComplete } from "../metrics";
-import { CompareRatingPickerModal } from "./compare-rating-picker-modal";
 import { DeleteRatingModal } from "./delete-rating-modal";
 import { RatingComparisonModal } from "./rating-comparison-modal";
 import { RatingDetailModal } from "./rating-detail-modal";
@@ -193,8 +192,6 @@ export function RatingsPage() {
   const [compareOpened, setCompareOpened] = useState(false);
   const [compareSwapped, setCompareSwapped] = useState(false);
   const [compareReturnFocus, setCompareReturnFocus] = useState(true);
-  const [comparePickerOpen, setComparePickerOpen] = useState(false);
-  const [pickerReturnFocus, setPickerReturnFocus] = useState(true);
   const [wizard, setWizard] = useState<WizardConfig | null>(null);
   const [wizardOpened, setWizardOpened] = useState(false);
   const [wizardReturnFocus, setWizardReturnFocus] = useState(true);
@@ -271,7 +268,6 @@ export function RatingsPage() {
   };
 
   const closeDetail = () => {
-    setComparePickerOpen(false);
     setDetailTarget(null);
   };
 
@@ -292,7 +288,6 @@ export function RatingsPage() {
     if (!selectedUser || !detailTarget) return;
     const rating = detailTarget;
     setDetailReturnFocus(false);
-    setComparePickerOpen(false);
     setDetailTarget(null);
     wizardKeyRef.current += 1;
     setWizardReturnFocus(false);
@@ -353,29 +348,6 @@ export function RatingsPage() {
     });
     setCompareSwapped(false);
     setCompareReturnFocus(true);
-    setCompareOpened(true);
-  };
-
-  const openComparePicker = () => {
-    setPickerReturnFocus(true);
-    setComparePickerOpen(true);
-  };
-
-  const closeComparePicker = () => {
-    setComparePickerOpen(false);
-  };
-
-  const pickComparison = (other: Test) => {
-    if (!detailTarget) return;
-    const pair = [detailTarget, other].sort(compareRatingChronology);
-    setDetailReturnFocus(false);
-    setPickerReturnFocus(false);
-    setComparePickerOpen(false);
-    setDetailTarget(null);
-    setComparePair({ baseId: pair[0].testId, followId: pair[1].testId });
-    setCompareSwapped(false);
-    setCompareReturnFocus(false);
-    focusListAfterCompareRef.current = true;
     setCompareOpened(true);
   };
 
@@ -469,7 +441,6 @@ export function RatingsPage() {
     setComparePair(null);
     setCompareOpened(false);
     setCompareSwapped(false);
-    setComparePickerOpen(false);
   };
 
   if (usersQuery.isPending) {
@@ -740,19 +711,8 @@ export function RatingsPage() {
           returnFocus={detailReturnFocus}
           onClose={closeDetail}
           onEdit={editRatingFromDetail}
-          onCompare={ratings.length >= 2 ? openComparePicker : undefined}
         />
       ) : null}
-
-      <CompareRatingPickerModal
-        opened={comparePickerOpen && detailTarget !== null}
-        target={detailTarget}
-        owner={selectedUser}
-        ratings={ratings}
-        returnFocus={pickerReturnFocus}
-        onClose={closeComparePicker}
-        onSelect={pickComparison}
-      />
 
       <RatingComparisonModal
         opened={compareModalOpened}

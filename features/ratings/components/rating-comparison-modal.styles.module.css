@@ -45,20 +45,20 @@
 
 .orderNote {
   margin: 0;
-  padding: 2px 16px 8px;
+  padding: 4px 18px 10px;
 }
 
 .pairBar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
-  padding: 0 16px 10px;
+  gap: 14px;
+  padding: 0 18px 14px;
 }
 
 .pairCard {
   min-width: 0;
-  padding: 8px 10px;
+  padding: 12px 14px;
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
   background: var(--mantine-color-body);
@@ -73,7 +73,7 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 4px 8px;
+  gap: 6px 10px;
 }
 
 .pairRole {
@@ -88,7 +88,7 @@
 }
 
 .pairDate {
-  margin-top: 2px;
+  margin-top: 5px;
 }
 
 .swapButton {
@@ -114,8 +114,8 @@
 
 .sectionNav {
   display: flex;
-  gap: 3px;
-  padding: 6px 16px;
+  gap: 4px;
+  padding: 8px 18px;
   border-top: 1px solid var(--mantine-color-default-border);
   overflow-x: auto;
   scrollbar-width: none;
@@ -127,7 +127,7 @@
 
 .sectionTab {
   flex: none;
-  padding: 6px 10px;
+  padding: 7px 12px;
   border: 0;
   border-radius: var(--mantine-radius-sm);
   background: transparent;
@@ -154,9 +154,9 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 16px;
+  gap: 24px;
   min-height: 0;
-  padding: 14px 18px 20px;
+  padding: 20px 24px 28px;
   overflow-y: auto;
   scroll-behavior: smooth;
 }
@@ -164,8 +164,8 @@
 .callout {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 10px 12px;
+  gap: 10px;
+  padding: 12px 14px;
   border-radius: var(--mantine-radius-md);
 }
 
@@ -189,7 +189,7 @@
 }
 
 .section {
-  scroll-margin-top: 8px;
+  scroll-margin-top: 20px;
 }
 
 .sectionHead {
@@ -197,8 +197,8 @@
   align-items: baseline;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 6px 10px;
-  margin-bottom: 8px;
+  gap: 6px 12px;
+  margin-bottom: 12px;
 }
 
 .sectionHead h3 {
@@ -208,15 +208,15 @@
 .summaryGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 14px;
 }
 
 .summaryCard {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 7px;
   min-width: 0;
-  padding: 10px 12px;
+  padding: 14px 16px;
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
   background: var(--mantine-color-default-hover);
@@ -226,7 +226,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
 }
 
 .summaryArrow {
@@ -251,11 +251,11 @@
 }
 
 .toneFavorable {
-  color: var(--mantine-color-green-light-color);
+  color: var(--mantine-color-success);
 }
 
 .toneUnfavorable {
-  color: var(--mantine-color-red-light-color);
+  color: var(--mantine-color-error);
 }
 
 .toneNeutral {
@@ -267,7 +267,7 @@
 }
 
 .toneMissing {
-  color: var(--mantine-color-dimmed);
+  color: var(--mantine-color-warning);
 }
 
 .table {
@@ -332,10 +332,14 @@
   font-weight: 600;
 }
 
-.missing {
-  color: var(--mantine-color-dimmed);
-  font-size: var(--mantine-font-size-xs);
+.missing,
+.summaryMissing {
+  color: var(--mantine-color-warning);
   font-style: italic;
+}
+
+.missing {
+  font-size: var(--mantine-font-size-xs);
 }
 
 .scoreZero {
@@ -363,12 +367,12 @@
 .painCompare {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 9px;
+  gap: 12px;
+  margin-top: 12px;
 }
 
 .painCard {
-  padding: 8px 10px;
+  padding: 10px 12px;
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
   background: var(--mantine-color-default-hover);
@@ -377,11 +381,11 @@
 .photoGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 14px;
 }
 
 .photoCard {
-  padding: 10px;
+  padding: 12px;
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
   background: var(--mantine-color-default-hover);
@@ -392,15 +396,15 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 4px 8px;
-  margin-bottom: 7px;
+  gap: 6px 10px;
+  margin-bottom: 10px;
 }
 
 .photoPair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 8px;
+  gap: 10px;
 }
 
 .photoSide {
@@ -487,12 +491,12 @@
   }
 
   .pairBar {
-    gap: 6px;
-    padding: 0 12px 8px;
+    gap: 8px;
+    padding: 0 12px 10px;
   }
 
   .pairCard {
-    padding: 6px 8px;
+    padding: 9px 10px;
   }
 
   .pairTop {
@@ -507,15 +511,26 @@
   }
 
   .sectionNav {
-    padding: 6px 12px;
+    padding: 7px 12px;
   }
 
   .compareScroll {
-    padding: 12px 12px 20px;
+    gap: 20px;
+    padding: 16px 12px 24px;
+  }
+
+  .sectionHead {
+    margin-bottom: 10px;
   }
 
   .summaryGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .summaryCard {
+    gap: 6px;
+    padding: 11px 12px;
   }
 
   .rowHeader {

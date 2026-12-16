@@ -512,8 +512,6 @@
       "selectionLegend": "A = Base · B = Seguimiento",
       "clear": "Limpiar",
       "compareSelected": "Comparar ({{count}}/2)",
-      "chooseTitle": "Comparar con otra valoración",
-      "chooseSubtitle": "{{date}} · elegí el segundo registro",
       "title": "Comparar valoraciones",
       "subtitle": "{{name}} · Seguimiento − Base · {{baseDate}} → {{followDate}}",
       "orderNote": "Las diferencias se calculan como Seguimiento − Base.",
@@ -525,6 +523,7 @@
       "swap": "Invertir base y seguimiento",
       "sectionsLabel": "Secciones de la comparación",
       "sectionSummary": "Resumen",
+      "summaryDescription": "Indicadores clave y diferencias principales.",
       "sectionAnthropometry": "Antropometría",
       "sectionCardio": "Cardiovascular",
       "sectionFms": "FMS",
@@ -544,7 +543,7 @@
       "columnDelta": "Diferencia",
       "notComparable": "No comparable",
       "noChanges": "Sin cambios",
-      "anthropometryDescription": "Peso, altura, perímetros y pliegues · diferencia neutra.",
+      "anthropometryDescription": "Peso, altura, perímetros y pliegues · variación por signo.",
       "cardioDescription": "Índice calculado con las tres pulsaciones.",
       "fmsDescription": "Cada movimiento de 0 a 3; 0 se identifica como dolor.",
       "patternDescription": "Escala numérica abierta: solo se muestra diferencia.",
@@ -572,8 +571,7 @@
         "removed": "Quitada en seguimiento",
         "both": "Capturada en ambas"
       },
-      "changeSelection": "Cambiar valoraciones",
-      "compareAction": "Comparar"
+      "changeSelection": "Cambiar valoraciones"
     }
   }
 }

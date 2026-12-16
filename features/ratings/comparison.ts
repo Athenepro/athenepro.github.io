@@ -238,16 +238,16 @@ export function getDelta(
       direction: null,
     };
   }
-  let tone: DeltaTone = "neutral";
-  if (direction === "lower-better") {
-    tone = diff < 0 ? "favorable" : "unfavorable";
-  } else if (direction === "higher-better") {
-    tone = diff > 0 ? "favorable" : "unfavorable";
-  }
+  const favorable =
+    direction === "lower-better"
+      ? diff < 0
+      : direction === "higher-better"
+        ? diff > 0
+        : diff > 0;
   return {
     status: "changed",
     diff,
-    tone,
+    tone: favorable ? "favorable" : "unfavorable",
     direction: diff > 0 ? "up" : "down",
   };
 }

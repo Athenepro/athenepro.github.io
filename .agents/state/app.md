@@ -100,19 +100,19 @@ guidance.
   Base A and newer as Follow-up B; selecting a third row is disabled until one
   is cleared, and exiting or changing users resets the selection. Selecting two
   ratings opens one comparison modal whose footer can swap Base/Follow-up or
-  return to selection. From a rating detail, the "Comparar" secondary action
-  opens a lightweight picker modal listing the other ratings for that user and
-  then opens the same comparison modal in chronological order. Comparison is
-  read-only and does not change the single-rating detail, edit wizard, delete
-  confirmation or existing download flows.
+  return to selection. Comparison is read-only and available only from the list
+  compare mode; the single-rating detail keeps its existing close, download and
+  edit actions, and the edit wizard, delete confirmation and existing download
+  flows are unchanged.
 - The comparison modal shows both pair cards with status badges and capture
   counts, a complete/partial callout with comparable-field count and missing
   labels, four summary cards (weight, Ruffier index, total FMS, photos) with
-  directional deltas where configured (Ruffier lower and FMS higher favorable;
-  weight/photos neutral), and section tables for anthropometry, cardiovascular
+  colored deltas (Ruffier lower and FMS higher favorable; neutral fields use
+  green for positive changes and red for negative changes), and section tables
+  for anthropometry, cardiovascular
   Ruffier, FMS, pattern capacity and photos. Comparable fields missing a value
-  render "Sin capturar"/"No comparable"; FMS `0` is tagged "Dolor" and a
-  Base/Seguimiento pain summary follows the FMS table. Photos are compared per
+  render "Sin capturar"/"No comparable" in the semantic warning color; FMS `0`
+  is tagged "Dolor" and a Base/Seguimiento pain summary follows the FMS table. Photos are compared per
   view with orientation-aware contained thumbnails and change labels. The modal
   uses the shared blurred overlay, fixed pair/navigation/action chrome with an
   internal scroll area, section-jump navigation, and full-screen mobile layout
@@ -210,8 +210,8 @@ guidance.
   loading/error/empty states. Comparison tests cover directional/missing delta
   logic, comparable counts, missing labels, summary metrics, photo change states,
   comparison CSV rows/cells/filenames, landscape PDF page sizing, list selection
-  and disabled states, partial comparisons, detail-picker chronological order,
-  focus return, swap behavior, comparison downloads and error handling. Export
+  and disabled states, partial comparisons, detail action scope, focus return,
+  swap behavior, comparison downloads and error handling. Export
   tests cover CSV escaping, null labels, localized labels and filenames, plus
   PDF structure, embedded JPEG bytes and cross-reference offsets.
 - E2E covers login rendering/validation, direct signed-out access to each

@@ -49,8 +49,14 @@ describe("comparison helpers", () => {
     expect(getDelta(75.5, 70, "neutral")).toEqual({
       status: "changed",
       diff: -5.5,
-      tone: "neutral",
+      tone: "unfavorable",
       direction: "down",
+    });
+    expect(getDelta(70, 75.5, "neutral")).toEqual({
+      status: "changed",
+      diff: 5.5,
+      tone: "favorable",
+      direction: "up",
     });
     expect(getDelta(7, 4.7, "lower-better")).toEqual({
       status: "changed",

@@ -512,8 +512,6 @@
       "selectionLegend": "A = Base · B = Follow-up",
       "clear": "Clear",
       "compareSelected": "Compare ({{count}}/2)",
-      "chooseTitle": "Compare with another rating",
-      "chooseSubtitle": "{{date}} · choose the second record",
       "title": "Compare ratings",
       "subtitle": "{{name}} · Follow-up − Base · {{baseDate}} → {{followDate}}",
       "orderNote": "Differences are calculated as Follow-up − Base.",
@@ -525,6 +523,7 @@
       "swap": "Invert base and follow-up",
       "sectionsLabel": "Comparison sections",
       "sectionSummary": "Summary",
+      "summaryDescription": "Key indicators and main differences.",
       "sectionAnthropometry": "Anthropometry",
       "sectionCardio": "Cardiovascular",
       "sectionFms": "FMS",
@@ -544,7 +543,7 @@
       "columnDelta": "Difference",
       "notComparable": "Not comparable",
       "noChanges": "No changes",
-      "anthropometryDescription": "Weight, height, girths and skinfolds · neutral difference.",
+      "anthropometryDescription": "Weight, height, girths and skinfolds · difference by sign.",
       "cardioDescription": "Index calculated from the three pulse readings.",
       "fmsDescription": "Each movement from 0 to 3; 0 is labeled as pain.",
       "patternDescription": "Open numeric scale: only the difference is shown.",
@@ -572,8 +571,7 @@
         "removed": "Removed in follow-up",
         "both": "Captured in both"
       },
-      "changeSelection": "Change ratings",
-      "compareAction": "Compare"
+      "changeSelection": "Change ratings"
     }
   }
 }

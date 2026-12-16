@@ -702,6 +702,9 @@ describe("ratings workspace", () => {
     expect(within(dialog).getByText("Base · A")).toBeInTheDocument();
     expect(within(dialog).getByText("Seguimiento · B")).toBeInTheDocument();
     expect(within(dialog).getAllByText("↓ −5,5 kg").length).toBeGreaterThan(0);
+    expect(within(dialog).getAllByText("↓ −5,5 kg")[0].className).toMatch(
+      /toneUnfavorable/,
+    );
     expect(within(dialog).getAllByText("Peso").length).toBeGreaterThan(0);
 
     const download = async (format: string) => {
@@ -749,9 +752,9 @@ describe("ratings workspace", () => {
         name: "Invertir base y seguimiento",
       }),
     );
-    expect(
-      (await within(dialog).findAllByText("↑ +5,5 kg")).length,
-    ).toBeGreaterThan(0);
+    const inverted = await within(dialog).findAllByText("↑ +5,5 kg");
+    expect(inverted.length).toBeGreaterThan(0);
+    expect(inverted[0].className).toMatch(/toneFavorable/);
 
     await user.keyboard("{Escape}");
     await waitFor(() =>
@@ -793,15 +796,21 @@ describe("ratings workspace", () => {
         "Comparación parcial · 30 de 33 campos comparables",
       ),
     ).toBeInTheDocument();
-    expect(within(dialog).getAllByText("Sin capturar").length).toBeGreaterThan(
-      0,
-    );
-    expect(within(dialog).getAllByText("No comparable").length).toBeGreaterThan(
-      0,
-    );
+    const notCaptured = within(dialog).getAllByText("Sin capturar");
+    const notComparable = within(dialog).getAllByText("No comparable");
+    expect(notCaptured.length).toBeGreaterThan(0);
+    expect(notComparable.length).toBeGreaterThan(0);
+    expect(
+      notCaptured.some((node) =>
+        /missing|toneMissing|summaryMissing/.test(node.className),
+      ),
+    ).toBe(true);
+    expect(
+      notComparable.some((node) => /missing|toneMissing/.test(node.className)),
+    ).toBe(true);
   });
 
-  it("opens a comparison from the detail picker in chronological order", async () => {
+  it("keeps comparison out of the rating detail actions", async () => {
     mocks.usersQuery.data = [ana];
     const { base, follow } = makeComparisonPair();
     mocks.ratingsQuery.data = [follow, base];
@@ -812,34 +821,18 @@ describe("ratings workspace", () => {
     const detail = await screen.findByRole("dialog", {
       name: "Detalle de valoración",
     });
-    await user.click(within(detail).getByRole("button", { name: "Comparar" }));
-
-    const picker = await screen.findByRole("dialog", {
-      name: "Comparar con otra valoración",
-    });
-    await user.click(within(picker).getByRole("button", { name: /75,5 kg/ }));
-
-    const dialog = await screen.findByRole("dialog", {
-      name: "Comparar valoraciones",
-    });
-    await waitFor(() =>
-      expect(
-        screen.queryByRole("dialog", { name: "Detalle de valoración" }),
-      ).not.toBeInTheDocument(),
-    );
-    expect(within(dialog).getAllByText("↓ −5,5 kg").length).toBeGreaterThan(0);
-
-    await user.keyboard("{Escape}");
-    await waitFor(() =>
-      expect(
-        screen.queryByRole("dialog", { name: "Comparar valoraciones" }),
-      ).not.toBeInTheDocument(),
-    );
-    await waitFor(() =>
-      expect(
-        screen.getByRole("region", { name: "Valoraciones" }),
-      ).toHaveFocus(),
-    );
+    expect(
+      within(detail).queryByRole("button", { name: "Comparar" }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(detail).getAllByRole("button", { name: "Cerrar" }).length,
+    ).toBeGreaterThan(0);
+    expect(
+      within(detail).getByRole("button", { name: "Descargar" }),
+    ).toBeInTheDocument();
+    expect(
+      within(detail).getByRole("button", { name: "Editar valoración" }),
+    ).toBeInTheDocument();
   });
 
   it("disables comparison when the user has fewer than two ratings", async () => {

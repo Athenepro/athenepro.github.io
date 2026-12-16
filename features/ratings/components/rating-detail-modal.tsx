@@ -16,7 +16,6 @@ import {
   Download,
   FileSpreadsheet,
   FileText,
-  GitCompareArrows,
   Image as ImageIcon,
   Pencil,
 } from "lucide-react";
@@ -182,7 +181,6 @@ export function RatingDetailModal({
   returnFocus = true,
   onClose,
   onEdit,
-  onCompare,
 }: {
   opened: boolean;
   owner: UserDocument | null;
@@ -190,7 +188,6 @@ export function RatingDetailModal({
   returnFocus?: boolean;
   onClose: () => void;
   onEdit: () => void;
-  onCompare?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const isMobile = useMediaQuery("(max-width: 47.99em)");
@@ -521,18 +518,6 @@ export function RatingDetailModal({
             <Button type="button" variant="subtle" size="sm" onClick={onClose}>
               {t("ratings.detail.close")}
             </Button>
-            {onCompare ? (
-              <Button
-                type="button"
-                variant="default"
-                size="sm"
-                leftSection={<GitCompareArrows size={15} aria-hidden="true" />}
-                onClick={onCompare}
-                disabled={downloading !== null}
-              >
-                {t("ratings.compare.compareAction")}
-              </Button>
-            ) : null}
           </Group>
           <Group gap="sm" className={classes.footerActions}>
             <Menu position="top-end" withinPortal>
