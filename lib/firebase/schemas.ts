@@ -104,6 +104,8 @@ export const paymentSchema = z.strictObject({
   amountCents: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
   currency: currencySchema,
   paymentMethod: paymentMethodSchema,
+  concept: z.string().trim().min(1).max(120),
+  note: z.string().trim().max(500).nullable(),
 });
 
 export const testPhotosSchema = z.strictObject({

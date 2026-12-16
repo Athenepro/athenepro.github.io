@@ -164,17 +164,21 @@ export type Payment = {
   amountCents: number;
   currency: string;
   paymentMethod: PaymentMethod;
+  concept: string;
+  note: string | null;
 };
 ```
 
-| Field           | Firestore type | TypeScript type | Required | Constraint                                                                                                    |
-| --------------- | -------------- | --------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
-| `paymentId`     | string         | `string`        | yes      | Must equal the document ID.                                                                                   |
-| `paymentNumber` | number         | `number`        | yes      | Integer greater than or equal to 1. The first payment is `1`, the second is `2`, and so on. Unique per user.  |
-| `createdAt`     | timestamp      | `Timestamp`     | yes      | Written with `serverTimestamp()` on create.                                                                   |
-| `amountCents`   | number         | `number`        | yes      | Integer greater than or equal to 0, in minor currency units. `1234` means `12.34` for a two-decimal currency. |
-| `currency`      | string         | `string`        | yes      | ISO 4217 code, for example `USD` or `ARS`.                                                                    |
-| `paymentMethod` | string         | `PaymentMethod` | yes      | Value from the `PaymentMethod` union.                                                                         |
+| Field           | Firestore type | TypeScript type  | Required | Constraint                                                                                                    |
+| --------------- | -------------- | ---------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
+| `paymentId`     | string         | `string`         | yes      | Must equal the document ID.                                                                                   |
+| `paymentNumber` | number         | `number`         | yes      | Integer greater than or equal to 1. The first payment is `1`, the second is `2`, and so on. Unique per user.  |
+| `createdAt`     | timestamp      | `Timestamp`      | yes      | Written with `serverTimestamp()` on create.                                                                   |
+| `amountCents`   | number         | `number`         | yes      | Integer greater than or equal to 0, in minor currency units. `1234` means `12.34` for a two-decimal currency. |
+| `currency`      | string         | `string`         | yes      | ISO 4217 code, for example `USD` or `ARS`.                                                                    |
+| `paymentMethod` | string         | `PaymentMethod`  | yes      | Value from the `PaymentMethod` union.                                                                         |
+| `concept`       | string         | `string`         | yes      | Trimmed, 1-120 characters describing the payment.                                                             |
+| `note`          | string \| null | `string \| null` | yes      | Optional trimmed note up to 500 characters, or `null` when absent.                                            |
 
 Write examples:
 
@@ -195,6 +199,8 @@ await setDoc(paymentRef, {
   amountCents: 500000,
   currency: "ARS",
   paymentMethod: "transfer",
+  concept: "Plan mensual",
+  note: null,
 });
 
 await deleteDoc(paymentRef);

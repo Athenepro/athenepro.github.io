@@ -1,0 +1,124 @@
+.listScroll {
+  flex: 1;
+  min-height: 0;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paymentRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: var(--mantine-radius-md);
+  background: transparent;
+  color: var(--mantine-color-text);
+  text-align: start;
+  transition: background-color 120ms ease;
+}
+
+.paymentRow:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.paymentRow:focus-visible {
+  outline: 2px solid var(--mantine-color-accent-filled);
+  outline-offset: 2px;
+}
+
+.rowDate {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+}
+
+.rowIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-default-hover);
+  color: var(--mantine-primary-color-filled);
+}
+
+.rowMain {
+  min-width: 0;
+}
+
+.rowPrimary {
+  display: block;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.rowSecondary {
+  display: block;
+  margin-top: 2px;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.35;
+}
+
+.rowAmount {
+  display: block;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rowAmountSub {
+  display: block;
+  margin-top: 2px;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.rowStatus {
+  justify-self: end;
+}
+
+.rowChevron {
+  display: flex;
+  align-items: center;
+  color: var(--mantine-color-dimmed);
+}
+
+@media (max-width: 61.99em) {
+  .paymentRow {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto auto;
+  }
+}
+
+@media (max-width: 47.99em) {
+  .paymentRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 7px 10px;
+    padding: 12px 10px;
+  }
+
+  .rowDate {
+    grid-column: 1 / -1;
+  }
+
+  .rowStatus {
+    justify-self: end;
+  }
+
+  .rowChevron {
+    display: none;
+  }
+}

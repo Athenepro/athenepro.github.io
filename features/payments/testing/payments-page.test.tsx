@@ -1,0 +1,402 @@
+import { Timestamp } from "firebase/firestore";
+import type { AnchorHTMLAttributes } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { I18nextProvider } from "react-i18next";
+import type { Payment, UserDocument } from "@/lib/firebase/schemas";
+import { render } from "@/testing/render";
+import { createTestI18n } from "@/testing/i18n";
+import { PaymentDetailModal } from "../components/payment-detail-modal";
+import { PaymentsPage } from "../components/payments-page";
+
+const mocks = vi.hoisted(() => ({
+  usersQuery: {
+    data: [] as UserDocument[],
+    isPending: false,
+    isError: false,
+    refetch: vi.fn(),
+  },
+  paymentsQuery: {
+    data: [] as Payment[],
+    isPending: false,
+    isError: false,
+    isFetching: false,
+    refetch: vi.fn(),
+  },
+  createPayment: { mutateAsync: vi.fn(), isPending: false },
+  deletePayment: { mutateAsync: vi.fn(), isPending: false },
+  showToast: vi.fn(),
+  isMobile: false,
+}));
+
+vi.mock("@/features/users/hooks/use-users", () => ({
+  useUsers: () => mocks.usersQuery,
+}));
+
+vi.mock("../hooks/use-payments", () => ({
+  usePayments: () => mocks.paymentsQuery,
+  useCreatePayment: () => mocks.createPayment,
+  useDeletePayment: () => mocks.deletePayment,
+}));
+
+vi.mock("@/lib/notifications", () => ({
+  showToast: mocks.showToast,
+}));
+
+vi.mock("@mantine/hooks", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@mantine/hooks")>();
+  return { ...actual, useMediaQuery: () => mocks.isMobile };
+});
+
+vi.mock("next/link", async () => {
+  const React = await vi.importActual<typeof import("react")>("react");
+  const MockLink = React.forwardRef<
+    HTMLAnchorElement,
+    AnchorHTMLAttributes<HTMLAnchorElement>
+  >(({ href, children, onClick, ...props }, ref) => (
+    <a
+      ref={ref}
+      href={href}
+      onClick={(event) => {
+        event.preventDefault();
+        onClick?.(event);
+      }}
+      {...props}
+    >
+      {children}
+    </a>
+  ));
+  MockLink.displayName = "MockNextLink";
+  return { default: MockLink };
+});
+
+const timestamp = Timestamp.fromMillis(1_700_000_000_000);
+
+const ana = {
+  uid: "user-1",
+  fullName: "Ana Pérez",
+  age: 34,
+  phoneNumber: "+5491123456789",
+  email: "ana@example.com",
+  gender: "female",
+  emergencyContactName: "Luis Pérez",
+  emergencyContactPhone: "+5491198765432",
+  status: "active",
+  createdAt: timestamp,
+  updatedAt: timestamp,
+} satisfies UserDocument;
+
+const carla = {
+  ...ana,
+  uid: "user-2",
+  fullName: "Carla Rodríguez",
+  email: "carla@example.com",
+  status: "inactive",
+} satisfies UserDocument;
+
+const payment = {
+  paymentId: "payment-1",
+  paymentNumber: 1,
+  createdAt: Timestamp.fromMillis(1_700_000_000_000),
+  amountCents: 9_500_000,
+  currency: "COP",
+  paymentMethod: "transfer",
+  concept: "Plan mensual",
+  note: "Pago confirmado en caja",
+} satisfies Payment;
+
+beforeEach(() => {
+  mocks.usersQuery.data = [];
+  mocks.usersQuery.isPending = false;
+  mocks.usersQuery.isError = false;
+  mocks.usersQuery.refetch.mockReset();
+  mocks.paymentsQuery.data = [];
+  mocks.paymentsQuery.isPending = false;
+  mocks.paymentsQuery.isError = false;
+  mocks.paymentsQuery.isFetching = false;
+  mocks.paymentsQuery.refetch.mockReset();
+  mocks.createPayment.mutateAsync
+    .mockReset()
+    .mockResolvedValue("new-payment-id");
+  mocks.deletePayment.mutateAsync.mockReset().mockResolvedValue(undefined);
+  mocks.createPayment.isPending = false;
+  mocks.deletePayment.isPending = false;
+  mocks.showToast.mockReset();
+  mocks.isMobile = false;
+});
+
+function setup() {
+  const user = userEvent.setup();
+  render(
+    <I18nextProvider i18n={createTestI18n("es")}>
+      <PaymentsPage />
+    </I18nextProvider>,
+  );
+  return user;
+}
+
+async function selectUser(
+  user: ReturnType<typeof userEvent.setup>,
+  optionName = /Ana Pérez/,
+) {
+  await user.click(await screen.findByRole("combobox", { name: "Usuario" }));
+  await user.click(await screen.findByRole("option", { name: optionName }));
+}
+
+async function openDetail(user: ReturnType<typeof userEvent.setup>) {
+  const list = await screen.findByRole("list");
+  await user.click(within(list).getByRole("button", { name: /Plan mensual/ }));
+  return screen.findByRole("dialog", { name: "Detalle del pago" });
+}
+
+describe("payments workspace", () => {
+  it("uses the shared user select, shows summary cards and opens read-only payment details with QR and Bre-B key", async () => {
+    mocks.usersQuery.data = [ana];
+    mocks.paymentsQuery.data = [payment];
+    const user = setup();
+
+    expect(
+      screen.getByRole("button", { name: "Registrar pago" }),
+    ).toBeDisabled();
+    expect(screen.getByText("Seleccioná un usuario")).toBeInTheDocument();
+
+    await selectUser(user);
+
+    expect(
+      screen.getByRole("button", { name: "Registrar pago" }),
+    ).toBeEnabled();
+    expect(screen.getByText("1 pago")).toBeInTheDocument();
+    expect(screen.getByText("Total recibido")).toBeInTheDocument();
+    expect(document.body.textContent).toContain("95.000");
+    expect(screen.getByText("Solo lectura")).toBeInTheDocument();
+
+    const list = await screen.findByRole("list");
+    expect(
+      within(list).queryByRole("button", { name: /Eliminar|Editar/ }),
+    ).not.toBeInTheDocument();
+
+    const detail = await openDetail(user);
+    expect(
+      within(detail).getByText("Registro de solo lectura · payment-1"),
+    ).toBeInTheDocument();
+    expect(within(detail).getByText("Ana Pérez")).toBeInTheDocument();
+    expect(within(detail).getByText(/Plan mensual/)).toBeInTheDocument();
+    expect(
+      within(detail).getByText("Pago confirmado en caja"),
+    ).toBeInTheDocument();
+    expect(
+      within(detail).getByAltText("QR general de recepción"),
+    ).toBeInTheDocument();
+    expect(within(detail).getByText("@AthenaPro2026COL")).toBeInTheDocument();
+    expect(within(detail).getByText("Llave Bre-B")).toBeInTheDocument();
+    expect(
+      within(detail).queryByRole("button", { name: /Editar/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(detail).getByRole("button", { name: "Eliminar pago" }),
+    ).toBeInTheDocument();
+    expect(
+      within(detail).getAllByRole("button", { name: "Cerrar" }).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("shows the empty state for a selected user without payments", async () => {
+    mocks.usersQuery.data = [carla];
+    const user = setup();
+
+    await selectUser(user, /Carla Rodríguez/);
+
+    expect(
+      await screen.findByText("Este usuario todavía no tiene pagos"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Registrar primer pago" }),
+    ).toBeInTheDocument();
+  });
+
+  it("registers a payment only after manual confirmation and shows the QR and Bre-B key", async () => {
+    mocks.usersQuery.data = [ana];
+    const user = setup();
+
+    await selectUser(user);
+    await user.click(screen.getByRole("button", { name: "Registrar pago" }));
+    const dialog = await screen.findByRole("dialog", {
+      name: "Registrar pago",
+    });
+
+    expect(
+      within(dialog).getByText("Datos fijos · no editables"),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText("Ana Pérez")).toBeInTheDocument();
+    expect(within(dialog).getByText("Fecha de registro")).toBeInTheDocument();
+    expect(
+      within(dialog).getByAltText("QR general de recepción"),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText("Llave Bre-B")).toBeInTheDocument();
+    expect(within(dialog).getByText("@AthenaPro2026COL")).toBeInTheDocument();
+
+    const submit = within(dialog).getByRole("button", {
+      name: "Registrar pago",
+    });
+    expect(submit).toBeDisabled();
+
+    await user.type(within(dialog).getByLabelText(/Monto recibido/), "95000");
+    await user.type(
+      within(dialog).getByLabelText(/^Concepto/),
+      "Sesión individual",
+    );
+    await user.type(
+      within(dialog).getByLabelText(/Nota opcional/),
+      "Recibido en caja",
+    );
+    expect(submit).toBeDisabled();
+
+    await user.click(
+      within(dialog).getByRole("checkbox", {
+        name: /Confirmo que recibí/,
+      }),
+    );
+    expect(submit).toBeEnabled();
+
+    await user.click(submit);
+
+    await waitFor(() =>
+      expect(mocks.createPayment.mutateAsync).toHaveBeenCalledWith({
+        amountCents: 9_500_000,
+        currency: "COP",
+        paymentMethod: "transfer",
+        concept: "Sesión individual",
+        note: "Recibido en caja",
+      }),
+    );
+    expect(mocks.showToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tone: "success",
+        titleKey: "payments.toast.createdTitle",
+        messageKey: "payments.toast.createdMessage",
+      }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "Registrar pago" }),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it("confirms deletion with the bank mismatch warning, recovers from failure and returns focus to the workspace", async () => {
+    mocks.usersQuery.data = [ana];
+    mocks.paymentsQuery.data = [payment];
+    const user = setup();
+
+    await selectUser(user);
+    const detail = await openDetail(user);
+    await user.click(
+      within(detail).getByRole("button", { name: "Eliminar pago" }),
+    );
+
+    const deleteDialog = await screen.findByRole("dialog", {
+      name: "Eliminar pago",
+    });
+    expect(
+      within(deleteDialog).getByText("Posible diferencia con el banco"),
+    ).toBeInTheDocument();
+    expect(
+      within(deleteDialog).getByText(
+        /podrían no coincidir con las de tu banco/,
+      ),
+    ).toBeInTheDocument();
+
+    await user.click(
+      within(deleteDialog).getByRole("button", { name: "Cancelar" }),
+    );
+    expect(mocks.deletePayment.mutateAsync).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole("dialog", { name: "Eliminar pago" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "Detalle del pago" }),
+    ).toBeInTheDocument();
+
+    await user.click(
+      within(
+        screen.getByRole("dialog", { name: "Detalle del pago" }),
+      ).getByRole("button", { name: "Eliminar pago" }),
+    );
+    const retryDialog = await screen.findByRole("dialog", {
+      name: "Eliminar pago",
+    });
+    mocks.deletePayment.mutateAsync.mockRejectedValueOnce(new Error("network"));
+    await user.click(
+      within(retryDialog).getByRole("button", { name: "Eliminar pago" }),
+    );
+
+    await waitFor(() =>
+      expect(mocks.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          messageKey: "payments.toast.deleteError",
+          tone: "error",
+        }),
+      ),
+    );
+    expect(
+      screen.getByRole("dialog", { name: "Eliminar pago" }),
+    ).toBeInTheDocument();
+
+    await user.click(
+      within(screen.getByRole("dialog", { name: "Eliminar pago" })).getByRole(
+        "button",
+        { name: "Eliminar pago" },
+      ),
+    );
+    await waitFor(() =>
+      expect(mocks.deletePayment.mutateAsync).toHaveBeenCalledTimes(2),
+    );
+    expect(mocks.deletePayment.mutateAsync).toHaveBeenCalledWith("payment-1");
+    expect(mocks.showToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        titleKey: "payments.toast.deletedTitle",
+        tone: "success",
+      }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "Detalle del pago" }),
+      ).not.toBeInTheDocument(),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("region", { name: "Pagos" })).toHaveFocus(),
+    );
+  });
+
+  it("disables the detail delete action while a deletion is pending", async () => {
+    mocks.usersQuery.data = [ana];
+    mocks.paymentsQuery.data = [payment];
+    mocks.deletePayment.isPending = true;
+    const user = setup();
+
+    await selectUser(user);
+    const detail = await openDetail(user);
+    expect(
+      within(detail).getByRole("button", { name: "Eliminar pago" }),
+    ).toBeDisabled();
+  });
+});
+
+describe("payment detail modal component", () => {
+  it("does not render content when no payment is selected", () => {
+    render(
+      <I18nextProvider i18n={createTestI18n("es")}>
+        <PaymentDetailModal
+          opened={false}
+          owner={ana}
+          payment={null}
+          onClose={() => {}}
+          onDelete={() => {}}
+        />
+      </I18nextProvider>,
+    );
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});

@@ -43,6 +43,7 @@
     "dashboard": "Panel",
     "users": "Usuarios",
     "ratings": "Valoraciones",
+    "payments": "Pagos",
     "openNavigation": "Abrir navegación",
     "closeNavigation": "Cerrar navegación",
     "toggleNavigation": "Alternar navegación"
@@ -231,6 +232,129 @@
     "errors": {
       "load": "No se pudieron cargar los usuarios.",
       "loadDescription": "Revisá la conexión e intentá de nuevo."
+    }
+  },
+  "payments": {
+    "title": "Pagos",
+    "description": "Registrá los pagos recibidos de cada usuario y consultá su historial.",
+    "userLabel": "Usuario",
+    "selectUserPlaceholder": "Seleccioná un usuario",
+    "selectUserHint": "Seleccioná un usuario para consultar sus pagos y registrar un nuevo pago.",
+    "new": "Registrar pago",
+    "createFirst": "Registrar primer pago",
+    "count_one": "{{count}} pago",
+    "count_other": "{{count}} pagos",
+    "selectEmptyTitle": "Seleccioná un usuario",
+    "selectEmptyDescription": "Elegí un usuario para consultar sus pagos registrados y registrar un nuevo pago manual.",
+    "emptyTitle": "Este usuario todavía no tiene pagos",
+    "emptyDescription": "Cuando registres el primer pago manualmente, aparecerá en este historial.",
+    "noUsersTitle": "Todavía no hay usuarios",
+    "noUsersDescription": "Creá un usuario en Usuarios para poder registrar pagos.",
+    "goToUsers": "Ir a Usuarios",
+    "currencyCode": "COP",
+    "methods": {
+      "cash": "Efectivo",
+      "card": "Tarjeta",
+      "transfer": "Bre-B",
+      "other": "Otro"
+    },
+    "summary": {
+      "total": "Total recibido",
+      "totalNote": "Pagos registrados manualmente",
+      "count": "Pagos registrados",
+      "countNote": "Historial del usuario",
+      "latest": "Último pago",
+      "none": "Sin pagos"
+    },
+    "list": {
+      "title": "Historial de pagos",
+      "description": "Seleccioná un pago para observar su detalle. Podés eliminarlo desde el detalle con confirmación.",
+      "readOnly": "Solo lectura",
+      "received": "Recibido"
+    },
+    "loading": {
+      "users": "Cargando usuarios...",
+      "payments": "Cargando pagos...",
+      "refreshing": "Actualizando pagos..."
+    },
+    "errors": {
+      "load": "No se pudieron cargar los pagos.",
+      "loadDescription": "Revisá la conexión e intentá de nuevo."
+    },
+    "qr": {
+      "title": "QR general de recepción",
+      "subtitle": "Mismo QR para todos los usuarios",
+      "badge": "Bre-B",
+      "alt": "QR general de recepción",
+      "caption": "Mostrá este QR para que el usuario transfiera desde su banco o billetera. No está asociado a un usuario ni a un monto.",
+      "warning": "Verificá en tu cuenta que el dinero ya llegó antes de registrar el pago.",
+      "keyLabel": "Llave Bre-B",
+      "keyHint": "Si el usuario prefiere, puede escribir esta llave Bre-B en su app bancaria."
+    },
+    "register": {
+      "title": "Registrar pago",
+      "description": "Completá los datos faltantes y confirmá manualmente la recepción del dinero.",
+      "fixedTitle": "Datos fijos · no editables",
+      "fixedBadge": "Se completan solos",
+      "userLabel": "Usuario",
+      "dateLabel": "Fecha de registro",
+      "amountLabel": "Monto recibido ({{currency}})",
+      "amountPlaceholder": "0",
+      "conceptLabel": "Concepto",
+      "conceptPlaceholder": "Ej.: Plan mensual, sesión individual",
+      "conceptHint": "Se mostrará en el historial de pagos del usuario.",
+      "noteLabel": "Nota opcional",
+      "notePlaceholder": "Ej.: pago recibido en caja, abono parcial...",
+      "confirmLabel": "Confirmo que recibí y verifiqué el dinero físicamente.",
+      "confirmHelp": "Esta confirmación es manual; el sistema no confirma pagos automáticamente.",
+      "cancel": "Cancelar",
+      "submit": "Registrar pago",
+      "submitting": "Registrando...",
+      "footerHint": "Completá monto, concepto y confirmá la recepción física.",
+      "footerReady": "Listo para registrar el pago manual."
+    },
+    "detail": {
+      "title": "Detalle del pago",
+      "subtitle": "Registro de solo lectura · {{id}}",
+      "received": "Recibido",
+      "user": "Usuario",
+      "date": "Fecha de registro",
+      "method": "Método",
+      "paymentNumber": "Número de pago",
+      "paymentId": "ID del pago",
+      "state": "Estado",
+      "stateValue": "Recibido manualmente",
+      "note": "Nota",
+      "readonlyNote": "El detalle es de solo lectura. No se puede editar; si necesitás corregirlo, eliminá el pago y registralo de nuevo.",
+      "delete": "Eliminar pago",
+      "close": "Cerrar"
+    },
+    "delete": {
+      "title": "Eliminar pago",
+      "description": "Se eliminará el pago de {{amount}} por {{concept}} de {{name}}. Esta acción no se puede deshacer.",
+      "warningTitle": "Posible diferencia con el banco",
+      "bankWarning": "Las cuentas de este sistema podrían no coincidir con las de tu banco después de eliminar el pago. Revisá tus registros bancarios antes de continuar.",
+      "cancel": "Cancelar",
+      "confirm": "Eliminar pago",
+      "deleting": "Eliminando..."
+    },
+    "validation": {
+      "amountRequired": "Ingresá el monto recibido",
+      "amountInvalid": "Ingresá un monto válido en pesos colombianos",
+      "amountPositive": "El monto debe ser mayor a 0",
+      "conceptRequired": "Ingresá el concepto del pago",
+      "conceptTooLong": "El concepto debe tener 120 caracteres o menos",
+      "noteTooLong": "La nota debe tener 500 caracteres o menos",
+      "confirmedRequired": "Confirmá que recibiste el dinero físicamente"
+    },
+    "toast": {
+      "createdTitle": "Pago registrado",
+      "createdMessage": "{{amount}} · {{name}}",
+      "deletedTitle": "Pago eliminado",
+      "deletedMessage": "Se eliminó el pago de {{amount}} de {{name}}.",
+      "errorTitle": "No se pudo completar la acción",
+      "createError": "No se pudo registrar el pago. Inténtalo de nuevo.",
+      "deleteError": "No se pudo eliminar el pago. Inténtalo de nuevo."
     }
   },
   "toast": {

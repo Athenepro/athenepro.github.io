@@ -25,7 +25,11 @@ Read when configuring Firebase, using its client/session or changing authorizati
   document IDs mirrored by `testId`. Rating photos upload to
   `users/{uid}/tests/{testId}/` and protocol reference images to
   `users/{uid}/tests/{testId}/references/`; the resulting download URLs are stored
-  in Firestore. Payments are not implemented. Temporary `/users` CRUD
+  in Firestore. The `/payments` workspace stores manual payment documents in
+  each profile's `users/{uid}/payments` subcollection with mirrored `paymentId`,
+  per-user `paymentNumber`, `amountCents`, `currency`, `paymentMethod`, `concept`,
+  `note` and server `createdAt`; QR and Bre-B key values are static client
+  constants and no automatic bank confirmation exists. Temporary `/users` CRUD
   verification documents were removed.
 - Emulators: Auth 9099, Firestore 8080, Storage 9199 and RTDB 9000 for
   `demo-template`.
@@ -62,5 +66,6 @@ Read when configuring Firebase, using its client/session or changing authorizati
   assumed.
 - Rating deletion removes only the Firestore document; previously uploaded
   Storage objects are not deleted or replaced when a rating is deleted or an image
-  is swapped.
+  is swapped. Payment deletion removes only the payment Firestore document; it
+  does not update bank records.
 - Emulator evidence does not prove cloud or installed-device behavior.

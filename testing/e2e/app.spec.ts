@@ -39,7 +39,12 @@ test("Not found: returns to the login instead of trapping the user", async ({
   ).toBeVisible();
 });
 
-for (const route of ["/dashboard", "/users", "/ratings"] as const) {
+for (const route of [
+  "/dashboard",
+  "/users",
+  "/ratings",
+  "/payments",
+] as const) {
   test(`Protected route ${route}: returns signed-out visitors to login`, async ({
     page,
   }) => {

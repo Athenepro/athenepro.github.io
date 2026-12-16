@@ -67,8 +67,9 @@ helpers, emulator values and Tauri limitations; deployment commands live in the
 local Auth, Firestore, Storage and RTDB services; it does not start a Functions backend.
 `npm run test:firebase:rules` checks real allowed/denied client access (Java 21+
 required). Firebase Auth owns the session; Firestore stores the user profiles managed
-by `/users`. The app does not create or delete Firebase Auth accounts. Tests and
-payments remain separate modules and are not implemented.
+by `/users`; `/payments` records manual payments per user with the shared
+Bre-B QR/key and read-only history. The app does not create or delete Firebase
+Auth accounts or confirm payments automatically.
 
 Login credentials must never be embedded in the exported web/Tauri bundle. In
 development only, the login form can prefill from private `FIREBASE_TEST_*` values

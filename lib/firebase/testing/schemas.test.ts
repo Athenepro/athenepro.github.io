@@ -33,6 +33,8 @@ const validPayment = {
   amountCents: 500000,
   currency: "ARS",
   paymentMethod: "transfer",
+  concept: "Plan mensual",
+  note: null,
 } as const;
 
 function validTest() {
@@ -204,6 +206,13 @@ describe("paymentSchema", () => {
     ).toBe(false);
     expect(
       paymentDocumentSchema("payment-2").safeParse(validPayment).success,
+    ).toBe(false);
+    expect(
+      paymentSchema.safeParse({ ...validPayment, concept: "" }).success,
+    ).toBe(false);
+    expect(
+      paymentSchema.safeParse({ ...validPayment, note: "x".repeat(501) })
+        .success,
     ).toBe(false);
   });
 });

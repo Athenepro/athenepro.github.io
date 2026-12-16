@@ -1,0 +1,3122 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pagos · Registro manual y solo lectura</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --outer-bg: #171b22;
+        --outer-panel: #1f252f;
+        --outer-border: #303a48;
+        --outer-text: #eff3f8;
+        --outer-muted: #aab5c4;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--outer-bg);
+        color: var(--outer-text);
+        font-family:
+          Roboto,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .artifact {
+        min-height: 100dvh;
+        padding-bottom: 48px;
+      }
+
+      .artifact-top {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 26px 24px 16px;
+      }
+
+      .artifact-heading {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px 24px;
+        margin-bottom: 16px;
+      }
+
+      .artifact-eyebrow {
+        margin: 0 0 4px;
+        color: #88c0d0;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+
+      .artifact-heading h1 {
+        margin: 0;
+        font-size: 26px;
+        letter-spacing: -0.02em;
+      }
+
+      .artifact-heading p {
+        max-width: 780px;
+        margin: 6px 0 0;
+        color: var(--outer-muted);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .prototype-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border: 1px solid var(--outer-border);
+        border-radius: 999px;
+        background: var(--outer-panel);
+        color: var(--outer-muted);
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .artifact-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 14px;
+        padding: 10px 12px;
+        border: 1px solid var(--outer-border);
+        border-radius: 14px;
+        background: var(--outer-panel);
+      }
+
+      .toolbar-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding-right: 12px;
+        border-right: 1px solid var(--outer-border);
+      }
+
+      .toolbar-group:last-child {
+        border-right: 0;
+        padding-right: 0;
+      }
+
+      .toolbar-label {
+        color: var(--outer-muted);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .seg {
+        display: inline-flex;
+        gap: 3px;
+        padding: 3px;
+        border: 1px solid var(--outer-border);
+        border-radius: 9px;
+        background: #171c24;
+      }
+
+      .seg button {
+        padding: 5px 9px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--outer-muted);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .seg button.active {
+        background: #88c0d0;
+        color: #252b35;
+      }
+
+      .seg button:hover:not(.active) {
+        color: var(--outer-text);
+      }
+
+      .scenario-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .scenario-tabs button {
+        padding: 7px 10px;
+        border: 1px solid var(--outer-border);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--outer-muted);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .scenario-tabs button.active {
+        border-color: #88c0d0;
+        background: rgba(136, 192, 208, 0.13);
+        color: var(--outer-text);
+      }
+
+      .ghost-toolbar-btn {
+        padding: 7px 10px;
+        border: 1px solid var(--outer-border);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--outer-muted);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .ghost-toolbar-btn:hover {
+        color: var(--outer-text);
+        border-color: #88c0d0;
+      }
+
+      .stage {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 0 24px;
+        overflow-x: auto;
+      }
+
+      .device {
+        --bg: #252a33;
+        --surface: #2e3440;
+        --surface2: #363d4a;
+        --hover: rgba(216, 222, 233, 0.07);
+        --selected-bg: rgba(136, 192, 208, 0.13);
+        --selected-border: rgba(136, 192, 208, 0.55);
+        --border: #4c566a;
+        --border-soft: rgba(216, 222, 233, 0.14);
+        --text: #eceff4;
+        --muted: #b8c2d0;
+        --faint: #8995a8;
+        --accent: #88c0d0;
+        --accent-strong: #5e81ac;
+        --primary-bg: #9cc6d2;
+        --primary-hover: #abd4df;
+        --primary-ink: #202630;
+        --success: #a3be8c;
+        --success-bg: rgba(163, 190, 140, 0.16);
+        --warning: #ebcb8b;
+        --warning-bg: rgba(235, 203, 139, 0.16);
+        --danger: #d48f94;
+        --danger-bg: rgba(191, 97, 106, 0.16);
+        --shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        max-width: 100%;
+        margin: 0 auto;
+        overflow: hidden;
+        border: 1px solid #3b4555;
+        border-radius: 18px;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 13px;
+        line-height: 1.4;
+        box-shadow: var(--shadow);
+        transition: width 180ms ease;
+      }
+
+      .device[data-theme="light"] {
+        --bg: #e9edf3;
+        --surface: #ffffff;
+        --surface2: #f1f4f8;
+        --hover: rgba(46, 52, 64, 0.055);
+        --selected-bg: rgba(94, 129, 172, 0.1);
+        --selected-border: rgba(94, 129, 172, 0.5);
+        --border: #c9d2de;
+        --border-soft: rgba(46, 52, 64, 0.12);
+        --text: #2e3440;
+        --muted: #566174;
+        --faint: #7f8a9c;
+        --accent: #5e81ac;
+        --accent-strong: #4f6f96;
+        --primary-bg: #5e81ac;
+        --primary-hover: #4f719b;
+        --primary-ink: #ffffff;
+        --success: #4f774b;
+        --success-bg: rgba(163, 190, 140, 0.24);
+        --warning: #7b5c21;
+        --warning-bg: rgba(235, 203, 139, 0.34);
+        --danger: #9c4d58;
+        --danger-bg: rgba(191, 97, 106, 0.13);
+        --shadow: 0 24px 60px rgba(25, 34, 48, 0.25);
+      }
+
+      .device[data-view="desktop"] {
+        width: 1120px;
+        height: 860px;
+      }
+
+      .device[data-view="tablet"] {
+        width: 768px;
+        height: 900px;
+      }
+
+      .device[data-view="mobile"] {
+        width: 390px;
+        height: 844px;
+      }
+
+      .device button:focus-visible,
+      .device [tabindex]:focus-visible,
+      .device input:focus-visible,
+      .device textarea:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .app-topbar {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: space-between;
+        height: 56px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--border-soft);
+        background: var(--surface);
+      }
+
+      .topbar-left,
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .burger {
+        display: none;
+        flex-direction: column;
+        gap: 4px;
+        padding: 4px;
+        border: 0;
+        background: transparent;
+      }
+
+      .burger i {
+        display: block;
+        width: 16px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--text);
+      }
+
+      .device:not([data-view="desktop"]) .burger {
+        display: inline-flex;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #5e81ac, #88c0d0);
+        color: #232832;
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .brand-name {
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+
+      .brand-sub {
+        color: var(--faint);
+        font-size: 10px;
+        line-height: 1.2;
+      }
+
+      .icon-square {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface2);
+        color: var(--muted);
+      }
+
+      .app-body {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+      }
+
+      .sidebar {
+        display: none;
+        flex: none;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 196px;
+        padding: 14px 10px;
+        border-right: 1px solid var(--border-soft);
+        background: var(--surface);
+      }
+
+      .device[data-view="desktop"] .sidebar {
+        display: flex;
+      }
+
+      .nav-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border-left: 3px solid transparent;
+        border-radius: 8px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 500;
+        text-decoration: none;
+      }
+
+      .nav-item.active {
+        border-left-color: var(--accent);
+        background: var(--selected-bg);
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .sidebar-signout {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 7px 8px;
+        border: 0;
+        border-radius: 7px;
+        background: var(--danger-bg);
+        color: var(--danger);
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .app-content {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        overflow-y: auto;
+        padding: 20px 22px 24px;
+        background: var(--bg);
+      }
+
+      .device[data-view="mobile"] .app-content {
+        padding: 16px 14px 24px;
+      }
+
+      .page-inner {
+        width: 100%;
+        max-width: 900px;
+        margin: 0 auto;
+      }
+
+      .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .eyebrow {
+        margin: 3px 5px 2px;
+        color: var(--faint);
+        font-size: 11px;
+        font-weight: 500;
+      }
+
+      .page-header h1 {
+        margin: 0;
+        font-size: 27px;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+
+      .page-header .description {
+        margin: 5px 0 0;
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+
+      .content-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        margin-top: 18px;
+      }
+
+      .card {
+        border: 1px solid var(--border-soft);
+        border-radius: 12px;
+        background: var(--surface);
+      }
+
+      .selector-card {
+        display: flex;
+        align-items: flex-end;
+        gap: 12px;
+        padding: 14px 16px;
+      }
+
+      .selector-label {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      .user-select {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .select-trigger-wrap {
+        position: relative;
+      }
+
+      .select-trigger {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 38px;
+        padding: 6px 10px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface2);
+        color: var(--text);
+        text-align: left;
+      }
+
+      .select-trigger:hover {
+        border-color: var(--accent);
+      }
+
+      .select-trigger.has-clear {
+        padding-right: 58px;
+      }
+
+      .select-trigger .placeholder {
+        color: var(--faint);
+        font-size: 12px;
+      }
+
+      .select-trigger .selected-user {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        flex: 1;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .select-trigger .selected-user span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .select-chevron {
+        flex: none;
+        color: var(--faint);
+      }
+
+      .select-clear {
+        position: absolute;
+        top: 50%;
+        right: 30px;
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--faint);
+        transform: translateY(-50%);
+      }
+
+      .select-clear:hover {
+        background: var(--hover);
+        color: var(--text);
+      }
+
+      .select-menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        left: 0;
+        z-index: 20;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      }
+
+      .select-search {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border-soft);
+        color: var(--faint);
+      }
+
+      .select-search input {
+        width: 100%;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--text);
+        font-size: 12px;
+      }
+
+      .select-options {
+        max-height: 220px;
+        overflow-y: auto;
+        padding: 5px;
+      }
+
+      .select-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        padding: 7px 8px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--text);
+        text-align: left;
+        font-size: 12px;
+      }
+
+      .select-option:hover,
+      .select-option[aria-selected="true"] {
+        background: var(--selected-bg);
+      }
+
+      .select-option-main {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .select-option-name {
+        font-weight: 600;
+      }
+
+      .select-option-email {
+        color: var(--faint);
+        font-size: 10.5px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .option-meta {
+        color: var(--faint);
+        font-size: 10.5px;
+        white-space: nowrap;
+      }
+
+      .select-empty {
+        padding: 12px 10px;
+        color: var(--faint);
+        font-size: 12px;
+        text-align: center;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 34px;
+        padding: 7px 12px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+
+      .btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.47;
+      }
+
+      .btn.primary {
+        background: var(--primary-bg);
+        color: var(--primary-ink);
+      }
+
+      .btn.primary:hover:not(:disabled) {
+        background: var(--primary-hover);
+      }
+
+      .btn.default {
+        border-color: var(--border);
+        background: var(--surface2);
+        color: var(--text);
+      }
+
+      .btn.default:hover:not(:disabled) {
+        border-color: var(--accent);
+      }
+
+      .btn.subtle {
+        background: transparent;
+        color: var(--accent);
+      }
+
+      .btn.subtle:hover:not(:disabled) {
+        background: var(--hover);
+      }
+
+      .selector-hint {
+        margin: 7px 0 0;
+        color: var(--faint);
+        font-size: 10.5px;
+      }
+
+      .avatar {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--selected-bg);
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+      }
+
+      .avatar.small {
+        width: 24px;
+        height: 24px;
+        font-size: 9px;
+      }
+
+      .user-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 14px;
+      }
+
+      .user-bar-name {
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .user-bar-email {
+        color: var(--faint);
+        font-size: 11px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 7px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+
+      .badge.green {
+        background: var(--success-bg);
+        color: var(--success);
+      }
+
+      .badge.neutral {
+        background: var(--surface2);
+        color: var(--muted);
+      }
+
+      .badge.warning {
+        background: var(--warning-bg);
+        color: var(--warning);
+      }
+
+      .badge.lock {
+        background: var(--surface2);
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .summary-card {
+        padding: 12px 14px;
+        border: 1px solid var(--border-soft);
+        border-radius: 11px;
+        background: var(--surface);
+      }
+
+      .summary-label {
+        margin: 0 0 4px;
+        color: var(--faint);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+      }
+
+      .summary-value {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .summary-note {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 10.5px;
+      }
+
+      .list-card {
+        overflow: hidden;
+      }
+
+      .list-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        padding: 14px 16px 12px;
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .list-head h2 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .list-head p {
+        margin: 3px 0 0;
+        color: var(--faint);
+        font-size: 11px;
+      }
+
+      .payment-list {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .payment-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto auto;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 12px 16px;
+        border: 0;
+        border-bottom: 1px solid var(--border-soft);
+        background: transparent;
+        color: var(--text);
+        text-align: left;
+      }
+
+      .payment-row:last-child {
+        border-bottom: 0;
+      }
+
+      .payment-row:hover {
+        background: var(--hover);
+      }
+
+      .payment-row.new {
+        background: rgba(163, 190, 140, 0.09);
+      }
+
+      .row-date {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        min-width: 0;
+      }
+
+      .row-icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 28px;
+        height: 28px;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        background: var(--surface2);
+        color: var(--accent);
+      }
+
+      .row-primary {
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .row-secondary {
+        margin-top: 2px;
+        color: var(--faint);
+        font-size: 10.5px;
+      }
+
+      .row-amount {
+        font-size: 13px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .row-amount-sub {
+        margin-top: 2px;
+        color: var(--faint);
+        font-size: 10.5px;
+      }
+
+      .row-chevron {
+        color: var(--faint);
+      }
+
+      .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 265px;
+        padding: 28px 20px;
+        border: 1px dashed var(--border);
+        border-radius: 12px;
+        text-align: center;
+      }
+
+      .empty-state.compact {
+        min-height: 210px;
+        border: 0;
+        border-top: 1px solid var(--border-soft);
+        border-radius: 0;
+      }
+
+      .empty-icon {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: var(--selected-bg);
+        color: var(--accent);
+      }
+
+      .empty-state h2 {
+        margin: 3px 0 0;
+        font-size: 15px;
+      }
+
+      .empty-state p {
+        max-width: 360px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .modal-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(20, 24, 32, 0.72);
+        backdrop-filter: blur(4px);
+      }
+
+      .modal {
+        display: flex;
+        flex-direction: column;
+        width: min(780px, 100%);
+        max-height: calc(100% - 24px);
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.52);
+      }
+
+      .modal.detail-modal {
+        width: min(650px, 100%);
+      }
+
+      .modal-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        flex: none;
+        padding: 16px 18px 12px;
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .modal-head h2 {
+        margin: 0;
+        font-size: 17px;
+        letter-spacing: -0.01em;
+      }
+
+      .modal-head p {
+        margin: 4px 0 0;
+        color: var(--faint);
+        font-size: 11px;
+      }
+
+      .modal-close {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--faint);
+      }
+
+      .modal-close:hover {
+        background: var(--hover);
+        color: var(--text);
+      }
+
+      .modal-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 16px 18px 18px;
+      }
+
+      .modal-footer {
+        display: flex;
+        flex: none;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 12px;
+        padding: 12px 18px;
+        border-top: 1px solid var(--border-soft);
+        background: var(--surface);
+      }
+
+      .modal-footer-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-left: auto;
+      }
+
+      .modal-footer-hint {
+        color: var(--faint);
+        font-size: 10.5px;
+      }
+
+      .fixed-panel {
+        padding: 12px 14px;
+        border: 1px solid var(--border-soft);
+        border-radius: 10px;
+        background: var(--surface2);
+      }
+
+      .fixed-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .fixed-panel-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--muted);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .fixed-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+        gap: 10px 14px;
+      }
+
+      .fixed-field {
+        min-width: 0;
+      }
+
+      .fixed-label {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--faint);
+        font-size: 10px;
+        font-weight: 600;
+      }
+
+      .fixed-value {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 32px;
+        padding: 6px 9px;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .fixed-value.muted-lock {
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      .fixed-value svg {
+        flex: none;
+        color: var(--faint);
+      }
+
+      .register-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(230px, 0.92fr);
+        align-items: start;
+        gap: 16px;
+        margin-top: 14px;
+      }
+
+      .form-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        min-width: 0;
+      }
+
+      .field label {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .field-label-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 5px;
+      }
+
+      .field-label-row label {
+        margin: 0;
+      }
+
+      .required {
+        color: var(--danger);
+      }
+
+      .field-hint {
+        margin: 5px 0 0;
+        color: var(--faint);
+        font-size: 10.5px;
+      }
+
+      .field-error {
+        margin: 5px 0 0;
+        color: var(--danger);
+        font-size: 10.5px;
+        font-weight: 500;
+      }
+
+      .text-input,
+      .text-area {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface2);
+        color: var(--text);
+        font-size: 12px;
+      }
+
+      .text-input {
+        min-height: 36px;
+        padding: 7px 10px;
+      }
+
+      .text-area {
+        min-height: 64px;
+        padding: 8px 10px;
+        resize: vertical;
+      }
+
+      .text-input:focus,
+      .text-area:focus {
+        border-color: var(--accent);
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      .text-input[aria-invalid="true"] {
+        border-color: var(--danger);
+      }
+
+      .money-wrap {
+        position: relative;
+      }
+
+      .money-prefix {
+        position: absolute;
+        top: 50%;
+        left: 10px;
+        transform: translateY(-50%);
+        color: var(--faint);
+        font-size: 12px;
+        pointer-events: none;
+      }
+
+      .money-input {
+        padding-right: 46px;
+        padding-left: 26px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .money-suffix {
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        transform: translateY(-50%);
+        color: var(--faint);
+        font-size: 10.5px;
+        pointer-events: none;
+      }
+
+      .amount-preview {
+        min-height: 16px;
+        margin: 5px 0 0;
+        color: var(--success);
+        font-size: 10.5px;
+        font-weight: 600;
+      }
+
+      .confirm-box {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 10px 11px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface2);
+      }
+
+      .confirm-box.checked {
+        border-color: var(--success);
+        background: var(--success-bg);
+      }
+
+      .confirm-box input {
+        width: 16px;
+        height: 16px;
+        margin: 1px 0 0;
+        accent-color: var(--success);
+        flex: none;
+      }
+
+      .confirm-box label {
+        margin: 0;
+        color: var(--text);
+        font-size: 11.5px;
+        font-weight: 600;
+        line-height: 1.35;
+        cursor: pointer;
+      }
+
+      .confirm-box p {
+        margin: 3px 0 0;
+        color: var(--muted);
+        font-size: 10.5px;
+        font-weight: 400;
+      }
+
+      .qr-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 13px;
+        border: 1px solid var(--border-soft);
+        border-radius: 11px;
+        background: var(--surface2);
+      }
+
+      .qr-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .qr-head h3 {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .qr-head p {
+        margin: 3px 0 0;
+        color: var(--faint);
+        font-size: 10.5px;
+      }
+
+      .qr-frame {
+        display: grid;
+        place-items: center;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #ffffff;
+      }
+
+      .qr-frame svg {
+        display: block;
+        width: 100%;
+        max-width: 178px;
+        height: auto;
+      }
+
+      .qr-caption {
+        margin: 0;
+        color: var(--muted);
+        font-size: 10.5px;
+        line-height: 1.45;
+        text-align: center;
+      }
+
+      .qr-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        padding: 9px 10px;
+        border: 1px solid rgba(235, 203, 139, 0.38);
+        border-radius: 8px;
+        background: var(--warning-bg);
+        color: var(--warning);
+        font-size: 10.5px;
+        line-height: 1.4;
+      }
+
+      .qr-note svg {
+        flex: none;
+        margin-top: 1px;
+      }
+
+      .detail-hero {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 13px 14px;
+        border: 1px solid var(--border-soft);
+        border-radius: 10px;
+        background: var(--surface2);
+      }
+
+      .detail-amount {
+        margin: 0;
+        font-size: 25px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .detail-amount-sub {
+        margin: 2px 0 0;
+        color: var(--faint);
+        font-size: 11px;
+      }
+
+      .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 16px;
+        margin-top: 14px;
+      }
+
+      .detail-item {
+        min-width: 0;
+      }
+
+      .detail-item.wide {
+        grid-column: 1 / -1;
+      }
+
+      .detail-label {
+        margin: 0 0 3px;
+        color: var(--faint);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .detail-value {
+        margin: 0;
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+      }
+
+      .readonly-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        margin-top: 14px;
+        padding: 9px 10px;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        background: var(--surface2);
+        color: var(--muted);
+        font-size: 10.5px;
+        line-height: 1.4;
+      }
+
+      .readonly-note svg {
+        flex: none;
+        margin-top: 1px;
+        color: var(--faint);
+      }
+
+      .detail-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 190px;
+        align-items: start;
+        gap: 15px;
+      }
+
+      .detail-qr-card {
+        padding: 10px;
+        border: 1px solid var(--border-soft);
+        border-radius: 10px;
+        background: var(--surface2);
+      }
+
+      .detail-qr-card .qr-frame {
+        padding: 8px;
+      }
+
+      .detail-qr-card .qr-frame svg {
+        max-width: 130px;
+      }
+
+      .toast-stack {
+        position: absolute;
+        top: 12px;
+        right: 16px;
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-width: min(360px, calc(100% - 32px));
+      }
+
+      .toast {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 10px 12px;
+        border: 1px solid var(--success);
+        border-radius: 10px;
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+        font-size: 11.5px;
+      }
+
+      .toast svg {
+        flex: none;
+        margin-top: 1px;
+        color: var(--success);
+      }
+
+      .toast strong {
+        display: block;
+        font-size: 12px;
+      }
+
+      .toast span {
+        display: block;
+        margin-top: 1px;
+        color: var(--muted);
+        font-size: 10.5px;
+      }
+
+      .spinner {
+        width: 14px;
+        height: 14px;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .device,
+        .spinner {
+          transition: none;
+          animation: none;
+        }
+      }
+
+      .artifact-notes {
+        max-width: 1120px;
+        margin: 38px auto 0;
+        padding: 0 24px;
+      }
+
+      .artifact-notes h2 {
+        margin: 0 0 6px;
+        font-size: 19px;
+        letter-spacing: -0.01em;
+      }
+
+      .artifact-notes > p {
+        max-width: 760px;
+        margin: 0 0 16px;
+        color: var(--outer-muted);
+        font-size: 12px;
+      }
+
+      .notes-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .note-card {
+        padding: 14px 16px;
+        border: 1px solid var(--outer-border);
+        border-radius: 13px;
+        background: var(--outer-panel);
+      }
+
+      .note-card.recommended {
+        border-color: rgba(136, 192, 208, 0.5);
+      }
+
+      .note-card h3 {
+        margin: 0 0 8px;
+        font-size: 13px;
+      }
+
+      .note-card p,
+      .note-card li {
+        color: var(--outer-muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .note-card p {
+        margin: 0 0 9px;
+      }
+
+      .note-card ul {
+        margin: 0;
+        padding-left: 17px;
+      }
+
+      .note-card li + li {
+        margin-top: 5px;
+      }
+
+      .note-card strong {
+        color: var(--outer-text);
+      }
+
+      .state-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+
+      .state-chip {
+        padding: 4px 7px;
+        border: 1px solid var(--outer-border);
+        border-radius: 999px;
+        color: var(--outer-muted);
+        font-size: 10.5px;
+      }
+
+      @media (max-width: 1040px) {
+        .notes-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 920px) {
+        .artifact-toolbar {
+          align-items: flex-start;
+        }
+
+        .toolbar-group {
+          border-right: 0;
+          padding-right: 0;
+        }
+      }
+
+      /* Tablet and mobile layout inside the simulated device */
+      .device[data-view="tablet"] .register-grid,
+      .device[data-view="mobile"] .register-grid,
+      .device[data-view="tablet"] .detail-layout,
+      .device[data-view="mobile"] .detail-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .device[data-view="tablet"] .qr-panel,
+      .device[data-view="mobile"] .qr-panel {
+        order: -1;
+      }
+
+      .device[data-view="tablet"] .detail-qr-card,
+      .device[data-view="mobile"] .detail-qr-card {
+        order: -1;
+      }
+
+      .device[data-view="tablet"] .qr-frame svg,
+      .device[data-view="mobile"] .qr-frame svg {
+        max-width: 150px;
+      }
+
+      .device[data-view="tablet"] .payment-row {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto auto;
+      }
+
+      .device[data-view="mobile"] .selector-card {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .device[data-view="mobile"] .selector-card .btn {
+        width: 100%;
+      }
+
+      .device[data-view="mobile"] .summary-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .device[data-view="mobile"] .summary-card:last-child {
+        grid-column: 1 / -1;
+      }
+
+      .device[data-view="mobile"] .payment-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 7px 10px;
+        padding: 12px 14px;
+      }
+
+      .device[data-view="mobile"] .row-date {
+        grid-column: 1 / -1;
+      }
+
+      .device[data-view="mobile"] .row-amount {
+        min-width: 0;
+      }
+
+      .device[data-view="mobile"] .row-status {
+        justify-self: end;
+      }
+
+      .device[data-view="mobile"] .row-chevron {
+        display: none;
+      }
+
+      .device[data-view="mobile"] .modal-overlay {
+        padding: 0;
+      }
+
+      .device[data-view="mobile"] .modal {
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        border: 0;
+        border-radius: 0;
+      }
+
+      .device[data-view="mobile"] .modal-head {
+        padding: 14px 14px 10px;
+      }
+
+      .device[data-view="mobile"] .modal-body {
+        padding: 13px 14px 16px;
+      }
+
+      .device[data-view="mobile"] .modal-footer {
+        padding: 10px 14px;
+      }
+
+      .device[data-view="mobile"] .modal-footer-hint {
+        width: 100%;
+      }
+
+      .device[data-view="mobile"] .modal-footer-actions {
+        width: 100%;
+        margin-left: 0;
+      }
+
+      .device[data-view="mobile"] .modal-footer-actions .btn {
+        flex: 1;
+      }
+
+      .device[data-view="mobile"] .fixed-grid,
+      .device[data-view="mobile"] .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .device[data-view="mobile"] .detail-item.wide {
+        grid-column: auto;
+      }
+
+      .device[data-view="mobile"] .toast-stack {
+        top: 8px;
+        right: 10px;
+        left: 10px;
+        max-width: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="artifact">
+      <header class="artifact-top">
+        <div class="artifact-heading">
+          <div>
+            <p class="artifact-eyebrow">
+              Propuesta interactiva · Sin cambios en la app
+            </p>
+            <h1>Pagos · Registro manual y solo lectura</h1>
+            <p>
+              Recorré el flujo propuesto: seleccioná un usuario, consultá su
+              historial de pagos sin editar ni eliminar, mostrá el QR general de
+              recepción, confirmá físicamente el dinero y registrá el pago
+              manualmente.
+            </p>
+          </div>
+          <span class="prototype-badge">Prototipo · datos de ejemplo</span>
+        </div>
+        <div class="artifact-toolbar" aria-label="Controles del prototipo">
+          <div class="toolbar-group">
+            <span class="toolbar-label">Vista</span>
+            <div
+              class="seg"
+              id="deviceSwitch"
+              role="group"
+              aria-label="Tamaño de pantalla"
+            >
+              <button type="button" data-device="desktop" class="active">
+                Desktop
+              </button>
+              <button type="button" data-device="tablet">Tablet</button>
+              <button type="button" data-device="mobile">Móvil</button>
+            </div>
+          </div>
+          <div class="toolbar-group">
+            <span class="toolbar-label">Tema</span>
+            <div
+              class="seg"
+              id="themeSwitch"
+              role="group"
+              aria-label="Tema de color"
+            >
+              <button type="button" data-theme="dark" class="active">
+                Oscuro
+              </button>
+              <button type="button" data-theme="light">Claro</button>
+            </div>
+          </div>
+          <div class="toolbar-group">
+            <span class="toolbar-label">Recorrido</span>
+            <div
+              class="scenario-tabs"
+              id="scenarioTabs"
+              role="tablist"
+              aria-label="Flujos del prototipo"
+            >
+              <button
+                type="button"
+                data-scenario="list"
+                role="tab"
+                class="active"
+              >
+                1 · Lista de pagos
+              </button>
+              <button type="button" data-scenario="register" role="tab">
+                2 · Registrar pago
+              </button>
+              <button type="button" data-scenario="detail" role="tab">
+                3 · Detalle solo lectura
+              </button>
+            </div>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="ghost-toolbar-btn" id="resetDemo">
+              Reiniciar demo
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="stage">
+        <div
+          class="device"
+          id="device"
+          data-view="desktop"
+          data-theme="dark"
+        ></div>
+      </div>
+
+      <section class="artifact-notes" aria-label="Notas de diseño">
+        <h2>Qué propone y por qué</h2>
+        <p>
+          Probá el recorrido completo: seleccioná un usuario, abrí “Registrar
+          pago”, escribí un monto, marcá la confirmación física y registrá.
+          Después abrí el pago creado para ver el detalle de solo lectura. El
+          usuario <strong>Diego Ruiz</strong> está incluido para mostrar el
+          estado sin pagos.
+        </p>
+        <div class="notes-grid">
+          <article class="note-card recommended">
+            <h3>1 · Historial solo lectura</h3>
+            <p>
+              <strong>Seleccioná un usuario y observá sus pagos.</strong> El
+              listado no muestra acciones de editar ni eliminar; cada fila abre
+              un detalle de solo lectura con los datos completos del pago.
+            </p>
+            <ul>
+              <li>
+                El botón <strong>Registrar pago</strong> queda deshabilitado
+                hasta elegir un usuario.
+              </li>
+              <li>
+                Los pagos muestran fecha, monto, concepto, método, estado e ID.
+                La lista se ordena del más reciente al más antiguo.
+              </li>
+              <li>
+                En el detalle solo existe <strong>Cerrar</strong>; no hay
+                edición, eliminación ni acciones destructivas.
+              </li>
+            </ul>
+          </article>
+
+          <article class="note-card">
+            <h3>2 · Datos fijos y QR general</h3>
+            <p>
+              <strong>Usuario y fecha quedan bloqueados</strong> en el
+              formulario de registro. El QR de recepción es uno solo, el mismo
+              para todos los usuarios, y no está asociado a un monto ni a una
+              persona.
+            </p>
+            <ul>
+              <li>
+                Campos editables propuestos: <strong>monto recibido</strong>,
+                <strong>concepto</strong> y una <strong>nota opcional</strong>.
+              </li>
+              <li>
+                El QR se muestra como apoyo visual para que el usuario pague
+                desde su banco o billetera.
+              </li>
+              <li>
+                Se recuerda explícitamente que el sistema no confirma pagos
+                automáticamente: la recepción se verifica físicamente.
+              </li>
+            </ul>
+          </article>
+
+          <article class="note-card">
+            <h3>3 · Confirmación manual</h3>
+            <p>
+              <strong>Registrar pago permanece deshabilitado</strong> hasta
+              tener monto y concepto válidos y marcar la confirmación de
+              recepción física del dinero.
+            </p>
+            <ul>
+              <li>
+                Al registrar, el pago se agrega al instante al historial del
+                usuario con fecha automática, estado “Recibido” y un toast de
+                confirmación.
+              </li>
+              <li>
+                El formulario valida el monto y conserva los datos si falta
+                algo; el botón se habilita solo cuando la confirmación es
+                explícita.
+              </li>
+              <li>
+                La fecha y el ID se generan al confirmar y no se pueden
+                modificar después.
+              </li>
+            </ul>
+            <div class="state-list" aria-label="Estados incluidos">
+              <span class="state-chip">Sin selección</span>
+              <span class="state-chip">Con pagos</span>
+              <span class="state-chip">Sin pagos</span>
+              <span class="state-chip">Formulario incompleto</span>
+              <span class="state-chip">Pago registrado</span>
+              <span class="state-chip">Detalle solo lectura</span>
+              <span class="state-chip">Móvil / tablet</span>
+              <span class="state-chip">Claro / oscuro</span>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const ICONS = {
+        dashboard:
+          '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+        users:
+          '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+        heart:
+          '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+        wallet:
+          '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+        plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+        search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+        chevronDown: '<path d="m6 9 6 6 6-6"/>',
+        chevronRight: '<path d="m9 18 6-6-6-6"/>',
+        calendar:
+          '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+        lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+        qr: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-3"/><path d="M14 20h3"/><path d="M20 17v4h-3"/>',
+        check: '<path d="M20 6 9 17l-5-5"/>',
+        checkCircle:
+          '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+        x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+        alert:
+          '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+        info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+        eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+        logout:
+          '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+        languages:
+          '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
+        sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+        moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+        close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+        note: '<path d="M4 4h16v16H4z"/><path d="M8 9h8"/><path d="M8 13h6"/>',
+        card: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',
+      };
+
+      function icon(name, size = 16, strokeWidth = 1.8) {
+        const paths = ICONS[name] || "";
+        return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+      }
+
+      function buildQrSvg() {
+        const modules = 25;
+        const cell = 8;
+        const size = modules * cell + 16;
+        let rects = "";
+        const isFinder = (r, c) => {
+          const areas = [
+            [0, 0],
+            [0, modules - 7],
+            [modules - 7, 0],
+          ];
+          return areas.some(
+            ([fr, fc]) => r >= fr && r < fr + 7 && c >= fc && c < fc + 7,
+          );
+        };
+        const finderValue = (r, c) => {
+          const areas = [
+            [0, 0],
+            [0, modules - 7],
+            [modules - 7, 0],
+          ];
+          for (const [fr, fc] of areas) {
+            if (r >= fr && r < fr + 7 && c >= fc && c < fc + 7) {
+              const rr = r - fr;
+              const cc = c - fc;
+              const border = rr === 0 || rr === 6 || cc === 0 || cc === 6;
+              const center = rr >= 2 && rr <= 4 && cc >= 2 && cc <= 4;
+              return border || center;
+            }
+          }
+          return null;
+        };
+        for (let r = 0; r < modules; r += 1) {
+          for (let c = 0; c < modules; c += 1) {
+            const fv = finderValue(r, c);
+            const center = r >= 10 && r <= 14 && c >= 10 && c <= 14;
+            const timing =
+              (r === 6 && c > 7 && c < modules - 8) ||
+              (c === 6 && r > 7 && r < modules - 8);
+            const data =
+              (r * 13 + c * 7 + ((r * c) % 11) + (r % 3) * 5) % 7 < 3 !==
+              (isFinder(r, c) === false && r < 8 && c < 8);
+            const filled =
+              fv !== null
+                ? fv
+                : center
+                  ? false
+                  : timing
+                    ? c % 2 === 0 || r % 2 === 0
+                    : data;
+            if (filled) {
+              rects += `<rect x="${8 + c * cell}" y="${8 + r * cell}" width="${cell}" height="${cell}" rx="1.2" fill="#202630"/>`;
+            }
+          }
+        }
+        return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="QR general de recepción de ejemplo"><rect width="${size}" height="${size}" fill="#ffffff" rx="8"/>${rects}<rect x="${size / 2 - 22}" y="${size / 2 - 22}" width="44" height="44" rx="10" fill="#ffffff" stroke="#d8dee9" stroke-width="2"/><text x="${size / 2}" y="${size / 2 + 6}" text-anchor="middle" font-family="Roboto, Arial, sans-serif" font-size="23" font-weight="800" fill="#2e3440">A</text></svg>`;
+      }
+
+      const QR_SVG = buildQrSvg();
+
+      const USERS = [
+        {
+          uid: "bruno",
+          name: "Bruno Fernández",
+          email: "bruno.fernandez@example.com",
+          status: "Activo",
+        },
+        {
+          uid: "carla",
+          name: "Carla Méndez",
+          email: "carla.mendez@example.com",
+          status: "Activo",
+        },
+        {
+          uid: "diego",
+          name: "Diego Ruiz",
+          email: "diego.ruiz@example.com",
+          status: "Inactivo",
+        },
+        {
+          uid: "lucia",
+          name: "Lucía Gómez",
+          email: "lucia.gomez@example.com",
+          status: "Activo",
+        },
+      ];
+
+      const INITIAL_PAYMENTS = [
+        {
+          id: "PAG-0008",
+          uid: "bruno",
+          dateLabel: "15 dic 2026",
+          time: "10:42",
+          timestamp: 1765803720000,
+          amount: 120000,
+          concept: "Plan mensual",
+          method: "Bre-B",
+          note: "Transferencia confirmada con el QR general.",
+          createdBy: "Administrador",
+        },
+        {
+          id: "PAG-0007",
+          uid: "carla",
+          dateLabel: "14 dic 2026",
+          time: "09:15",
+          timestamp: 1765714500000,
+          amount: 80000,
+          concept: "Sesión individual",
+          method: "Bre-B",
+          note: "",
+          createdBy: "Administrador",
+        },
+        {
+          id: "PAG-0006",
+          uid: "bruno",
+          dateLabel: "12 dic 2026",
+          time: "16:20",
+          timestamp: 1765560000000,
+          amount: 60000,
+          concept: "Sesión individual",
+          method: "Bre-B",
+          note: "",
+          createdBy: "Administrador",
+        },
+        {
+          id: "PAG-0005",
+          uid: "lucia",
+          dateLabel: "11 dic 2026",
+          time: "11:05",
+          timestamp: 1765453500000,
+          amount: 150000,
+          concept: "Plan trimestral",
+          method: "Bre-B",
+          note: "Pago recibido en caja.",
+          createdBy: "Administrador",
+        },
+        {
+          id: "PAG-0004",
+          uid: "carla",
+          dateLabel: "10 dic 2026",
+          time: "15:30",
+          timestamp: 1765377000000,
+          amount: 120000,
+          concept: "Plan mensual",
+          method: "Efectivo",
+          note: "",
+          createdBy: "Administrador",
+        },
+        {
+          id: "PAG-0003",
+          uid: "bruno",
+          dateLabel: "5 dic 2026",
+          time: "10:10",
+          timestamp: 1764909000000,
+          amount: 120000,
+          concept: "Plan mensual",
+          method: "Bre-B",
+          note: "",
+          createdBy: "Administrador",
+        },
+      ];
+
+      const state = {
+        view: "desktop",
+        theme: "dark",
+        uid: null,
+        userMenuOpen: false,
+        userSearch: "",
+        modal: null,
+        detailId: null,
+        form: { amount: "", concept: "", note: "", confirmed: false },
+        errors: {},
+        loading: false,
+        scenario: "list",
+        toast: null,
+        newPaymentId: null,
+        nowLabel: "16 dic 2026",
+        nowTime: "10:42",
+      };
+
+      let payments = INITIAL_PAYMENTS.map((payment) => ({ ...payment }));
+      let toastTimer = null;
+      let registerTimer = null;
+
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => [...document.querySelectorAll(selector)];
+      const moneyFormatter = new Intl.NumberFormat("es-CO", {
+        style: "currency",
+        currency: "COP",
+        maximumFractionDigits: 0,
+      });
+      const formatMoney = (value) => moneyFormatter.format(Number(value) || 0);
+      const initials = (name) =>
+        name
+          .split(" ")
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((part) => part[0].toUpperCase())
+          .join("");
+      const userById = (uid) => USERS.find((user) => user.uid === uid) || null;
+      const paymentsFor = (uid) =>
+        payments
+          .filter((payment) => payment.uid === uid)
+          .sort((a, b) => b.timestamp - a.timestamp);
+      const paymentById = (id) =>
+        payments.find((payment) => payment.id === id) || null;
+      const escapeHtml = (value) =>
+        String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+
+      function nowParts() {
+        const now = new Date();
+        const dateLabel = new Intl.DateTimeFormat("es-CO", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })
+          .format(now)
+          .replaceAll(".", "")
+          .replaceAll(" de ", " ");
+        const time = new Intl.DateTimeFormat("es-CO", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).format(now);
+        return { dateLabel, time };
+      }
+
+      function nextPaymentId() {
+        const max = payments.reduce((acc, payment) => {
+          const num = Number(payment.id.replace("PAG-", ""));
+          return Math.max(acc, Number.isFinite(num) ? num : 0);
+        }, 0);
+        return `PAG-${String(max + 1).padStart(4, "0")}`;
+      }
+
+      function showToast(title, description) {
+        if (toastTimer) window.clearTimeout(toastTimer);
+        state.toast = { title, description };
+        renderToast();
+        toastTimer = window.setTimeout(() => {
+          state.toast = null;
+          renderToast();
+        }, 4200);
+      }
+
+      function renderToast() {
+        const stack = $("#toastStack");
+        if (!stack) return;
+        stack.innerHTML = state.toast
+          ? `<div class="toast" role="status" aria-live="polite">${icon("checkCircle", 17)}<div><strong>${escapeHtml(state.toast.title)}</strong><span>${escapeHtml(state.toast.description)}</span></div></div>`
+          : "";
+      }
+
+      function syncRegisterButton() {
+        const amount = Number(state.form.amount.replace(/[^\d]/g, ""));
+        const concept = state.form.concept.trim();
+        const valid = amount > 0 && concept.length > 0 && state.form.confirmed;
+        const button = $("#registerSubmit");
+        if (button) {
+          button.disabled = !valid || state.loading;
+        }
+        const preview = $("#amountPreview");
+        if (preview) {
+          preview.textContent =
+            amount > 0
+              ? `Se registrará ${formatMoney(amount)} COP`
+              : "Ingresá el monto que recibiste.";
+        }
+        const hint = $("#registerFooterHint");
+        if (hint) {
+          hint.textContent = valid
+            ? "Listo para registrar el pago manual."
+            : "Completá monto, concepto y confirmá la recepción física.";
+        }
+      }
+
+      function renderTopbar() {
+        return `
+          <header class="app-topbar">
+            <div class="topbar-left">
+              <button type="button" class="burger" aria-label="Abrir navegación">
+                <i></i><i></i><i></i>
+              </button>
+              <div class="brand">
+                <div class="brand-mark" aria-hidden="true">A</div>
+                <div>
+                  <div class="brand-name">AthenaPro</div>
+                  <div class="brand-sub">Administración</div>
+                </div>
+              </div>
+            </div>
+            <div class="topbar-right">
+              <button type="button" class="icon-square" aria-label="Cambiar idioma" title="Cambiar idioma">
+                ${icon("languages", 16)}
+              </button>
+              <button type="button" class="icon-square" aria-label="Cambiar tema" title="Cambiar tema">
+                ${icon(state.theme === "dark" ? "sun" : "moon", 16)}
+              </button>
+            </div>
+          </header>
+        `;
+      }
+
+      function renderSidebar() {
+        const nav = [
+          { icon: "dashboard", label: "Panel" },
+          { icon: "users", label: "Usuarios" },
+          { icon: "heart", label: "Valoraciones" },
+          { icon: "wallet", label: "Pagos", active: true },
+        ];
+        return `
+          <aside class="sidebar" aria-label="Navegación principal">
+            <nav class="nav-list">
+              ${nav
+                .map(
+                  (item) => `
+                    <a class="nav-item ${item.active ? "active" : ""}" href="#" ${item.active ? 'aria-current="page"' : ""} onclick="return false">
+                      ${icon(item.icon, 16)}
+                      <span>${item.label}</span>
+                    </a>
+                  `,
+                )
+                .join("")}
+            </nav>
+            <button type="button" class="sidebar-signout">
+              ${icon("logout", 13)}
+              <span>Cerrar sesión</span>
+            </button>
+          </aside>
+        `;
+      }
+
+      function renderUserSelect() {
+        const user = userById(state.uid);
+        const query = state.userSearch.trim().toLowerCase();
+        const options = USERS.filter((item) =>
+          `${item.name} ${item.email}`.toLowerCase().includes(query),
+        );
+        return `
+          <div class="user-select" id="userSelect">
+            <span class="selector-label" id="userSelectLabel">Usuario</span>
+            <div class="select-trigger-wrap">
+              <button type="button" class="select-trigger ${user ? "has-clear" : ""}" id="userSelectTrigger" aria-labelledby="userSelectLabel userSelectValue" aria-expanded="${state.userMenuOpen}" aria-haspopup="listbox">
+                ${
+                  user
+                    ? `<span class="avatar small" aria-hidden="true">${initials(user.name)}</span>
+                       <span class="selected-user" id="userSelectValue"><span>${escapeHtml(user.name)}</span></span>`
+                    : `<span class="placeholder" id="userSelectValue">Seleccionar usuario</span>`
+                }
+                <span class="select-chevron">${icon("chevronDown", 14)}</span>
+              </button>
+              ${
+                user
+                  ? `<button type="button" class="select-clear" aria-label="Quitar usuario" id="clearUser">${icon("x", 13)}</button>`
+                  : ""
+              }
+            </div>
+            ${
+              state.userMenuOpen
+                ? `<div class="select-menu" role="listbox" aria-label="Usuarios">
+                    <div class="select-search">
+                      ${icon("search", 14)}
+                      <input id="userSearch" type="search" value="${escapeHtml(state.userSearch)}" placeholder="Buscar usuario..." aria-label="Buscar usuario" autocomplete="off" />
+                    </div>
+                    <div class="select-options" id="userOptions">
+                      ${
+                        options.length
+                          ? options
+                              .map((item) => {
+                                const count = paymentsFor(item.uid).length;
+                                return `<button type="button" class="select-option" role="option" aria-selected="${item.uid === state.uid}" data-uid="${item.uid}">
+                                  <span class="select-option-main">
+                                    <span class="avatar small" aria-hidden="true">${initials(item.name)}</span>
+                                    <span class="select-option-copy">
+                                      <span class="select-option-name">${escapeHtml(item.name)}</span>
+                                      <span class="select-option-email">${escapeHtml(item.email)}</span>
+                                    </span>
+                                  </span>
+                                  <span class="option-meta">${count} ${count === 1 ? "pago" : "pagos"}</span>
+                                </button>`;
+                              })
+                              .join("")
+                          : `<div class="select-empty">No hay usuarios que coincidan.</div>`
+                      }
+                    </div>
+                  </div>`
+                : ""
+            }
+          </div>
+        `;
+      }
+
+      function renderEmptyNoUser() {
+        return `
+          <div class="empty-state">
+            <div class="empty-icon">${icon("users", 22)}</div>
+            <h2>Seleccioná un usuario</h2>
+            <p>
+              Elegí un usuario para consultar sus pagos registrados. El historial
+              es de solo lectura y no permite editar ni eliminar pagos.
+            </p>
+          </div>
+        `;
+      }
+
+      function renderUserSummary(user, userPayments) {
+        const total = userPayments.reduce(
+          (sum, payment) => sum + payment.amount,
+          0,
+        );
+        const latest = userPayments[0];
+        return `
+          <div class="user-bar card">
+            <span class="avatar" aria-hidden="true">${initials(user.name)}</span>
+            <div style="min-width: 0; flex: 1">
+              <div class="user-bar-name">${escapeHtml(user.name)}</div>
+              <div class="user-bar-email">${escapeHtml(user.email)}</div>
+            </div>
+            <span class="badge ${user.status === "Activo" ? "green" : "neutral"}">${user.status}</span>
+            <span class="badge lock">${icon("eye", 11)} Solo lectura</span>
+          </div>
+          <div class="summary-grid">
+            <div class="summary-card">
+              <p class="summary-label">Total recibido</p>
+              <p class="summary-value">${formatMoney(total)}</p>
+              <p class="summary-note">Pagos registrados manualmente</p>
+            </div>
+            <div class="summary-card">
+              <p class="summary-label">Pagos registrados</p>
+              <p class="summary-value">${userPayments.length}</p>
+              <p class="summary-note">${userPayments.length === 1 ? "1 pago en el historial" : `${userPayments.length} pagos en el historial`}</p>
+            </div>
+            <div class="summary-card">
+              <p class="summary-label">Último pago</p>
+              <p class="summary-value">${latest ? formatMoney(latest.amount) : "—"}</p>
+              <p class="summary-note">${latest ? `${latest.dateLabel} · ${latest.time}` : "Sin pagos registrados"}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPaymentList(user, userPayments) {
+        if (userPayments.length === 0) {
+          return `
+            <div class="card empty-state compact">
+              <div class="empty-icon">${icon("wallet", 22)}</div>
+              <h2>Este usuario todavía no tiene pagos</h2>
+              <p>
+                Cuando registres el primer pago manualmente, aparecerá en este
+                historial de solo lectura.
+              </p>
+              <button type="button" class="btn primary" data-action="open-register">
+                ${icon("plus", 15)} Registrar primer pago
+              </button>
+            </div>
+          `;
+        }
+        return `
+          <div class="card list-card">
+            <div class="list-head">
+              <div>
+                <h2>Historial de pagos</h2>
+                <p>Seleccioná un pago para observar su detalle. No se puede editar ni eliminar.</p>
+              </div>
+              <span class="badge lock">${icon("lock", 11)} Solo lectura</span>
+            </div>
+            <ul class="payment-list">
+              ${userPayments
+                .map(
+                  (payment) => `
+                    <li>
+                      <button type="button" class="payment-row ${payment.id === state.newPaymentId ? "new" : ""}" data-action="open-detail" data-payment-id="${payment.id}">
+                        <span class="row-date">
+                          <span class="row-icon">${icon("calendar", 14)}</span>
+                          <span>
+                            <span class="row-primary">${payment.dateLabel} · ${payment.time}</span>
+                            <span class="row-secondary">${payment.concept} · ${payment.method}</span>
+                          </span>
+                        </span>
+                        <span>
+                          <span class="row-amount">${formatMoney(payment.amount)}</span>
+                          <span class="row-amount-sub">${payment.id}</span>
+                        </span>
+                        <span class="badge green row-status">${icon("checkCircle", 11)} Recibido</span>
+                        <span class="row-chevron" aria-hidden="true">${icon("eye", 15)}</span>
+                      </button>
+                    </li>
+                  `,
+                )
+                .join("")}
+            </ul>
+          </div>
+        `;
+      }
+
+      function renderPage() {
+        const user = userById(state.uid);
+        const userPayments = user ? paymentsFor(user.uid) : [];
+        return `
+          <div class="page-inner">
+            <div class="page-header">
+              <div>
+                <p class="eyebrow">Pagos</p>
+                <h1>Pagos</h1>
+                <p class="description">Registrá los pagos recibidos de cada usuario y consultá su historial.</p>
+              </div>
+            </div>
+
+            <div class="content-stack">
+              <div class="card selector-card">
+                ${renderUserSelect()}
+                <button type="button" class="btn primary" data-action="open-register" ${user ? "" : "disabled"}>
+                  ${icon("plus", 15)} Registrar pago
+                </button>
+              </div>
+              <p class="selector-hint" style="margin-top: -10px">
+                ${
+                  user
+                    ? "El historial de pagos es de solo lectura: no se editan ni se eliminan registros."
+                    : "Seleccioná un usuario para consultar sus pagos y habilitar el registro."
+                }
+              </p>
+
+              ${
+                !user
+                  ? renderEmptyNoUser()
+                  : `
+                    ${renderUserSummary(user, userPayments)}
+                    ${renderPaymentList(user, userPayments)}
+                  `
+              }
+            </div>
+          </div>
+        `;
+      }
+
+      function renderRegisterModal() {
+        const user = userById(state.uid);
+        if (!user) return "";
+        const amountNumber = Number(state.form.amount.replace(/[^\d]/g, ""));
+        const amountError = state.errors.amount
+          ? `<p class="field-error" id="amountError">${state.errors.amount}</p>`
+          : "";
+        const conceptError = state.errors.concept
+          ? `<p class="field-error" id="conceptError">${state.errors.concept}</p>`
+          : "";
+        const confirmError = state.errors.confirmed
+          ? `<p class="field-error" id="confirmError">${state.errors.confirmed}</p>`
+          : "";
+        const confirmClass = state.form.confirmed
+          ? "confirm-box checked"
+          : "confirm-box";
+        return `
+          <div class="modal-overlay" data-action="close-modal">
+            <div class="modal register-modal" role="dialog" aria-modal="true" aria-labelledby="registerTitle">
+              <div class="modal-head">
+                <div>
+                  <h2 id="registerTitle">Registrar pago</h2>
+                  <p>Completá los datos faltantes y confirmá manualmente la recepción del dinero.</p>
+                </div>
+                <button type="button" class="modal-close" data-action="close-modal" aria-label="Cerrar">${icon("x", 16)}</button>
+              </div>
+              <div class="modal-body">
+                <div class="fixed-panel">
+                  <div class="fixed-panel-head">
+                    <div class="fixed-panel-title">${icon("lock", 12)} Datos fijos · no editables</div>
+                    <span class="badge lock">Se completan solos</span>
+                  </div>
+                  <div class="fixed-grid">
+                    <div class="fixed-field">
+                      <span class="fixed-label">Usuario</span>
+                      <div class="fixed-value" aria-readonly="true">
+                        <span class="avatar small" aria-hidden="true">${initials(user.name)}</span>
+                        <span>${escapeHtml(user.name)}</span>
+                      </div>
+                    </div>
+                    <div class="fixed-field">
+                      <span class="fixed-label">Fecha de registro</span>
+                      <div class="fixed-value muted-lock" aria-readonly="true">
+                        ${icon("calendar", 13)}
+                        <span>${state.nowLabel} · ${state.nowTime}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="register-grid">
+                  <div class="form-stack">
+                    <div class="field">
+                      <div class="field-label-row">
+                        <label for="amountInput">Monto recibido <span class="required">*</span></label>
+                        <span class="badge neutral">COP</span>
+                      </div>
+                      <div class="money-wrap">
+                        <span class="money-prefix">$</span>
+                        <input id="amountInput" class="text-input money-input" type="text" inputmode="numeric" value="${escapeHtml(state.form.amount)}" placeholder="0" autocomplete="off" aria-invalid="${state.errors.amount ? "true" : "false"}" aria-describedby="amountPreview${state.errors.amount ? " amountError" : ""}" ${state.loading ? "disabled" : ""} />
+                        <span class="money-suffix">COP</span>
+                      </div>
+                      <p class="amount-preview" id="amountPreview"></p>
+                      ${amountError}
+                    </div>
+
+                    <div class="field">
+                      <div class="field-label-row">
+                        <label for="conceptInput">Concepto <span class="required">*</span></label>
+                      </div>
+                      <input id="conceptInput" class="text-input" type="text" value="${escapeHtml(state.form.concept)}" placeholder="Ej.: Plan mensual, sesión individual" autocomplete="off" aria-invalid="${state.errors.concept ? "true" : "false"}" aria-describedby="${state.errors.concept ? "conceptError" : "conceptHint"}" ${state.loading ? "disabled" : ""} />
+                      <p class="field-hint" id="conceptHint">Se mostrará en el historial de pagos del usuario.</p>
+                      ${conceptError}
+                    </div>
+
+                    <div class="field">
+                      <label for="noteInput">Nota opcional</label>
+                      <textarea id="noteInput" class="text-area" placeholder="Ej.: pago recibido en caja, abono parcial..." ${state.loading ? "disabled" : ""}>${escapeHtml(state.form.note)}</textarea>
+                    </div>
+
+                    <div class="${confirmClass}" id="confirmBox">
+                      <input id="confirmCheckbox" type="checkbox" ${state.form.confirmed ? "checked" : ""} ${state.loading ? "disabled" : ""} aria-describedby="confirmHelp${state.errors.confirmed ? " confirmError" : ""}" />
+                      <label for="confirmCheckbox">
+                        Confirmo que recibí y verifiqué el dinero físicamente.
+                        <p id="confirmHelp">Esta confirmación es manual; el sistema no confirma pagos automáticamente.</p>
+                      </label>
+                    </div>
+                    ${confirmError}
+                  </div>
+
+                  <aside class="qr-panel" aria-label="QR general de recepción">
+                    <div class="qr-head">
+                      <div>
+                        <h3>QR general de recepción</h3>
+                        <p>Mismo QR para todos los usuarios</p>
+                      </div>
+                      <span class="badge warning">Bre-B</span>
+                    </div>
+                    <div class="qr-frame">${QR_SVG}</div>
+                    <p class="qr-caption">
+                      Mostrá este QR para que el usuario transfiera desde su banco o billetera. No está asociado a un usuario ni a un monto.
+                    </p>
+                    <div class="qr-note">
+                      ${icon("info", 13)}
+                      <span>Verificá en tu cuenta que el dinero ya llegó antes de registrar el pago.</span>
+                    </div>
+                  </aside>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <span class="modal-footer-hint" id="registerFooterHint"></span>
+                <div class="modal-footer-actions">
+                  <button type="button" class="btn default" data-action="close-modal" ${state.loading ? "disabled" : ""}>Cancelar</button>
+                  <button type="button" class="btn primary" id="registerSubmit" data-action="submit-register" ${state.loading ? "disabled" : ""}>
+                    ${state.loading ? '<span class="spinner" aria-hidden="true"></span> Registrando...' : `${icon("check", 15)} Registrar pago`}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderDetailModal() {
+        const payment = paymentById(state.detailId);
+        if (!payment) return "";
+        const user = userById(payment.uid);
+        return `
+          <div class="modal-overlay" data-action="close-modal">
+            <div class="modal detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+              <div class="modal-head">
+                <div>
+                  <h2 id="detailTitle">Detalle del pago</h2>
+                  <p>Registro de solo lectura · ${payment.id}</p>
+                </div>
+                <button type="button" class="modal-close" data-action="close-modal" aria-label="Cerrar">${icon("x", 16)}</button>
+              </div>
+              <div class="modal-body">
+                <div class="detail-hero">
+                  <div>
+                    <p class="detail-amount">${formatMoney(payment.amount)}</p>
+                    <p class="detail-amount-sub">${payment.concept} · ${payment.method}</p>
+                  </div>
+                  <span class="badge green">${icon("checkCircle", 11)} Recibido</span>
+                </div>
+
+                <div class="detail-layout" style="margin-top: 14px">
+                  <div>
+                    <div class="detail-grid" style="margin-top: 0">
+                      <div class="detail-item">
+                        <p class="detail-label">Usuario</p>
+                        <p class="detail-value">${escapeHtml(user ? user.name : "Usuario")}</p>
+                      </div>
+                      <div class="detail-item">
+                        <p class="detail-label">Fecha de registro</p>
+                        <p class="detail-value">${payment.dateLabel} · ${payment.time}</p>
+                      </div>
+                      <div class="detail-item">
+                        <p class="detail-label">Método</p>
+                        <p class="detail-value">${payment.method}</p>
+                      </div>
+                      <div class="detail-item">
+                        <p class="detail-label">ID del pago</p>
+                        <p class="detail-value">${payment.id}</p>
+                      </div>
+                      ${
+                        payment.note
+                          ? `<div class="detail-item wide"><p class="detail-label">Nota</p><p class="detail-value">${escapeHtml(payment.note)}</p></div>`
+                          : ""
+                      }
+                      <div class="detail-item">
+                        <p class="detail-label">Registrado por</p>
+                        <p class="detail-value">${escapeHtml(payment.createdBy)}</p>
+                      </div>
+                      <div class="detail-item">
+                        <p class="detail-label">Estado</p>
+                        <p class="detail-value">Recibido manualmente</p>
+                      </div>
+                    </div>
+                    <div class="readonly-note">
+                      ${icon("lock", 13)}
+                      <span>Los pagos registrados son de solo lectura. No se pueden editar ni eliminar; solo observar.</span>
+                    </div>
+                  </div>
+                  <aside class="detail-qr-card" aria-label="QR general usado en el pago">
+                    <div class="qr-head" style="margin-bottom: 8px">
+                      <div>
+                        <h3>QR general</h3>
+                        <p>Mismo para todos</p>
+                      </div>
+                    </div>
+                    <div class="qr-frame">${QR_SVG}</div>
+                  </aside>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <span class="modal-footer-hint">Solo observación</span>
+                <div class="modal-footer-actions">
+                  <button type="button" class="btn default" data-action="close-modal">Cerrar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function render() {
+        const device = $("#device");
+        device.dataset.view = state.view;
+        device.dataset.theme = state.theme;
+        device.innerHTML = `
+          ${renderTopbar()}
+          <div class="app-body">
+            ${renderSidebar()}
+            <main class="app-content">
+              ${renderPage()}
+            </main>
+          </div>
+          ${state.modal === "register" ? renderRegisterModal() : ""}
+          ${state.modal === "detail" ? renderDetailModal() : ""}
+          <div class="toast-stack" id="toastStack"></div>
+        `;
+        renderToast();
+        syncRegisterButton();
+        const modal = $(".modal");
+        if (modal) {
+          const focusTarget =
+            state.modal === "register" ? $("#amountInput") : $(".modal-close");
+          focusTarget?.focus({ preventScroll: true });
+        }
+        updateToolbar();
+      }
+
+      function updateToolbar() {
+        $$("#deviceSwitch button").forEach((button) => {
+          button.classList.toggle(
+            "active",
+            button.dataset.device === state.view,
+          );
+        });
+        $$("#themeSwitch button").forEach((button) => {
+          button.classList.toggle(
+            "active",
+            button.dataset.theme === state.theme,
+          );
+        });
+        $$("#scenarioTabs button").forEach((button) => {
+          button.classList.toggle(
+            "active",
+            button.dataset.scenario === state.scenario,
+          );
+        });
+      }
+
+      function resetForm() {
+        const parts = nowParts();
+        state.form = { amount: "", concept: "", note: "", confirmed: false };
+        state.errors = {};
+        state.loading = false;
+        state.nowLabel = parts.dateLabel;
+        state.nowTime = parts.time;
+      }
+
+      function openRegister() {
+        if (!state.uid) return;
+        if (toastTimer) {
+          window.clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+        state.toast = null;
+        resetForm();
+        state.scenario = "register";
+        state.modal = "register";
+        state.detailId = null;
+        state.userMenuOpen = false;
+        render();
+      }
+
+      function openDetail(id) {
+        if (toastTimer) {
+          window.clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+        state.toast = null;
+        state.detailId = id;
+        state.modal = "detail";
+        state.scenario = "detail";
+        state.userMenuOpen = false;
+        render();
+      }
+
+      function closeModal() {
+        if (state.loading) return;
+        if (registerTimer) {
+          window.clearTimeout(registerTimer);
+          registerTimer = null;
+        }
+        state.modal = null;
+        state.detailId = null;
+        state.loading = false;
+        state.errors = {};
+        state.scenario = state.uid ? "list" : "list";
+        render();
+      }
+
+      function submitRegister() {
+        if (state.loading) return;
+        const amount = Number(state.form.amount.replace(/[^\d]/g, ""));
+        const concept = state.form.concept.trim();
+        const errors = {};
+        if (!Number.isFinite(amount) || amount <= 0) {
+          errors.amount = "Ingresá un monto mayor a $ 0.";
+        }
+        if (concept.length === 0) {
+          errors.concept = "Ingresá el concepto del pago.";
+        }
+        if (!state.form.confirmed) {
+          errors.confirmed = "Confirmá que recibiste el dinero físicamente.";
+        }
+        if (Object.keys(errors).length) {
+          state.errors = errors;
+          render();
+          return;
+        }
+        state.errors = {};
+        state.loading = true;
+        render();
+        registerTimer = window.setTimeout(() => {
+          registerTimer = null;
+          const user = userById(state.uid);
+          const id = nextPaymentId();
+          const payment = {
+            id,
+            uid: state.uid,
+            dateLabel: state.nowLabel,
+            time: state.nowTime,
+            timestamp: Date.now(),
+            amount,
+            concept,
+            method: "Bre-B",
+            note: state.form.note.trim(),
+            createdBy: "Administrador",
+          };
+          payments = [payment, ...payments];
+          state.newPaymentId = id;
+          state.loading = false;
+          state.modal = null;
+          state.form = { amount: "", concept: "", note: "", confirmed: false };
+          state.errors = {};
+          state.scenario = "list";
+          render();
+          showToast(
+            "Pago registrado",
+            `${formatMoney(amount)} COP · ${user ? user.name : "Usuario"}`,
+          );
+        }, 650);
+      }
+
+      function resetDemo() {
+        if (registerTimer) {
+          window.clearTimeout(registerTimer);
+          registerTimer = null;
+        }
+        payments = INITIAL_PAYMENTS.map((payment) => ({ ...payment }));
+        state.uid = null;
+        state.userMenuOpen = false;
+        state.userSearch = "";
+        state.modal = null;
+        state.detailId = null;
+        state.loading = false;
+        state.errors = {};
+        state.newPaymentId = null;
+        state.scenario = "list";
+        state.toast = null;
+        resetForm();
+        render();
+      }
+
+      function setScenario(scenario) {
+        state.userMenuOpen = false;
+        if (scenario === "list") {
+          if (!state.uid) state.uid = "bruno";
+          closeModal();
+          return;
+        }
+        if (scenario === "register") {
+          if (!state.uid) state.uid = "bruno";
+          openRegister();
+          return;
+        }
+        if (scenario === "detail") {
+          if (!state.uid) state.uid = "bruno";
+          const first = paymentsFor(state.uid)[0];
+          if (first) openDetail(first.id);
+          else {
+            state.scenario = "list";
+            render();
+          }
+        }
+      }
+
+      // Device / theme controls.
+      $("#deviceSwitch").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-device]");
+        if (!button) return;
+        state.view = button.dataset.device;
+        render();
+      });
+
+      $("#themeSwitch").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-theme]");
+        if (!button) return;
+        state.theme = button.dataset.theme;
+        render();
+      });
+
+      $("#scenarioTabs").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-scenario]");
+        if (!button) return;
+        setScenario(button.dataset.scenario);
+      });
+
+      $("#resetDemo").addEventListener("click", resetDemo);
+
+      // Document-level interactions inside the simulated app.
+      document.addEventListener("click", (event) => {
+        const device = $("#device");
+        if (!device || !device.contains(event.target)) return;
+
+        const actionButton = event.target.closest("[data-action]");
+        if (actionButton) {
+          const action = actionButton.dataset.action;
+          if (action === "open-register") {
+            if (actionButton.disabled) return;
+            openRegister();
+            return;
+          }
+          if (action === "open-detail") {
+            openDetail(actionButton.dataset.paymentId);
+            return;
+          }
+          if (action === "close-modal") {
+            if (event.target !== actionButton) return;
+            closeModal();
+            return;
+          }
+          if (action === "submit-register") {
+            submitRegister();
+            return;
+          }
+        }
+
+        const option = event.target.closest("[data-uid]");
+        if (option) {
+          state.uid = option.dataset.uid;
+          state.userMenuOpen = false;
+          state.userSearch = "";
+          state.scenario = "list";
+          state.newPaymentId = null;
+          render();
+          return;
+        }
+
+        const clearButton = event.target.closest("#clearUser");
+        if (clearButton) {
+          state.uid = null;
+          state.userMenuOpen = false;
+          state.userSearch = "";
+          state.scenario = "list";
+          render();
+          return;
+        }
+
+        const trigger = event.target.closest("#userSelectTrigger");
+        if (trigger) {
+          state.userMenuOpen = !state.userMenuOpen;
+          render();
+          if (state.userMenuOpen) {
+            const input = $("#userSearch");
+            input?.focus();
+          }
+          return;
+        }
+
+        if (!event.target.closest("#userSelect") && state.userMenuOpen) {
+          state.userMenuOpen = false;
+          render();
+        }
+      });
+
+      document.addEventListener("input", (event) => {
+        if (event.target.id === "userSearch") {
+          state.userSearch = event.target.value;
+          const query = state.userSearch.trim().toLowerCase();
+          const options = USERS.filter((item) =>
+            `${item.name} ${item.email}`.toLowerCase().includes(query),
+          );
+          const container = $("#userOptions");
+          if (container) {
+            container.innerHTML = options.length
+              ? options
+                  .map((item) => {
+                    const count = paymentsFor(item.uid).length;
+                    return `<button type="button" class="select-option" role="option" aria-selected="${item.uid === state.uid}" data-uid="${item.uid}">
+                      <span class="select-option-main">
+                        <span class="avatar small" aria-hidden="true">${initials(item.name)}</span>
+                        <span class="select-option-copy">
+                          <span class="select-option-name">${escapeHtml(item.name)}</span>
+                          <span class="select-option-email">${escapeHtml(item.email)}</span>
+                        </span>
+                      </span>
+                      <span class="option-meta">${count} ${count === 1 ? "pago" : "pagos"}</span>
+                    </button>`;
+                  })
+                  .join("")
+              : `<div class="select-empty">No hay usuarios que coincidan.</div>`;
+          }
+          return;
+        }
+        if (event.target.id === "amountInput") {
+          const raw = event.target.value.replace(/[^\d]/g, "");
+          state.form.amount = raw;
+          event.target.value = raw;
+          if (state.errors.amount) {
+            state.errors.amount = "";
+            event.target.setAttribute("aria-invalid", "false");
+            const error = $("#amountError");
+            if (error) error.remove();
+          }
+          syncRegisterButton();
+          return;
+        }
+        if (event.target.id === "conceptInput") {
+          state.form.concept = event.target.value;
+          if (state.errors.concept) {
+            state.errors.concept = "";
+            event.target.setAttribute("aria-invalid", "false");
+            const error = $("#conceptError");
+            if (error) error.remove();
+          }
+          syncRegisterButton();
+          return;
+        }
+        if (event.target.id === "noteInput") {
+          state.form.note = event.target.value;
+        }
+      });
+
+      document.addEventListener("change", (event) => {
+        if (event.target.id === "confirmCheckbox") {
+          state.form.confirmed = event.target.checked;
+          const box = $("#confirmBox");
+          if (box) box.classList.toggle("checked", state.form.confirmed);
+          if (state.errors.confirmed) {
+            state.errors.confirmed = "";
+            const error = $("#confirmError");
+            if (error) error.remove();
+          }
+          syncRegisterButton();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          if (state.modal) {
+            closeModal();
+            return;
+          }
+          if (state.userMenuOpen) {
+            state.userMenuOpen = false;
+            render();
+          }
+        }
+      });
+
+      state.uid = "bruno";
+      resetForm();
+      render();
+    </script>
+  </body>
+</html>

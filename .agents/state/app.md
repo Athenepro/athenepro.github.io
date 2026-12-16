@@ -9,8 +9,9 @@ guidance.
   route or Server Actions.
 - `/` shows the Firebase email/password login when signed out; an authenticated
   session is redirected to `/dashboard`. The shared authenticated shell hosts
-  `/dashboard`, `/users` and `/ratings`; `/users` and `/ratings` are implemented,
-  while `/dashboard` remains blank. Not-found still returns the shared 404 page.
+  `/dashboard`, `/users`, `/ratings` and `/payments`; `/users`, `/ratings` and
+  `/payments` are implemented, while `/dashboard` remains blank. Not-found still
+  returns the shared 404 page.
 - Spanish is the default language; English resources remain available.
 - UI: Mantine and Lucide. The login form uses React Hook Form and Zod.
 - The signed-out login screen uses the same language toggle and light/dark control
@@ -51,7 +52,7 @@ guidance.
   navigation drawer overlay; dismissing a modal returns focus to its trigger when it remains, while successful deletion
   moves focus to the list search control. `uid` mirrors the Firestore document
   ID; profiles are not Firebase Auth accounts and do not create or delete Auth
-  users. Payments remain an unimplemented module.
+  users.
 - The `/ratings` workspace selects a user with a searchable, clearable Mantine
   combobox whose options show only the user's full name, and loads that user's
   `users/{uid}/tests` documents newest first
@@ -123,6 +124,25 @@ guidance.
   (comparison metadata plus Base/Seguimiento/Difference/Unit rows) or JPG
   (1754x1240 report canvas with metrics, tables, pain summary and photos);
   export failures use the existing error toast and reset the action.
+- The `/payments` workspace uses the same searchable, clearable Mantine user
+  selector pattern as the ratings workspace. It loads `users/{uid}/payments`
+  newest first through TanStack Query (`features/payments/hooks/use-payments.ts`
+  and `api/payments.ts`) and shows summary cards plus a read-only payment history
+  with empty/loading/error/no-user states. The header **Registrar pago** action
+  is disabled until a user is selected. The registration modal locks the selected
+  user and current registration date, shows the shared general Bre-B QR image
+  and its Bre-B key below the QR, collects amount in COP, concept, optional note
+  and an explicit physical-receipt confirmation checkbox; the submit action stays
+  disabled until amount, concept and confirmation are valid, then creates the
+  payment with `paymentNumber`, `amountCents`, COP currency, `transfer` method and
+  server timestamps, closes the modal and shows a success toast. The payment
+  detail modal is read-only, repeats the QR/Bre-B key panel and exposes only
+  close and delete actions. Delete opens a confirmation modal warning that system
+  accounts may no longer match the bank; cancellation returns focus to the detail
+  trigger, failure keeps both dialogs retryable, and success closes both, shows a
+  toast and focuses the payments workspace. Payments are manual only; the QR and
+  Bre-B key are static client constants and no automatic bank confirmation is
+  performed.
 - The rating detail footer exposes a Download menu with PDF, CSV and JPG actions.
   CSV exports UTF-8 (with BOM) section/field/value/unit rows for metadata, photos,
   anthropometry, Ruffier, FMS and pattern capacity, marking nulls as not captured.
@@ -134,8 +154,8 @@ guidance.
   user, creation date and short rating ID; image previews that cannot load with
   CORS show an unavailable placeholder rather than failing the export. Export
   failures use an error toast and reset the download button for retry.
-- The authenticated shell has Dashboard/Panel, Users/Usuarios and
-  Ratings/Valoraciones links, a persistent left navigation from the Mantine `lg`
+- The authenticated shell has Dashboard/Panel, Users/Usuarios,
+  Ratings/Valoraciones and Payments/Pagos links, a persistent left navigation from the Mantine `lg`
   breakpoint and a localized Drawer navigation below it. The topbar carries the
   AthenaPro brand and preference controls from `sm` up, plus the signed-in account
   summary. On tablet widths the brand stays in the topbar and is omitted from the
@@ -145,8 +165,9 @@ guidance.
   content. Sign-out remains a separate utility. No Items or Settings routes exist.
 - Feedback: `AppProviders` mounts one `@mantine/notifications` root at top-center
   and `lib/notifications.ts` exposes tone-tinted `showToast` feedback with Nord
-  accents and Lucide icons. Login, `/users` CRUD and `/ratings` CRUD success/failure
-  responses use toasts; Zod field validation remains inline in the form.
+  accents and Lucide icons. Login, `/users` CRUD, `/ratings` CRUD and `/payments`
+  create/delete success/failure responses use toasts; Zod field validation remains
+  inline in the form.
 - Design guidance: UI/UX work starts with the local `design-ui-ux` workflow,
   which applies `how-design` criteria, `docs/ui-patterns.md` patterns,
   `docs/content-and-ux.md` content rules and the template style profiles. Mantine,
@@ -164,17 +185,19 @@ guidance.
 - Typography: Roboto variable (latin, normal and italic) is self-hosted with
   `next/font/local` in `app/fonts.ts` and `app/fonts/`, exposed as
   `--font-roboto`; `styles/theme.ts` uses it as the body and heading family.
-- TanStack Query owns the Firestore user list, the selected user's rating list
-  and mutation cache invalidation; keys are scoped by Firebase project, signed-in
-  UID and, for ratings, the selected profile UID.
+- TanStack Query owns the Firestore user list, the selected user's rating and
+  payment lists, and mutation cache invalidation; keys are scoped by Firebase
+  project, signed-in UID and the selected profile UID for ratings and payments.
 - Web deployment: GitHub Pages Actions workflow uploads `out/` to
   `https://athenepro.github.io/`; `/docs` remains product documentation.
 
 ## Limits
 
-- `/dashboard` remains blank; payments have no UI yet. The `/ratings` photos and
-  protocol references are stored as download URLs; deleting or replacing images
-  does not garbage-collect old Storage objects.
+- `/dashboard` remains blank. Payment registration is manual: the general Bre-B
+  QR asset and key are static client constants, and nothing verifies bank
+  transfers automatically. Deleting a payment removes only its Firestore document.
+  The `/ratings` photos and protocol references are stored as download URLs;
+  deleting or replacing images does not garbage-collect old Storage objects.
 - The `/ratings` UI and its Firestore/Storage calls are covered by component and
   unit tests. The authenticated signed-out-empty, wizard-step, populated-list,
   detail and export flows were inspected manually in the development browser;
@@ -205,6 +228,11 @@ guidance.
   focus return, sign-out failure recovery, protected-route gating and `/users`
   list-only create/edit/delete modal, validation, mutation-failure retry,
   dismissal/confirmation, shared-backdrop, focus-return and search/filter flows.
+  Payments tests cover the Firestore list/create/delete API and payment number
+  allocation, form validation and minor-unit conversion, shared user selector,
+  summary/history read-only rows, QR and Bre-B key presence, disabled confirmation
+  flow, manual registration, delete bank-mismatch warning, failure retry and focus
+  return.
 - Ratings tests cover schema null handling and validation, Ruffier derivation,
   FMS totals/pain detection, completeness and section counts, Firestore/Storage
   API paths and payloads, plus the `/ratings` workspace user selection, list

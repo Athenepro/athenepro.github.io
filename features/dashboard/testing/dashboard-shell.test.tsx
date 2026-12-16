@@ -96,8 +96,8 @@ beforeEach(() => {
 
 describe("localized navigation", () => {
   it.each([
-    ["es", ["Panel", "Usuarios", "Valoraciones"]],
-    ["en", ["Dashboard", "Users", "Ratings"]],
+    ["es", ["Panel", "Usuarios", "Valoraciones", "Pagos"]],
+    ["en", ["Dashboard", "Users", "Ratings", "Payments"]],
   ] as const)(
     "renders the current route with localized labels and a single aria-current link in %s",
     (language, labels) => {
@@ -115,9 +115,11 @@ describe("localized navigation", () => {
       expect(links[0]).toHaveAttribute("href", "/dashboard");
       expect(links[1]).toHaveAttribute("href", "/users");
       expect(links[2]).toHaveAttribute("href", "/ratings");
+      expect(links[3]).toHaveAttribute("href", "/payments");
       expect(links[1]).toHaveAttribute("aria-current", "page");
       expect(links[0]).not.toHaveAttribute("aria-current");
       expect(links[2]).not.toHaveAttribute("aria-current");
+      expect(links[3]).not.toHaveAttribute("aria-current");
     },
   );
 
@@ -128,7 +130,7 @@ describe("localized navigation", () => {
       name: "Navegación principal",
     });
 
-    expect(within(navigation).getAllByRole("link")).toHaveLength(3);
+    expect(within(navigation).getAllByRole("link")).toHaveLength(4);
   });
 });
 

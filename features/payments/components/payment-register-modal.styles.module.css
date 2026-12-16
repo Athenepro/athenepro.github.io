@@ -1,0 +1,187 @@
+.modalContent {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 2rem);
+  overflow: hidden;
+}
+
+.modalContent[data-full-screen] {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+}
+
+.modalHeader {
+  flex: none;
+}
+
+.modalBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.formFrame {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 780px;
+}
+
+.formScroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding: 16px 18px 18px;
+  overflow-y: auto;
+}
+
+.fixedPanel {
+  padding: 12px 14px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-default-hover);
+}
+
+.fixedPanelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-bottom: 10px;
+}
+
+.fixedPanelTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mantine-color-dimmed);
+}
+
+.fixedGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 10px 14px;
+}
+
+.fixedField {
+  min-width: 0;
+}
+
+.fixedLabel {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+}
+
+.fixedValue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-body);
+  overflow-wrap: anywhere;
+}
+
+.fixedValueMuted {
+  color: var(--mantine-color-dimmed);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(240px, 0.92fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.formFields {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+}
+
+.confirmBox {
+  padding: 10px 12px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-default-hover);
+}
+
+.confirmBoxChecked {
+  border-color: var(--mantine-color-green-light-color);
+  background: var(--mantine-color-green-light);
+}
+
+.footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+}
+
+.footerHint {
+  flex: 1 1 180px;
+}
+
+.footerActions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+@media (max-width: 61.99em) {
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .formGrid > aside {
+    order: -1;
+  }
+}
+
+@media (max-width: 47.99em) {
+  .formFrame {
+    max-height: none;
+  }
+
+  .formScroll {
+    padding: 14px 14px 16px;
+  }
+
+  .fixedGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .footer {
+    padding: 10px 14px;
+  }
+
+  .footerActions {
+    width: 100%;
+    margin-left: 4px;
+  }
+
+  .footerActions button {
+    flex: 1;
+  }
+}

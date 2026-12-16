@@ -43,6 +43,7 @@
     "dashboard": "Dashboard",
     "users": "Users",
     "ratings": "Ratings",
+    "payments": "Payments",
     "openNavigation": "Open navigation",
     "closeNavigation": "Close navigation",
     "toggleNavigation": "Toggle navigation"
@@ -231,6 +232,129 @@
     "errors": {
       "load": "Users could not be loaded.",
       "loadDescription": "Check your connection and try again."
+    }
+  },
+  "payments": {
+    "title": "Payments",
+    "description": "Record payments received from each user and review their history.",
+    "userLabel": "User",
+    "selectUserPlaceholder": "Select a user",
+    "selectUserHint": "Select a user to review their payments and register a new payment.",
+    "new": "Register payment",
+    "createFirst": "Register first payment",
+    "count_one": "{{count}} payment",
+    "count_other": "{{count}} payments",
+    "selectEmptyTitle": "Select a user",
+    "selectEmptyDescription": "Choose a user to review their recorded payments and register a new manual payment.",
+    "emptyTitle": "This user has no payments yet",
+    "emptyDescription": "When you register the first manual payment, it will appear in this history.",
+    "noUsersTitle": "No users yet",
+    "noUsersDescription": "Create a user in Users before registering payments.",
+    "goToUsers": "Go to Users",
+    "currencyCode": "COP",
+    "methods": {
+      "cash": "Cash",
+      "card": "Card",
+      "transfer": "Bre-B",
+      "other": "Other"
+    },
+    "summary": {
+      "total": "Total received",
+      "totalNote": "Manually recorded payments",
+      "count": "Recorded payments",
+      "countNote": "User history",
+      "latest": "Latest payment",
+      "none": "No payments"
+    },
+    "list": {
+      "title": "Payment history",
+      "description": "Select a payment to view its details. You can delete it from the detail with confirmation.",
+      "readOnly": "Read only",
+      "received": "Received"
+    },
+    "loading": {
+      "users": "Loading users...",
+      "payments": "Loading payments...",
+      "refreshing": "Refreshing payments..."
+    },
+    "errors": {
+      "load": "Payments could not be loaded.",
+      "loadDescription": "Check your connection and try again."
+    },
+    "qr": {
+      "title": "General receiving QR",
+      "subtitle": "Same QR for all users",
+      "badge": "Bre-B",
+      "alt": "General receiving QR",
+      "caption": "Show this QR so the user can transfer from their bank or wallet. It is not linked to a user or an amount.",
+      "warning": "Check your account to confirm the money has arrived before registering the payment.",
+      "keyLabel": "Bre-B key",
+      "keyHint": "If the user prefers, they can type this Bre-B key into their banking app."
+    },
+    "register": {
+      "title": "Register payment",
+      "description": "Complete the missing details and manually confirm that the money was received.",
+      "fixedTitle": "Fixed data · not editable",
+      "fixedBadge": "Completed automatically",
+      "userLabel": "User",
+      "dateLabel": "Registration date",
+      "amountLabel": "Amount received ({{currency}})",
+      "amountPlaceholder": "0",
+      "conceptLabel": "Concept",
+      "conceptPlaceholder": "e.g. Monthly plan, single session",
+      "conceptHint": "It will be shown in the user's payment history.",
+      "noteLabel": "Optional note",
+      "notePlaceholder": "e.g. payment received in cash, partial payment...",
+      "confirmLabel": "I confirm that I received and physically verified the money.",
+      "confirmHelp": "This confirmation is manual; the system does not confirm payments automatically.",
+      "cancel": "Cancel",
+      "submit": "Register payment",
+      "submitting": "Registering...",
+      "footerHint": "Complete amount, concept and confirm physical receipt.",
+      "footerReady": "Ready to register the manual payment."
+    },
+    "detail": {
+      "title": "Payment detail",
+      "subtitle": "Read-only record · {{id}}",
+      "received": "Received",
+      "user": "User",
+      "date": "Registration date",
+      "method": "Method",
+      "paymentNumber": "Payment number",
+      "paymentId": "Payment ID",
+      "state": "Status",
+      "stateValue": "Manually received",
+      "note": "Note",
+      "readonlyNote": "This detail is read-only. It cannot be edited; if you need to correct it, delete the payment and register it again.",
+      "delete": "Delete payment",
+      "close": "Close"
+    },
+    "delete": {
+      "title": "Delete payment",
+      "description": "The payment of {{amount}} for {{concept}} from {{name}} will be deleted. This action cannot be undone.",
+      "warningTitle": "Possible mismatch with the bank",
+      "bankWarning": "This system's records may no longer match your bank accounts after deleting the payment. Review your bank records before continuing.",
+      "cancel": "Cancel",
+      "confirm": "Delete payment",
+      "deleting": "Deleting..."
+    },
+    "validation": {
+      "amountRequired": "Enter the amount received",
+      "amountInvalid": "Enter a valid amount in Colombian pesos",
+      "amountPositive": "Amount must be greater than 0",
+      "conceptRequired": "Enter the payment concept",
+      "conceptTooLong": "Concept must be 120 characters or fewer",
+      "noteTooLong": "Note must be 500 characters or fewer",
+      "confirmedRequired": "Confirm that you received the money physically"
+    },
+    "toast": {
+      "createdTitle": "Payment registered",
+      "createdMessage": "{{amount}} · {{name}}",
+      "deletedTitle": "Payment deleted",
+      "deletedMessage": "The payment of {{amount}} from {{name}} was deleted.",
+      "errorTitle": "The action could not be completed",
+      "createError": "The payment could not be registered. Try again.",
+      "deleteError": "The payment could not be deleted. Try again."
     }
   },
   "toast": {
