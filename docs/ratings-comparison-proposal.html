@@ -1,0 +1,3669 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Valoraciones · Comparar dos registros</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --outer-bg: #171b22;
+        --outer-panel: #1f252f;
+        --outer-border: #303a48;
+        --outer-text: #eff3f8;
+        --outer-muted: #aab5c4;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--outer-bg);
+        color: var(--outer-text);
+        font-family:
+          Roboto,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .artifact {
+        min-height: 100dvh;
+        padding-bottom: 48px;
+      }
+
+      .artifact-top {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 26px 24px 16px;
+      }
+
+      .artifact-heading {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px 24px;
+        margin-bottom: 16px;
+      }
+
+      .artifact-eyebrow {
+        margin: 0 0 4px;
+        color: #88c0d0;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+
+      .artifact-heading h1 {
+        margin: 0;
+        font-size: 26px;
+        letter-spacing: -0.02em;
+      }
+
+      .artifact-heading p {
+        max-width: 760px;
+        margin: 6px 0 0;
+        color: var(--outer-muted);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .prototype-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border: 1px solid var(--outer-border);
+        border-radius: 999px;
+        background: var(--outer-panel);
+        color: var(--outer-muted);
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .artifact-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 14px;
+        padding: 10px 12px;
+        border: 1px solid var(--outer-border);
+        border-radius: 14px;
+        background: var(--outer-panel);
+      }
+
+      .toolbar-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding-right: 12px;
+        border-right: 1px solid var(--outer-border);
+      }
+
+      .toolbar-group:last-child {
+        border-right: 0;
+        padding-right: 0;
+      }
+
+      .toolbar-label {
+        color: var(--outer-muted);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .seg {
+        display: inline-flex;
+        gap: 3px;
+        padding: 3px;
+        border: 1px solid var(--outer-border);
+        border-radius: 9px;
+        background: #171c24;
+      }
+
+      .seg button {
+        padding: 5px 9px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--outer-muted);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .seg button.active {
+        background: #88c0d0;
+        color: #252b35;
+      }
+
+      .seg button:hover:not(.active) {
+        color: var(--outer-text);
+      }
+
+      .scenario-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .scenario-tabs button {
+        padding: 7px 10px;
+        border: 1px solid var(--outer-border);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--outer-muted);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .scenario-tabs button.active {
+        border-color: #88c0d0;
+        background: rgba(136, 192, 208, 0.13);
+        color: var(--outer-text);
+      }
+
+      .stage {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 0 24px;
+        overflow-x: auto;
+      }
+
+      .device {
+        --bg: #252a33;
+        --surface: #2e3440;
+        --surface2: #363d4a;
+        --hover: rgba(216, 222, 233, 0.07);
+        --selected-bg: rgba(136, 192, 208, 0.13);
+        --selected-border: rgba(136, 192, 208, 0.55);
+        --border: #4c566a;
+        --border-soft: rgba(216, 222, 233, 0.14);
+        --text: #eceff4;
+        --muted: #b8c2d0;
+        --faint: #8995a8;
+        --accent: #88c0d0;
+        --accent-strong: #5e81ac;
+        --accent-contrast: #202630;
+        --primary-bg: #9cc6d2;
+        --primary-hover: #abd4df;
+        --primary-ink: #202630;
+        --success: #a3be8c;
+        --success-bg: rgba(163, 190, 140, 0.16);
+        --warning: #ebcb8b;
+        --warning-bg: rgba(235, 203, 139, 0.16);
+        --danger: #d08770;
+        --danger-bg: rgba(208, 135, 112, 0.15);
+        --favorable: #a3be8c;
+        --unfavorable: #d08770;
+        --neutral-delta: #93a4bb;
+        --shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        max-width: 100%;
+        margin: 0 auto;
+        overflow: hidden;
+        border: 1px solid #3b4555;
+        border-radius: 18px;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 13px;
+        line-height: 1.4;
+        box-shadow: var(--shadow);
+        transition: width 180ms ease;
+      }
+
+      .device[data-theme="light"] {
+        --bg: #e9edf3;
+        --surface: #ffffff;
+        --surface2: #f1f4f8;
+        --hover: rgba(46, 52, 64, 0.055);
+        --selected-bg: rgba(94, 129, 172, 0.1);
+        --selected-border: rgba(94, 129, 172, 0.5);
+        --border: #c9d2de;
+        --border-soft: rgba(46, 52, 64, 0.12);
+        --text: #2e3440;
+        --muted: #566174;
+        --faint: #7f8a9c;
+        --accent: #5e81ac;
+        --accent-strong: #4f6f96;
+        --accent-contrast: #ffffff;
+        --primary-bg: #5e81ac;
+        --primary-hover: #4f719b;
+        --primary-ink: #ffffff;
+        --success: #4f774b;
+        --success-bg: rgba(163, 190, 140, 0.24);
+        --warning: #7b5c21;
+        --warning-bg: rgba(235, 203, 139, 0.34);
+        --danger: #9c4d58;
+        --danger-bg: rgba(191, 97, 106, 0.13);
+        --favorable: #4f774b;
+        --unfavorable: #a5525d;
+        --neutral-delta: #5e6d82;
+        --shadow: 0 24px 60px rgba(25, 34, 48, 0.25);
+      }
+
+      .device[data-view="desktop"] {
+        width: 1120px;
+        height: 850px;
+      }
+
+      .device[data-view="tablet"] {
+        width: 768px;
+        height: 880px;
+      }
+
+      .device[data-view="mobile"] {
+        width: 390px;
+        height: 844px;
+      }
+
+      .device button:focus-visible,
+      .device [tabindex]:focus-visible {
+        outline: 2px solid var(--accent-copy, var(--accent));
+        outline-offset: 2px;
+      }
+
+      .app-topbar {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: space-between;
+        height: 56px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--border-soft);
+        background: var(--surface);
+      }
+
+      .topbar-left,
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .burger {
+        display: none;
+        flex-direction: column;
+        gap: 4px;
+        padding: 4px;
+        border: 0;
+        background: transparent;
+      }
+
+      .burger i {
+        display: block;
+        width: 16px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--text);
+      }
+
+      .device:not([data-view="desktop"]) .burger {
+        display: inline-flex;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #5e81ac, #88c0d0);
+        color: #232832;
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .brand-name {
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+
+      .brand-sub {
+        color: var(--faint);
+        font-size: 10px;
+        line-height: 1.2;
+      }
+
+      .icon-square {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface2);
+        color: var(--muted);
+      }
+
+      .app-body {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+      }
+
+      .sidebar {
+        display: none;
+        flex: none;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 196px;
+        padding: 14px 10px;
+        border-right: 1px solid var(--border-soft);
+        background: var(--surface);
+      }
+
+      .device[data-view="desktop"] .sidebar {
+        display: flex;
+      }
+
+      .nav-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border-left: 3px solid transparent;
+        border-radius: 8px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .nav-item.active {
+        border-left-color: var(--accent);
+        background: var(--selected-bg);
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .nav-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border: 1px solid currentColor;
+        border-radius: 2px;
+      }
+
+      .sidebar-signout {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 7px 8px;
+        border: 0;
+        border-radius: 7px;
+        background: var(--danger-bg);
+        color: var(--danger);
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .app-content {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        overflow-y: auto;
+        padding: 20px 22px 24px;
+        background: var(--bg);
+      }
+
+      .device[data-view="mobile"] .app-content {
+        padding: 16px 16px 24px;
+      }
+
+      .page-inner {
+        width: 100%;
+        max-width: 880px;
+        margin: 0 auto;
+      }
+
+      .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .eyebrow {
+        margin: 0 0 3px;
+        color: var(--faint);
+        font-size: 11px;
+        font-weight: 500;
+      }
+
+      .page-header h1 {
+        margin: 0;
+        font-size: 27px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .page-desc {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 34px;
+        padding: 6px 12px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+
+      .btn svg {
+        flex: none;
+      }
+
+      .btn.primary {
+        background: var(--primary-bg);
+        color: var(--primary-ink);
+      }
+
+      .btn.primary:hover:not(:disabled) {
+        background: var(--primary-hover);
+      }
+
+      .btn.default {
+        border-color: var(--border);
+        background: var(--surface2);
+        color: var(--text);
+      }
+
+      .btn.default:hover:not(:disabled) {
+        background: var(--hover);
+      }
+
+      .btn.subtle {
+        background: transparent;
+        color: var(--muted);
+      }
+
+      .btn.subtle:hover:not(:disabled) {
+        background: var(--hover);
+        color: var(--text);
+      }
+
+      .btn.small {
+        min-height: 28px;
+        padding: 4px 8px;
+        font-size: 11px;
+      }
+
+      .btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.48;
+      }
+
+      .selector-block {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: 18px;
+      }
+
+      .field-label {
+        width: 100%;
+        max-width: 390px;
+        margin-bottom: 4px;
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .select-like {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        max-width: 390px;
+        min-height: 36px;
+        padding: 7px 10px;
+        border: 1px solid var(--accent-strong);
+        border-radius: 8px;
+        background: var(--surface2);
+        color: var(--text);
+        font-size: 12px;
+      }
+
+      .device[data-view="mobile"] .field-label,
+      .device[data-view="mobile"] .select-like {
+        max-width: none;
+      }
+
+      .chev-indicator {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .selected-user {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        margin-top: 12px;
+      }
+
+      .avatar {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        background: var(--surface2);
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .selected-user strong {
+        font-size: 12px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 7px;
+        border-radius: 6px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        line-height: 1.35;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .badge.complete,
+      .badge.active {
+        background: var(--success-bg);
+        color: var(--success);
+      }
+
+      .badge.incomplete {
+        background: var(--warning-bg);
+        color: var(--warning);
+      }
+
+      .badge.base-role {
+        background: var(--selected-bg);
+        color: var(--accent);
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .count-meta {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 11px;
+        text-align: center;
+      }
+
+      .list-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 16px;
+        padding: 0 2px;
+      }
+
+      .toolbar-hint {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .toolbar-hint.muted {
+        color: var(--muted);
+        font-weight: 400;
+      }
+
+      .rating-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 5px;
+      }
+
+      .rating-row {
+        display: grid;
+        grid-template-columns: 104px minmax(0, 1fr) auto 18px;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--text);
+        text-align: left;
+        transition:
+          background 120ms ease,
+          border-color 120ms ease;
+      }
+
+      .rating-row:hover:not(:disabled) {
+        background: var(--hover);
+      }
+
+      .rating-row.selection {
+        grid-template-columns: 22px 98px minmax(0, 1fr) auto;
+      }
+
+      .rating-row.selected {
+        border-color: var(--selected-border);
+        background: var(--selected-bg);
+      }
+
+      .rating-row:disabled {
+        cursor: not-allowed;
+        opacity: 0.48;
+      }
+
+      .check-box {
+        display: grid;
+        place-items: center;
+        width: 19px;
+        height: 19px;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        background: var(--surface);
+        color: var(--primary-ink);
+        font-size: 11px;
+        font-weight: 800;
+      }
+
+      .rating-row.selected .check-box {
+        border-color: var(--accent);
+        background: var(--accent);
+      }
+
+      .row-date {
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+
+      .row-main {
+        min-width: 0;
+      }
+
+      .row-title {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 5px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 6px;
+        border: 1px solid var(--border-soft);
+        border-radius: 5px;
+        background: var(--surface2);
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.3;
+        white-space: nowrap;
+      }
+
+      .row-badge {
+        justify-self: end;
+      }
+
+      .row-chevron {
+        color: var(--faint);
+        font-size: 16px;
+        line-height: 1;
+        text-align: right;
+      }
+
+      .device[data-view="tablet"] .rating-row {
+        grid-template-columns: 92px minmax(0, 1fr) 18px;
+        align-items: start;
+      }
+
+      .device[data-view="tablet"] .rating-row.selection {
+        grid-template-columns: 22px 92px minmax(0, 1fr) auto;
+      }
+
+      .device[data-view="tablet"] .rating-row .row-badge {
+        grid-column: 2 / span 2;
+        justify-self: start;
+      }
+
+      .device[data-view="tablet"] .rating-row.selection .row-badge {
+        grid-column: 3 / span 2;
+      }
+
+      .device[data-view="tablet"] .rating-row .row-chevron {
+        grid-column: 3;
+        grid-row: 1 / span 2;
+        align-self: center;
+      }
+
+      .device[data-view="mobile"] .rating-row {
+        grid-template-columns: minmax(0, 1fr) 16px;
+        gap: 6px 8px;
+        padding: 11px 12px;
+        border-radius: 10px;
+        background: var(--surface);
+      }
+
+      .device[data-view="mobile"] .rating-row.selection {
+        grid-template-columns: 22px minmax(0, 1fr);
+        grid-template-areas:
+          "check date"
+          "check main"
+          "check badge";
+        align-items: start;
+      }
+
+      .device[data-view="mobile"] .rating-row:not(.selection) {
+        grid-template-areas:
+          "date chevron"
+          "main chevron"
+          "badge chevron";
+        align-items: start;
+      }
+
+      .device[data-view="mobile"] .rating-row .row-date {
+        grid-area: date;
+      }
+
+      .device[data-view="mobile"] .rating-row .row-main {
+        grid-area: main;
+      }
+
+      .device[data-view="mobile"] .rating-row .row-badge {
+        grid-area: badge;
+        justify-self: start;
+      }
+
+      .device[data-view="mobile"] .rating-row .check-box {
+        grid-area: check;
+        margin-top: 2px;
+      }
+
+      .device[data-view="mobile"] .rating-row .row-chevron {
+        grid-area: chevron;
+        align-self: center;
+      }
+
+      .selection-bar {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 5;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 12px;
+        padding: 10px 14px;
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+        box-shadow: 0 -12px 24px rgba(0, 0, 0, 0.18);
+      }
+
+      .device[data-view="desktop"] .selection-bar {
+        left: 196px;
+      }
+
+      .selection-summary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+        min-width: 0;
+        font-size: 12px;
+      }
+
+      .selection-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 7px;
+        border: 1px solid var(--border-soft);
+        border-radius: 6px;
+        background: var(--surface2);
+        font-size: 11px;
+      }
+
+      .selection-pill b {
+        display: grid;
+        place-items: center;
+        width: 17px;
+        height: 17px;
+        border-radius: 4px;
+        background: var(--accent);
+        color: var(--primary-ink);
+        font-size: 10px;
+      }
+
+      .selection-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: auto;
+      }
+
+      .overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(4px);
+      }
+
+      .overlay.picker-overlay {
+        z-index: 30;
+      }
+
+      .modal-wrap {
+        position: absolute;
+        inset: 0;
+        z-index: 21;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        pointer-events: none;
+      }
+
+      .modal-wrap.picker-wrap {
+        z-index: 31;
+      }
+
+      .modal {
+        display: flex;
+        flex-direction: column;
+        width: min(780px, 100%);
+        max-height: 100%;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: var(--shadow);
+        pointer-events: auto;
+      }
+
+      .modal.small {
+        width: min(440px, 100%);
+      }
+
+      .modal-head {
+        display: flex;
+        flex: none;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 18px 12px;
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .modal-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .modal-sub {
+        margin: 3px 0 0;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .icon-btn {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--muted);
+      }
+
+      .icon-btn:hover {
+        background: var(--hover);
+        color: var(--text);
+      }
+
+      .modal-body {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 16px 18px 18px;
+      }
+
+      .modal-footer,
+      .cmp-footer {
+        display: flex;
+        flex: none;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 12px;
+        padding: 11px 18px;
+        border-top: 1px solid var(--border-soft);
+      }
+
+      .footer-left,
+      .footer-right {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .footer-right {
+        margin-left: auto;
+      }
+
+      .section-card {
+        padding: 12px;
+        border: 1px solid var(--border-soft);
+        border-radius: 10px;
+        background: var(--surface2);
+      }
+
+      .section-card h3,
+      .cmp-section h3 {
+        margin: 0 0 9px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .detail-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .detail-photo-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: start;
+        gap: 8px;
+      }
+
+      .detail-metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .detail-metric {
+        padding: 8px;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+
+      .detail-metric span {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .detail-metric strong {
+        display: block;
+        margin-top: 2px;
+        font-size: 15px;
+      }
+
+      .detail-metric strong.accent {
+        color: var(--accent);
+      }
+
+      .hint-box {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin: 0;
+        padding: 10px 12px;
+        border: 1px solid var(--border-soft);
+        border-radius: 9px;
+        background: var(--selected-bg);
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .hint-box strong {
+        display: block;
+        color: var(--text);
+      }
+
+      .picker-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .picker-row {
+        display: grid;
+        grid-template-columns: 95px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 9px 10px;
+        border: 1px solid var(--border-soft);
+        border-radius: 9px;
+        background: var(--surface2);
+        color: var(--text);
+        text-align: left;
+      }
+
+      .picker-row:hover {
+        border-color: var(--selected-border);
+        background: var(--selected-bg);
+      }
+
+      .picker-date {
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .picker-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+
+      /* Comparison modal */
+      .compare-modal {
+        width: min(960px, 100%);
+        height: calc(100% - 4px);
+        max-height: none;
+      }
+
+      .compare-head {
+        padding-bottom: 10px;
+      }
+
+      .pair-bar {
+        display: grid;
+        flex: none;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: 10px;
+        padding: 10px 18px;
+        border-bottom: 1px solid var(--border-soft);
+        background: var(--surface2);
+      }
+
+      .pair-card {
+        min-width: 0;
+        padding: 8px 10px;
+        border: 1px solid var(--border-soft);
+        border-radius: 9px;
+        background: var(--surface);
+      }
+
+      .pair-card.follow {
+        border-color: var(--selected-border);
+      }
+
+      .pair-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .pair-role {
+        color: var(--muted);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .pair-card.follow .pair-role {
+        color: var(--accent);
+      }
+
+      .pair-date {
+        margin-top: 3px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .pair-sub {
+        margin-top: 1px;
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .swap-btn {
+        width: 32px;
+        height: 32px;
+        min-height: 0;
+        padding: 0;
+        border-radius: 999px;
+      }
+
+      .cmp-nav {
+        display: flex;
+        flex: none;
+        gap: 3px;
+        padding: 7px 18px;
+        border-bottom: 1px solid var(--border-soft);
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .cmp-nav::-webkit-scrollbar {
+        display: none;
+      }
+
+      .cmp-tab {
+        flex: none;
+        padding: 5px 9px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .cmp-tab:hover {
+        color: var(--text);
+        background: var(--hover);
+      }
+
+      .cmp-tab.active {
+        background: var(--selected-bg);
+        color: var(--text);
+      }
+
+      .cmp-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 16px;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 14px 18px 22px;
+        scroll-behavior: smooth;
+      }
+
+      .callout {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 9px 11px;
+        border-radius: 9px;
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .callout strong {
+        color: var(--text);
+      }
+
+      .callout > div > strong:first-child {
+        display: block;
+        font-size: 12px;
+      }
+
+      .callout.ok {
+        background: var(--success-bg);
+      }
+
+      .callout.warn {
+        background: var(--warning-bg);
+      }
+
+      .callout .ci {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 17px;
+        height: 17px;
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--text);
+        font-size: 11px;
+        font-weight: 800;
+      }
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 9px;
+      }
+
+      .summary-card {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 10px 11px;
+        border: 1px solid var(--border-soft);
+        border-radius: 11px;
+        background: var(--surface2);
+      }
+
+      .summary-label {
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 600;
+      }
+
+      .summary-flow {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 5px;
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .summary-flow .arrow {
+        color: var(--faint);
+        font-size: 10px;
+      }
+
+      .summary-delta {
+        margin-top: 5px;
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+      }
+
+      .summary-delta.favorable {
+        color: var(--favorable);
+      }
+
+      .summary-delta.unfavorable {
+        color: var(--unfavorable);
+      }
+
+      .summary-delta.neutral {
+        color: var(--neutral-delta);
+      }
+
+      .summary-delta.unchanged {
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .summary-delta.missing {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .summary-note {
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .cmp-section {
+        scroll-margin-top: 8px;
+      }
+
+      .cmp-section-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+
+      .cmp-section-head h3 {
+        margin: 0;
+      }
+
+      .cmp-section-head p {
+        margin: 3px 0 0;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .cmp-count {
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 600;
+      }
+
+      .cmp-table {
+        overflow: hidden;
+        border: 1px solid var(--border-soft);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+
+      .cmp-row {
+        display: grid;
+        grid-template-columns:
+          minmax(150px, 1.35fr) minmax(86px, 1fr) minmax(86px, 1fr)
+          minmax(104px, 1fr);
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--border-soft);
+        font-size: 11px;
+      }
+
+      .cmp-row:last-child {
+        border-bottom: 0;
+      }
+
+      .cmp-row.cmp-head {
+        background: var(--surface2);
+        color: var(--muted);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+
+      .cmp-row.emphasis {
+        background: var(--selected-bg);
+      }
+
+      .cmp-group {
+        padding: 5px 12px;
+        border-bottom: 1px solid var(--border-soft);
+        background: var(--surface2);
+        color: var(--muted);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+
+      .cmp-cell {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .cmp-label {
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .cmp-base,
+      .cmp-follow {
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .cmp-delta {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .missing,
+      .not-comparable {
+        color: var(--faint);
+        font-size: 10px;
+        font-style: italic;
+        font-weight: 400;
+      }
+
+      .delta {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        white-space: nowrap;
+      }
+
+      .delta.favorable {
+        color: var(--favorable);
+      }
+
+      .delta.unfavorable {
+        color: var(--unfavorable);
+      }
+
+      .delta.neutral {
+        color: var(--neutral-delta);
+      }
+
+      .delta.unchanged {
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      .unit {
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 400;
+      }
+
+      .pain-tag {
+        display: inline-flex;
+        align-items: center;
+        margin-left: 3px;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: var(--warning-bg);
+        color: var(--warning);
+        font-size: 9px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .score-zero {
+        color: var(--warning);
+        font-weight: 600;
+      }
+
+      .pain-compare {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        margin-top: 9px;
+      }
+
+      .pain-card {
+        padding: 9px 10px;
+        border: 1px solid var(--border-soft);
+        border-radius: 9px;
+        background: var(--surface2);
+        font-size: 11px;
+      }
+
+      .mini-label {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--muted);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+
+      .pain-none {
+        color: var(--muted);
+      }
+
+      .pain-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+
+      /* Photo placeholders */
+      .photo-photo {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        width: 100%;
+        min-width: 0;
+        padding: 7px;
+        overflow: hidden;
+        border: 1px solid var(--border-soft);
+        border-radius: 9px;
+        background: linear-gradient(135deg, var(--ph-a), var(--ph-b));
+      }
+
+      .photo-photo.portrait {
+        aspect-ratio: 3 / 4;
+      }
+
+      .photo-photo.landscape {
+        aspect-ratio: 4 / 3;
+      }
+
+      .photo-photo::before {
+        content: "";
+        position: absolute;
+        top: 19%;
+        left: 50%;
+        width: 31%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.32);
+        transform: translateX(-50%);
+      }
+
+      .photo-photo::after {
+        content: "";
+        position: absolute;
+        bottom: -12%;
+        left: 50%;
+        width: 58%;
+        height: 48%;
+        border-radius: 50% 50% 0 0;
+        background: rgba(255, 255, 255, 0.22);
+        transform: translateX(-50%);
+      }
+
+      .tone-0 {
+        --ph-a: #4f6f96;
+        --ph-b: #88c0d0;
+      }
+
+      .tone-1 {
+        --ph-a: #44546a;
+        --ph-b: #8fbcbb;
+      }
+
+      .tone-2 {
+        --ph-a: #5e6f86;
+        --ph-b: #b48ead;
+      }
+
+      .tone-3 {
+        --ph-a: #3d4a5c;
+        --ph-b: #81a1c1;
+      }
+
+      .tone-4 {
+        --ph-a: #53657a;
+        --ph-b: #a3be8c;
+      }
+
+      .photo-photo .ph-badge,
+      .photo-photo .ph-orientation {
+        position: relative;
+        z-index: 1;
+        color: #ffffff;
+        font-size: 9px;
+        font-weight: 700;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      }
+
+      .photo-photo .ph-badge {
+        margin-right: auto;
+      }
+
+      .photo-photo .ph-orientation {
+        opacity: 0.82;
+        font-weight: 500;
+      }
+
+      .photo-photo.missing {
+        align-items: center;
+        justify-content: center;
+        border-style: dashed;
+        background: var(--surface2);
+      }
+
+      .photo-photo.missing::before,
+      .photo-photo.missing::after {
+        display: none;
+      }
+
+      .photo-photo.missing .ph-empty {
+        color: var(--faint);
+        font-size: 10px;
+        font-style: italic;
+      }
+
+      .photo-compare-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .photo-compare-card {
+        padding: 10px;
+        border: 1px solid var(--border-soft);
+        border-radius: 10px;
+        background: var(--surface2);
+      }
+
+      .photo-compare-title {
+        margin-bottom: 7px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .photo-compare-pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 8px;
+      }
+
+      .photo-compare-side {
+        min-width: 0;
+      }
+
+      .device[data-view="mobile"] .compare-modal {
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        border: 0;
+        border-radius: 0;
+      }
+
+      .device[data-view="mobile"] .compare-head {
+        padding: 12px 14px 9px;
+      }
+
+      .device[data-view="mobile"] .pair-bar {
+        gap: 6px;
+        padding: 8px 12px;
+      }
+
+      .device[data-view="mobile"] .pair-card {
+        padding: 6px 8px;
+      }
+
+      .device[data-view="mobile"] .pair-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+      }
+
+      .device[data-view="mobile"] .pair-top .badge {
+        padding: 1px 5px;
+        font-size: 8px;
+      }
+
+      .device[data-view="mobile"] .pair-date {
+        font-size: 11px;
+      }
+
+      .device[data-view="mobile"] .pair-sub {
+        font-size: 9px;
+      }
+
+      .device[data-view="mobile"] .swap-btn {
+        width: 28px;
+        height: 28px;
+      }
+
+      .device[data-view="mobile"] .cmp-nav {
+        padding: 6px 12px;
+      }
+
+      .device[data-view="mobile"] .cmp-body {
+        padding: 12px 12px 20px;
+      }
+
+      .device[data-view="mobile"] .cmp-footer {
+        padding: 10px 12px;
+      }
+
+      .device[data-view="mobile"] .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .device[data-view="mobile"] .cmp-head {
+        display: none;
+      }
+
+      .device[data-view="mobile"] .cmp-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+          "label delta"
+          "base follow";
+        align-items: start;
+        gap: 5px 10px;
+        padding: 9px 10px;
+      }
+
+      .device[data-view="mobile"] .cmp-row .cmp-label {
+        grid-area: label;
+      }
+
+      .device[data-view="mobile"] .cmp-row .cmp-delta {
+        grid-area: delta;
+        justify-self: end;
+        text-align: right;
+      }
+
+      .device[data-view="mobile"] .cmp-row .cmp-base {
+        grid-area: base;
+      }
+
+      .device[data-view="mobile"] .cmp-row .cmp-follow {
+        grid-area: follow;
+      }
+
+      .device[data-view="mobile"] .cmp-base::before,
+      .device[data-view="mobile"] .cmp-follow::before {
+        display: block;
+        margin-bottom: 1px;
+        color: var(--faint);
+        font-size: 8px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        content: attr(data-label);
+      }
+
+      .device[data-view="tablet"] .summary-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .device[data-view="tablet"] .detail-photo-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .device[data-view="mobile"] .modal-wrap {
+        padding: 0;
+      }
+
+      .device[data-view="mobile"] .modal:not(.compare-modal) {
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        border: 0;
+        border-radius: 0;
+      }
+
+      .device[data-view="mobile"] .detail-photo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .device[data-view="mobile"] .detail-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .device[data-view="mobile"] .photo-compare-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .device[data-view="mobile"] .pain-compare {
+        grid-template-columns: 1fr;
+      }
+
+      .device[data-view="mobile"] .page-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+
+      .device[data-view="mobile"] .page-header .btn {
+        align-self: center;
+      }
+
+      .device[data-view="mobile"] .rating-row.selection .row-date,
+      .device[data-view="mobile"] .rating-row.selection .row-main,
+      .device[data-view="mobile"] .rating-row.selection .row-badge {
+        grid-column: 2;
+      }
+
+      .device[data-view="mobile"] .rating-row.selection .row-date {
+        grid-row: 1;
+      }
+
+      .device[data-view="mobile"] .rating-row.selection .row-main {
+        grid-row: 2;
+      }
+
+      .device[data-view="mobile"] .rating-row.selection .row-badge {
+        grid-row: 3;
+      }
+
+      .device[data-view="mobile"] .rating-row.selection .check-box {
+        grid-column: 1;
+        grid-row: 1 / span 3;
+      }
+
+      .device[data-view="mobile"] .selection-bar {
+        padding: 9px 12px;
+      }
+
+      .device[data-view="mobile"] .selection-summary {
+        width: 100%;
+      }
+
+      .device[data-view="mobile"] .selection-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      .device[data-view="mobile"] .modal-footer .footer-left,
+      .device[data-view="mobile"] .modal-footer .footer-right {
+        width: 100%;
+      }
+
+      .device[data-view="mobile"] .modal-footer .footer-right {
+        margin-left: 0;
+      }
+
+      .device[data-view="mobile"] .modal-footer .btn.compare-action {
+        flex: 1;
+      }
+
+      /* Notes below the artifact */
+      .artifact-notes {
+        max-width: 1320px;
+        margin: 22px auto 0;
+        padding: 0 24px;
+      }
+
+      .artifact-notes h2 {
+        margin: 0 0 10px;
+        font-size: 16px;
+      }
+
+      .notes-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .note-card {
+        padding: 14px 15px;
+        border: 1px solid var(--outer-border);
+        border-radius: 12px;
+        background: var(--outer-panel);
+        color: var(--outer-muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .note-card.recommended {
+        border-color: rgba(136, 192, 208, 0.55);
+      }
+
+      .note-card h3 {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin: 0 0 6px;
+        color: var(--outer-text);
+        font-size: 13px;
+      }
+
+      .note-card ul {
+        margin: 6px 0 0;
+        padding-left: 17px;
+      }
+
+      .note-card li {
+        margin-bottom: 4px;
+      }
+
+      .note-card strong {
+        color: var(--outer-text);
+      }
+
+      .semantic-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 6px;
+      }
+
+      .semantic-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 4px 7px;
+        border-radius: 5px;
+        background: rgba(136, 192, 208, 0.08);
+      }
+
+      .semantic-item span:last-child {
+        color: #88c0d0;
+        font-size: 11px;
+        font-weight: 600;
+        text-align: right;
+      }
+
+      .test-hint {
+        margin: 10px 0 0;
+        padding-top: 8px;
+        border-top: 1px solid var(--outer-border);
+        color: var(--outer-muted);
+        font-size: 11px;
+      }
+
+      @media (max-width: 920px) {
+        .notes-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .artifact-toolbar {
+          align-items: flex-start;
+        }
+
+        .toolbar-group {
+          border-right: 0;
+          padding-right: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="artifact">
+      <header class="artifact-top">
+        <div class="artifact-heading">
+          <div>
+            <p class="artifact-eyebrow">
+              Propuesta interactiva · Sin cambios en la app
+            </p>
+            <h1>Valoraciones · Comparar dos registros</h1>
+            <p>
+              Explorá el flujo propuesto para comparar dos valoraciones del
+              mismo usuario: selección en el listado, comparación desde el
+              detalle y la vista de resultados con diferencias, dolor y fotos.
+            </p>
+          </div>
+          <span class="prototype-badge">Prototipo · datos de ejemplo</span>
+        </div>
+        <div class="artifact-toolbar" aria-label="Controles del prototipo">
+          <div class="toolbar-group">
+            <span class="toolbar-label">Vista</span>
+            <div
+              class="seg"
+              id="deviceSwitch"
+              role="group"
+              aria-label="Tamaño de pantalla"
+            >
+              <button type="button" data-device="desktop" class="active">
+                Desktop
+              </button>
+              <button type="button" data-device="tablet">Tablet</button>
+              <button type="button" data-device="mobile">Móvil</button>
+            </div>
+          </div>
+          <div class="toolbar-group">
+            <span class="toolbar-label">Tema</span>
+            <div
+              class="seg"
+              id="themeSwitch"
+              role="group"
+              aria-label="Tema de color"
+            >
+              <button type="button" data-theme="dark" class="active">
+                Oscuro
+              </button>
+              <button type="button" data-theme="light">Claro</button>
+            </div>
+          </div>
+          <div class="toolbar-group">
+            <span class="toolbar-label">Recorrido</span>
+            <div
+              class="scenario-tabs"
+              id="scenarioTabs"
+              role="tablist"
+              aria-label="Ideas del prototipo"
+            >
+              <button
+                type="button"
+                data-scenario="list"
+                role="tab"
+                class="active"
+              >
+                1 · Lista + selección
+              </button>
+              <button type="button" data-scenario="detail" role="tab">
+                2 · Detalle → Comparar
+              </button>
+              <button type="button" data-scenario="compare" role="tab">
+                3 · Comparación
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="stage">
+        <div
+          class="device"
+          id="device"
+          data-view="desktop"
+          data-theme="dark"
+        ></div>
+      </div>
+
+      <section class="artifact-notes" aria-label="Notas de diseño">
+        <h2>Qué se propone y por qué</h2>
+        <div class="notes-grid">
+          <article class="note-card recommended">
+            <h3>1 · Recomendación principal</h3>
+            <p>
+              <strong>Modo comparación dentro del listado</strong> como flujo
+              principal, con selección exacta de dos valoraciones y una barra
+              inferior con el resumen A/B. El botón <strong>Comparar</strong> en
+              el detalle queda como atajo complementario.
+            </p>
+            <ul>
+              <li>
+                No agrega ruido permanente: el listado sigue siendo una lista
+                limpia hasta que se activa “Comparar valoraciones”.
+              </li>
+              <li>
+                Ordena automáticamente por fecha: <strong>A = Base</strong> y
+                <strong>B = Seguimiento</strong>; se puede invertir dentro de la
+                comparación.
+              </li>
+              <li>
+                Deshabilita las filas restantes al llegar a dos y muestra el
+                estado vacío/parcial con un botón deshabilitado hasta completar
+                las dos.
+              </li>
+              <li>
+                Evita el patrón de dos selectores fijos A/B en la parte
+                superior: es más compacto y no obliga a leer fechas dentro de
+                dropdowns.
+              </li>
+            </ul>
+          </article>
+
+          <article class="note-card">
+            <h3>2 · Vista de comparación</h3>
+            <ul>
+              <li>
+                Modal grande (pantalla completa en móvil) reutilizando el
+                overlay difuminado actual; encabezado fijo con las dos tarjetas
+                <strong>Base</strong> / <strong>Seguimiento</strong> y botón
+                <strong>Invertir</strong>.
+              </li>
+              <li>
+                Resumen ejecutivo arriba con Peso, Índice Ruffier, FMS y Fotos;
+                luego secciones con tabla
+                <strong>Campo · Base · Seguimiento · Δ</strong> y navegación por
+                anclas.
+              </li>
+              <li>
+                En móvil las filas se apilan: etiqueta + Δ arriba, y Base /
+                Seguimiento debajo con micro-etiquetas, sin scroll horizontal.
+              </li>
+              <li>
+                Fotos comparadas por vista (Frontal, Perfil derecho, Perfil
+                izquierdo, Espalda) respetando orientación portrait/landscape.
+              </li>
+              <li>
+                Se puede agregar “Solo con diferencias” más adelante; el estado
+                base debe listar todo para no ocultar campos sin capturar.
+              </li>
+            </ul>
+          </article>
+
+          <article class="note-card">
+            <h3>3 · Semántica y datos incompletos</h3>
+            <div class="semantic-list">
+              <div class="semantic-item">
+                <span>Ruffier</span>
+                <span>↓ favorable (índice menor)</span>
+              </div>
+              <div class="semantic-item">
+                <span>FMS</span>
+                <span>↑ favorable (puntaje mayor)</span>
+              </div>
+              <div class="semantic-item">
+                <span>FMS = 0</span>
+                <span>etiqueta “Dolor” + resumen</span>
+              </div>
+              <div class="semantic-item">
+                <span>Peso, perímetros, pliegues</span>
+                <span>solo diferencia numérica</span>
+              </div>
+              <div class="semantic-item">
+                <span>Capacidad de patrón</span>
+                <span>neutral (escala abierta)</span>
+              </div>
+            </div>
+            <ul>
+              <li>
+                No juzgar como “mejor/peor” peso, medidas ni patrones; usar
+                flecha + signo y texto, nunca solo color.
+              </li>
+              <li>
+                Si falta un dato en cualquiera de las dos:
+                <strong>Sin capturar</strong> / <strong>No comparable</strong>;
+                aviso “Comparación parcial” con cantidad de campos comparables.
+              </li>
+              <li>
+                El dolor 0 se compara explícitamente por movimiento en Base y
+                Seguimiento.
+              </li>
+            </ul>
+            <p class="test-hint">
+              Probá desmarcar una completa en “Lista + selección” y elegir una
+              incompleta para ver el aviso parcial y las celdas no comparables.
+            </p>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const PHOTO_SLOTS = [
+        { key: "front", label: "Frontal" },
+        { key: "rightSide", label: "Perfil derecho" },
+        { key: "leftSide", label: "Perfil izquierdo" },
+        { key: "back", label: "Espalda" },
+      ];
+
+      const FMS_FIELDS = [
+        {
+          key: "deepSquatOverheadBar",
+          label: "Sentadilla profunda con barra sobre cabeza",
+        },
+        { key: "hurdleStepBand", label: "Paso de valla con banda" },
+        {
+          key: "inlineLungeBarBack",
+          label: "Estocada en línea con barra atrás",
+        },
+        {
+          key: "shoulderMobilityFists",
+          label: "Movilidad de hombro con puños",
+        },
+        {
+          key: "activeStraightLegRaiseSupine",
+          label: "Elevación activa de pierna recta supino",
+        },
+        {
+          key: "trunkStabilityPushup",
+          label: "Estabilidad de tronco en flexión",
+        },
+        { key: "quadrupedBirdDog", label: "Cuadripedia bird-dog" },
+      ];
+
+      const GIRTH_FIELDS = [
+        { key: "chest", label: "Pecho" },
+        { key: "leftBicep", label: "Bíceps izquierdo" },
+        { key: "rightBicep", label: "Bíceps derecho" },
+        { key: "abdomen", label: "Abdomen" },
+        { key: "hip", label: "Cadera" },
+        { key: "leftThigh", label: "Muslo izquierdo" },
+        { key: "rightThigh", label: "Muslo derecho" },
+      ];
+
+      const SKINFOLD_FIELDS = [
+        { key: "triceps", label: "Tríceps" },
+        { key: "biceps", label: "Bíceps" },
+        { key: "subscapular", label: "Subescapular" },
+        { key: "iliacCrest", label: "Cresta ilíaca" },
+      ];
+
+      const PATTERN_FIELDS = [
+        { key: "push", label: "Empuje" },
+        { key: "pull", label: "Tirón" },
+        { key: "knee", label: "Rodilla" },
+        { key: "hinge", label: "Bisagra" },
+        { key: "core", label: "Core" },
+        { key: "balance", label: "Equilibrio" },
+      ];
+
+      const PULSE_FIELDS = [
+        { key: "p0RestingPulse", label: "P0 · Pulso en reposo" },
+        { key: "p1PostExercisePulse", label: "P1 · Pulso post-ejercicio" },
+        { key: "p2Recovery1MinPulse", label: "P2 · Recuperación 1 min" },
+      ];
+
+      const EMPTY_ANTHROPOMETRY = () => ({
+        weight: null,
+        height: null,
+        girthsCm: Object.fromEntries(
+          GIRTH_FIELDS.map((field) => [field.key, null]),
+        ),
+        skinfoldsMm: Object.fromEntries(
+          SKINFOLD_FIELDS.map((field) => [field.key, null]),
+        ),
+      });
+
+      const RATINGS = [
+        {
+          id: "r1",
+          ts: 1,
+          dateLabel: "4 nov 2026",
+          photos: {
+            front: { orientation: "portrait", tone: 0 },
+            rightSide: { orientation: "portrait", tone: 1 },
+            leftSide: { orientation: "portrait", tone: 2 },
+            back: { orientation: "landscape", tone: 3 },
+          },
+          anthropometry: {
+            weight: 71.2,
+            height: 171,
+            girthsCm: {
+              chest: 105,
+              leftBicep: 34,
+              rightBicep: 31.5,
+              abdomen: 91.5,
+              hip: 99.5,
+              leftThigh: 58,
+              rightThigh: 51,
+            },
+            skinfoldsMm: {
+              triceps: 16,
+              biceps: 15,
+              subscapular: 11,
+              iliacCrest: 23,
+            },
+          },
+          cardiovascularRuffier: {
+            p0RestingPulse: 82,
+            p1PostExercisePulse: 111,
+            p2Recovery1MinPulse: 77,
+          },
+          movementQualityFms: {
+            deepSquatOverheadBar: 2,
+            hurdleStepBand: 2,
+            inlineLungeBarBack: 2,
+            shoulderMobilityFists: 0,
+            activeStraightLegRaiseSupine: 2,
+            trunkStabilityPushup: 2,
+            quadrupedBirdDog: 1,
+          },
+          patternCapacity: {
+            push: 4,
+            pull: 3,
+            knee: 4,
+            hinge: 3,
+            core: 4,
+            balance: 3,
+          },
+        },
+        {
+          id: "r2",
+          ts: 2,
+          dateLabel: "18 nov 2026",
+          photos: {
+            front: { orientation: "portrait", tone: 1 },
+            rightSide: { orientation: "portrait", tone: 3 },
+            leftSide: null,
+            back: { orientation: "landscape", tone: 0 },
+          },
+          anthropometry: {
+            weight: 69,
+            height: 177,
+            girthsCm: {
+              chest: 103.5,
+              leftBicep: 33.5,
+              rightBicep: 31,
+              abdomen: 88,
+              hip: 97.5,
+              leftThigh: 57,
+              rightThigh: 50,
+            },
+            skinfoldsMm: {
+              triceps: 13,
+              biceps: 12,
+              subscapular: null,
+              iliacCrest: null,
+            },
+          },
+          cardiovascularRuffier: {
+            p0RestingPulse: 76,
+            p1PostExercisePulse: 105,
+            p2Recovery1MinPulse: 74,
+          },
+          movementQualityFms: Object.fromEntries(
+            FMS_FIELDS.map((field) => [field.key, null]),
+          ),
+          patternCapacity: Object.fromEntries(
+            PATTERN_FIELDS.map((field) => [field.key, null]),
+          ),
+        },
+        {
+          id: "r3",
+          ts: 3,
+          dateLabel: "2 dic 2026",
+          photos: {
+            front: { orientation: "portrait", tone: 2 },
+            rightSide: null,
+            leftSide: null,
+            back: { orientation: "landscape", tone: 4 },
+          },
+          anthropometry: {
+            ...EMPTY_ANTHROPOMETRY(),
+            weight: 72.3,
+          },
+          cardiovascularRuffier: {
+            p0RestingPulse: null,
+            p1PostExercisePulse: null,
+            p2Recovery1MinPulse: null,
+          },
+          movementQualityFms: {
+            deepSquatOverheadBar: 2,
+            hurdleStepBand: 1,
+            inlineLungeBarBack: 2,
+            shoulderMobilityFists: 0,
+            activeStraightLegRaiseSupine: 2,
+            trunkStabilityPushup: 1,
+            quadrupedBirdDog: 2,
+          },
+          patternCapacity: {
+            push: 4,
+            pull: 3,
+            knee: 4,
+            hinge: 3,
+            core: 4,
+            balance: 3,
+          },
+        },
+        {
+          id: "r4",
+          ts: 4,
+          dateLabel: "16 dic 2026",
+          photos: {
+            front: { orientation: "portrait", tone: 0 },
+            rightSide: { orientation: "portrait", tone: 1 },
+            leftSide: { orientation: "portrait", tone: 2 },
+            back: { orientation: "landscape", tone: 3 },
+          },
+          anthropometry: {
+            weight: 62.4,
+            height: 171,
+            girthsCm: {
+              chest: 102,
+              leftBicep: 32.5,
+              rightBicep: 30,
+              abdomen: 85.5,
+              hip: 96,
+              leftThigh: 56.5,
+              rightThigh: 49,
+            },
+            skinfoldsMm: {
+              triceps: 12,
+              biceps: 13,
+              subscapular: 8,
+              iliacCrest: 20,
+            },
+          },
+          cardiovascularRuffier: {
+            p0RestingPulse: 77,
+            p1PostExercisePulse: 99,
+            p2Recovery1MinPulse: 71,
+          },
+          movementQualityFms: {
+            deepSquatOverheadBar: 3,
+            hurdleStepBand: 2,
+            inlineLungeBarBack: 1,
+            shoulderMobilityFists: 1,
+            activeStraightLegRaiseSupine: 3,
+            trunkStabilityPushup: 2,
+            quadrupedBirdDog: 1,
+          },
+          patternCapacity: {
+            push: 5,
+            pull: 3,
+            knee: 5,
+            hinge: 3,
+            core: 5,
+            balance: 3,
+          },
+        },
+      ];
+
+      const state = {
+        view: "list",
+        device: "desktop",
+        theme: "dark",
+        selectionMode: true,
+        selectedIds: ["r1", "r4"],
+        detailId: "r4",
+        pickerOpen: false,
+        comparePair: ["r1", "r4"],
+        swapped: false,
+      };
+
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [
+        ...root.querySelectorAll(selector),
+      ];
+
+      const ICONS = {
+        plus: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+        x: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+        check:
+          '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>',
+        alert:
+          '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.8 2.6 17.1A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.9L13.7 3.8a2 2 0 0 0-3.4 0Z"/></svg>',
+        chevron:
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+        compare:
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>',
+        swap: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>',
+        download:
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>',
+        edit: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+        info: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>',
+      };
+
+      const byId = (id) => RATINGS.find((rating) => rating.id === id);
+
+      function ratingById(id) {
+        return byId(id);
+      }
+
+      function isFilled(value) {
+        return value !== null && value !== undefined && value !== "";
+      }
+
+      function calcRuffier(rating) {
+        const r = rating.cardio || rating.cardiovascularRuffier;
+        const pulses = [
+          r.p0RestingPulse,
+          r.p1PostExercisePulse,
+          r.p2Recovery1MinPulse,
+        ];
+        if (!pulses.every(isFilled)) return null;
+        return (
+          Math.round(((pulses[0] + pulses[1] + pulses[2] - 200) / 10) * 10) / 10
+        );
+      }
+
+      function ruffierOf(rating) {
+        return calcRuffier(rating);
+      }
+
+      function fmsTotal(rating) {
+        const values = FMS_FIELDS.map(
+          (field) => rating.movementQualityFms[field.key],
+        );
+        if (!values.every(isFilled)) return null;
+        return values.reduce((sum, value) => sum + value, 0);
+      }
+
+      function fmsPain(rating) {
+        return FMS_FIELDS.filter(
+          (field) => rating.movementQualityFms[field.key] === 0,
+        );
+      }
+
+      function photoCount(rating) {
+        return PHOTO_SLOTS.filter((slot) => Boolean(rating.photos[slot.key]))
+          .length;
+      }
+
+      function filledCount(rating) {
+        let count = 0;
+        PHOTO_SLOTS.forEach((slot) => {
+          if (isFilled(rating.photos[slot.key])) count += 1;
+        });
+        if (isFilled(rating.anthropometry.weight)) count += 1;
+        if (isFilled(rating.anthropometry.height)) count += 1;
+        GIRTH_FIELDS.forEach((field) => {
+          if (isFilled(rating.anthropometry.girthsCm[field.key])) count += 1;
+        });
+        SKINFOLD_FIELDS.forEach((field) => {
+          if (isFilled(rating.anthropometry.skinfoldsMm[field.key])) count += 1;
+        });
+        PULSE_FIELDS.forEach((field) => {
+          if (isFilled(rating.cardiovascularRuffier[field.key])) count += 1;
+        });
+        FMS_FIELDS.forEach((field) => {
+          if (isFilled(rating.movementQualityFms[field.key])) count += 1;
+        });
+        PATTERN_FIELDS.forEach((field) => {
+          if (isFilled(rating.patternCapacity[field.key])) count += 1;
+        });
+        return count;
+      }
+
+      function isComplete(rating) {
+        return filledCount(rating) === 33;
+      }
+
+      function completenessLabel(rating) {
+        return isComplete(rating) ? "Completa" : "Incompleta";
+      }
+
+      function formatNum(value, decimals = 1) {
+        return new Intl.NumberFormat("es-AR", {
+          maximumFractionDigits: decimals,
+          minimumFractionDigits: 0,
+        }).format(value);
+      }
+
+      function formatSigned(value, decimals = 1) {
+        const abs = formatNum(Math.abs(value), decimals);
+        if (Math.abs(value) < 1e-9) return "0";
+        return `${value > 0 ? "+" : "−"}${abs}`;
+      }
+
+      function chipValues(rating) {
+        const chips = [];
+        if (isFilled(rating.anthropometry.weight)) {
+          chips.push(`${formatNum(rating.anthropometry.weight)} kg`);
+        }
+        if (isFilled(rating.anthropometry.height)) {
+          chips.push(`${formatNum(rating.anthropometry.height, 0)} cm`);
+        }
+        const ruffier = ruffierOf(rating);
+        if (ruffier !== null) chips.push(`Ruffier ${formatNum(ruffier)}`);
+        const fms = fmsTotal(rating);
+        if (fms !== null) chips.push(`FMS ${fms}/21`);
+        const photos = photoCount(rating);
+        if (photos > 0) {
+          chips.push(`${photos} ${photos === 1 ? "foto" : "fotos"}`);
+        }
+        if (chips.length === 0) chips.push("Sin datos capturados");
+        return chips;
+      }
+
+      function chipsHTML(rating) {
+        return chipValues(rating)
+          .map((chip) => `<span class="chip">${chip}</span>`)
+          .join("");
+      }
+
+      function badgeHTML(rating, extraClass = "") {
+        const complete = isComplete(rating);
+        return `<span class="badge ${complete ? "complete" : "incomplete"} ${extraClass}">
+          ${complete ? ICONS.check : ICONS.alert}
+          <span>${completenessLabel(rating)}</span>
+        </span>`;
+      }
+
+      function photoHTML(photo, label) {
+        if (!photo) {
+          return `<div class="photo-photo portrait missing" role="img" aria-label="${label}: sin capturar"><span class="ph-empty">Sin capturar</span></div>`;
+        }
+        return `<div class="photo-photo ${photo.orientation} tone-${photo.tone}" role="img" aria-label="${label}, formato ${photo.orientation === "portrait" ? "vertical" : "horizontal"}">
+          <span class="ph-badge">${label}</span>
+          <span class="ph-orientation">${photo.orientation === "portrait" ? "Portrait" : "Landscape"}</span>
+        </div>`;
+      }
+
+      function getSelectedSorted() {
+        return state.selectedIds
+          .map((id) => ratingById(id))
+          .filter(Boolean)
+          .sort((a, b) => a.ts - b.ts);
+      }
+
+      function renderRatingRow(rating) {
+        const selected = state.selectedIds.includes(rating.id);
+        const sorted = getSelectedSorted();
+        const order = sorted.findIndex((item) => item.id === rating.id);
+        const twoSelected = state.selectedIds.length >= 2;
+        const disabled = state.selectionMode && twoSelected && !selected;
+        const selectedRole = order === 0 ? "A" : "B";
+        const displayDate = rating.dateLabel;
+
+        return `<button
+          type="button"
+          class="rating-row ${state.selectionMode ? "selection" : ""} ${selected ? "selected" : ""}"
+          data-action="row"
+          data-id="${rating.id}"
+          ${state.selectionMode ? `aria-pressed="${selected}"` : ""}
+          ${disabled ? "disabled" : ""}
+        >
+          ${
+            state.selectionMode
+              ? `<span class="check-box" aria-hidden="true">${selected ? selectedRole : ""}</span>`
+              : ""
+          }
+          <span class="row-date">${displayDate}</span>
+          <span class="row-main">
+            <span class="row-title">Valoración</span>
+            <span class="chips">${chipsHTML(rating)}</span>
+          </span>
+          <span class="row-badge">${badgeHTML(rating)}</span>
+          ${
+            state.selectionMode
+              ? ""
+              : `<span class="row-chevron" aria-hidden="true">${ICONS.chevron}</span>`
+          }
+        </button>`;
+      }
+
+      function renderSelectionBar() {
+        const sorted = getSelectedSorted();
+        const count = sorted.length;
+        const summary =
+          count === 0
+            ? "Elegí dos valoraciones para comparar"
+            : count === 1
+              ? `<span>1 de 2 seleccionadas</span><span class="muted">A = Base · B = Seguimiento</span>`
+              : `${sorted
+                  .map(
+                    (rating, index) =>
+                      `<span class="selection-pill"><b>${index === 0 ? "A" : "B"}</b>${rating.dateLabel} · ${completenessLabel(rating)}</span>`,
+                  )
+                  .join(
+                    "",
+                  )}<span class="muted">A = Base · B = Seguimiento</span>`;
+
+        return `<div class="selection-bar" role="status" aria-live="polite">
+          <div class="selection-summary">${summary}</div>
+          <div class="selection-actions">
+            ${
+              count > 0
+                ? `<button type="button" class="btn subtle small" data-action="clear-selection">Limpiar</button>`
+                : ""
+            }
+            <button
+              type="button"
+              class="btn primary small"
+              data-action="compare-selected"
+              ${count === 2 ? "" : "disabled"}
+            >
+              ${ICONS.compare} Comparar (${count}/2)
+            </button>
+          </div>
+        </div>`;
+      }
+
+      function renderPage() {
+        const rows = [...RATINGS].sort((a, b) => b.ts - a.ts);
+        return `<div class="page-inner">
+          <div class="page-header">
+            <div>
+              <p class="eyebrow">Valoraciones</p>
+              <h1>Valoraciones</h1>
+              <p class="page-desc">Registrá y consultá las evaluaciones de cada usuario.</p>
+            </div>
+            <button type="button" class="btn primary" data-action="noop">
+              ${ICONS.plus} Nueva valoración
+            </button>
+          </div>
+
+          <div class="selector-block">
+            <label class="field-label">Usuario</label>
+            <div class="select-like" role="combobox" aria-label="Usuario" aria-expanded="false">
+              <span>Bruno Fernández</span>
+              <span class="chev-indicator">⌄</span>
+            </div>
+          </div>
+
+          <div class="selected-user">
+            <span class="avatar">BF</span>
+            <strong>Bruno Fernández</strong>
+            <span class="badge active">Activo</span>
+            <span class="muted">bruno.fernandez@example.com</span>
+          </div>
+          <div class="count-meta">${RATINGS.length} valoraciones</div>
+
+          <div class="list-toolbar">
+            ${
+              state.selectionMode
+                ? `<span class="toolbar-hint">${ICONS.compare} Modo comparación: elegí dos valoraciones</span>
+                   <button type="button" class="btn subtle small" data-action="exit-selection">Salir</button>`
+                : `<span class="toolbar-hint muted">Seleccioná una valoración para ver el detalle</span>
+                   <button type="button" class="btn default small" data-action="enter-selection">${ICONS.compare} Comparar valoraciones</button>`
+            }
+          </div>
+
+          <div class="rating-list" role="list">
+            ${rows.map((rating) => renderRatingRow(rating)).join("")}
+          </div>
+        </div>
+        ${state.selectionMode ? renderSelectionBar() : ""}`;
+      }
+
+      function renderDetailModal() {
+        const rating = ratingById(state.detailId) || ratingById("r4");
+        const ruffier = ruffierOf(rating);
+        const fms = fmsTotal(rating);
+        return `<div class="overlay" data-action="close-detail"></div>
+          <div class="modal-wrap">
+            <section class="modal detail-modal" role="dialog" aria-modal="true" aria-label="Detalle de valoración">
+              <div class="modal-head">
+                <div>
+                  <h2 class="modal-title">Detalle de valoración</h2>
+                  <p class="modal-sub">Bruno Fernández · Creada ${rating.dateLabel}</p>
+                </div>
+                <button type="button" class="icon-btn" data-action="close-detail" aria-label="Cerrar">${ICONS.x}</button>
+              </div>
+              <div class="modal-body">
+                <div class="detail-top">
+                  <div>
+                    <strong>${rating.dateLabel}</strong>
+                    <span class="muted"> · ${filledCount(rating)}/33 campos capturados</span>
+                  </div>
+                  ${badgeHTML(rating)}
+                </div>
+                <div class="section-card">
+                  <h3>Fotos</h3>
+                  <div class="detail-photo-grid">
+                    ${PHOTO_SLOTS.map((slot) =>
+                      photoHTML(rating.photos[slot.key], slot.label),
+                    ).join("")}
+                  </div>
+                </div>
+                <div class="section-card">
+                  <h3>Resumen</h3>
+                  <div class="detail-metrics">
+                    <div class="detail-metric">
+                      <span>Peso</span>
+                      <strong>${isFilled(rating.anthropometry.weight) ? `${formatNum(rating.anthropometry.weight)} kg` : "Sin capturar"}</strong>
+                    </div>
+                    <div class="detail-metric">
+                      <span>Altura</span>
+                      <strong>${isFilled(rating.anthropometry.height) ? `${formatNum(rating.anthropometry.height, 0)} cm` : "Sin capturar"}</strong>
+                    </div>
+                    <div class="detail-metric">
+                      <span>Índice Ruffier</span>
+                      <strong class="accent">${ruffier === null ? "Sin capturar" : formatNum(ruffier)}</strong>
+                    </div>
+                    <div class="detail-metric">
+                      <span>Total FMS</span>
+                      <strong class="accent">${fms === null ? "Sin capturar" : `${fms} / 21`}</strong>
+                    </div>
+                  </div>
+                </div>
+                <p class="hint-box">
+                  ${ICONS.compare}
+                  <span>
+                    <strong>Idea 2 · Comparar desde el detalle</strong>
+                    Acción secundaria en el pie del modal. Abre un selector
+                    liviano con las otras valoraciones del mismo usuario y lleva
+                    directo a la comparación.
+                  </span>
+                </p>
+              </div>
+              <div class="modal-footer">
+                <div class="footer-left">
+                  <button type="button" class="btn subtle" data-action="close-detail">Cerrar</button>
+                  <button type="button" class="btn default compare-action" data-action="open-picker">
+                    ${ICONS.compare} Comparar
+                  </button>
+                </div>
+                <div class="footer-right">
+                  <button type="button" class="btn default" data-action="noop">
+                    ${ICONS.download} Descargar
+                  </button>
+                  <button type="button" class="btn primary" data-action="noop">
+                    ${ICONS.edit} Editar valoración
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>`;
+      }
+
+      function renderPickerModal() {
+        const current = ratingById(state.detailId) || ratingById("r4");
+        const others = [...RATINGS]
+          .filter((rating) => rating.id !== current.id)
+          .sort((a, b) => b.ts - a.ts);
+        return `<div class="overlay picker-overlay" data-action="close-picker"></div>
+          <div class="modal-wrap picker-wrap">
+            <section class="modal small" role="dialog" aria-modal="true" aria-label="Elegir valoración para comparar">
+              <div class="modal-head">
+                <div>
+                  <h2 class="modal-title">Comparar con otra valoración</h2>
+                  <p class="modal-sub">${current.dateLabel} · elegí el segundo registro</p>
+                </div>
+                <button type="button" class="icon-btn" data-action="close-picker" aria-label="Cerrar">${ICONS.x}</button>
+              </div>
+              <div class="modal-body" style="gap: 8px">
+                <div class="picker-list">
+                  ${others
+                    .map(
+                      (rating) => `<button
+                        type="button"
+                        class="picker-row"
+                        data-action="pick-comparison"
+                        data-id="${rating.id}"
+                      >
+                        <span class="picker-date">${rating.dateLabel}</span>
+                        <span class="picker-chips">${chipsHTML(rating)}</span>
+                        ${badgeHTML(rating)}
+                      </button>`,
+                    )
+                    .join("")}
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn subtle" data-action="close-picker">Cancelar</button>
+              </div>
+            </section>
+          </div>`;
+      }
+
+      function getComparePair() {
+        const [first, second] = state.comparePair;
+        const base = state.swapped ? ratingById(second) : ratingById(first);
+        const follow = state.swapped ? ratingById(first) : ratingById(second);
+        return { base, follow };
+      }
+
+      function missingLabels(rating) {
+        const missing = [];
+        PHOTO_SLOTS.forEach((slot) => {
+          if (!rating.photos[slot.key]) missing.push(slot.label);
+        });
+        const anthrop = rating.anthropometry;
+        if (!isFilled(anthrop.weight)) missing.push("Peso");
+        if (!isFilled(anthrop.height)) missing.push("Altura");
+        GIRTH_FIELDS.forEach((field) => {
+          if (!isFilled(anthrop.girthsCm[field.key])) missing.push(field.label);
+        });
+        SKINFOLD_FIELDS.forEach((field) => {
+          if (!isFilled(anthrop.skinfoldsMm[field.key]))
+            missing.push(field.label);
+        });
+        PULSE_FIELDS.forEach((field) => {
+          if (!isFilled(rating.cardiovascularRuffier[field.key]))
+            missing.push(field.label);
+        });
+        FMS_FIELDS.forEach((field) => {
+          if (!isFilled(rating.movementQualityFms[field.key]))
+            missing.push(field.label);
+        });
+        PATTERN_FIELDS.forEach((field) => {
+          if (!isFilled(rating.patternCapacity[field.key]))
+            missing.push(field.label);
+        });
+        return missing;
+      }
+
+      function comparableCount(base, follow) {
+        let count = 0;
+        const both = (a, b) => isFilled(a) && isFilled(b);
+        PHOTO_SLOTS.forEach((slot) => {
+          if (both(base.photos[slot.key], follow.photos[slot.key])) count += 1;
+        });
+        if (both(base.anthropometry.weight, follow.anthropometry.weight))
+          count += 1;
+        if (both(base.anthropometry.height, follow.anthropometry.height))
+          count += 1;
+        GIRTH_FIELDS.forEach((field) => {
+          if (
+            both(
+              base.anthropometry.girthsCm[field.key],
+              follow.anthropometry.girthsCm[field.key],
+            )
+          )
+            count += 1;
+        });
+        SKINFOLD_FIELDS.forEach((field) => {
+          if (
+            both(
+              base.anthropometry.skinfoldsMm[field.key],
+              follow.anthropometry.skinfoldsMm[field.key],
+            )
+          )
+            count += 1;
+        });
+        PULSE_FIELDS.forEach((field) => {
+          if (
+            both(
+              base.cardiovascularRuffier[field.key],
+              follow.cardiovascularRuffier[field.key],
+            )
+          )
+            count += 1;
+        });
+        if (both(ruffierOf(base), ruffierOf(follow))) count += 1;
+        FMS_FIELDS.forEach((field) => {
+          if (
+            both(
+              base.movementQualityFms[field.key],
+              follow.movementQualityFms[field.key],
+            )
+          )
+            count += 1;
+        });
+        PATTERN_FIELDS.forEach((field) => {
+          if (
+            both(
+              base.patternCapacity[field.key],
+              follow.patternCapacity[field.key],
+            )
+          )
+            count += 1;
+        });
+        return count;
+      }
+
+      function formatValue(value, field) {
+        if (!isFilled(value)) {
+          return '<span class="missing">Sin capturar</span>';
+        }
+        if (field.kind === "fmsScore") {
+          if (value === 0) {
+            return `<span class="score-zero">0 <span class="pain-tag">Dolor</span></span>`;
+          }
+          return `${value} / 3`;
+        }
+        if (field.kind === "fmsTotal") return `${value} / 21`;
+        const formatted = formatNum(value, field.decimals ?? 0);
+        return field.unit
+          ? `${formatted} <span class="unit">${field.unit}</span>`
+          : formatted;
+      }
+
+      function deltaHTML(baseValue, followValue, field) {
+        if (!isFilled(baseValue) || !isFilled(followValue)) {
+          return '<span class="not-comparable">No comparable</span>';
+        }
+        const diff = followValue - baseValue;
+        if (Math.abs(diff) < 1e-9) {
+          return '<span class="delta unchanged">Sin cambios</span>';
+        }
+        let tone = "neutral";
+        if (field.direction === "lower-better") {
+          tone = diff < 0 ? "favorable" : "unfavorable";
+        } else if (field.direction === "higher-better") {
+          tone = diff > 0 ? "favorable" : "unfavorable";
+        }
+        const arrow = diff > 0 ? "↑" : "↓";
+        const unit = field.deltaUnit ?? field.unit ?? "";
+        return `<span class="delta ${tone}">${arrow} ${formatSigned(diff, field.decimals ?? 0)}${unit ? ` <span class="unit">${unit}</span>` : ""}</span>`;
+      }
+
+      function renderTable(rows, base, follow) {
+        let html = `<div class="cmp-table" role="table">
+          <div class="cmp-row cmp-head" role="row">
+            <div role="columnheader">Campo</div>
+            <div role="columnheader">Base</div>
+            <div role="columnheader">Seguimiento</div>
+            <div role="columnheader">Diferencia</div>
+          </div>`;
+        let lastGroup = null;
+        rows.forEach((row) => {
+          if (row.group && row.group !== lastGroup) {
+            html += `<div class="cmp-group" role="row"><span>${row.group}</span></div>`;
+            lastGroup = row.group;
+          }
+          const baseValue = row.get(base);
+          const followValue = row.get(follow);
+          html += `<div class="cmp-row ${row.emphasis ? "emphasis" : ""}" role="row">
+            <div class="cmp-cell cmp-label" role="cell">${row.label}</div>
+            <div class="cmp-cell cmp-base" role="cell" data-label="Base">${formatValue(baseValue, row)}</div>
+            <div class="cmp-cell cmp-follow" role="cell" data-label="Seguimiento">${formatValue(followValue, row)}</div>
+            <div class="cmp-cell cmp-delta" role="cell">${deltaHTML(baseValue, followValue, row)}</div>
+          </div>`;
+        });
+        html += "</div>";
+        return html;
+      }
+
+      function summaryCard({
+        label,
+        baseText,
+        followText,
+        deltaText,
+        note,
+        tone = "neutral",
+        missing = false,
+      }) {
+        return `<div class="summary-card">
+          <span class="summary-label">${label}</span>
+          <span class="summary-flow"><span>${baseText}</span><span class="arrow">→</span><span>${followText}</span></span>
+          <span class="summary-delta ${missing ? "missing" : tone}">${deltaText}</span>
+          <span class="summary-note">${note}</span>
+        </div>`;
+      }
+
+      function summaryDelta(baseValue, followValue, field) {
+        if (!isFilled(baseValue) || !isFilled(followValue)) {
+          return { text: "No comparable", tone: "neutral", missing: true };
+        }
+        const diff = followValue - baseValue;
+        if (Math.abs(diff) < 1e-9) {
+          return { text: "Sin cambios", tone: "unchanged", missing: false };
+        }
+        let tone = "neutral";
+        if (field.direction === "lower-better") {
+          tone = diff < 0 ? "favorable" : "unfavorable";
+        } else if (field.direction === "higher-better") {
+          tone = diff > 0 ? "favorable" : "unfavorable";
+        }
+        const unit = field.deltaUnit ?? field.unit ?? "";
+        return {
+          text: `${diff > 0 ? "↑" : "↓"} ${formatSigned(diff, field.decimals ?? 0)}${unit ? ` ${unit}` : ""}`,
+          tone,
+          missing: false,
+        };
+      }
+
+      function renderSummary(base, follow) {
+        const weightField = { decimals: 1, unit: "kg" };
+        const ruffierField = { decimals: 1, direction: "lower-better" };
+        const fmsField = { decimals: 0, direction: "higher-better" };
+        const photosField = { decimals: 0 };
+        const weightDelta = summaryDelta(
+          base.anthropometry.weight,
+          follow.anthropometry.weight,
+          weightField,
+        );
+        const ruffierBase = ruffierOf(base);
+        const ruffierFollow = ruffierOf(follow);
+        const ruffierDelta = summaryDelta(
+          ruffierBase,
+          ruffierFollow,
+          ruffierField,
+        );
+        const fmsBase = fmsTotal(base);
+        const fmsFollow = fmsTotal(follow);
+        const fmsDelta = summaryDelta(fmsBase, fmsFollow, fmsField);
+        const photosBase = photoCount(base);
+        const photosFollow = photoCount(follow);
+        const photosDelta = summaryDelta(photosBase, photosFollow, photosField);
+
+        const noteFor = (delta, favorableNote, unfavorableNote) => {
+          if (delta.missing) return "Algún registro sin dato";
+          if (delta.tone === "unchanged") return "Sin diferencias";
+          if (delta.tone === "favorable") return favorableNote;
+          if (delta.tone === "unfavorable") return unfavorableNote;
+          return "Solo diferencia numérica";
+        };
+
+        return `<div class="summary-grid">
+          ${summaryCard({
+            label: "Peso",
+            baseText: isFilled(base.anthropometry.weight)
+              ? `${formatNum(base.anthropometry.weight)} kg`
+              : "Sin capturar",
+            followText: isFilled(follow.anthropometry.weight)
+              ? `${formatNum(follow.anthropometry.weight)} kg`
+              : "Sin capturar",
+            deltaText: weightDelta.text,
+            note: noteFor(weightDelta, "Diferencia", "Diferencia"),
+            tone: weightDelta.tone,
+            missing: weightDelta.missing,
+          })}
+          ${summaryCard({
+            label: "Índice Ruffier",
+            baseText:
+              ruffierBase === null ? "Sin capturar" : formatNum(ruffierBase),
+            followText:
+              ruffierFollow === null
+                ? "Sin capturar"
+                : formatNum(ruffierFollow),
+            deltaText: ruffierDelta.text,
+            note: noteFor(ruffierDelta, "Menor índice", "Mayor índice"),
+            tone: ruffierDelta.tone,
+            missing: ruffierDelta.missing,
+          })}
+          ${summaryCard({
+            label: "Total FMS",
+            baseText: fmsBase === null ? "Sin capturar" : `${fmsBase} / 21`,
+            followText:
+              fmsFollow === null ? "Sin capturar" : `${fmsFollow} / 21`,
+            deltaText: fmsDelta.text,
+            note: noteFor(fmsDelta, "Mayor puntaje", "Menor puntaje"),
+            tone: fmsDelta.tone,
+            missing: fmsDelta.missing,
+          })}
+          ${summaryCard({
+            label: "Fotos",
+            baseText: `${photosBase}`,
+            followText: `${photosFollow}`,
+            deltaText: photosDelta.text,
+            note: noteFor(photosDelta, "Más fotos", "Menos fotos"),
+            tone: photosDelta.tone,
+            missing: photosDelta.missing,
+          })}
+        </div>`;
+      }
+
+      function renderStatus(base, follow) {
+        const baseMissing = missingLabels(base);
+        const followMissing = missingLabels(follow);
+        if (baseMissing.length === 0 && followMissing.length === 0) {
+          return `<div class="callout ok">
+            <span class="ci" aria-hidden="true">✓</span>
+            <div>
+              <strong>Comparación completa</strong>
+              Ambas valoraciones tienen los 33 campos capturados. Las diferencias
+              se calculan como <strong>Seguimiento − Base</strong>.
+            </div>
+          </div>`;
+        }
+        const totalComparable = comparableCount(base, follow);
+        const summarize = (labels) => {
+          const unique = [...new Set(labels)];
+          if (unique.length === 0) return "sin faltantes";
+          const shown = unique.slice(0, 4).join(", ");
+          return unique.length > 4
+            ? `${shown} y ${unique.length - 4} más`
+            : shown;
+        };
+        return `<div class="callout warn">
+          <span class="ci" aria-hidden="true">!</span>
+          <div>
+            <strong>Comparación parcial · ${totalComparable} de 33 campos comparables</strong>
+            Las filas sin dato en uno o ambos registros muestran “Sin capturar” /
+            “No comparable”. Falta en Base: ${summarize(baseMissing)}. Falta en
+            Seguimiento: ${summarize(followMissing)}.
+          </div>
+        </div>`;
+      }
+
+      function renderCompareModal() {
+        const { base, follow } = getComparePair();
+        const baseFilled = filledCount(base);
+        const followFilled = filledCount(follow);
+        const baseRuffier = ruffierOf(base);
+        const followRuffier = ruffierOf(follow);
+
+        const anthropRows = [
+          {
+            group: "Básicos",
+            label: "Peso",
+            unit: "kg",
+            decimals: 1,
+            get: (rating) => rating.anthropometry.weight,
+          },
+          {
+            label: "Altura",
+            unit: "cm",
+            decimals: 0,
+            get: (rating) => rating.anthropometry.height,
+          },
+          ...GIRTH_FIELDS.map((field) => ({
+            group: "Perímetros (cm)",
+            label: field.label,
+            unit: "cm",
+            decimals: 1,
+            get: (rating) => rating.anthropometry.girthsCm[field.key],
+          })),
+          ...SKINFOLD_FIELDS.map((field) => ({
+            group: "Pliegues (mm)",
+            label: field.label,
+            unit: "mm",
+            decimals: 0,
+            get: (rating) => rating.anthropometry.skinfoldsMm[field.key],
+          })),
+        ];
+
+        const cardioRows = [
+          ...PULSE_FIELDS.map((field) => ({
+            label: field.label,
+            unit: "lpm",
+            decimals: 0,
+            get: (rating) => rating.cardiovascularRuffier[field.key],
+          })),
+          {
+            label: "Índice Ruffier",
+            decimals: 1,
+            direction: "lower-better",
+            emphasis: true,
+            get: (rating) => ruffierOf(rating),
+          },
+        ];
+
+        const fmsRows = [
+          ...FMS_FIELDS.map((field) => ({
+            label: field.label,
+            kind: "fmsScore",
+            deltaUnit: "",
+            direction: "higher-better",
+            get: (rating) => rating.movementQualityFms[field.key],
+          })),
+          {
+            label: "Total FMS",
+            kind: "fmsTotal",
+            deltaUnit: "",
+            direction: "higher-better",
+            emphasis: true,
+            get: (rating) => fmsTotal(rating),
+          },
+        ];
+
+        const patternRows = PATTERN_FIELDS.map((field) => ({
+          label: field.label,
+          decimals: 0,
+          get: (rating) => rating.patternCapacity[field.key],
+        }));
+
+        const basePain = fmsPain(base);
+        const followPain = fmsPain(follow);
+
+        return `<div class="overlay" data-action="close-compare"></div>
+          <div class="modal-wrap compare-wrap">
+            <section class="modal compare-modal" role="dialog" aria-modal="true" aria-label="Comparar valoraciones">
+              <div class="modal-head compare-head">
+                <div>
+                  <h2 class="modal-title">Comparar valoraciones</h2>
+                  <p class="modal-sub">Bruno Fernández · Seguimiento − Base · ${base.dateLabel} → ${follow.dateLabel}</p>
+                </div>
+                <button type="button" class="icon-btn" data-action="close-compare" aria-label="Cerrar">${ICONS.x}</button>
+              </div>
+
+              <div class="pair-bar">
+                <div class="pair-card">
+                  <div class="pair-top">
+                    <span class="pair-role">Base · A</span>
+                    ${badgeHTML(base)}
+                  </div>
+                  <div class="pair-date">${base.dateLabel}</div>
+                  <div class="pair-sub">${baseFilled}/33 campos · ${photoCount(base)} fotos</div>
+                </div>
+                <button
+                  type="button"
+                  class="btn default swap-btn"
+                  data-action="swap-pair"
+                  aria-label="Invertir base y seguimiento"
+                  title="Invertir base y seguimiento"
+                >${ICONS.swap}</button>
+                <div class="pair-card follow">
+                  <div class="pair-top">
+                    <span class="pair-role">Seguimiento · B</span>
+                    ${badgeHTML(follow)}
+                  </div>
+                  <div class="pair-date">${follow.dateLabel}</div>
+                  <div class="pair-sub">${followFilled}/33 campos · ${photoCount(follow)} fotos</div>
+                </div>
+              </div>
+
+              <nav class="cmp-nav" aria-label="Secciones de la comparación">
+                <button type="button" class="cmp-tab active" data-scroll="cmp-summary">Resumen</button>
+                <button type="button" class="cmp-tab" data-scroll="cmp-anthropometry">Antropometría</button>
+                <button type="button" class="cmp-tab" data-scroll="cmp-cardio">Cardiovascular</button>
+                <button type="button" class="cmp-tab" data-scroll="cmp-fms">FMS</button>
+                <button type="button" class="cmp-tab" data-scroll="cmp-pattern">Patrón</button>
+                <button type="button" class="cmp-tab" data-scroll="cmp-photos">Fotos</button>
+              </nav>
+
+              <div class="cmp-body" id="cmpBody">
+                ${renderStatus(base, follow)}
+
+                <section id="cmp-summary" class="cmp-section">
+                  ${renderSummary(base, follow)}
+                </section>
+
+                <section id="cmp-anthropometry" class="cmp-section">
+                  <div class="cmp-section-head">
+                    <div>
+                      <h3>Antropometría</h3>
+                      <p>Peso, altura, perímetros y pliegues · diferencia neutra.</p>
+                    </div>
+                    <span class="cmp-count">13 campos</span>
+                  </div>
+                  ${renderTable(anthropRows, base, follow)}
+                </section>
+
+                <section id="cmp-cardio" class="cmp-section">
+                  <div class="cmp-section-head">
+                    <div>
+                      <h3>Cardiovascular · Ruffier</h3>
+                      <p>Índice calculado con las tres pulsaciones.</p>
+                    </div>
+                    <span class="cmp-count">${formatNum(baseRuffier ?? 0)} → ${formatNum(followRuffier ?? 0)}</span>
+                  </div>
+                  ${renderTable(cardioRows, base, follow)}
+                </section>
+
+                <section id="cmp-fms" class="cmp-section">
+                  <div class="cmp-section-head">
+                    <div>
+                      <h3>Calidad de movimiento · FMS</h3>
+                      <p>Cada movimiento de 0 a 3; 0 se identifica como dolor.</p>
+                    </div>
+                    <span class="cmp-count">Puntaje total</span>
+                  </div>
+                  ${renderTable(fmsRows, base, follow)}
+                  <div class="pain-compare">
+                    <div class="pain-card">
+                      <span class="mini-label">Dolor reportado · Base</span>
+                      ${
+                        basePain.length === 0
+                          ? '<span class="pain-none">Sin dolor reportado</span>'
+                          : `<div class="pain-list">${basePain.map((field) => `<span class="pain-tag">${field.label} · 0/3</span>`).join("")}</div>`
+                      }
+                    </div>
+                    <div class="pain-card">
+                      <span class="mini-label">Dolor reportado · Seguimiento</span>
+                      ${
+                        followPain.length === 0
+                          ? '<span class="pain-none">Sin dolor reportado</span>'
+                          : `<div class="pain-list">${followPain.map((field) => `<span class="pain-tag">${field.label} · 0/3</span>`).join("")}</div>`
+                      }
+                    </div>
+                  </div>
+                </section>
+
+                <section id="cmp-pattern" class="cmp-section">
+                  <div class="cmp-section-head">
+                    <div>
+                      <h3>Capacidad de patrón</h3>
+                      <p>Escala numérica abierta: solo se muestra diferencia.</p>
+                    </div>
+                    <span class="cmp-count">6 campos</span>
+                  </div>
+                  ${renderTable(patternRows, base, follow)}
+                </section>
+
+                <section id="cmp-photos" class="cmp-section">
+                  <div class="cmp-section-head">
+                    <div>
+                      <h3>Fotos</h3>
+                      <p>Comparación por vista respetando orientación portrait y landscape.</p>
+                    </div>
+                    <span class="cmp-count">${photoCount(base)} vs ${photoCount(follow)}</span>
+                  </div>
+                  <div class="photo-compare-grid">
+                    ${PHOTO_SLOTS.map((slot) => {
+                      const basePhoto = base.photos[slot.key];
+                      const followPhoto = follow.photos[slot.key];
+                      return `<div class="photo-compare-card">
+                        <div class="photo-compare-title">${slot.label}</div>
+                        <div class="photo-compare-pair">
+                          <div class="photo-compare-side">
+                            <span class="mini-label">Base</span>
+                            ${photoHTML(basePhoto, slot.label)}
+                          </div>
+                          <div class="photo-compare-side">
+                            <span class="mini-label">Seguimiento</span>
+                            ${photoHTML(followPhoto, slot.label)}
+                          </div>
+                        </div>
+                      </div>`;
+                    }).join("")}
+                  </div>
+                </section>
+              </div>
+
+              <div class="cmp-footer">
+                <button type="button" class="btn subtle" data-action="close-compare">Cerrar</button>
+                <button type="button" class="btn default" data-action="change-selection">
+                  ${ICONS.compare} Cambiar valoraciones
+                </button>
+              </div>
+            </section>
+          </div>`;
+      }
+
+      function render() {
+        const device = $("#device");
+        device.dataset.view = state.device;
+        device.dataset.theme = state.theme;
+
+        const pageHTML = renderPage();
+        let overlayHTML = "";
+        if (state.view === "detail") {
+          overlayHTML += renderDetailModal();
+          if (state.pickerOpen) overlayHTML += renderPickerModal();
+        } else if (state.view === "compare") {
+          overlayHTML += renderCompareModal();
+        }
+
+        device.innerHTML = `
+          <div class="app-topbar">
+            <div class="topbar-left">
+              <button type="button" class="burger" aria-label="Abrir navegación">
+                <i></i><i></i><i></i>
+              </button>
+              <div class="brand">
+                <div class="brand-mark" aria-hidden="true">A</div>
+                <div>
+                  <div class="brand-name">AthenaPro</div>
+                  <div class="brand-sub">Administración</div>
+                </div>
+              </div>
+            </div>
+            <div class="topbar-right">
+              <button type="button" class="icon-square" aria-label="Cambiar idioma">A·a</button>
+              <button type="button" class="icon-square" aria-label="Cambiar tema">◐</button>
+            </div>
+          </div>
+          <div class="app-body">
+            <aside class="sidebar" aria-label="Navegación principal">
+              <div class="nav-list">
+                <span class="nav-item"><span class="nav-dot"></span>Panel</span>
+                <span class="nav-item"><span class="nav-dot"></span>Usuarios</span>
+                <span class="nav-item active"><span class="nav-dot"></span>Valoraciones</span>
+              </div>
+              <button type="button" class="sidebar-signout">Cerrar sesión</button>
+            </aside>
+            <main class="app-content">${pageHTML}</main>
+          </div>
+          ${overlayHTML}
+        `;
+
+        syncToolbar();
+      }
+
+      function syncToolbar() {
+        $$("#deviceSwitch button").forEach((button) => {
+          button.classList.toggle(
+            "active",
+            button.dataset.device === state.device,
+          );
+        });
+        $$("#themeSwitch button").forEach((button) => {
+          button.classList.toggle(
+            "active",
+            button.dataset.theme === state.theme,
+          );
+        });
+        $$("#scenarioTabs button").forEach((button) => {
+          button.classList.toggle(
+            "active",
+            button.dataset.scenario === state.view,
+          );
+        });
+      }
+
+      function enterSelectionMode() {
+        state.view = "list";
+        state.selectionMode = true;
+        state.pickerOpen = false;
+        render();
+      }
+
+      function openComparison(firstId, secondId) {
+        const ids = [firstId, secondId].filter(Boolean);
+        const sorted = ids
+          .map((id) => ratingById(id))
+          .filter(Boolean)
+          .sort((a, b) => a.ts - b.ts)
+          .map((rating) => rating.id);
+        if (sorted.length !== 2 || sorted[0] === sorted[1]) return;
+        state.comparePair = sorted;
+        state.swapped = false;
+        state.view = "compare";
+        state.pickerOpen = false;
+        render();
+      }
+
+      function handleAction(action, target) {
+        switch (action) {
+          case "row": {
+            const id = target.dataset.id;
+            if (state.selectionMode) {
+              if (state.selectedIds.includes(id)) {
+                state.selectedIds = state.selectedIds.filter(
+                  (item) => item !== id,
+                );
+              } else if (state.selectedIds.length < 2) {
+                state.selectedIds = [...state.selectedIds, id];
+              }
+              render();
+            } else {
+              state.detailId = id;
+              state.view = "detail";
+              state.pickerOpen = false;
+              render();
+            }
+            break;
+          }
+          case "enter-selection":
+            enterSelectionMode();
+            break;
+          case "exit-selection":
+            state.selectionMode = false;
+            render();
+            break;
+          case "clear-selection":
+            state.selectedIds = [];
+            render();
+            break;
+          case "compare-selected": {
+            const sorted = getSelectedSorted();
+            if (sorted.length === 2) openComparison(sorted[0].id, sorted[1].id);
+            break;
+          }
+          case "close-detail":
+            state.view = "list";
+            state.pickerOpen = false;
+            render();
+            break;
+          case "open-picker":
+            state.pickerOpen = true;
+            render();
+            break;
+          case "close-picker":
+            state.pickerOpen = false;
+            render();
+            break;
+          case "pick-comparison": {
+            const otherId = target.dataset.id;
+            openComparison(state.detailId, otherId);
+            break;
+          }
+          case "swap-pair":
+            state.swapped = !state.swapped;
+            render();
+            break;
+          case "close-compare":
+            state.view = "list";
+            state.selectionMode = true;
+            render();
+            break;
+          case "change-selection":
+            enterSelectionMode();
+            break;
+          case "noop":
+          default:
+            break;
+        }
+      }
+
+      const device = $("#device");
+      device.addEventListener("click", (event) => {
+        const target = event.target.closest("[data-action]");
+        if (!target || !device.contains(target)) return;
+        handleAction(target.dataset.action, target);
+      });
+
+      device.addEventListener("click", (event) => {
+        const tab = event.target.closest("[data-scroll]");
+        if (!tab || !device.contains(tab)) return;
+        const section = document.getElementById(tab.dataset.scroll);
+        if (!section) return;
+        section.scrollIntoView({ behavior: "smooth", block: "start" });
+        $$(".cmp-tab", device).forEach((item) =>
+          item.classList.toggle("active", item === tab),
+        );
+      });
+
+      $("#deviceSwitch").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-device]");
+        if (!button) return;
+        state.device = button.dataset.device;
+        const deviceEl = $("#device");
+        deviceEl.dataset.view = state.device;
+        syncToolbar();
+      });
+
+      $("#themeSwitch").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-theme]");
+        if (!button) return;
+        state.theme = button.dataset.theme;
+        const deviceEl = $("#device");
+        deviceEl.dataset.theme = state.theme;
+        syncToolbar();
+      });
+
+      $("#scenarioTabs").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-scenario]");
+        if (!button) return;
+        const scenario = button.dataset.scenario;
+        if (scenario === "list") {
+          state.view = "list";
+          state.selectionMode = true;
+          state.pickerOpen = false;
+          render();
+          return;
+        }
+        if (scenario === "detail") {
+          state.view = "detail";
+          state.detailId = state.detailId || "r4";
+          state.pickerOpen = false;
+          render();
+          return;
+        }
+        if (scenario === "compare") {
+          if (state.selectedIds.length === 2) {
+            const sorted = getSelectedSorted();
+            openComparison(sorted[0].id, sorted[1].id);
+          } else if (
+            state.comparePair.length === 2 &&
+            ratingById(state.comparePair[0]) &&
+            ratingById(state.comparePair[1])
+          ) {
+            state.view = "compare";
+            state.swapped = false;
+            state.pickerOpen = false;
+            render();
+          } else {
+            openComparison("r1", "r4");
+          }
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>

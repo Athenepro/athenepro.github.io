@@ -92,6 +92,35 @@ guidance.
   returns focus to its trigger when it remains. Wizard and detail modals are
   full-screen on mobile, and detail, wizard and delete modals share the same
   blurred, darker overlay as other app modals.
+- The `/ratings` workspace supports comparing two ratings of the selected
+  user. A secondary "Comparar valoraciones" control above the list (disabled with
+  an explicit hint when fewer than two ratings exist) toggles a selection mode
+  with row checkboxes, A/B role badges, selection pills, a sticky selection bar
+  and a "Comparar (n/2)" action. The assignment is chronological with older as
+  Base A and newer as Follow-up B; selecting a third row is disabled until one
+  is cleared, and exiting or changing users resets the selection. Selecting two
+  ratings opens one comparison modal whose footer can swap Base/Follow-up or
+  return to selection. From a rating detail, the "Comparar" secondary action
+  opens a lightweight picker modal listing the other ratings for that user and
+  then opens the same comparison modal in chronological order. Comparison is
+  read-only and does not change the single-rating detail, edit wizard, delete
+  confirmation or existing download flows.
+- The comparison modal shows both pair cards with status badges and capture
+  counts, a complete/partial callout with comparable-field count and missing
+  labels, four summary cards (weight, Ruffier index, total FMS, photos) with
+  directional deltas where configured (Ruffier lower and FMS higher favorable;
+  weight/photos neutral), and section tables for anthropometry, cardiovascular
+  Ruffier, FMS, pattern capacity and photos. Comparable fields missing a value
+  render "Sin capturar"/"No comparable"; FMS `0` is tagged "Dolor" and a
+  Base/Seguimiento pain summary follows the FMS table. Photos are compared per
+  view with orientation-aware contained thumbnails and change labels. The modal
+  uses the shared blurred overlay, fixed pair/navigation/action chrome with an
+  internal scroll area, section-jump navigation, and full-screen mobile layout
+  with stacked tables. Its Download menu exports the current Base/Follow-up
+  comparison (respecting swap) as PDF (single-page A4 landscape), CSV
+  (comparison metadata plus Base/Seguimiento/Difference/Unit rows) or JPG
+  (1754x1240 report canvas with metrics, tables, pain summary and photos);
+  export failures use the existing error toast and reset the action.
 - The rating detail footer exposes a Download menu with PDF, CSV and JPG actions.
   CSV exports UTF-8 (with BOM) section/field/value/unit rows for metadata, photos,
   anthropometry, Ruffier, FMS and pattern capacity, marking nulls as not captured.
@@ -149,7 +178,9 @@ guidance.
   uploads from the wizard) remains unverified.
 - PDF and JPG exports rasterize the report canvas, so their text is not
   selectable; remote photo/reference previews require CORS-enabled URLs to be
-  embedded and otherwise fall back to placeholders.
+  embedded and otherwise fall back to placeholders. Comparison reports are
+  single-page A4 landscape; comparison files are generated client-side from the
+  two loaded ratings and have not been exercised against live Firebase data.
 - User profiles are Firestore documents only. Creating or deleting Firebase Auth
   accounts requires an Admin SDK or backend outside this static client.
 - Firestore access intentionally allows any authenticated account full read/write
@@ -176,9 +207,13 @@ guidance.
   metrics, detail view, PDF/CSV/JPG download menu and failure toast, prefilled
   edit, incomplete creation with photo upload, inline/review validation, delete
   confirmation/failure/focus, shared overlays, mobile full-screen modals and
-  loading/error/empty states. Export tests cover CSV escaping, null labels,
-  localized labels and filenames, plus PDF structure, embedded JPEG bytes and
-  cross-reference offsets.
+  loading/error/empty states. Comparison tests cover directional/missing delta
+  logic, comparable counts, missing labels, summary metrics, photo change states,
+  comparison CSV rows/cells/filenames, landscape PDF page sizing, list selection
+  and disabled states, partial comparisons, detail-picker chronological order,
+  focus return, swap behavior, comparison downloads and error handling. Export
+  tests cover CSV escaping, null labels, localized labels and filenames, plus
+  PDF structure, embedded JPEG bytes and cross-reference offsets.
 - E2E covers login rendering/validation, direct signed-out access to each
   protected route and the 404 return path. The authenticated `/users` CRUD journey
   was exercised manually in Chromium against the configured Firebase project with
