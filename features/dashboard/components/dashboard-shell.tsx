@@ -126,10 +126,13 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
             <Stack h="100%" justify="space-between" gap="xl">
               <Stack gap="lg">
                 <Group justify="space-between" align="center" wrap="nowrap">
-                  <Brand />
+                  <div className={classes.drawerBrand}>
+                    <Brand />
+                  </div>
                   <CloseButton
                     onClick={closeNavigation}
                     aria-label={t("nav.closeNavigation")}
+                    className={classes.drawerClose}
                   />
                 </Group>
                 <DashboardNavigation onNavigate={closeNavigation} />

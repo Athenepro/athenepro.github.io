@@ -3,7 +3,7 @@
 }
 
 .headerBrand {
-  display: flex;
+  display: none;
 }
 
 .brandMark {
@@ -28,9 +28,18 @@
 }
 
 @media (min-width: 48em) {
+  .headerBrand,
   .headerPreferences {
     display: flex;
   }
+}
+
+.drawerBrand {
+  display: flex;
+}
+
+.drawerClose {
+  margin-inline-start: auto;
 }
 
 .drawerPreferences {
@@ -39,6 +48,7 @@
 }
 
 @media (min-width: 48em) {
+  .drawerBrand,
   .drawerPreferences {
     display: none;
   }
@@ -61,6 +71,7 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
+  height: 100%;
 }
 
 .navigationLink {
@@ -77,12 +88,6 @@
 .navigationLink:focus-visible {
   outline: 2px solid var(--mantine-primary-color-filled);
   outline-offset: 2px;
-}
-
-@media (max-width: 74.99em) {
-  .headerBrand {
-    display: none;
-  }
 }
 
 @media (max-width: 47.99em) {
