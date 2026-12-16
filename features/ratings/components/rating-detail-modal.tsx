@@ -1,0 +1,541 @@
+"use client";
+
+import { Badge, Button, Group, Menu, Modal, Text } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Download,
+  FileSpreadsheet,
+  FileText,
+  Image as ImageIcon,
+  Pencil,
+} from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
+import { showToast } from "@/lib/notifications";
+import type { Test, UserDocument } from "@/lib/firebase/schemas";
+import {
+  FMS_FIELDS,
+  GIRTH_FIELDS,
+  PATTERN_FIELDS,
+  PHOTO_SLOTS,
+  PULSE_FIELDS,
+  REFERENCE_SLOTS,
+  SKINFOLD_FIELDS,
+} from "../constants";
+import {
+  formatRatingDate,
+  formatRatingNumber,
+  formatRuffierIndex,
+  hasDifferentRatingDate,
+} from "../format";
+import {
+  downloadRatingCsv,
+  downloadRatingJpg,
+  downloadRatingPdf,
+} from "../export/rating-export";
+import { fmsPainKeys, fmsTotal, isRatingComplete } from "../metrics";
+import { calcRuffierIndex } from "../schemas/rating-form";
+import classes from "./rating-detail-modal.styles.module.css";
+
+function DetailField({
+  label,
+  value,
+}: {
+  label: string;
+  value: string | null;
+}) {
+  const { t } = useTranslation();
+  const missing = value === null;
+
+  return (
+    <div className={classes.detailField}>
+      <Text component="span" size="xs" c="dimmed" fw={600}>
+        {label}
+      </Text>
+      <Text
+        component="strong"
+        size="sm"
+        fw={missing ? 400 : 500}
+        c={missing ? "dimmed" : undefined}
+      >
+        {missing ? t("ratings.detail.notCaptured") : value}
+      </Text>
+    </div>
+  );
+}
+
+function ReferencePreview({
+  title,
+  url,
+}: {
+  title: string;
+  url: string | null;
+}) {
+  const { t } = useTranslation();
+  if (!url) return null;
+
+  return (
+    <div className={classes.reference}>
+      <Text size="xs" c="dimmed" fw={600}>
+        {title}
+      </Text>
+      <div className={classes.referenceImage}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={url} alt={t("ratings.reference.imageAlt")} loading="lazy" />
+      </div>
+    </div>
+  );
+}
+
+function measurement(
+  value: number | null,
+  unit: string,
+  language: string,
+): string | null {
+  if (value === null) return null;
+  return `${formatRatingNumber(value, language)} ${unit}`;
+}
+
+export function RatingDetailModal({
+  opened,
+  owner,
+  rating,
+  returnFocus = true,
+  onClose,
+  onEdit,
+}: {
+  opened: boolean;
+  owner: UserDocument | null;
+  rating: Test | null;
+  returnFocus?: boolean;
+  onClose: () => void;
+  onEdit: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const isMobile = useMediaQuery("(max-width: 47.99em)");
+  const [downloading, setDownloading] = useState<"pdf" | "csv" | "jpg" | null>(
+    null,
+  );
+  const [photoOrientations, setPhotoOrientations] = useState<
+    Record<string, "portrait" | "landscape">
+  >({});
+
+  if (!rating || !owner) {
+    return (
+      <Modal
+        opened={false}
+        onClose={onClose}
+        title={t("ratings.detail.title")}
+        centered
+        returnFocus={returnFocus}
+        overlayProps={APP_OVERLAY_PROPS}
+      />
+    );
+  }
+
+  const language = i18n.language;
+  const complete = isRatingComplete(rating);
+  const ruffier =
+    rating.cardiovascularRuffier.ruffierIndex ??
+    calcRuffierIndex(rating.cardiovascularRuffier);
+  const fms = fmsTotal(rating);
+  const painKeys = fmsPainKeys(rating);
+  const painLabels = FMS_FIELDS.filter((field) =>
+    painKeys.includes(field.key),
+  ).map((field) => t(field.labelKey));
+  const createdDate = formatRatingDate(rating.createdAt, language);
+  const updatedDate = formatRatingDate(rating.updatedAt, language);
+  const updatedDiffers = hasDifferentRatingDate(
+    rating.createdAt,
+    rating.updatedAt,
+    language,
+  );
+
+  const units = {
+    kg: t("ratings.units.kg"),
+    cm: t("ratings.units.cm"),
+    mm: t("ratings.units.mm"),
+    bpm: t("ratings.units.bpm"),
+  };
+
+  const handleDownload = async (format: "pdf" | "csv" | "jpg") => {
+    if (downloading) return;
+    setDownloading(format);
+    try {
+      if (format === "pdf") {
+        await downloadRatingPdf(rating, owner, t, language);
+      } else if (format === "csv") {
+        await downloadRatingCsv(rating, owner, t, language);
+      } else {
+        await downloadRatingJpg(rating, owner, t, language);
+      }
+    } catch {
+      showToast({
+        tone: "error",
+        titleKey: "ratings.export.errorTitle",
+        messageKey: "ratings.export.errorMessage",
+      });
+    } finally {
+      setDownloading(null);
+    }
+  };
+
+  return (
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={t("ratings.detail.title")}
+      centered
+      size="xl"
+      fullScreen={isMobile}
+      returnFocus={returnFocus}
+      overlayProps={APP_OVERLAY_PROPS}
+      closeButtonProps={{ "aria-label": t("ratings.detail.close") }}
+    >
+      <div className={classes.body}>
+        <div className={classes.metaRow}>
+          <div>
+            <Text size="sm" fw={600}>
+              {owner.fullName}
+            </Text>
+            <Text size="xs" c="dimmed">
+              {t("ratings.detail.created", { date: createdDate })}
+              {updatedDiffers
+                ? ` · ${t("ratings.detail.updated", { date: updatedDate })}`
+                : null}
+            </Text>
+          </div>
+          <Badge
+            color={complete ? "green" : "yellow"}
+            variant="light"
+            size="sm"
+            radius="sm"
+            leftSection={
+              complete ? (
+                <CheckCircle2 size={12} aria-hidden="true" />
+              ) : (
+                <AlertTriangle size={12} aria-hidden="true" />
+              )
+            }
+          >
+            {t(complete ? "ratings.complete" : "ratings.incomplete")}
+          </Badge>
+        </div>
+
+        <section
+          className={classes.detailCard}
+          aria-label={t("ratings.detail.photos")}
+        >
+          <Text component="h3" fw={600} size="sm" mb="xs">
+            {t("ratings.detail.photos")}
+          </Text>
+          <div className={classes.photoGrid}>
+            {PHOTO_SLOTS.map((slot) => {
+              const url = rating.photos[slot.key];
+              return (
+                <div
+                  key={slot.key}
+                  className={[
+                    classes.photoTile,
+                    url ? classes.photoTileFilled : classes.photoTileEmpty,
+                  ].join(" ")}
+                >
+                  {url ? (
+                    <>
+                      <div
+                        className={[
+                          classes.photoThumb,
+                          (photoOrientations[url] ?? "portrait") === "portrait"
+                            ? classes.photoThumbPortrait
+                            : classes.photoThumbLandscape,
+                        ].join(" ")}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={url}
+                          alt={t(slot.labelKey)}
+                          loading="lazy"
+                          decoding="async"
+                          onLoad={(event) => {
+                            const image = event.currentTarget;
+                            if (!image.naturalWidth || !image.naturalHeight) {
+                              return;
+                            }
+                            const orientation =
+                              image.naturalWidth >= image.naturalHeight
+                                ? "landscape"
+                                : "portrait";
+                            setPhotoOrientations((previous) =>
+                              previous[url] === orientation
+                                ? previous
+                                : { ...previous, [url]: orientation },
+                            );
+                          }}
+                        />
+                      </div>
+                      <div className={classes.photoFooter}>
+                        <Text size="xs" fw={600}>
+                          {t(slot.labelKey)}
+                        </Text>
+                        <Text size="xs" c="dimmed">
+                          {t("ratings.detail.captured")}
+                        </Text>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <Text size="xs" fw={600} c="dimmed">
+                        {t(slot.labelKey)}
+                      </Text>
+                      <Text size="xs" c="dimmed">
+                        {t("ratings.detail.notCaptured")}
+                      </Text>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section
+          className={classes.detailCard}
+          aria-label={t("ratings.steps.anthropometry.title")}
+        >
+          <Text component="h3" fw={600} size="sm" mb="xs">
+            {t("ratings.steps.anthropometry.title")}
+          </Text>
+          <Text size="xs" fw={600} c="dimmed" mb={6}>
+            {t("ratings.steps.anthropometry.basics")}
+          </Text>
+          <div className={classes.detailGridTwo}>
+            <DetailField
+              label={t("ratings.fields.weight")}
+              value={measurement(
+                rating.anthropometry.weight,
+                units.kg,
+                language,
+              )}
+            />
+            <DetailField
+              label={t("ratings.fields.height")}
+              value={measurement(
+                rating.anthropometry.height,
+                units.cm,
+                language,
+              )}
+            />
+          </div>
+          <Text size="xs" fw={600} c="dimmed" mt="sm" mb={6}>
+            {t("ratings.steps.anthropometry.girths")}
+          </Text>
+          <div className={classes.detailGrid}>
+            {GIRTH_FIELDS.map((field) => (
+              <DetailField
+                key={field.key}
+                label={t(field.labelKey)}
+                value={measurement(
+                  rating.anthropometry.girthsCm[field.key],
+                  units.cm,
+                  language,
+                )}
+              />
+            ))}
+          </div>
+          <Text size="xs" fw={600} c="dimmed" mt="sm" mb={6}>
+            {t("ratings.steps.anthropometry.skinfolds")}
+          </Text>
+          <div className={classes.detailGrid}>
+            {SKINFOLD_FIELDS.map((field) => (
+              <DetailField
+                key={field.key}
+                label={t(field.labelKey)}
+                value={measurement(
+                  rating.anthropometry.skinfoldsMm[field.key],
+                  units.mm,
+                  language,
+                )}
+              />
+            ))}
+          </div>
+        </section>
+
+        <section
+          className={classes.detailCard}
+          aria-label={t("ratings.steps.cardio.title")}
+        >
+          <Text component="h3" fw={600} size="sm" mb="xs">
+            {t("ratings.steps.cardio.title")}
+          </Text>
+          <div className={classes.detailGrid}>
+            {PULSE_FIELDS.map((field) => (
+              <DetailField
+                key={field.key}
+                label={t(field.labelKey)}
+                value={measurement(
+                  rating.cardiovascularRuffier[field.key],
+                  units.bpm,
+                  language,
+                )}
+              />
+            ))}
+          </div>
+          <div className={classes.computedBox}>
+            <div>
+              <Text size="sm" c="dimmed">
+                {t("ratings.detail.ruffierIndex")}
+              </Text>
+              <Text size="xs" c="dimmed">
+                {t("ratings.steps.cardio.formula")}
+              </Text>
+            </div>
+            <Text fw={700} size="xl" className={classes.computedValue}>
+              {formatRuffierIndex(ruffier, language)}
+            </Text>
+          </div>
+          <ReferencePreview
+            title={t(REFERENCE_SLOTS[0].titleKey)}
+            url={rating.cardiovascularRuffier.referenceImageUrl}
+          />
+        </section>
+
+        <section
+          className={classes.detailCard}
+          aria-label={t("ratings.steps.fms.title")}
+        >
+          <Text component="h3" fw={600} size="sm" mb="xs">
+            {t("ratings.steps.fms.title")}
+          </Text>
+          <Text size="sm" c="dimmed" mb="xs">
+            {t("ratings.detail.fmsTotal", {
+              value: fms === null ? "—" : `${fms} / 21`,
+            })}
+          </Text>
+          {painKeys.length > 0 ? (
+            <div className={classes.warningCallout} role="status">
+              <AlertTriangle size={16} aria-hidden="true" />
+              <div>
+                <strong>{t("ratings.detail.painTitle")}</strong>
+                <div>
+                  {t("ratings.steps.fms.painDescription", {
+                    items: painLabels.join(", "),
+                  })}
+                </div>
+              </div>
+            </div>
+          ) : null}
+          <div className={classes.detailList}>
+            {FMS_FIELDS.map((field) => {
+              const score = rating.movementQualityFms[field.key];
+              return (
+                <div key={field.key} className={classes.detailLine}>
+                  <Text component="span" size="sm" c="dimmed">
+                    {t(field.labelKey)}
+                  </Text>
+                  <Text
+                    component="strong"
+                    size="sm"
+                    fw={score === null ? 400 : 600}
+                    c={score === null ? "dimmed" : undefined}
+                  >
+                    {score === null
+                      ? t("ratings.detail.notCaptured")
+                      : score === 0
+                        ? `${score} / 3 · ${t("ratings.steps.fms.painLabel")}`
+                        : `${score} / 3`}
+                  </Text>
+                </div>
+              );
+            })}
+          </div>
+          <ReferencePreview
+            title={t(REFERENCE_SLOTS[1].titleKey)}
+            url={rating.movementQualityFms.referenceImageUrl}
+          />
+        </section>
+
+        <section
+          className={classes.detailCard}
+          aria-label={t("ratings.steps.pattern.title")}
+        >
+          <Text component="h3" fw={600} size="sm" mb="xs">
+            {t("ratings.steps.pattern.title")}
+          </Text>
+          <div className={classes.detailGrid}>
+            {PATTERN_FIELDS.map((field) => {
+              const value = rating.patternCapacity[field.key];
+              return (
+                <DetailField
+                  key={field.key}
+                  label={t(field.labelKey)}
+                  value={
+                    value === null ? null : formatRatingNumber(value, language)
+                  }
+                />
+              );
+            })}
+          </div>
+          <ReferencePreview
+            title={t(REFERENCE_SLOTS[2].titleKey)}
+            url={rating.patternCapacity.referenceImageUrl}
+          />
+        </section>
+
+        <Group justify="space-between" gap="sm" className={classes.footer}>
+          <Button type="button" variant="subtle" size="sm" onClick={onClose}>
+            {t("ratings.detail.close")}
+          </Button>
+          <Group gap="sm" className={classes.footerActions}>
+            <Menu position="top-end" withinPortal>
+              <Menu.Target>
+                <Button
+                  type="button"
+                  variant="default"
+                  size="sm"
+                  leftSection={<Download size={15} aria-hidden="true" />}
+                  loading={downloading !== null}
+                  disabled={downloading !== null}
+                >
+                  {downloading
+                    ? t("ratings.export.preparing")
+                    : t("ratings.export.download")}
+                </Button>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <Menu.Item
+                  leftSection={<FileText size={15} aria-hidden="true" />}
+                  onClick={() => void handleDownload("pdf")}
+                >
+                  {t("ratings.export.pdf")}
+                </Menu.Item>
+                <Menu.Item
+                  leftSection={<FileSpreadsheet size={15} aria-hidden="true" />}
+                  onClick={() => void handleDownload("csv")}
+                >
+                  {t("ratings.export.csv")}
+                </Menu.Item>
+                <Menu.Item
+                  leftSection={<ImageIcon size={15} aria-hidden="true" />}
+                  onClick={() => void handleDownload("jpg")}
+                >
+                  {t("ratings.export.jpg")}
+                </Menu.Item>
+              </Menu.Dropdown>
+            </Menu>
+            <Button
+              type="button"
+              size="sm"
+              leftSection={<Pencil size={15} aria-hidden="true" />}
+              onClick={onEdit}
+            >
+              {t("ratings.detail.edit")}
+            </Button>
+          </Group>
+        </Group>
+      </div>
+    </Modal>
+  );
+}

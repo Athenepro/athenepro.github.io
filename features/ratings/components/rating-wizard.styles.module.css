@@ -1,0 +1,438 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stepperMobile {
+  display: none;
+}
+
+.stepperMobileTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+}
+
+.stepperMobileTop strong {
+  color: var(--mantine-color-text);
+}
+
+.progressBar {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--mantine-color-default-border);
+  overflow: hidden;
+}
+
+.progressBar span {
+  display: block;
+  width: var(--rating-progress, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mantine-primary-color-filled);
+  transition: width 160ms ease;
+}
+
+.stepperNav {
+  display: flex;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  overflow-x: auto;
+}
+
+.stepperNav li {
+  flex: 1 0 auto;
+}
+
+.stepButton {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: transparent;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stepButton:hover {
+  color: var(--mantine-color-text);
+}
+
+.stepButtonCurrent {
+  border-color: var(--mantine-primary-color-filled);
+  background: var(--mantine-color-default-hover);
+  color: var(--mantine-color-text);
+}
+
+.stepButtonError {
+  border-color: var(--mantine-color-error);
+}
+
+.stepNumber {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--mantine-color-default-border);
+  color: var(--mantine-color-dimmed);
+  font-size: 10px;
+}
+
+.stepButtonCurrent .stepNumber {
+  background: var(--mantine-primary-color-filled);
+  color: var(--mantine-primary-color-contrast);
+}
+
+.stepContent {
+  min-height: 0;
+}
+
+.stepDescription {
+  margin: 0 0 14px;
+  line-height: 1.45;
+}
+
+.sectionBlock {
+  margin-bottom: 16px;
+}
+
+.sectionBlock:last-child {
+  margin-bottom: 0;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.fieldGridTwo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.imageSlot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  overflow: hidden;
+  background: var(--mantine-color-default-hover);
+}
+
+.imageSlotFilled {
+  background: var(--mantine-color-body);
+}
+
+.imageSlotEmpty {
+  border-style: dashed;
+  min-height: 128px;
+}
+
+.imageSlotCompact {
+  min-height: 0;
+}
+
+.imageSlotCompact .imagePreview {
+  height: 64px;
+}
+
+.imagePickerButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 128px;
+  padding: 12px;
+  color: var(--mantine-color-dimmed);
+  text-align: center;
+}
+
+.imageSlotCompact .imagePickerButton {
+  min-height: 84px;
+  padding: 8px;
+}
+
+.imagePickerButton:hover {
+  color: var(--mantine-color-text);
+}
+
+.imagePlus {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--mantine-color-body);
+  color: var(--mantine-primary-color-filled);
+}
+
+.imagePreview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 180px;
+  background: var(--mantine-color-default-hover);
+}
+
+.imagePreview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.imageFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+}
+
+.imageLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pendingNote {
+  padding: 0 10px 6px;
+}
+
+.fileInput {
+  display: none;
+}
+
+.referenceBox {
+  margin-top: 14px;
+  padding: 10px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-default-hover);
+}
+
+.referenceHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.computedBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-default-hover);
+}
+
+.computedValue {
+  color: var(--mantine-primary-color-filled);
+}
+
+.fmsLegend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.fmsLegend strong {
+  color: var(--mantine-color-text);
+}
+
+.fmsTotal {
+  margin-left: auto;
+}
+
+.fmsList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fmsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-default-hover);
+}
+
+.fmsLabel {
+  min-width: 0;
+}
+
+.fmsSeg {
+  display: inline-flex;
+  flex: none;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  overflow: hidden;
+}
+
+.fmsButton {
+  width: 30px;
+  height: 28px;
+  border: 0;
+  border-right: 1px solid var(--mantine-color-default-border);
+  background: transparent;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 700;
+}
+
+.fmsButton:last-child {
+  border-right: 0;
+}
+
+.fmsButton:hover {
+  color: var(--mantine-color-text);
+}
+
+.fmsButtonActive {
+  background: var(--mantine-primary-color-filled);
+  color: var(--mantine-primary-color-contrast);
+}
+
+.fmsButtonPain.fmsButtonActive {
+  background: var(--mantine-color-yellow-filled);
+  color: var(--mantine-color-yellow-contrast);
+}
+
+.warningCallout,
+.infoCallout,
+.successCallout,
+.reviewCallout {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--mantine-radius-md);
+  margin: 12px 0;
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.4;
+}
+
+.warningCallout {
+  background: var(--mantine-color-yellow-light);
+  color: var(--mantine-color-yellow-light-color);
+}
+
+.successCallout {
+  background: var(--mantine-color-green-light);
+  color: var(--mantine-color-green-light-color);
+}
+
+.infoCallout {
+  background: var(--mantine-color-default-hover);
+  color: var(--mantine-color-dimmed);
+}
+
+.warningCallout strong,
+.infoCallout strong,
+.successCallout strong,
+.reviewCallout strong {
+  display: block;
+  color: inherit;
+}
+
+.reviewGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.reviewCard {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-default-hover);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+@media (max-width: 47.99em) {
+  .stepperNav {
+    display: none;
+  }
+
+  .stepperMobile {
+    display: block;
+  }
+
+  .fieldGrid,
+  .fieldGridTwo,
+  .photoGrid,
+  .reviewGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .fmsRow {
+    align-items: flex-start;
+  }
+
+  .fmsButton {
+    width: 34px;
+    height: 32px;
+  }
+}

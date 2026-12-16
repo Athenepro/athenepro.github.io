@@ -258,5 +258,243 @@
   },
   "validation": {
     "required": "This field is required"
+  },
+  "ratings": {
+    "title": "Ratings",
+    "description": "Record and review each user's assessments.",
+    "userLabel": "User",
+    "selectUserPlaceholder": "Select a user",
+    "selectUserHint": "Select a user to view their ratings and create a new one.",
+    "new": "New rating",
+    "createFirst": "Create first rating",
+    "ratingLabel": "Rating",
+    "count_one": "{{count}} rating",
+    "count_other": "{{count}} ratings",
+    "selectEmptyTitle": "Select a user",
+    "selectEmptyDescription": "Choose a user to view their ratings and record new assessments.",
+    "emptyTitle": "This user has no ratings yet",
+    "emptyDescription": "Once you create the first one, it will appear here ordered by date.",
+    "userStatus": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "complete": "Complete",
+    "incomplete": "Incomplete",
+    "noData": "No captured data",
+    "updated": "Updated {{date}}",
+    "chips": {
+      "weight": "{{value}} kg",
+      "height": "{{value}} cm",
+      "ruffier": "Ruffier {{value}}",
+      "fms": "FMS {{value}}/21",
+      "photos_one": "{{count}} photo",
+      "photos_other": "{{count}} photos",
+      "fields_one": "{{count}} field",
+      "fields_other": "{{count}} fields"
+    },
+    "errors": {
+      "load": "Could not load ratings.",
+      "loadDescription": "Check your connection and try again."
+    },
+    "toast": {
+      "errorTitle": "Could not complete the action",
+      "validationError": "Review the marked fields before saving.",
+      "createdTitle": "Rating created",
+      "createdMessage": "Saved {{name}}'s rating.",
+      "updatedTitle": "Rating updated",
+      "updatedMessage": "Updated {{name}}'s rating.",
+      "deletedTitle": "Rating deleted",
+      "deletedMessage": "Deleted {{name}}'s rating.",
+      "createError": "Could not save the rating. Try again.",
+      "updateError": "Could not update the rating. Try again.",
+      "deleteError": "Could not delete the rating. Try again."
+    },
+    "fields": {
+      "front": "Front",
+      "rightSide": "Right side",
+      "leftSide": "Left side",
+      "back": "Back",
+      "weight": "Weight",
+      "height": "Height",
+      "chest": "Chest",
+      "leftBicep": "Left bicep",
+      "rightBicep": "Right bicep",
+      "abdomen": "Abdomen",
+      "hip": "Hip",
+      "leftThigh": "Left thigh",
+      "rightThigh": "Right thigh",
+      "skinfoldTriceps": "Triceps",
+      "skinfoldBiceps": "Biceps",
+      "subscapular": "Subscapular",
+      "iliacCrest": "Iliac crest",
+      "p0RestingPulse": "P0 · Resting pulse",
+      "p1PostExercisePulse": "P1 · Post-exercise pulse",
+      "p2Recovery1MinPulse": "P2 · 1 min recovery pulse",
+      "ruffierIndex": "Ruffier index",
+      "deepSquatOverheadBar": "Deep squat with overhead bar",
+      "hurdleStepBand": "Hurdle step with band",
+      "inlineLungeBarBack": "Inline lunge with bar behind",
+      "shoulderMobilityFists": "Shoulder mobility with fists",
+      "activeStraightLegRaiseSupine": "Active straight leg raise supine",
+      "trunkStabilityPushup": "Trunk stability push-up",
+      "quadrupedBirdDog": "Quadruped bird-dog",
+      "push": "Push",
+      "pull": "Pull",
+      "knee": "Knee",
+      "hinge": "Hinge",
+      "core": "Core",
+      "balance": "Balance"
+    },
+    "units": {
+      "kg": "kg",
+      "cm": "cm",
+      "mm": "mm",
+      "bpm": "bpm"
+    },
+    "steps": {
+      "photos": {
+        "title": "Photos",
+        "description": "Upload the user's views. They are optional and stored as references in Storage."
+      },
+      "anthropometry": {
+        "title": "Anthropometry",
+        "description": "Record weight, height, girths and skinfolds. Leave anything not measured empty: it will be saved as not captured.",
+        "basics": "Basics",
+        "girths": "Girths (cm)",
+        "skinfolds": "Skinfolds (mm)"
+      },
+      "cardio": {
+        "title": "Cardiovascular · Ruffier",
+        "description": "Enter the three pulse readings. The index is calculated automatically once all three are present.",
+        "formula": "((P0 + P1 + P2) − 200) / 10"
+      },
+      "fms": {
+        "title": "Movement quality · FMS",
+        "description": "Score each movement from 0 to 3. Tap the selected option to clear it.",
+        "painLegend": "0",
+        "painLabel": "Pain",
+        "qualityLegend": "1–3",
+        "qualityLabel": "Movement quality",
+        "total": "FMS total: {{value}}",
+        "painTitle": "Pain reported",
+        "painDescription": "Movements scored 0: {{items}}"
+      },
+      "pattern": {
+        "title": "Pattern capacity",
+        "description": "Record the score for each pattern. The numeric scale remains an open product decision.",
+        "scaleTitle": "Scale to confirm",
+        "scaleDescription": "The contract allows a numeric value without a defined range; this prototype uses a free numeric input."
+      },
+      "review": {
+        "title": "Review rating",
+        "description": "Review the data before saving. You can return to any step to complete or fix fields.",
+        "fields": "{{filled}} of {{total}} fields captured · {{status}}",
+        "edit": "Edit",
+        "completeTitle": "Complete rating",
+        "completeDescription": "All fields are captured.",
+        "incompleteTitle": "Incomplete rating",
+        "incompleteDescription": "You can still save; empty fields will remain “not captured”.",
+        "sectionComplete": "Complete",
+        "sectionIncomplete": "Incomplete"
+      }
+    },
+    "stepLabels": {
+      "photos": "Photos",
+      "anthropometry": "Anthropometry",
+      "cardio": "Ruffier",
+      "fms": "FMS",
+      "pattern": "Patterns",
+      "review": "Review"
+    },
+    "wizard": {
+      "createTitle": "New rating",
+      "editTitle": "Edit rating",
+      "subtitleCreate": "New rating",
+      "subtitleEdit": "Editing rating from {{date}}",
+      "stepOf": "Step {{current}} of {{total}}",
+      "cancel": "Cancel",
+      "back": "Back",
+      "next": "Next",
+      "saveCreate": "Save rating",
+      "saveEdit": "Save changes",
+      "saving": "Saving...",
+      "delete": "Delete rating",
+      "photos": {
+        "add": "Add photo",
+        "optional": "Optional",
+        "captured": "Captured",
+        "remove": "Remove",
+        "previewAlt": "Preview of {{label}}"
+      }
+    },
+    "reference": {
+      "summary": "Protocol reference",
+      "attached": "Attached",
+      "optional": "Optional",
+      "attach": "Attach reference image",
+      "remove": "Remove reference",
+      "hint": "Illustrates the protocol or its scoring; it is not a user photo or evidence of the assessment.",
+      "ruffierTitle": "Reference chart · Ruffier",
+      "fmsTitle": "Reference chart · FMS",
+      "patternTitle": "Reference chart · Pattern capacity",
+      "imageAlt": "Protocol reference image"
+    },
+    "validation": {
+      "positive": "Enter a value greater than 0.",
+      "nonNegative": "Enter a value greater than or equal to 0.",
+      "pulse": "Use a whole number between 30 and 250 bpm.",
+      "pattern": "Enter a valid number."
+    },
+    "detail": {
+      "title": "Rating details",
+      "created": "Created {{date}}",
+      "updated": "Updated {{date}}",
+      "notCaptured": "Not captured",
+      "close": "Close",
+      "edit": "Edit rating",
+      "photos": "Photos",
+      "captured": "Captured",
+      "fmsTotal": "FMS total: {{value}}",
+      "ruffierIndex": "Ruffier index",
+      "painTitle": "Pain reported"
+    },
+    "delete": {
+      "title": "Delete rating",
+      "description": "The rating from {{date}} will be deleted. This action cannot be undone.",
+      "confirm": "Delete rating",
+      "deleting": "Deleting..."
+    },
+    "noUsersTitle": "There are no users yet",
+    "noUsersDescription": "Create a user in Users to start recording ratings.",
+    "goToUsers": "Go to Users",
+    "export": {
+      "download": "Download",
+      "preparing": "Preparing...",
+      "pdf": "PDF",
+      "csv": "CSV",
+      "jpg": "JPG",
+      "reportTitle": "Rating report",
+      "generated": "Generated {{date}}",
+      "imageUnavailable": "Preview unavailable",
+      "errorTitle": "Could not download",
+      "errorMessage": "Could not generate the file. Try again.",
+      "fmsTotal": "FMS total",
+      "filePrefix": "rating",
+      "csvHeaders": {
+        "section": "Section",
+        "field": "Field",
+        "value": "Value",
+        "unit": "Unit"
+      },
+      "metadata": {
+        "summary": "Rating",
+        "user": "User",
+        "id": "ID",
+        "createdAt": "Created at",
+        "updatedAt": "Last updated",
+        "status": "Status"
+      },
+      "reference": "Reference image"
+    }
   }
 }

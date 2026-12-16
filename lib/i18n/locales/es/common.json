@@ -258,5 +258,243 @@
   },
   "validation": {
     "required": "Este campo es obligatorio"
+  },
+  "ratings": {
+    "title": "Valoraciones",
+    "description": "Registrá y consultá las evaluaciones de cada usuario.",
+    "userLabel": "Usuario",
+    "selectUserPlaceholder": "Seleccioná un usuario",
+    "selectUserHint": "Seleccioná un usuario para ver sus valoraciones y crear una nueva.",
+    "new": "Nueva valoración",
+    "createFirst": "Crear primera valoración",
+    "ratingLabel": "Valoración",
+    "count_one": "{{count}} valoración",
+    "count_other": "{{count}} valoraciones",
+    "selectEmptyTitle": "Seleccioná un usuario",
+    "selectEmptyDescription": "Elegí un usuario para consultar sus valoraciones y registrar nuevas evaluaciones.",
+    "emptyTitle": "Este usuario todavía no tiene valoraciones",
+    "emptyDescription": "Cuando registres la primera, aparecerá aquí ordenada por fecha.",
+    "userStatus": {
+      "active": "Activo",
+      "inactive": "Inactivo"
+    },
+    "complete": "Completa",
+    "incomplete": "Incompleta",
+    "noData": "Sin datos capturados",
+    "updated": "Actualizada {{date}}",
+    "chips": {
+      "weight": "{{value}} kg",
+      "height": "{{value}} cm",
+      "ruffier": "Ruffier {{value}}",
+      "fms": "FMS {{value}}/21",
+      "photos_one": "{{count}} foto",
+      "photos_other": "{{count}} fotos",
+      "fields_one": "{{count}} campo",
+      "fields_other": "{{count}} campos"
+    },
+    "errors": {
+      "load": "No se pudieron cargar las valoraciones.",
+      "loadDescription": "Revisá tu conexión e inténtalo de nuevo."
+    },
+    "toast": {
+      "errorTitle": "No se pudo completar la acción",
+      "validationError": "Revisá los campos marcados antes de guardar.",
+      "createdTitle": "Valoración creada",
+      "createdMessage": "Se guardó la valoración de {{name}}.",
+      "updatedTitle": "Valoración actualizada",
+      "updatedMessage": "Se actualizaron los datos de {{name}}.",
+      "deletedTitle": "Valoración eliminada",
+      "deletedMessage": "Se eliminó la valoración de {{name}}.",
+      "createError": "No se pudo guardar la valoración. Inténtalo de nuevo.",
+      "updateError": "No se pudo actualizar la valoración. Inténtalo de nuevo.",
+      "deleteError": "No se pudo eliminar la valoración. Inténtalo de nuevo."
+    },
+    "fields": {
+      "front": "Frontal",
+      "rightSide": "Perfil derecho",
+      "leftSide": "Perfil izquierdo",
+      "back": "Espalda",
+      "weight": "Peso",
+      "height": "Altura",
+      "chest": "Pecho",
+      "leftBicep": "Bíceps izquierdo",
+      "rightBicep": "Bíceps derecho",
+      "abdomen": "Abdomen",
+      "hip": "Cadera",
+      "leftThigh": "Muslo izquierdo",
+      "rightThigh": "Muslo derecho",
+      "skinfoldTriceps": "Tríceps",
+      "skinfoldBiceps": "Bíceps",
+      "subscapular": "Subescapular",
+      "iliacCrest": "Cresta ilíaca",
+      "p0RestingPulse": "P0 · Pulso en reposo",
+      "p1PostExercisePulse": "P1 · Pulso post-ejercicio",
+      "p2Recovery1MinPulse": "P2 · Recuperación 1 min",
+      "ruffierIndex": "Índice Ruffier",
+      "deepSquatOverheadBar": "Sentadilla profunda con barra sobre cabeza",
+      "hurdleStepBand": "Paso de valla con banda",
+      "inlineLungeBarBack": "Estocada en línea con barra atrás",
+      "shoulderMobilityFists": "Movilidad de hombro con puños",
+      "activeStraightLegRaiseSupine": "Elevación activa de pierna recta supino",
+      "trunkStabilityPushup": "Estabilidad de tronco en flexión",
+      "quadrupedBirdDog": "Cuadripedia bird-dog",
+      "push": "Empuje",
+      "pull": "Tirón",
+      "knee": "Rodilla",
+      "hinge": "Bisagra",
+      "core": "Core",
+      "balance": "Equilibrio"
+    },
+    "units": {
+      "kg": "kg",
+      "cm": "cm",
+      "mm": "mm",
+      "bpm": "lpm"
+    },
+    "steps": {
+      "photos": {
+        "title": "Fotos",
+        "description": "Cargá las vistas del usuario. Son opcionales y se guardan como referencia en Storage."
+      },
+      "anthropometry": {
+        "title": "Antropometría",
+        "description": "Registrá peso, altura, perímetros y pliegues. Dejá vacío lo que no se haya medido: se guardará como no capturado.",
+        "basics": "Básicos",
+        "girths": "Perímetros (cm)",
+        "skinfolds": "Pliegues (mm)"
+      },
+      "cardio": {
+        "title": "Cardiovascular · Ruffier",
+        "description": "Ingresá las tres pulsaciones. El índice se calcula automáticamente al completar las tres.",
+        "formula": "((P0 + P1 + P2) − 200) / 10"
+      },
+      "fms": {
+        "title": "Calidad de movimiento · FMS",
+        "description": "Asigná una puntuación de 0 a 3 a cada movimiento. Tocá la opción seleccionada para dejarla sin capturar.",
+        "painLegend": "0",
+        "painLabel": "Dolor",
+        "qualityLegend": "1–3",
+        "qualityLabel": "Calidad del movimiento",
+        "total": "Total FMS: {{value}}",
+        "painTitle": "Dolor reportado",
+        "painDescription": "Movimientos con 0: {{items}}"
+      },
+      "pattern": {
+        "title": "Capacidad de patrón",
+        "description": "Registrá la puntuación de cada patrón. La escala numérica queda como decisión abierta del producto.",
+        "scaleTitle": "Escala por confirmar",
+        "scaleDescription": "El contrato permite un valor numérico sin rango definido; este prototipo usa entrada numérica libre."
+      },
+      "review": {
+        "title": "Revisar valoración",
+        "description": "Revisá los datos antes de guardar. Podés volver a cualquier paso para completar o corregir campos.",
+        "fields": "{{filled}} de {{total}} campos capturados · {{status}}",
+        "edit": "Editar",
+        "completeTitle": "Valoración completa",
+        "completeDescription": "Todos los campos están capturados.",
+        "incompleteTitle": "Valoración incompleta",
+        "incompleteDescription": "Podés guardar igualmente; los campos vacíos quedarán como “sin capturar”.",
+        "sectionComplete": "Completo",
+        "sectionIncomplete": "Incompleto"
+      }
+    },
+    "stepLabels": {
+      "photos": "Fotos",
+      "anthropometry": "Antropometría",
+      "cardio": "Ruffier",
+      "fms": "FMS",
+      "pattern": "Patrones",
+      "review": "Revisar"
+    },
+    "wizard": {
+      "createTitle": "Nueva valoración",
+      "editTitle": "Editar valoración",
+      "subtitleCreate": "Valoración nueva",
+      "subtitleEdit": "Editando valoración del {{date}}",
+      "stepOf": "Paso {{current}} de {{total}}",
+      "cancel": "Cancelar",
+      "back": "Anterior",
+      "next": "Siguiente",
+      "saveCreate": "Guardar valoración",
+      "saveEdit": "Guardar cambios",
+      "saving": "Guardando...",
+      "delete": "Eliminar valoración",
+      "photos": {
+        "add": "Agregar foto",
+        "optional": "Opcional",
+        "captured": "Capturada",
+        "remove": "Quitar",
+        "previewAlt": "Vista previa de {{label}}"
+      }
+    },
+    "reference": {
+      "summary": "Referencia del protocolo",
+      "attached": "Adjunta",
+      "optional": "Opcional",
+      "attach": "Adjuntar imagen de referencia",
+      "remove": "Quitar referencia",
+      "hint": "Ilustra el protocolo o su puntuación; no es una foto del usuario ni evidencia de la evaluación.",
+      "ruffierTitle": "Tabla de referencia · Ruffier",
+      "fmsTitle": "Tabla de referencia · FMS",
+      "patternTitle": "Tabla de referencia · Capacidad de patrón",
+      "imageAlt": "Imagen de referencia del protocolo"
+    },
+    "validation": {
+      "positive": "Ingresá un valor mayor que 0.",
+      "nonNegative": "Ingresá un valor mayor o igual a 0.",
+      "pulse": "Debe ser un entero entre 30 y 250 lpm.",
+      "pattern": "Ingresá un número válido."
+    },
+    "detail": {
+      "title": "Detalle de valoración",
+      "created": "Creada {{date}}",
+      "updated": "Actualizada {{date}}",
+      "notCaptured": "Sin capturar",
+      "close": "Cerrar",
+      "edit": "Editar valoración",
+      "photos": "Fotos",
+      "captured": "Capturada",
+      "fmsTotal": "Total FMS: {{value}}",
+      "ruffierIndex": "Índice Ruffier",
+      "painTitle": "Dolor reportado"
+    },
+    "delete": {
+      "title": "Eliminar valoración",
+      "description": "Se eliminará la valoración del {{date}}. Esta acción no se puede deshacer.",
+      "confirm": "Eliminar valoración",
+      "deleting": "Eliminando..."
+    },
+    "noUsersTitle": "Todavía no hay usuarios",
+    "noUsersDescription": "Creá un usuario en Usuarios para poder registrar valoraciones.",
+    "goToUsers": "Ir a Usuarios",
+    "export": {
+      "download": "Descargar",
+      "preparing": "Preparando...",
+      "pdf": "PDF",
+      "csv": "CSV",
+      "jpg": "JPG",
+      "reportTitle": "Informe de valoración",
+      "generated": "Generado {{date}}",
+      "imageUnavailable": "Vista previa no disponible",
+      "errorTitle": "No se pudo descargar",
+      "errorMessage": "No se pudo generar el archivo. Inténtalo de nuevo.",
+      "fmsTotal": "Total FMS",
+      "filePrefix": "valoracion",
+      "csvHeaders": {
+        "section": "Sección",
+        "field": "Campo",
+        "value": "Valor",
+        "unit": "Unidad"
+      },
+      "metadata": {
+        "summary": "Valoración",
+        "user": "Usuario",
+        "id": "ID",
+        "createdAt": "Fecha de creación",
+        "updatedAt": "Última actualización",
+        "status": "Estado"
+      },
+      "reference": "Imagen de referencia"
+    }
   }
 }

@@ -1,0 +1,134 @@
+"use client";
+
+import { Badge, ScrollArea, Stack, UnstyledButton } from "@mantine/core";
+import { AlertTriangle, CheckCircle2, ChevronRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import type { Test } from "@/lib/firebase/schemas";
+import {
+  formatRatingDate,
+  formatRatingNumber,
+  hasDifferentRatingDate,
+} from "../format";
+import { chipValues, isRatingComplete, sectionStats } from "../metrics";
+import classes from "./ratings-list.styles.module.css";
+
+export function RatingsList({
+  ratings,
+  onSelect,
+}: {
+  ratings: Test[];
+  onSelect: (rating: Test) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
+
+  return (
+    <ScrollArea className={classes.listScroll} type="auto">
+      <Stack component="ul" className={classes.list} gap={4}>
+        {ratings.map((rating) => {
+          const complete = isRatingComplete(rating);
+          const { weight, height, ruffier, fms, photos } = chipValues(rating);
+          const chips: string[] = [];
+
+          if (weight !== null) {
+            chips.push(
+              t("ratings.chips.weight", {
+                value: formatRatingNumber(weight, language),
+              }),
+            );
+          }
+          if (height !== null) {
+            chips.push(
+              t("ratings.chips.height", {
+                value: formatRatingNumber(height, language),
+              }),
+            );
+          }
+          if (ruffier !== null) {
+            chips.push(
+              t("ratings.chips.ruffier", {
+                value: formatRatingNumber(ruffier, language, 1),
+              }),
+            );
+          }
+          if (fms !== null) {
+            chips.push(t("ratings.chips.fms", { value: fms }));
+          }
+          if (photos > 0) {
+            chips.push(t("ratings.chips.photos", { count: photos }));
+          }
+          if (chips.length === 0) {
+            const filled = sectionStats(rating).reduce(
+              (total, section) => total + section.filled,
+              0,
+            );
+            chips.push(
+              filled > 0
+                ? t("ratings.chips.fields", { count: filled })
+                : t("ratings.noData"),
+            );
+          }
+
+          const createdDate = formatRatingDate(rating.createdAt, language);
+          const updatedDiffers = hasDifferentRatingDate(
+            rating.createdAt,
+            rating.updatedAt,
+            language,
+          );
+
+          return (
+            <li key={rating.testId}>
+              <UnstyledButton
+                className={classes.ratingRow}
+                onClick={() => onSelect(rating)}
+              >
+                <span className={classes.rowDate}>
+                  <span>{createdDate}</span>
+                  {updatedDiffers ? (
+                    <small>
+                      {t("ratings.updated", {
+                        date: formatRatingDate(rating.updatedAt, language),
+                      })}
+                    </small>
+                  ) : null}
+                </span>
+                <span className={classes.rowMain}>
+                  <span className={classes.rowTitle}>
+                    {t("ratings.ratingLabel")}
+                  </span>
+                  <span className={classes.metricChips}>
+                    {chips.map((chip, index) => (
+                      <span key={`${chip}-${index}`} className={classes.chip}>
+                        {chip}
+                      </span>
+                    ))}
+                  </span>
+                </span>
+                <span className={classes.rowBadge}>
+                  <Badge
+                    color={complete ? "green" : "yellow"}
+                    variant="light"
+                    size="xs"
+                    radius="sm"
+                    leftSection={
+                      complete ? (
+                        <CheckCircle2 size={11} aria-hidden="true" />
+                      ) : (
+                        <AlertTriangle size={11} aria-hidden="true" />
+                      )
+                    }
+                  >
+                    {t(complete ? "ratings.complete" : "ratings.incomplete")}
+                  </Badge>
+                </span>
+                <span className={classes.rowChevron} aria-hidden="true">
+                  <ChevronRight size={17} />
+                </span>
+              </UnstyledButton>
+            </li>
+          );
+        })}
+      </Stack>
+    </ScrollArea>
+  );
+}
