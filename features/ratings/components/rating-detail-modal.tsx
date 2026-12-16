@@ -1,6 +1,14 @@
 "use client";
 
-import { Badge, Button, Group, Menu, Modal, Text } from "@mantine/core";
+import {
+  Badge,
+  Button,
+  Group,
+  Menu,
+  Modal,
+  Skeleton,
+  Text,
+} from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import {
   AlertTriangle,
@@ -8,6 +16,7 @@ import {
   Download,
   FileSpreadsheet,
   FileText,
+  GitCompareArrows,
   Image as ImageIcon,
   Pencil,
 } from "lucide-react";
@@ -75,7 +84,9 @@ function ReferencePreview({
   url: string | null;
 }) {
   const { t } = useTranslation();
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   if (!url) return null;
+  const loaded = loadedUrl === url;
 
   return (
     <div className={classes.reference}>
@@ -83,8 +94,73 @@ function ReferencePreview({
         {title}
       </Text>
       <div className={classes.referenceImage}>
+        {!loaded ? (
+          <Skeleton className={classes.imageSkeleton} aria-hidden="true" />
+        ) : null}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url} alt={t("ratings.reference.imageAlt")} loading="lazy" />
+        <img
+          src={url}
+          alt={t("ratings.reference.imageAlt")}
+          loading="lazy"
+          decoding="async"
+          className={loaded ? classes.imageLoaded : classes.imageLoading}
+          onLoad={() => setLoadedUrl(url)}
+          onError={() => setLoadedUrl(url)}
+        />
+      </div>
+    </div>
+  );
+}
+
+function RatingPhoto({ url, label }: { url: string; label: string }) {
+  const { t } = useTranslation();
+  const [orientation, setOrientation] = useState<"portrait" | "landscape">(
+    "portrait",
+  );
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  const loaded = loadedUrl === url;
+
+  return (
+    <div className={[classes.photoTile, classes.photoTileFilled].join(" ")}>
+      <div
+        className={[
+          classes.photoThumb,
+          orientation === "portrait"
+            ? classes.photoThumbPortrait
+            : classes.photoThumbLandscape,
+        ].join(" ")}
+      >
+        {!loaded ? (
+          <Skeleton className={classes.imageSkeleton} aria-hidden="true" />
+        ) : null}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={url}
+          alt={label}
+          loading="lazy"
+          decoding="async"
+          className={loaded ? classes.imageLoaded : classes.imageLoading}
+          onLoad={(event) => {
+            const image = event.currentTarget;
+            if (image.naturalWidth && image.naturalHeight) {
+              setOrientation(
+                image.naturalWidth >= image.naturalHeight
+                  ? "landscape"
+                  : "portrait",
+              );
+            }
+            setLoadedUrl(url);
+          }}
+          onError={() => setLoadedUrl(url)}
+        />
+      </div>
+      <div className={classes.photoFooter}>
+        <Text size="xs" fw={600}>
+          {label}
+        </Text>
+        <Text size="xs" c="dimmed">
+          {t("ratings.detail.captured")}
+        </Text>
       </div>
     </div>
   );
@@ -106,6 +182,7 @@ export function RatingDetailModal({
   returnFocus = true,
   onClose,
   onEdit,
+  onCompare,
 }: {
   opened: boolean;
   owner: UserDocument | null;
@@ -113,15 +190,13 @@ export function RatingDetailModal({
   returnFocus?: boolean;
   onClose: () => void;
   onEdit: () => void;
+  onCompare?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const isMobile = useMediaQuery("(max-width: 47.99em)");
   const [downloading, setDownloading] = useState<"pdf" | "csv" | "jpg" | null>(
     null,
   );
-  const [photoOrientations, setPhotoOrientations] = useState<
-    Record<string, "portrait" | "landscape">
-  >({});
 
   if (!rating || !owner) {
     return (
@@ -235,66 +310,23 @@ export function RatingDetailModal({
           <div className={classes.photoGrid}>
             {PHOTO_SLOTS.map((slot) => {
               const url = rating.photos[slot.key];
+              const label = t(slot.labelKey);
+              if (url) {
+                return <RatingPhoto key={slot.key} url={url} label={label} />;
+              }
               return (
                 <div
                   key={slot.key}
-                  className={[
-                    classes.photoTile,
-                    url ? classes.photoTileFilled : classes.photoTileEmpty,
-                  ].join(" ")}
-                >
-                  {url ? (
-                    <>
-                      <div
-                        className={[
-                          classes.photoThumb,
-                          (photoOrientations[url] ?? "portrait") === "portrait"
-                            ? classes.photoThumbPortrait
-                            : classes.photoThumbLandscape,
-                        ].join(" ")}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={url}
-                          alt={t(slot.labelKey)}
-                          loading="lazy"
-                          decoding="async"
-                          onLoad={(event) => {
-                            const image = event.currentTarget;
-                            if (!image.naturalWidth || !image.naturalHeight) {
-                              return;
-                            }
-                            const orientation =
-                              image.naturalWidth >= image.naturalHeight
-                                ? "landscape"
-                                : "portrait";
-                            setPhotoOrientations((previous) =>
-                              previous[url] === orientation
-                                ? previous
-                                : { ...previous, [url]: orientation },
-                            );
-                          }}
-                        />
-                      </div>
-                      <div className={classes.photoFooter}>
-                        <Text size="xs" fw={600}>
-                          {t(slot.labelKey)}
-                        </Text>
-                        <Text size="xs" c="dimmed">
-                          {t("ratings.detail.captured")}
-                        </Text>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <Text size="xs" fw={600} c="dimmed">
-                        {t(slot.labelKey)}
-                      </Text>
-                      <Text size="xs" c="dimmed">
-                        {t("ratings.detail.notCaptured")}
-                      </Text>
-                    </>
+                  className={[classes.photoTile, classes.photoTileEmpty].join(
+                    " ",
                   )}
+                >
+                  <Text size="xs" fw={600} c="dimmed">
+                    {label}
+                  </Text>
+                  <Text size="xs" c="dimmed">
+                    {t("ratings.detail.notCaptured")}
+                  </Text>
                 </div>
               );
             })}
@@ -485,9 +517,23 @@ export function RatingDetailModal({
         </section>
 
         <Group justify="space-between" gap="sm" className={classes.footer}>
-          <Button type="button" variant="subtle" size="sm" onClick={onClose}>
-            {t("ratings.detail.close")}
-          </Button>
+          <Group gap="sm" className={classes.footerLeft}>
+            <Button type="button" variant="subtle" size="sm" onClick={onClose}>
+              {t("ratings.detail.close")}
+            </Button>
+            {onCompare ? (
+              <Button
+                type="button"
+                variant="default"
+                size="sm"
+                leftSection={<GitCompareArrows size={15} aria-hidden="true" />}
+                onClick={onCompare}
+                disabled={downloading !== null}
+              >
+                {t("ratings.compare.compareAction")}
+              </Button>
+            ) : null}
+          </Group>
           <Group gap="sm" className={classes.footerActions}>
             <Menu position="top-end" withinPortal>
               <Menu.Target>

@@ -201,6 +201,7 @@
 }
 
 .imagePreview {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -209,11 +210,27 @@
   background: var(--mantine-color-default-hover);
 }
 
+.imageSkeleton {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .imagePreview img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+.imageLoading {
+  opacity: 0;
+}
+
+.imageLoaded {
+  opacity: 1;
+  transition: opacity 160ms ease;
 }
 
 .imageFooter {

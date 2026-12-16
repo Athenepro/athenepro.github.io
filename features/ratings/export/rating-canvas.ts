@@ -42,6 +42,8 @@ const colors = {
   photoPlaceholder: nord.nord5,
 };
 
+export const reportColors = colors;
+
 type Translate = TFunction;
 
 type TextOptions = {
@@ -69,7 +71,7 @@ function truncateText(
   return `${result.trimEnd()}…`;
 }
 
-function drawText(
+export function drawText(
   ctx: CanvasRenderingContext2D,
   text: string,
   x: number,
@@ -90,7 +92,7 @@ function drawText(
   ctx.fillText(maxWidth ? truncateText(ctx, text, maxWidth) : text, x, y);
 }
 
-function roundedPath(
+export function roundedPath(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -108,7 +110,7 @@ function roundedPath(
   ctx.closePath();
 }
 
-function fillRoundedRect(
+export function fillRoundedRect(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -129,7 +131,7 @@ function fillRoundedRect(
   }
 }
 
-function drawCard(
+export function drawCard(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -163,7 +165,7 @@ function isMissing(value: unknown): value is null | undefined {
   return value === null || value === undefined;
 }
 
-async function loadImage(
+export async function loadImage(
   source: string,
   timeoutMs = 4000,
 ): Promise<HTMLImageElement | null> {

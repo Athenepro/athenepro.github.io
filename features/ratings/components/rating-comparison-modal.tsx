@@ -1,0 +1,919 @@
+"use client";
+
+import {
+  Badge,
+  Button,
+  Group,
+  Menu,
+  Modal,
+  Skeleton,
+  Text,
+  UnstyledButton,
+} from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
+import {
+  AlertTriangle,
+  ArrowUpDown,
+  CheckCircle2,
+  Download,
+  FileSpreadsheet,
+  FileText,
+  GitCompareArrows,
+  Image as ImageIcon,
+} from "lucide-react";
+import { Fragment, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
+import { showToast } from "@/lib/notifications";
+import type { Test, UserDocument } from "@/lib/firebase/schemas";
+import {
+  COMPARISON_ANTHROPOMETRY_FIELDS,
+  COMPARISON_CARDIO_FIELDS,
+  COMPARISON_FMS_FIELDS,
+  COMPARISON_FMS_MOVEMENT_FIELDS,
+  COMPARISON_PATTERN_FIELDS,
+  formatFieldValue,
+  formatSignedDifference,
+  formatSummaryValue,
+  getComparableFieldCount,
+  getDelta,
+  getMissingComparisonLabels,
+  getPhotoDeltaStatus,
+  getRatingCompleteness,
+  getRatingFmsTotal,
+  getRatingPhotoCount,
+  getRatingRuffier,
+  getSummaryMetrics,
+  getSummaryNoteKey,
+  type ComparisonField,
+  type DeltaTone,
+} from "../comparison";
+import { PHOTO_SLOTS } from "../constants";
+import {
+  downloadComparisonCsv,
+  downloadComparisonJpg,
+  downloadComparisonPdf,
+} from "../export/comparison-export";
+import { formatRatingDate, formatRuffierIndex } from "../format";
+import { isRatingComplete } from "../metrics";
+import classes from "./rating-comparison-modal.styles.module.css";
+
+type ComparisonFormat = "pdf" | "csv" | "jpg";
+
+function toneClass(tone: DeltaTone) {
+  switch (tone) {
+    case "favorable":
+      return classes.toneFavorable;
+    case "unfavorable":
+      return classes.toneUnfavorable;
+    case "unchanged":
+      return classes.toneUnchanged;
+    case "missing":
+      return classes.toneMissing;
+    default:
+      return classes.toneNeutral;
+  }
+}
+
+function ComparisonStatusBadge({ rating }: { rating: Test }) {
+  const { t } = useTranslation();
+  const complete = isRatingComplete(rating);
+  return (
+    <Badge
+      color={complete ? "green" : "yellow"}
+      variant="light"
+      size="xs"
+      radius="sm"
+      leftSection={
+        complete ? (
+          <CheckCircle2 size={11} aria-hidden="true" />
+        ) : (
+          <AlertTriangle size={11} aria-hidden="true" />
+        )
+      }
+    >
+      {t(complete ? "ratings.complete" : "ratings.incomplete")}
+    </Badge>
+  );
+}
+
+function renderComparisonValue(
+  field: ComparisonField,
+  value: number | null,
+  t: ReturnType<typeof useTranslation>["t"],
+  language: string,
+) {
+  if (value === null) {
+    return (
+      <span className={classes.missing}>{t("ratings.detail.notCaptured")}</span>
+    );
+  }
+  if (field.kind === "fmsScore" && value === 0) {
+    return (
+      <span className={classes.scoreZero}>
+        {value} / 3{" "}
+        <span className={classes.painTag}>
+          {t("ratings.steps.fms.painLabel")}
+        </span>
+      </span>
+    );
+  }
+  return (
+    formatFieldValue(value, field, t, language) ??
+    t("ratings.detail.notCaptured")
+  );
+}
+
+function renderComparisonDelta(
+  field: ComparisonField,
+  baseValue: number | null,
+  followValue: number | null,
+  t: ReturnType<typeof useTranslation>["t"],
+  language: string,
+) {
+  const delta = getDelta(baseValue, followValue, field.direction);
+  if (delta.status === "missing") {
+    return (
+      <span className={classes.missing}>
+        {t("ratings.compare.notComparable")}
+      </span>
+    );
+  }
+  if (delta.status === "unchanged") {
+    return (
+      <span className={[classes.deltaText, classes.toneUnchanged].join(" ")}>
+        {t("ratings.compare.noChanges")}
+      </span>
+    );
+  }
+  const unit = field.unitKey ? ` ${t(field.unitKey)}` : "";
+  return (
+    <span className={[classes.deltaText, toneClass(delta.tone)].join(" ")}>
+      {delta.direction === "up" ? "↑" : "↓"}{" "}
+      {formatSignedDifference(delta.diff ?? 0, field, language)}
+      {unit}
+    </span>
+  );
+}
+
+function ComparisonTable({
+  fields,
+  base,
+  follow,
+}: {
+  fields: ComparisonField[];
+  base: Test;
+  follow: Test;
+}) {
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
+
+  return (
+    <div className={classes.table} role="table">
+      <div className={[classes.row, classes.rowHeader].join(" ")} role="row">
+        <span role="columnheader">{t("ratings.compare.columnField")}</span>
+        <span role="columnheader">{t("ratings.compare.columnBase")}</span>
+        <span role="columnheader">{t("ratings.compare.columnFollow")}</span>
+        <span role="columnheader">{t("ratings.compare.columnDelta")}</span>
+      </div>
+      {fields.map((field, index) => {
+        const previousGroup = fields[index - 1]?.groupKey;
+        const showGroup =
+          field.groupKey !== undefined && field.groupKey !== previousGroup;
+        const baseValue = field.get(base);
+        const followValue = field.get(follow);
+
+        return (
+          <Fragment key={field.key}>
+            {showGroup && field.groupKey ? (
+              <div className={classes.groupRow} role="row">
+                <span>{t(field.groupKey)}</span>
+              </div>
+            ) : null}
+            <div className={classes.row} role="row">
+              <span
+                className={[classes.cell, classes.cellLabel].join(" ")}
+                role="cell"
+              >
+                {t(field.labelKey)}
+              </span>
+              <span
+                className={[classes.cell, classes.cellBase].join(" ")}
+                role="cell"
+                data-label={t("ratings.compare.columnBase")}
+              >
+                {renderComparisonValue(field, baseValue, t, language)}
+              </span>
+              <span
+                className={[classes.cell, classes.cellFollow].join(" ")}
+                role="cell"
+                data-label={t("ratings.compare.columnFollow")}
+              >
+                {renderComparisonValue(field, followValue, t, language)}
+              </span>
+              <span
+                className={[classes.cell, classes.cellDelta].join(" ")}
+                role="cell"
+              >
+                {renderComparisonDelta(
+                  field,
+                  baseValue,
+                  followValue,
+                  t,
+                  language,
+                )}
+              </span>
+            </div>
+          </Fragment>
+        );
+      })}
+    </div>
+  );
+}
+
+function ComparePhoto({ url, label }: { url: string | null; label: string }) {
+  const { t } = useTranslation();
+  const [orientation, setOrientation] = useState<"portrait" | "landscape">(
+    "portrait",
+  );
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+
+  if (!url) {
+    return (
+      <div
+        className={[
+          classes.photoThumb,
+          classes.photoThumbPortrait,
+          classes.photoThumbMissing,
+        ].join(" ")}
+      >
+        <Text size="xs" c="dimmed" ta="center">
+          {t("ratings.detail.notCaptured")}
+        </Text>
+      </div>
+    );
+  }
+
+  const loaded = loadedUrl === url;
+  return (
+    <div
+      className={[
+        classes.photoThumb,
+        orientation === "portrait"
+          ? classes.photoThumbPortrait
+          : classes.photoThumbLandscape,
+      ].join(" ")}
+    >
+      {!loaded ? (
+        <Skeleton className={classes.photoSkeleton} aria-hidden="true" />
+      ) : null}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={url}
+        alt={label}
+        loading="lazy"
+        decoding="async"
+        className={loaded ? classes.photoLoaded : classes.photoLoading}
+        onLoad={(event) => {
+          const image = event.currentTarget;
+          if (image.naturalWidth && image.naturalHeight) {
+            setOrientation(
+              image.naturalWidth >= image.naturalHeight
+                ? "landscape"
+                : "portrait",
+            );
+          }
+          setLoadedUrl(url);
+        }}
+        onError={() => setLoadedUrl(url)}
+      />
+    </div>
+  );
+}
+
+export function RatingComparisonModal({
+  opened,
+  owner,
+  base,
+  follow,
+  swapped = false,
+  returnFocus = true,
+  onClose,
+  onSwap,
+  onChangeSelection,
+}: {
+  opened: boolean;
+  owner: UserDocument | null;
+  base: Test | null;
+  follow: Test | null;
+  swapped?: boolean;
+  returnFocus?: boolean;
+  onClose: () => void;
+  onSwap: () => void;
+  onChangeSelection: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const isMobile = useMediaQuery("(max-width: 47.99em)");
+  const [downloading, setDownloading] = useState<ComparisonFormat | null>(null);
+  const [activeSection, setActiveSection] = useState("compare-summary");
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  if (!owner || !base || !follow) {
+    return (
+      <Modal
+        opened={false}
+        onClose={onClose}
+        title={t("ratings.compare.title")}
+        centered
+        returnFocus={returnFocus}
+        overlayProps={APP_OVERLAY_PROPS}
+      />
+    );
+  }
+
+  const language = i18n.language;
+  const displayBase = swapped ? follow : base;
+  const displayFollow = swapped ? base : follow;
+  const missingBase = getMissingComparisonLabels(displayBase, t);
+  const missingFollow = getMissingComparisonLabels(displayFollow, t);
+  const completeBoth = missingBase.length === 0 && missingFollow.length === 0;
+  const comparable = getComparableFieldCount(displayBase, displayFollow);
+  const summaryMetrics = getSummaryMetrics(displayBase, displayFollow);
+  const baseDate = formatRatingDate(displayBase.createdAt, language);
+  const followDate = formatRatingDate(displayFollow.createdAt, language);
+  const baseFmsTotal = getRatingFmsTotal(displayBase);
+  const followFmsTotal = getRatingFmsTotal(displayFollow);
+  const basePain = COMPARISON_FMS_MOVEMENT_FIELDS.filter(
+    (field) => field.get(displayBase) === 0,
+  ).map((field) => t(field.labelKey));
+  const followPain = COMPARISON_FMS_MOVEMENT_FIELDS.filter(
+    (field) => field.get(displayFollow) === 0,
+  ).map((field) => t(field.labelKey));
+
+  const sections = [
+    { id: "compare-summary", labelKey: "ratings.compare.sectionSummary" },
+    {
+      id: "compare-anthropometry",
+      labelKey: "ratings.compare.sectionAnthropometry",
+    },
+    { id: "compare-cardio", labelKey: "ratings.compare.sectionCardio" },
+    { id: "compare-fms", labelKey: "ratings.compare.sectionFms" },
+    { id: "compare-pattern", labelKey: "ratings.compare.sectionPattern" },
+    { id: "compare-photos", labelKey: "ratings.compare.sectionPhotos" },
+  ];
+
+  const summarizeMissing = (labels: string[]) => {
+    if (labels.length === 0) return t("ratings.compare.noMissing");
+    const unique = [...new Set(labels)];
+    const shown = unique.slice(0, 4).join(", ");
+    return unique.length > 4
+      ? t("ratings.compare.missingMore", {
+          items: shown,
+          count: unique.length - 4,
+        })
+      : shown;
+  };
+
+  const scrollToSection = (id: string) => {
+    setActiveSection(id);
+    const target = scrollRef.current?.querySelector<HTMLElement>(`#${id}`);
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleDownload = async (format: ComparisonFormat) => {
+    if (downloading) return;
+    setDownloading(format);
+    try {
+      if (format === "pdf") {
+        await downloadComparisonPdf(
+          displayBase,
+          displayFollow,
+          owner,
+          t,
+          language,
+        );
+      } else if (format === "csv") {
+        await downloadComparisonCsv(
+          displayBase,
+          displayFollow,
+          owner,
+          t,
+          language,
+        );
+      } else {
+        await downloadComparisonJpg(
+          displayBase,
+          displayFollow,
+          owner,
+          t,
+          language,
+        );
+      }
+    } catch {
+      showToast({
+        tone: "error",
+        titleKey: "ratings.export.errorTitle",
+        messageKey: "ratings.export.errorMessage",
+      });
+    } finally {
+      setDownloading(null);
+    }
+  };
+
+  return (
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={t("ratings.compare.title")}
+      centered
+      size="xl"
+      fullScreen={isMobile}
+      returnFocus={returnFocus}
+      overlayProps={APP_OVERLAY_PROPS}
+      closeButtonProps={{ "aria-label": t("common.close") }}
+      classNames={{
+        content: classes.modalContent,
+        body: classes.modalBody,
+        header: classes.modalHeader,
+      }}
+    >
+      <div className={classes.compareFrame}>
+        <div className={classes.compareTop}>
+          <Text size="xs" c="dimmed" ta="center" className={classes.orderNote}>
+            {t("ratings.compare.subtitle", {
+              name: owner.fullName,
+              baseDate,
+              followDate,
+            })}
+          </Text>
+          <div className={classes.pairBar}>
+            <div className={classes.pairCard}>
+              <div className={classes.pairTop}>
+                <Text
+                  component="span"
+                  size="xs"
+                  fw={700}
+                  className={classes.pairRole}
+                >
+                  {t("ratings.compare.baseRole")}
+                </Text>
+                <ComparisonStatusBadge rating={displayBase} />
+              </div>
+              <Text fw={700} size="sm" className={classes.pairDate}>
+                {baseDate}
+              </Text>
+              <Text size="xs" c="dimmed">
+                {t("ratings.compare.fieldsSummary", {
+                  filled: getRatingCompleteness(displayBase).filled,
+                  photos: getRatingPhotoCount(displayBase),
+                })}
+              </Text>
+            </div>
+            <UnstyledButton
+              type="button"
+              className={classes.swapButton}
+              onClick={onSwap}
+              aria-label={t("ratings.compare.swap")}
+              title={t("ratings.compare.swap")}
+            >
+              <ArrowUpDown size={16} aria-hidden="true" />
+            </UnstyledButton>
+            <div className={[classes.pairCard, classes.pairFollow].join(" ")}>
+              <div className={classes.pairTop}>
+                <Text
+                  component="span"
+                  size="xs"
+                  fw={700}
+                  className={classes.pairRole}
+                >
+                  {t("ratings.compare.followRole")}
+                </Text>
+                <ComparisonStatusBadge rating={displayFollow} />
+              </div>
+              <Text fw={700} size="sm" className={classes.pairDate}>
+                {followDate}
+              </Text>
+              <Text size="xs" c="dimmed">
+                {t("ratings.compare.fieldsSummary", {
+                  filled: getRatingCompleteness(displayFollow).filled,
+                  photos: getRatingPhotoCount(displayFollow),
+                })}
+              </Text>
+            </div>
+          </div>
+          <nav
+            className={classes.sectionNav}
+            aria-label={t("ratings.compare.sectionsLabel")}
+          >
+            {sections.map((section) => (
+              <button
+                key={section.id}
+                type="button"
+                className={[
+                  classes.sectionTab,
+                  activeSection === section.id ? classes.sectionTabActive : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                aria-current={activeSection === section.id ? "true" : undefined}
+                onClick={() => scrollToSection(section.id)}
+              >
+                {t(section.labelKey)}
+              </button>
+            ))}
+          </nav>
+        </div>
+
+        <div ref={scrollRef} className={classes.compareScroll}>
+          {completeBoth ? (
+            <div
+              className={[classes.callout, classes.calloutOk].join(" ")}
+              role="status"
+            >
+              <CheckCircle2
+                size={16}
+                className={classes.calloutIcon}
+                aria-hidden="true"
+              />
+              <div>
+                <Text fw={600} size="sm">
+                  {t("ratings.compare.completeTitle")}
+                </Text>
+                <Text size="xs">
+                  {t("ratings.compare.completeDescription")}
+                </Text>
+              </div>
+            </div>
+          ) : (
+            <div
+              className={[classes.callout, classes.calloutWarn].join(" ")}
+              role="status"
+            >
+              <AlertTriangle
+                size={16}
+                className={classes.calloutIcon}
+                aria-hidden="true"
+              />
+              <div>
+                <Text fw={600} size="sm">
+                  {t("ratings.compare.partialTitle", { comparable })}
+                </Text>
+                <Text size="xs">
+                  {t("ratings.compare.partialDescription")}{" "}
+                  {t("ratings.compare.missingBase", {
+                    items: summarizeMissing(missingBase),
+                  })}{" "}
+                  {t("ratings.compare.missingFollow", {
+                    items: summarizeMissing(missingFollow),
+                  })}
+                </Text>
+              </div>
+            </div>
+          )}
+
+          <section
+            id="compare-summary"
+            className={classes.section}
+            aria-label={t("ratings.compare.sectionSummary")}
+          >
+            <div className={classes.summaryGrid}>
+              {summaryMetrics.map((metric) => {
+                const delta = getDelta(
+                  metric.baseValue,
+                  metric.followValue,
+                  metric.direction,
+                );
+                const baseText =
+                  formatSummaryValue(metric, metric.baseValue, t, language) ??
+                  t("ratings.detail.notCaptured");
+                const followText =
+                  formatSummaryValue(metric, metric.followValue, t, language) ??
+                  t("ratings.detail.notCaptured");
+                const deltaText =
+                  delta.status === "missing"
+                    ? t("ratings.compare.notComparable")
+                    : delta.status === "unchanged"
+                      ? t("ratings.compare.noChanges")
+                      : `${delta.direction === "up" ? "↑" : "↓"} ${formatSignedDifference(
+                          delta.diff ?? 0,
+                          metric,
+                          language,
+                        )}${metric.unitKey ? ` ${t(metric.unitKey)}` : ""}`;
+                const deltaClass =
+                  delta.status === "changed"
+                    ? toneClass(delta.tone)
+                    : delta.status === "missing"
+                      ? classes.toneMissing
+                      : classes.toneUnchanged;
+
+                return (
+                  <div key={metric.key} className={classes.summaryCard}>
+                    <Text size="xs" c="dimmed" fw={600}>
+                      {t(metric.labelKey)}
+                    </Text>
+                    <Text size="sm" fw={600} className={classes.summaryFlow}>
+                      <span>{baseText}</span>
+                      <span className={classes.summaryArrow}>→</span>
+                      <span>{followText}</span>
+                    </Text>
+                    <span
+                      className={[
+                        classes.summaryDelta,
+                        delta.status === "changed" ? deltaClass : "",
+                        delta.status !== "changed"
+                          ? [
+                              classes.summaryDeltaMuted,
+                              delta.status === "missing"
+                                ? classes.summaryDeltaSmall
+                                : "",
+                            ].join(" ")
+                          : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                    >
+                      {deltaText}
+                    </span>
+                    <Text size="xs" c="dimmed">
+                      {t(getSummaryNoteKey(metric.key, delta))}
+                    </Text>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <section
+            id="compare-anthropometry"
+            className={classes.section}
+            aria-label={t("ratings.compare.sectionAnthropometry")}
+          >
+            <div className={classes.sectionHead}>
+              <div>
+                <Text component="h3" fw={600} size="sm">
+                  {t("ratings.compare.sectionAnthropometry")}
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {t("ratings.compare.anthropometryDescription")}
+                </Text>
+              </div>
+              <Text size="xs" c="dimmed">
+                {t("ratings.chips.fields", {
+                  count: COMPARISON_ANTHROPOMETRY_FIELDS.length,
+                })}
+              </Text>
+            </div>
+            <ComparisonTable
+              fields={COMPARISON_ANTHROPOMETRY_FIELDS}
+              base={displayBase}
+              follow={displayFollow}
+            />
+          </section>
+
+          <section
+            id="compare-cardio"
+            className={classes.section}
+            aria-label={t("ratings.compare.sectionCardio")}
+          >
+            <div className={classes.sectionHead}>
+              <div>
+                <Text component="h3" fw={600} size="sm">
+                  {t("ratings.compare.sectionCardio")}
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {t("ratings.compare.cardioDescription")}
+                </Text>
+              </div>
+              <Text size="xs" c="dimmed">
+                {formatRuffierIndex(getRatingRuffier(displayBase), language)} →{" "}
+                {formatRuffierIndex(getRatingRuffier(displayFollow), language)}
+              </Text>
+            </div>
+            <ComparisonTable
+              fields={COMPARISON_CARDIO_FIELDS}
+              base={displayBase}
+              follow={displayFollow}
+            />
+          </section>
+
+          <section
+            id="compare-fms"
+            className={classes.section}
+            aria-label={t("ratings.compare.sectionFms")}
+          >
+            <div className={classes.sectionHead}>
+              <div>
+                <Text component="h3" fw={600} size="sm">
+                  {t("ratings.compare.sectionFms")}
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {t("ratings.compare.fmsDescription")}
+                </Text>
+              </div>
+              <Text size="xs" c="dimmed">
+                {baseFmsTotal === null ? "—" : `${baseFmsTotal} / 21`} →{" "}
+                {followFmsTotal === null ? "—" : `${followFmsTotal} / 21`}
+              </Text>
+            </div>
+            <ComparisonTable
+              fields={COMPARISON_FMS_FIELDS}
+              base={displayBase}
+              follow={displayFollow}
+            />
+            <div className={classes.painCompare}>
+              <div className={classes.painCard}>
+                <Text size="xs" c="dimmed" fw={700}>
+                  {t("ratings.compare.painBase")}
+                </Text>
+                {basePain.length > 0 ? (
+                  <Group gap={4} mt={4}>
+                    {basePain.map((label) => (
+                      <span key={label} className={classes.painTag}>
+                        {t("ratings.compare.painItem", { label })}
+                      </span>
+                    ))}
+                  </Group>
+                ) : (
+                  <Text size="xs" c="dimmed" mt={4}>
+                    {t("ratings.compare.painNone")}
+                  </Text>
+                )}
+              </div>
+              <div className={classes.painCard}>
+                <Text size="xs" c="dimmed" fw={700}>
+                  {t("ratings.compare.painFollow")}
+                </Text>
+                {followPain.length > 0 ? (
+                  <Group gap={4} mt={4}>
+                    {followPain.map((label) => (
+                      <span key={label} className={classes.painTag}>
+                        {t("ratings.compare.painItem", { label })}
+                      </span>
+                    ))}
+                  </Group>
+                ) : (
+                  <Text size="xs" c="dimmed" mt={4}>
+                    {t("ratings.compare.painNone")}
+                  </Text>
+                )}
+              </div>
+            </div>
+          </section>
+
+          <section
+            id="compare-pattern"
+            className={classes.section}
+            aria-label={t("ratings.compare.sectionPattern")}
+          >
+            <div className={classes.sectionHead}>
+              <div>
+                <Text component="h3" fw={600} size="sm">
+                  {t("ratings.compare.sectionPattern")}
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {t("ratings.compare.patternDescription")}
+                </Text>
+              </div>
+              <Text size="xs" c="dimmed">
+                {t("ratings.chips.fields", {
+                  count: COMPARISON_PATTERN_FIELDS.length,
+                })}
+              </Text>
+            </div>
+            <ComparisonTable
+              fields={COMPARISON_PATTERN_FIELDS}
+              base={displayBase}
+              follow={displayFollow}
+            />
+          </section>
+
+          <section
+            id="compare-photos"
+            className={classes.section}
+            aria-label={t("ratings.compare.sectionPhotos")}
+          >
+            <div className={classes.sectionHead}>
+              <div>
+                <Text component="h3" fw={600} size="sm">
+                  {t("ratings.compare.sectionPhotos")}
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {t("ratings.compare.photosDescription")}
+                </Text>
+              </div>
+              <Text size="xs" c="dimmed">
+                {t("ratings.compare.photosCount", {
+                  base: getRatingPhotoCount(displayBase),
+                  follow: getRatingPhotoCount(displayFollow),
+                })}
+              </Text>
+            </div>
+            <div className={classes.photoGrid}>
+              {PHOTO_SLOTS.map((slot) => {
+                const basePhoto = displayBase.photos[slot.key];
+                const followPhoto = displayFollow.photos[slot.key];
+                const photoStatus = getPhotoDeltaStatus(basePhoto, followPhoto);
+                return (
+                  <div key={slot.key} className={classes.photoCard}>
+                    <div className={classes.photoHead}>
+                      <Text fw={600} size="sm">
+                        {t(slot.labelKey)}
+                      </Text>
+                      <Text size="xs" c="dimmed">
+                        {t(`ratings.compare.photoDelta.${photoStatus}`)}
+                      </Text>
+                    </div>
+                    <div className={classes.photoPair}>
+                      <div className={classes.photoSide}>
+                        <Text
+                          size="xs"
+                          c="dimmed"
+                          fw={600}
+                          className={classes.miniLabel}
+                        >
+                          {t("ratings.compare.baseShort")}
+                        </Text>
+                        <ComparePhoto
+                          url={basePhoto}
+                          label={`${t(slot.labelKey)} · ${t("ratings.compare.baseShort")}`}
+                        />
+                      </div>
+                      <div className={classes.photoSide}>
+                        <Text
+                          size="xs"
+                          c="dimmed"
+                          fw={600}
+                          className={classes.miniLabel}
+                        >
+                          {t("ratings.compare.followShort")}
+                        </Text>
+                        <ComparePhoto
+                          url={followPhoto}
+                          label={`${t(slot.labelKey)} · ${t("ratings.compare.followShort")}`}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+
+        <div className={classes.compareFooter}>
+          <Button type="button" variant="subtle" size="sm" onClick={onClose}>
+            {t("ratings.detail.close")}
+          </Button>
+          <Group gap="sm" className={classes.footerActions}>
+            <Menu position="top-end" withinPortal>
+              <Menu.Target>
+                <Button
+                  type="button"
+                  variant="default"
+                  size="sm"
+                  leftSection={<Download size={15} aria-hidden="true" />}
+                  loading={downloading !== null}
+                  disabled={downloading !== null}
+                >
+                  {downloading
+                    ? t("ratings.export.preparing")
+                    : t("ratings.export.download")}
+                </Button>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <Menu.Item
+                  leftSection={<FileText size={15} aria-hidden="true" />}
+                  onClick={() => void handleDownload("pdf")}
+                >
+                  {t("ratings.export.pdf")}
+                </Menu.Item>
+                <Menu.Item
+                  leftSection={<FileSpreadsheet size={15} aria-hidden="true" />}
+                  onClick={() => void handleDownload("csv")}
+                >
+                  {t("ratings.export.csv")}
+                </Menu.Item>
+                <Menu.Item
+                  leftSection={<ImageIcon size={15} aria-hidden="true" />}
+                  onClick={() => void handleDownload("jpg")}
+                >
+                  {t("ratings.export.jpg")}
+                </Menu.Item>
+              </Menu.Dropdown>
+            </Menu>
+            <Button
+              type="button"
+              variant="default"
+              size="sm"
+              leftSection={<GitCompareArrows size={15} aria-hidden="true" />}
+              onClick={onChangeSelection}
+              disabled={downloading !== null}
+            >
+              {t("ratings.compare.changeSelection")}
+            </Button>
+          </Group>
+        </div>
+      </div>
+    </Modal>
+  );
+}

@@ -18,13 +18,31 @@ import { calcRuffierIndex } from "../schemas/rating-form";
 
 export type ExportTranslate = TFunction;
 
-function csvCell(value: string | number | null | undefined) {
+export function csvCell(value: string | number | null | undefined) {
   const text = value === null || value === undefined ? "" : String(value);
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-function csvRow(cells: Array<string | number | null | undefined>) {
+export function csvRow(cells: Array<string | number | null | undefined>) {
   return cells.map(csvCell).join(",");
+}
+
+export function fileSlug(fullName: string) {
+  return (
+    fullName
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "usuario"
+  );
+}
+
+export function fileDateStamp(value: Date) {
+  return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(
+    2,
+    "0",
+  )}-${String(value.getDate()).padStart(2, "0")}`;
 }
 
 export function buildRatingCsv(
@@ -193,17 +211,8 @@ export function buildRatingDownloadFileName(
   extension: "pdf" | "csv" | "jpg",
   t: ExportTranslate,
 ) {
-  const slug =
-    owner.fullName
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "") || "usuario";
-  const created = rating.createdAt.toDate();
-  const date = `${created.getFullYear()}-${String(
-    created.getMonth() + 1,
-  ).padStart(2, "0")}-${String(created.getDate()).padStart(2, "0")}`;
+  const slug = fileSlug(owner.fullName);
+  const date = fileDateStamp(rating.createdAt.toDate());
   const shortId = rating.testId.slice(-6).toLowerCase() || "valoracion";
   return `${t("ratings.export.filePrefix")}-${slug}-${date}-${shortId}.${extension}`;
 }

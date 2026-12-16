@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => ({
     data: [] as Test[],
     isPending: false,
     isError: false,
+    isFetching: false,
     refetch: vi.fn(),
   },
   createRating: { mutateAsync: vi.fn(), isPending: false },
@@ -30,6 +31,9 @@ const mocks = vi.hoisted(() => ({
   downloadPdf: vi.fn(),
   downloadCsv: vi.fn(),
   downloadJpg: vi.fn(),
+  downloadComparisonPdf: vi.fn(),
+  downloadComparisonCsv: vi.fn(),
+  downloadComparisonJpg: vi.fn(),
   showToast: vi.fn(),
   isMobile: false,
 }));
@@ -49,6 +53,12 @@ vi.mock("../export/rating-export", () => ({
   downloadRatingPdf: mocks.downloadPdf,
   downloadRatingCsv: mocks.downloadCsv,
   downloadRatingJpg: mocks.downloadJpg,
+}));
+
+vi.mock("../export/comparison-export", () => ({
+  downloadComparisonPdf: mocks.downloadComparisonPdf,
+  downloadComparisonCsv: mocks.downloadComparisonCsv,
+  downloadComparisonJpg: mocks.downloadComparisonJpg,
 }));
 
 vi.mock("@/lib/notifications", () => ({
@@ -106,6 +116,7 @@ beforeEach(() => {
   mocks.ratingsQuery.data = [];
   mocks.ratingsQuery.isPending = false;
   mocks.ratingsQuery.isError = false;
+  mocks.ratingsQuery.isFetching = false;
   mocks.ratingsQuery.refetch.mockReset();
   mocks.createRating.mutateAsync.mockReset().mockResolvedValue("rating-new");
   mocks.updateRating.mutateAsync.mockReset().mockResolvedValue(undefined);
@@ -116,6 +127,9 @@ beforeEach(() => {
   mocks.downloadPdf.mockReset().mockResolvedValue(undefined);
   mocks.downloadCsv.mockReset().mockResolvedValue(undefined);
   mocks.downloadJpg.mockReset().mockResolvedValue(undefined);
+  mocks.downloadComparisonPdf.mockReset().mockResolvedValue(undefined);
+  mocks.downloadComparisonCsv.mockReset().mockResolvedValue(undefined);
+  mocks.downloadComparisonJpg.mockReset().mockResolvedValue(undefined);
   mocks.showToast.mockReset();
   mocks.isMobile = false;
 });
@@ -176,6 +190,37 @@ function modalOverlayStyle() {
   );
   const overlay = overlays[overlays.length - 1];
   return overlay?.getAttribute("style") ?? null;
+}
+
+function makeComparisonPair() {
+  const baseData = structuredClone(completeRatingData);
+  baseData.anthropometry.weight = 75.5;
+  const followData = structuredClone(completeRatingData);
+  followData.anthropometry.weight = 70;
+  const base = makeRating("rating-base1234", baseData, {
+    createdAt: Timestamp.fromMillis(1_700_000_000_000),
+  });
+  const follow = makeRating("rating-follow5678", followData, {
+    createdAt: Timestamp.fromMillis(1_700_086_400_000),
+  });
+  return { base, follow };
+}
+
+async function clickRating(
+  user: ReturnType<typeof userEvent.setup>,
+  name: RegExp,
+) {
+  const list = await screen.findByRole("list");
+  await user.click(within(list).getByRole("button", { name: name }));
+}
+
+async function openComparisonFromList(
+  user: ReturnType<typeof userEvent.setup>,
+) {
+  await clickRating(user, /75,5 kg/);
+  await clickRating(user, /70 kg/);
+  await user.click(screen.getByRole("button", { name: "Comparar (2/2)" }));
+  return screen.findByRole("dialog", { name: "Comparar valoraciones" });
 }
 
 describe("ratings workspace", () => {
@@ -634,6 +679,214 @@ describe("ratings workspace", () => {
     ).toBeEnabled();
   });
 
+  it("compares two ratings from the list, swaps order and downloads comparison files", async () => {
+    mocks.usersQuery.data = [ana];
+    const { base, follow } = makeComparisonPair();
+    mocks.ratingsQuery.data = [follow, base];
+    const user = setup();
+    await selectUser(user);
+
+    await user.click(
+      screen.getByRole("button", { name: "Comparar valoraciones" }),
+    );
+    expect(
+      screen.getByText(
+        "Modo comparación: elegí dos valoraciones para comparar",
+      ),
+    ).toBeInTheDocument();
+
+    const dialog = await openComparisonFromList(user);
+    expect(
+      within(dialog).getByText("Comparación completa"),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText("Base · A")).toBeInTheDocument();
+    expect(within(dialog).getByText("Seguimiento · B")).toBeInTheDocument();
+    expect(within(dialog).getAllByText("↓ −5,5 kg").length).toBeGreaterThan(0);
+    expect(within(dialog).getAllByText("Peso").length).toBeGreaterThan(0);
+
+    const download = async (format: string) => {
+      await user.click(
+        within(dialog).getByRole("button", { name: "Descargar" }),
+      );
+      await user.click(await screen.findByRole("menuitem", { name: format }));
+    };
+
+    await download("PDF");
+    await waitFor(() =>
+      expect(mocks.downloadComparisonPdf).toHaveBeenCalledTimes(1),
+    );
+    expect(mocks.downloadComparisonPdf.mock.calls[0][0].testId).toBe(
+      "rating-base1234",
+    );
+    expect(mocks.downloadComparisonPdf.mock.calls[0][1].testId).toBe(
+      "rating-follow5678",
+    );
+    expect(mocks.downloadComparisonPdf.mock.calls[0][2].uid).toBe("user-1");
+    expect(mocks.downloadComparisonPdf.mock.calls[0][4]).toBe("es");
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole("button", { name: "Descargar" }),
+      ).toBeEnabled(),
+    );
+
+    await download("CSV");
+    await waitFor(() =>
+      expect(mocks.downloadComparisonCsv).toHaveBeenCalledTimes(1),
+    );
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole("button", { name: "Descargar" }),
+      ).toBeEnabled(),
+    );
+
+    await download("JPG");
+    await waitFor(() =>
+      expect(mocks.downloadComparisonJpg).toHaveBeenCalledTimes(1),
+    );
+
+    await user.click(
+      within(dialog).getByRole("button", {
+        name: "Invertir base y seguimiento",
+      }),
+    );
+    expect(
+      (await within(dialog).findAllByText("↑ +5,5 kg")).length,
+    ).toBeGreaterThan(0);
+
+    await user.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "Comparar valoraciones" }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(
+      screen.getByRole("button", { name: "Comparar (2/2)" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows a partial comparison warning and non-comparable cells", async () => {
+    mocks.usersQuery.data = [ana];
+    const { base, follow } = makeComparisonPair();
+    const partialFollowData = structuredClone(completeRatingData);
+    partialFollowData.anthropometry.weight = null;
+    partialFollowData.photos.front = null;
+    partialFollowData.movementQualityFms.deepSquatOverheadBar = null;
+    const partialFollow = makeRating("rating-partial9999", partialFollowData, {
+      createdAt: follow.createdAt,
+    });
+    mocks.ratingsQuery.data = [partialFollow, base];
+    const user = setup();
+    await selectUser(user);
+
+    await user.click(
+      screen.getByRole("button", { name: "Comparar valoraciones" }),
+    );
+    await clickRating(user, /75,5 kg/);
+    await clickRating(user, /3 fotos/);
+    await user.click(screen.getByRole("button", { name: "Comparar (2/2)" }));
+
+    const dialog = await screen.findByRole("dialog", {
+      name: "Comparar valoraciones",
+    });
+    expect(
+      within(dialog).getByText(
+        "Comparación parcial · 30 de 33 campos comparables",
+      ),
+    ).toBeInTheDocument();
+    expect(within(dialog).getAllByText("Sin capturar").length).toBeGreaterThan(
+      0,
+    );
+    expect(within(dialog).getAllByText("No comparable").length).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it("opens a comparison from the detail picker in chronological order", async () => {
+    mocks.usersQuery.data = [ana];
+    const { base, follow } = makeComparisonPair();
+    mocks.ratingsQuery.data = [follow, base];
+    const user = setup();
+    await selectUser(user);
+
+    await clickRating(user, /70 kg/);
+    const detail = await screen.findByRole("dialog", {
+      name: "Detalle de valoración",
+    });
+    await user.click(within(detail).getByRole("button", { name: "Comparar" }));
+
+    const picker = await screen.findByRole("dialog", {
+      name: "Comparar con otra valoración",
+    });
+    await user.click(within(picker).getByRole("button", { name: /75,5 kg/ }));
+
+    const dialog = await screen.findByRole("dialog", {
+      name: "Comparar valoraciones",
+    });
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "Detalle de valoración" }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(within(dialog).getAllByText("↓ −5,5 kg").length).toBeGreaterThan(0);
+
+    await user.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "Comparar valoraciones" }),
+      ).not.toBeInTheDocument(),
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByRole("region", { name: "Valoraciones" }),
+      ).toHaveFocus(),
+    );
+  });
+
+  it("disables comparison when the user has fewer than two ratings", async () => {
+    mocks.usersQuery.data = [ana];
+    mocks.ratingsQuery.data = [makeRating("rating-1", completeRatingData)];
+    const user = setup();
+    await selectUser(user);
+
+    expect(
+      screen.getByRole("button", { name: "Comparar valoraciones" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByText("Necesitás al menos 2 valoraciones para comparar"),
+    ).toBeInTheDocument();
+  });
+
+  it("shows an error toast when a comparison download fails", async () => {
+    mocks.usersQuery.data = [ana];
+    const { base, follow } = makeComparisonPair();
+    mocks.ratingsQuery.data = [follow, base];
+    mocks.downloadComparisonCsv.mockRejectedValueOnce(
+      new Error("export failed"),
+    );
+    const user = setup();
+    await selectUser(user);
+    await user.click(
+      screen.getByRole("button", { name: "Comparar valoraciones" }),
+    );
+    const dialog = await openComparisonFromList(user);
+
+    await user.click(within(dialog).getByRole("button", { name: "Descargar" }));
+    await user.click(await screen.findByRole("menuitem", { name: "CSV" }));
+
+    await waitFor(() =>
+      expect(mocks.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tone: "error",
+          titleKey: "ratings.export.errorTitle",
+          messageKey: "ratings.export.errorMessage",
+        }),
+      ),
+    );
+    expect(
+      within(dialog).getByRole("button", { name: "Descargar" }),
+    ).toBeEnabled();
+  });
+
   it("deletes from the edit footer only after confirmation, retains context on failure and focuses the list", async () => {
     mocks.usersQuery.data = [ana];
     mocks.ratingsQuery.data = [makeRating("rating-1", completeRatingData)];
@@ -793,6 +1046,21 @@ describe("ratings workspace", () => {
     ).toBeDisabled();
   });
 
+  it("shows a user loading status and skeleton before the selector resolves", () => {
+    mocks.usersQuery.isPending = true;
+    setup();
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Cargando usuarios...",
+    );
+    expect(
+      screen.getByRole("button", { name: "Nueva valoración" }),
+    ).toBeDisabled();
+    expect(
+      document.querySelectorAll(".mantine-Skeleton-root").length,
+    ).toBeGreaterThan(0);
+  });
+
   it("keeps the selector and selected user visible while ratings load", async () => {
     mocks.usersQuery.data = [ana];
     mocks.ratingsQuery.isPending = true;
@@ -800,11 +1068,30 @@ describe("ratings workspace", () => {
     await selectUser(user);
 
     expect(screen.getByText("ana@example.com")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Cargando valoraciones...",
+    );
     expect(
       screen.getByRole("region", { name: "Valoraciones" }),
     ).toHaveAttribute("aria-busy", "true");
     expect(
       document.querySelectorAll(".mantine-Skeleton-root").length,
     ).toBeGreaterThan(0);
+  });
+
+  it("shows a refreshing indicator while ratings update in the background", async () => {
+    mocks.usersQuery.data = [ana];
+    mocks.ratingsQuery.data = [makeRating("rating-1", completeRatingData)];
+    mocks.ratingsQuery.isFetching = true;
+    const user = setup();
+    await selectUser(user);
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Actualizando valoraciones...",
+    );
+    expect(screen.getByText("1 valoración")).toBeInTheDocument();
+    expect(
+      within(await screen.findByRole("list")).getByText("Completa"),
+    ).toBeInTheDocument();
   });
 });

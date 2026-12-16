@@ -15,9 +15,17 @@ import classes from "./ratings-list.styles.module.css";
 export function RatingsList({
   ratings,
   onSelect,
+  selectable = false,
+  selectedRoleById = {},
+  selectionFull = false,
+  onToggleSelect,
 }: {
   ratings: Test[];
   onSelect: (rating: Test) => void;
+  selectable?: boolean;
+  selectedRoleById?: Record<string, "A" | "B">;
+  selectionFull?: boolean;
+  onToggleSelect?: (rating: Test) => void;
 }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
@@ -75,13 +83,33 @@ export function RatingsList({
             rating.updatedAt,
             language,
           );
+          const selectedRole = selectable
+            ? selectedRoleById[rating.testId]
+            : undefined;
+          const selected = selectedRole !== undefined;
+          const selectionDisabled = selectable && selectionFull && !selected;
 
           return (
             <li key={rating.testId}>
               <UnstyledButton
-                className={classes.ratingRow}
-                onClick={() => onSelect(rating)}
+                className={[
+                  classes.ratingRow,
+                  selectable ? classes.ratingRowSelection : "",
+                  selected ? classes.ratingRowSelected : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                onClick={() =>
+                  selectable ? onToggleSelect?.(rating) : onSelect(rating)
+                }
+                disabled={selectionDisabled}
+                aria-pressed={selectable ? selected : undefined}
               >
+                {selectable ? (
+                  <span className={classes.checkBox} aria-hidden="true">
+                    {selectedRole ?? null}
+                  </span>
+                ) : null}
                 <span className={classes.rowDate}>
                   <span>{createdDate}</span>
                   {updatedDiffers ? (
@@ -121,9 +149,11 @@ export function RatingsList({
                     {t(complete ? "ratings.complete" : "ratings.incomplete")}
                   </Badge>
                 </span>
-                <span className={classes.rowChevron} aria-hidden="true">
-                  <ChevronRight size={17} />
-                </span>
+                {selectable ? null : (
+                  <span className={classes.rowChevron} aria-hidden="true">
+                    <ChevronRight size={17} />
+                  </span>
+                )}
               </UnstyledButton>
             </li>
           );

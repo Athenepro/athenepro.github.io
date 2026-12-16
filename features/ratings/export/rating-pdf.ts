@@ -1,10 +1,12 @@
-const PAGE_WIDTH = 595.28;
-const PAGE_HEIGHT = 841.89;
+export const A4_PORTRAIT = { width: 595.28, height: 841.89 } as const;
+export const A4_LANDSCAPE = { width: 841.89, height: 595.28 } as const;
 
 export function buildPdfFromJpeg(
   jpegBytes: Uint8Array,
   imageWidth: number,
   imageHeight: number,
+  pageWidth: number = A4_PORTRAIT.width,
+  pageHeight: number = A4_PORTRAIT.height,
 ): Uint8Array<ArrayBuffer> {
   const encoder = new TextEncoder();
   const chunks: Uint8Array[] = [];
@@ -31,7 +33,7 @@ export function buildPdfFromJpeg(
   addObject(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
   addObject(
     3,
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_WIDTH} ${PAGE_HEIGHT}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`,
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`,
   );
 
   offsets[4] = byteLength;
@@ -41,7 +43,7 @@ export function buildPdfFromJpeg(
   pushBytes(jpegBytes);
   pushText("\nendstream\nendobj\n");
 
-  const content = `q ${PAGE_WIDTH} 0 0 ${PAGE_HEIGHT} 0 0 cm /Im0 Do Q`;
+  const content = `q ${pageWidth} 0 0 ${pageHeight} 0 0 cm /Im0 Do Q`;
   addObject(
     5,
     `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,

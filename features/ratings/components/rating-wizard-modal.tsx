@@ -6,6 +6,7 @@ import {
   Button,
   Group,
   Modal,
+  Skeleton,
   Text,
   TextInput,
   UnstyledButton,
@@ -193,6 +194,8 @@ function ImageSlotField({
   compact?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  const loaded = value !== null && value !== undefined && loadedUrl === value;
 
   if (value) {
     return (
@@ -206,8 +209,17 @@ function ImageSlotField({
           .join(" ")}
       >
         <div className={classes.imagePreview}>
+          {!loaded ? (
+            <Skeleton className={classes.imageSkeleton} aria-hidden="true" />
+          ) : null}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={value} alt={altText} />
+          <img
+            src={value}
+            alt={altText}
+            className={loaded ? classes.imageLoaded : classes.imageLoading}
+            onLoad={() => setLoadedUrl(value)}
+            onError={() => setLoadedUrl(value)}
+          />
         </div>
         <div className={classes.imageFooter}>
           <Text size="xs" fw={600} className={classes.imageLabel}>

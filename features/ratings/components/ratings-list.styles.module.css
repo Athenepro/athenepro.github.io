@@ -34,6 +34,52 @@
   outline-offset: 2px;
 }
 
+.ratingRow:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.ratingRow:disabled:hover {
+  background: transparent;
+}
+
+.ratingRowSelection {
+  grid-template-columns: 22px 98px minmax(0, 1fr) auto;
+}
+
+.ratingRowSelected {
+  border: 1px solid var(--mantine-primary-color-filled);
+  background: var(
+    --mantine-color-accent-light,
+    var(--mantine-color-default-hover)
+  );
+}
+
+.ratingRowSelected:hover {
+  background: var(
+    --mantine-color-accent-light,
+    var(--mantine-color-default-hover)
+  );
+}
+
+.checkBox {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 5px;
+  background: var(--mantine-color-body);
+  color: var(--mantine-primary-color-contrast);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 800;
+}
+
+.ratingRowSelected .checkBox {
+  border-color: var(--mantine-primary-color-filled);
+  background: var(--mantine-primary-color-filled);
+}
+
 .rowDate {
   display: flex;
   flex-direction: column;
@@ -121,6 +167,33 @@
     grid-row: 1 / span 2;
     align-self: center;
   }
+
+  .ratingRowSelection {
+    grid-template-columns: 22px 92px minmax(0, 1fr) auto;
+  }
+
+  .ratingRowSelection .checkBox {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
+    margin-top: 2px;
+  }
+
+  .ratingRowSelection .rowDate {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .ratingRowSelection .rowMain {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .ratingRowSelection .rowBadge {
+    grid-column: 3 / span 2;
+    grid-row: 2;
+    justify-self: start;
+  }
 }
 
 @media (max-width: 47.99em) {
@@ -157,5 +230,33 @@
     grid-column: 2;
     grid-row: 1 / span 3;
     align-self: center;
+  }
+
+  .ratingRowSelection {
+    grid-template-columns: 22px minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "check date"
+      "check main"
+      "check badge";
+  }
+
+  .ratingRowSelection .checkBox {
+    grid-area: check;
+    align-self: start;
+    margin-top: 2px;
+  }
+
+  .ratingRowSelection .rowDate {
+    grid-area: date;
+  }
+
+  .ratingRowSelection .rowMain {
+    grid-area: main;
+  }
+
+  .ratingRowSelection .rowBadge {
+    grid-area: badge;
+    justify-self: start;
   }
 }
