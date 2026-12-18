@@ -3,13 +3,10 @@ import { Timestamp } from "firebase/firestore";
 import { describe, expect, it } from "vitest";
 import type { UserDocument } from "@/lib/firebase/schemas";
 import { createTestI18n } from "@/testing/i18n";
-import {
-  buildRatingCsv,
-  buildRatingDownloadFileName,
-} from "../export/rating-csv";
+import { buildRatingDownloadFileName } from "../export/report-filename";
 import { layoutPhotoRow } from "../export/rating-photo-layout";
-import { buildPdfFromJpeg } from "../export/rating-pdf";
-import { completeRatingData, emptyRatingData, makeRating } from "./fixtures";
+import { buildPdfFromJpeg } from "@/lib/export/pdf";
+import { completeRatingData, makeRating } from "./fixtures";
 
 const timestamp = Timestamp.fromMillis(1_700_000_000_000);
 
@@ -32,56 +29,17 @@ function translator(language: "es" | "en" = "es") {
   return i18n.t.bind(i18n) as TFunction;
 }
 
-describe("rating CSV export", () => {
-  it("exports metadata, sections, units, nulls and pain status", () => {
-    const rating = makeRating("rating-abc123", completeRatingData);
-    const csv = buildRatingCsv(rating, ana, translator(), "es");
-    const lines = csv.split("\r\n");
-
-    expect(lines[0]).toBe("Sección,Campo,Valor,Unidad");
-    expect(csv).toContain("Valoración,Usuario,Ana Pérez,");
-    expect(csv).toContain("Valoración,Estado,Completa,");
-    expect(csv).toContain("Fotos,Frontal,https://example.com/front.jpg,");
-    expect(csv).toContain('Antropometría,Peso,"72,5",kg');
-    expect(csv).toContain('Cardiovascular · Ruffier,Índice Ruffier,"2,2",');
-    expect(csv).toContain(
-      "Calidad de movimiento · FMS,Movilidad de hombro con puños,0 (Dolor),/ 3",
-    );
-    expect(csv).toContain("Calidad de movimiento · FMS,Total FMS,16 / 21,");
-
-    const emptyCsv = buildRatingCsv(
-      makeRating("rating-empty", emptyRatingData),
-      ana,
-      translator(),
-      "es",
-    );
-    expect(emptyCsv).toContain("Fotos,Frontal,Sin capturar,");
-    expect(emptyCsv).toContain("Antropometría,Peso,Sin capturar,kg");
-    expect(emptyCsv).toContain(
-      "Cardiovascular · Ruffier,Índice Ruffier,Sin capturar,",
-    );
-  });
-
-  it("escapes commas, quotes and newlines in CSV cells", () => {
-    const csv = buildRatingCsv(
-      makeRating("rating-1", emptyRatingData),
-      { ...ana, fullName: 'Ana "La Jefa", Pérez' },
-      translator(),
-      "es",
-    );
-    expect(csv).toContain('Valoración,Usuario,"Ana ""La Jefa"", Pérez",');
-  });
-
+describe("rating filenames", () => {
   it("builds ASCII-safe download filenames with format extension", () => {
     const rating = makeRating("rating-abc123", completeRatingData);
     const filename = buildRatingDownloadFileName(
       rating,
       ana,
-      "csv",
+      "pdf",
       translator(),
     );
     expect(filename).toMatch(
-      /^valoracion-ana-perez-\d{4}-\d{2}-\d{2}-abc123\.csv$/,
+      /^valoracion-ana-perez-\d{4}-\d{2}-\d{2}-abc123\.pdf$/,
     );
     expect(
       buildRatingDownloadFileName(rating, ana, "jpg", translator("en")),

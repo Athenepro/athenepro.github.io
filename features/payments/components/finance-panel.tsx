@@ -16,7 +16,6 @@ import {
   Users,
   TrendingUp,
   ChevronRight,
-  Download,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -29,7 +28,6 @@ import type { LedgerPayment } from "../api/payments";
 import {
   filterPayments,
   initialFilters,
-  paymentCsv,
   timeline,
   totals,
   type Filters,
@@ -228,30 +226,6 @@ export function FinancePanel({
       rows.length ? money(Math.round(total / rows.length)) : "—",
     ],
   ];
-  function download() {
-    const csv = paymentCsv(
-      [
-        "ID",
-        t("payments.detail.paymentNumber"),
-        "UTC",
-        t("payments.userLabel"),
-        t("payments.finance.concept"),
-        t("payments.finance.currency"),
-        t("payments.finance.amount"),
-        t("payments.detail.method"),
-      ],
-      rows,
-      name,
-      concept,
-    );
-    const anchor = document.createElement("a");
-    anchor.href = URL.createObjectURL(
-      new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }),
-    );
-    anchor.download = "AthenePro-" + filters.currency + ".csv";
-    anchor.click();
-    setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
-  }
   return (
     <div className={c.panel}>
       <div className={c.filters}>
@@ -480,22 +454,9 @@ export function FinancePanel({
                   <h2>
                     {t("payments.finance.movements")} · {rows.length}
                   </h2>
-                  {overview ? (
+                  {overview && (
                     <Button variant="light" onClick={onMovements}>
                       {t("payments.finance.seeAll")}
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="default"
-                      leftSection={
-                        <Download
-                          size={uiTokens.icons.control}
-                          aria-hidden="true"
-                        />
-                      }
-                      onClick={download}
-                    >
-                      {t("payments.finance.csv")}
                     </Button>
                   )}
                 </div>

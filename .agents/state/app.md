@@ -122,8 +122,7 @@ guidance.
   uses the shared blurred overlay, fixed pair/navigation/action chrome with an
   internal scroll area, section-jump navigation, and full-screen mobile layout
   with stacked tables. Its Download menu exports the current Base/Follow-up
-  comparison (respecting swap) as PDF (single-page A4 landscape), CSV
-  (comparison metadata plus Base/Seguimiento/Difference/Unit rows) or JPG
+  comparison (respecting swap) as PDF (single-page A4 landscape) or JPG
   (1754x1240 report canvas with metrics, tables, pain summary and photos);
   export failures use the existing error toast and reset the action.
 - `/dashboard` shows active users by membership and assessment status.
@@ -136,7 +135,7 @@ guidance.
   It shows payment counts and COP totals, with newest-first individual history.
   Finances and Transactions share period, user, category, amount, search and
   currency filters. Totals use integer cents within one currency. Periods and
-  categories link to matching transactions, with filtered CSV export.
+  categories link to matching transactions.
   Registration is available from each view with a user selector or a fixed
   profile in individual history. The Bre-B QR and key appear together before
   the fields on mobile and beside them on larger screens. Registration collects
@@ -147,15 +146,15 @@ guidance.
   payment with `paymentNumber`, `amountCents`, COP currency, `transfer` method and
   server timestamps, closes the modal and shows a success toast. The payment
   detail modal is read-only, repeats the QR/Bre-B key panel and links to profile
-  history from global transactions. Delete opens a confirmation modal warning that system
+  history from global transactions. It exports the selected payment locally as a
+  960px-wide JPG or a single 80mm-wide PDF page with variable height, including
+  the optional note and payment reference. Delete opens a confirmation modal warning that system
   accounts may no longer match the bank; cancellation returns focus to the detail
   trigger, failure keeps both dialogs retryable, and success closes both, shows a
   toast and focuses the payments workspace. Payments are manual only; the QR and
   Bre-B key are static client constants and no automatic bank confirmation is
   performed.
-- The rating detail footer exposes a Download menu with PDF, CSV and JPG actions.
-  CSV exports UTF-8 (with BOM) section/field/value/unit rows for metadata, photos,
-  anthropometry, Ruffier, FMS and pattern capacity, marking nulls as not captured.
+- The rating detail footer exposes a Download menu with PDF and JPG actions.
   JPG renders a 1240x1754 light Nord-styled report card on Canvas with summary
   metrics, photos, pain callouts and all sections; its photo row measures each
   loaded image and lays out portrait and landscape photos at their natural aspect
@@ -244,15 +243,15 @@ guidance.
 - Ratings tests cover schema null handling and validation, Ruffier derivation,
   FMS totals/pain detection, completeness and section counts, Firestore/Storage
   API paths and payloads, plus the `/ratings` workspace user selection, list
-  metrics, detail view, PDF/CSV/JPG download menu and failure toast, prefilled
+  metrics, detail view, PDF/JPG download menu and failure toast, prefilled
   edit, incomplete creation with photo upload, inline/review validation, delete
   confirmation/failure/focus, shared overlays, mobile full-screen modals and
   loading/error/empty states. Comparison tests cover directional/missing delta
   logic, comparable counts, missing labels, summary metrics, photo change states,
-  comparison CSV rows/cells/filenames, landscape PDF page sizing, list selection
+  comparison filenames, landscape PDF page sizing, list selection
   and disabled states, partial comparisons, detail action scope, focus return,
   swap behavior, comparison downloads and error handling. Export
-  tests cover CSV escaping, null labels, localized labels and filenames, plus
+  tests cover localized filenames, plus
   PDF structure, embedded JPEG bytes and cross-reference offsets.
 - E2E covers login rendering/validation, direct signed-out access to each
   protected route and the 404 return path. The authenticated `/users` CRUD journey

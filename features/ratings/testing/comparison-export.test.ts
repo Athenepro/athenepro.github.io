@@ -3,12 +3,8 @@ import { Timestamp } from "firebase/firestore";
 import { describe, expect, it } from "vitest";
 import type { UserDocument } from "@/lib/firebase/schemas";
 import { createTestI18n } from "@/testing/i18n";
-import type { RatingData } from "../schemas/rating-form";
-import {
-  buildComparisonCsv,
-  buildComparisonDownloadFileName,
-} from "../export/comparison-csv";
-import { A4_LANDSCAPE, buildPdfFromJpeg } from "../export/rating-pdf";
+import { buildComparisonDownloadFileName } from "../export/report-filename";
+import { A4_LANDSCAPE, buildPdfFromJpeg } from "@/lib/export/pdf";
 import { completeRatingData, makeRating } from "./fixtures";
 
 const timestamp = Timestamp.fromMillis(1_700_000_000_000);
@@ -55,64 +51,17 @@ const follow = makeRating("rating-follow5678", followData, {
   createdAt: Timestamp.fromMillis(1_700_086_400_000),
 });
 
-describe("comparison CSV export", () => {
-  it("exports metadata and comparable rows with base, follow-up and delta", () => {
-    const csv = buildComparisonCsv(base, follow, ana, translator(), "es");
-
-    expect(csv.split("\r\n")[0]).toBe(
-      "Sección,Campo,Base,Seguimiento,Diferencia,Unidad",
-    );
-    expect(csv).toContain("Comparación,Usuario,Ana Pérez,Ana Pérez,,");
-    expect(csv).toContain("Comparación,Campos comparables,33/33,,,");
-    expect(csv).toContain('Antropometría,Peso,"75,5",70,"-5,5",kg');
-    expect(csv).toContain(
-      'Cardiovascular · Ruffier,Índice Ruffier,7,"2,2","-4,8",',
-    );
-    expect(csv).toContain(
-      "Calidad de movimiento · FMS,Movilidad de hombro con puños,0 · Dolor,0 · Dolor,Sin cambios,/ 3",
-    );
-    expect(csv).toContain(
-      "Fotos,Frontal,https://example.com/front.jpg,https://example.com/front.jpg,Capturada en ambas,",
-    );
-  });
-
-  it("marks missing comparison fields and photo removals", () => {
-    const partial = structuredClone(followData) as RatingData;
-    partial.anthropometry.weight = null;
-    partial.photos.front = null;
-    partial.movementQualityFms.shoulderMobilityFists = null;
-    const partialFollow = makeRating("rating-partial9999", partial);
-
-    const csv = buildComparisonCsv(
-      base,
-      partialFollow,
-      ana,
-      translator(),
-      "es",
-    );
-
-    expect(csv).toContain("Comparación,Campos comparables,30/33,,,");
-    expect(csv).toContain(
-      'Antropometría,Peso,"75,5",Sin capturar,No comparable,kg',
-    );
-    expect(csv).toContain(
-      "Fotos,Frontal,https://example.com/front.jpg,Sin capturar,Quitada en seguimiento,",
-    );
-    expect(csv).toContain(
-      "Calidad de movimiento · FMS,Movilidad de hombro con puños,0 · Dolor,Sin capturar,No comparable,/ 3",
-    );
-  });
-
+describe("comparison filenames", () => {
   it("builds comparison filenames with both dates and formats", () => {
     const filename = buildComparisonDownloadFileName(
       base,
       follow,
       ana,
-      "csv",
+      "jpg",
       translator(),
     );
     expect(filename).toMatch(
-      /^comparacion-ana-perez-\d{4}-\d{2}-\d{2}-vs-\d{4}-\d{2}-\d{2}-1234-5678\.csv$/,
+      /^comparacion-ana-perez-\d{4}-\d{2}-\d{2}-vs-\d{4}-\d{2}-\d{2}-1234-5678\.jpg$/,
     );
     expect(
       buildComparisonDownloadFileName(

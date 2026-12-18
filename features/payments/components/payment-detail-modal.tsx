@@ -2,7 +2,10 @@
 
 import { Badge, Button, Group, Modal, Text } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { CheckCircle2, Lock, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { showToast } from "@/lib/notifications";
+import { downloadReceipt, type ReceiptFormat } from "../receipt";
+import { CheckCircle2, Lock, Trash2, FileText, FileImage } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
 import type { Payment, UserDocument } from "@/lib/firebase/schemas";
@@ -40,6 +43,7 @@ export function PaymentDetailModal({
 }) {
   const { t, i18n } = useTranslation();
 
+  const [downloading, setDownloading] = useState<ReceiptFormat | null>(null);
   const mobile = useMediaQuery("(width < 48em)");
   if (!owner || !payment) {
     return (
@@ -55,6 +59,21 @@ export function PaymentDetailModal({
   }
 
   const language = i18n.language;
+  const download = async (format: ReceiptFormat) => {
+    if (downloading || loading) return;
+    setDownloading(format);
+    try {
+      await downloadReceipt(payment, owner.fullName, format, t, language);
+    } catch {
+      showToast({
+        tone: "error",
+        titleKey: "payments.receipt.errorTitle",
+        messageKey: "payments.receipt.errorMessage",
+      });
+    } finally {
+      setDownloading(null);
+    }
+  };
 
   return (
     <Modal
@@ -100,6 +119,31 @@ export function PaymentDetailModal({
           >
             {t("payments.detail.received")}
           </Badge>
+        </div>
+
+        <div
+          className={classes.receipt}
+          role="group"
+          aria-label={t("payments.receipt.download")}
+        >
+          <span>{t("payments.receipt.download")}</span>
+          {(["pdf", "jpg"] as const).map((format) => {
+            const Icon = format === "pdf" ? FileText : FileImage;
+            const label = format.toUpperCase();
+            return (
+              <Button
+                key={format}
+                variant={format === "pdf" ? "filled" : "light"}
+                leftSection={<Icon size={uiTokens.icons.action} aria-hidden />}
+                aria-label={t("payments.receipt.format", { format: label })}
+                loading={downloading === format}
+                disabled={loading || downloading !== null}
+                onClick={() => download(format)}
+              >
+                {label}
+              </Button>
+            );
+          })}
         </div>
 
         <div className={classes.layout}>

@@ -278,7 +278,7 @@
     },
     "list": {
       "title": "Historial de pagos",
-      "description": "Seleccioná un pago para observar su detalle. Podés eliminarlo desde el detalle con confirmación.",
+      "description": "Seleccioná un pago para ver el detalle o descargar el recibo en PDF o JPG.",
       "readOnly": "Solo lectura",
       "received": "Recibido"
     },
@@ -367,7 +367,6 @@
     "finance": {
       "noRecords": "Todavía no hay pagos registrados",
       "noBreakdown": "Cuando registres un pago, verás su concepto y su participación en el total.",
-      "csv": "CSV",
       "overview": "Finanzas",
       "change": "Cambiar usuario",
       "trend": "Ingresos recibidos",
@@ -398,6 +397,14 @@
       "movements": "Movimientos",
       "seeAll": "Ver todos",
       "loadMore": "Ver más"
+    },
+    "receipt": {
+      "title": "Recibo de pago",
+      "total": "Total recibido",
+      "download": "Descargar recibo",
+      "format": "Descargar recibo en {{format}}",
+      "errorTitle": "No se pudo descargar el recibo",
+      "errorMessage": "Volvé a intentarlo desde el detalle del pago."
     }
   },
   "toast": {
@@ -646,7 +653,6 @@
       "download": "Descargar",
       "preparing": "Preparando...",
       "pdf": "PDF",
-      "csv": "CSV",
       "jpg": "JPG",
       "reportTitle": "Informe de valoración",
       "generated": "Generado {{date}}",
@@ -655,12 +661,6 @@
       "errorMessage": "No se pudo generar el archivo. Inténtalo de nuevo.",
       "fmsTotal": "Total FMS",
       "filePrefix": "valoracion",
-      "csvHeaders": {
-        "section": "Sección",
-        "field": "Campo",
-        "value": "Valor",
-        "unit": "Unidad"
-      },
       "metadata": {
         "summary": "Valoración",
         "user": "Usuario",

@@ -29,10 +29,8 @@ const mocks = vi.hoisted(() => ({
   updateRating: { mutateAsync: vi.fn(), isPending: false },
   deleteRating: { mutateAsync: vi.fn(), isPending: false },
   downloadPdf: vi.fn(),
-  downloadCsv: vi.fn(),
   downloadJpg: vi.fn(),
   downloadComparisonPdf: vi.fn(),
-  downloadComparisonCsv: vi.fn(),
   downloadComparisonJpg: vi.fn(),
   showToast: vi.fn(),
   isMobile: false,
@@ -51,13 +49,11 @@ vi.mock("../hooks/use-ratings", () => ({
 
 vi.mock("../export/rating-export", () => ({
   downloadRatingPdf: mocks.downloadPdf,
-  downloadRatingCsv: mocks.downloadCsv,
   downloadRatingJpg: mocks.downloadJpg,
 }));
 
 vi.mock("../export/comparison-export", () => ({
   downloadComparisonPdf: mocks.downloadComparisonPdf,
-  downloadComparisonCsv: mocks.downloadComparisonCsv,
   downloadComparisonJpg: mocks.downloadComparisonJpg,
 }));
 
@@ -125,10 +121,8 @@ beforeEach(() => {
   mocks.updateRating.isPending = false;
   mocks.deleteRating.isPending = false;
   mocks.downloadPdf.mockReset().mockResolvedValue(undefined);
-  mocks.downloadCsv.mockReset().mockResolvedValue(undefined);
   mocks.downloadJpg.mockReset().mockResolvedValue(undefined);
   mocks.downloadComparisonPdf.mockReset().mockResolvedValue(undefined);
-  mocks.downloadComparisonCsv.mockReset().mockResolvedValue(undefined);
   mocks.downloadComparisonJpg.mockReset().mockResolvedValue(undefined);
   mocks.showToast.mockReset();
   mocks.isMobile = false;
@@ -664,7 +658,7 @@ describe("ratings workspace", () => {
     expect(within(reopened).getByLabelText("Peso (kg)")).toHaveValue(72.5);
   });
 
-  it("offers PDF, CSV and JPG downloads from the rating detail", async () => {
+  it("offers only PDF and JPG downloads from the rating detail", async () => {
     mocks.usersQuery.data = [ana];
     mocks.ratingsQuery.data = [makeRating("rating-1", completeRatingData)];
     const user = setup();
@@ -675,7 +669,9 @@ describe("ratings workspace", () => {
       await user.click(
         within(detail).getByRole("button", { name: "Descargar" }),
       );
-      await user.click(await screen.findByRole("menuitem", { name: format }));
+      const item = await screen.findByRole("menuitem", { name: format });
+      expect(screen.getAllByRole("menuitem")).toHaveLength(2);
+      await user.click(item);
     };
 
     await download("PDF");
@@ -684,9 +680,6 @@ describe("ratings workspace", () => {
     expect(mocks.downloadPdf.mock.calls[0][1].uid).toBe("user-1");
     expect(mocks.downloadPdf.mock.calls[0][3]).toBe("es");
 
-    await download("CSV");
-    await waitFor(() => expect(mocks.downloadCsv).toHaveBeenCalledTimes(1));
-
     await download("JPG");
     await waitFor(() => expect(mocks.downloadJpg).toHaveBeenCalledTimes(1));
   });
@@ -694,13 +687,13 @@ describe("ratings workspace", () => {
   it("shows an error toast when a rating download fails", async () => {
     mocks.usersQuery.data = [ana];
     mocks.ratingsQuery.data = [makeRating("rating-1", completeRatingData)];
-    mocks.downloadCsv.mockRejectedValueOnce(new Error("export failed"));
+    mocks.downloadPdf.mockRejectedValueOnce(new Error("export failed"));
     const user = setup();
     await selectUser(user);
     const detail = await openFirstDetail(user);
 
     await user.click(within(detail).getByRole("button", { name: "Descargar" }));
-    await user.click(await screen.findByRole("menuitem", { name: "CSV" }));
+    await user.click(await screen.findByRole("menuitem", { name: "PDF" }));
 
     await waitFor(() =>
       expect(mocks.showToast).toHaveBeenCalledWith(
@@ -748,7 +741,9 @@ describe("ratings workspace", () => {
       await user.click(
         within(dialog).getByRole("button", { name: "Descargar" }),
       );
-      await user.click(await screen.findByRole("menuitem", { name: format }));
+      const item = await screen.findByRole("menuitem", { name: format });
+      expect(screen.getAllByRole("menuitem")).toHaveLength(2);
+      await user.click(item);
     };
 
     await download("PDF");
@@ -763,16 +758,6 @@ describe("ratings workspace", () => {
     );
     expect(mocks.downloadComparisonPdf.mock.calls[0][2].uid).toBe("user-1");
     expect(mocks.downloadComparisonPdf.mock.calls[0][4]).toBe("es");
-    await waitFor(() =>
-      expect(
-        within(dialog).getByRole("button", { name: "Descargar" }),
-      ).toBeEnabled(),
-    );
-
-    await download("CSV");
-    await waitFor(() =>
-      expect(mocks.downloadComparisonCsv).toHaveBeenCalledTimes(1),
-    );
     await waitFor(() =>
       expect(
         within(dialog).getByRole("button", { name: "Descargar" }),
@@ -891,7 +876,7 @@ describe("ratings workspace", () => {
     mocks.usersQuery.data = [ana];
     const { base, follow } = makeComparisonPair();
     mocks.ratingsQuery.data = [follow, base];
-    mocks.downloadComparisonCsv.mockRejectedValueOnce(
+    mocks.downloadComparisonPdf.mockRejectedValueOnce(
       new Error("export failed"),
     );
     const user = setup();
@@ -902,7 +887,7 @@ describe("ratings workspace", () => {
     const dialog = await openComparisonFromList(user);
 
     await user.click(within(dialog).getByRole("button", { name: "Descargar" }));
-    await user.click(await screen.findByRole("menuitem", { name: "CSV" }));
+    await user.click(await screen.findByRole("menuitem", { name: "PDF" }));
 
     await waitFor(() =>
       expect(mocks.showToast).toHaveBeenCalledWith(

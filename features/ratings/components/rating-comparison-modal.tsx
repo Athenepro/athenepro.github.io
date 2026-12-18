@@ -17,7 +17,6 @@ import {
   ArrowUpDown,
   CheckCircle2,
   Download,
-  FileSpreadsheet,
   FileText,
   GitCompareArrows,
   Image as ImageIcon,
@@ -49,8 +48,8 @@ import {
   type ComparisonField,
 } from "../comparison";
 import { PHOTO_SLOTS } from "../constants";
+import type { ReportFormat } from "../export/report-filename";
 import {
-  downloadComparisonCsv,
   downloadComparisonJpg,
   downloadComparisonPdf,
 } from "../export/comparison-export";
@@ -60,8 +59,6 @@ import { uiTokens } from "@/styles/theme";
 import { toneClass } from "./rating-comparison-modal.style";
 import comparisonModalClassNames from "@/components/shared/dialog.styles.module.css";
 import classes from "./rating-comparison-modal.styles.module.css";
-
-type ComparisonFormat = "pdf" | "csv" | "jpg";
 
 function ComparisonStatusBadge({ rating }: { rating: Test }) {
   const { t } = useTranslation();
@@ -306,7 +303,7 @@ export function RatingComparisonModal({
 }) {
   const { t, i18n } = useTranslation();
   const isMobile = useMediaQuery("(max-width: 47.99em)");
-  const [downloading, setDownloading] = useState<ComparisonFormat | null>(null);
+  const [downloading, setDownloading] = useState<ReportFormat | null>(null);
   const [activeSection, setActiveSection] = useState("compare-summary");
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -372,20 +369,12 @@ export function RatingComparisonModal({
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const handleDownload = async (format: ComparisonFormat) => {
+  const handleDownload = async (format: ReportFormat) => {
     if (downloading) return;
     setDownloading(format);
     try {
       if (format === "pdf") {
         await downloadComparisonPdf(
-          displayBase,
-          displayFollow,
-          owner,
-          t,
-          language,
-        );
-      } else if (format === "csv") {
-        await downloadComparisonCsv(
           displayBase,
           displayFollow,
           owner,
@@ -923,17 +912,6 @@ export function RatingComparisonModal({
                   onClick={() => void handleDownload("pdf")}
                 >
                   {t("ratings.export.pdf")}
-                </Menu.Item>
-                <Menu.Item
-                  leftSection={
-                    <FileSpreadsheet
-                      size={uiTokens.icons.detail}
-                      aria-hidden="true"
-                    />
-                  }
-                  onClick={() => void handleDownload("csv")}
-                >
-                  {t("ratings.export.csv")}
                 </Menu.Item>
                 <Menu.Item
                   leftSection={

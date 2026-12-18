@@ -115,29 +115,3 @@ export function timeline(rows: LedgerPayment[], filters: Filters, now: Date) {
   }
   return buckets;
 }
-function csvCell(value: string) {
-  const safe = /^\s*[=+@-]/.test(value) ? "'" + value : value;
-  return '"' + safe.replaceAll('"', '""') + '"';
-}
-export function paymentCsv(
-  headers: string[],
-  rows: LedgerPayment[],
-  name: (uid: string) => string,
-  concept: (value: string) => string,
-) {
-  return [
-    headers,
-    ...rows.map((p) => [
-      p.paymentId,
-      String(p.paymentNumber),
-      p.createdAt.toDate().toISOString(),
-      name(p.ownerUid),
-      concept(p.concept),
-      p.currency,
-      (p.amountCents / 100).toFixed(2),
-      p.paymentMethod,
-    ]),
-  ]
-    .map((row) => row.map(csvCell).join(";"))
-    .join("\r\n");
-}

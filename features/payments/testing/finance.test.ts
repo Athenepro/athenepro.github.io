@@ -1,11 +1,6 @@
 import { it, expect } from "vitest";
 import { Timestamp } from "firebase/firestore";
-import {
-  filterPayments,
-  initialFilters,
-  paymentCsv,
-  timeline,
-} from "../finance";
+import { filterPayments, initialFilters, timeline } from "../finance";
 import type { LedgerPayment } from "../api/payments";
 
 const now = new Date(2026, 2, 31, 23, 59);
@@ -58,14 +53,4 @@ it("retains zero months and reconciles every bucket with the filtered total", ()
   expect(timeline([], initialFilters, now).map((p) => p.cents)).toEqual([
     0, 0, 0, 0, 0, 0,
   ]);
-});
-it("escapes quoted text and formula prefixes on CSV export", () => {
-  const csv = paymentCsv(
-    [],
-    [payment],
-    () => '=1+"2"',
-    (c) => c,
-  );
-  expect(csv).toContain(`"'=1+""2"""`);
-  expect(csv).toContain('"95000.00"');
 });

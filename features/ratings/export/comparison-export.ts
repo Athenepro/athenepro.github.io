@@ -1,33 +1,15 @@
 import type { TFunction } from "i18next";
 import type { Test, UserDocument } from "@/lib/firebase/schemas";
-import {
-  buildComparisonCsv,
-  buildComparisonDownloadFileName,
-} from "./comparison-csv";
+import { buildComparisonDownloadFileName } from "./report-filename";
 import {
   COMPARISON_REPORT_HEIGHT,
   COMPARISON_REPORT_WIDTH,
   createComparisonReportJpeg,
 } from "./comparison-canvas";
-import { A4_LANDSCAPE, buildPdfFromJpeg } from "./rating-pdf";
-import { triggerBlobDownload } from "./rating-export";
+import { A4_LANDSCAPE, buildPdfFromJpeg } from "@/lib/export/pdf";
+import { triggerBlobDownload } from "@/lib/export/download";
 
 type Translate = TFunction;
-
-export function createComparisonCsvBlob(
-  base: Test,
-  follow: Test,
-  owner: UserDocument,
-  t: Translate,
-  language: string,
-) {
-  return new Blob(
-    ["\uFEFF", buildComparisonCsv(base, follow, owner, t, language)],
-    {
-      type: "text/csv;charset=utf-8",
-    },
-  );
-}
 
 export async function createComparisonPdfBlob(
   base: Test,
@@ -65,20 +47,6 @@ export async function downloadComparisonPdf(
   triggerBlobDownload(
     blob,
     buildComparisonDownloadFileName(base, follow, owner, "pdf", t),
-  );
-}
-
-export async function downloadComparisonCsv(
-  base: Test,
-  follow: Test,
-  owner: UserDocument,
-  t: Translate,
-  language: string,
-) {
-  const blob = createComparisonCsvBlob(base, follow, owner, t, language);
-  triggerBlobDownload(
-    blob,
-    buildComparisonDownloadFileName(base, follow, owner, "csv", t),
   );
 }
 

@@ -14,7 +14,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   Download,
-  FileSpreadsheet,
   FileText,
   Image as ImageIcon,
   Pencil,
@@ -39,11 +38,8 @@ import {
   formatRuffierIndex,
   hasDifferentRatingDate,
 } from "../format";
-import {
-  downloadRatingCsv,
-  downloadRatingJpg,
-  downloadRatingPdf,
-} from "../export/rating-export";
+import type { ReportFormat } from "../export/report-filename";
+import { downloadRatingJpg, downloadRatingPdf } from "../export/rating-export";
 import { fmsPainKeys, fmsTotal, isRatingComplete } from "../metrics";
 import { calcRuffierIndex } from "../schemas/rating-form";
 import { uiTokens } from "@/styles/theme";
@@ -192,9 +188,7 @@ export function RatingDetailModal({
 }) {
   const { t, i18n } = useTranslation();
   const isMobile = useMediaQuery("(max-width: 47.99em)");
-  const [downloading, setDownloading] = useState<"pdf" | "csv" | "jpg" | null>(
-    null,
-  );
+  const [downloading, setDownloading] = useState<ReportFormat | null>(null);
 
   if (!rating || !owner) {
     return (
@@ -234,14 +228,12 @@ export function RatingDetailModal({
     bpm: t("ratings.units.bpm"),
   };
 
-  const handleDownload = async (format: "pdf" | "csv" | "jpg") => {
+  const handleDownload = async (format: ReportFormat) => {
     if (downloading) return;
     setDownloading(format);
     try {
       if (format === "pdf") {
         await downloadRatingPdf(rating, owner, t, language);
-      } else if (format === "csv") {
-        await downloadRatingCsv(rating, owner, t, language);
       } else {
         await downloadRatingJpg(rating, owner, t, language);
       }
@@ -557,17 +549,6 @@ export function RatingDetailModal({
                   onClick={() => void handleDownload("pdf")}
                 >
                   {t("ratings.export.pdf")}
-                </Menu.Item>
-                <Menu.Item
-                  leftSection={
-                    <FileSpreadsheet
-                      size={uiTokens.icons.detail}
-                      aria-hidden="true"
-                    />
-                  }
-                  onClick={() => void handleDownload("csv")}
-                >
-                  {t("ratings.export.csv")}
                 </Menu.Item>
                 <Menu.Item
                   leftSection={

@@ -27,6 +27,7 @@ const mocks = vi.hoisted(() => ({
   createPayment: { mutateAsync: vi.fn(), isPending: false },
   deletePayment: { mutateAsync: vi.fn(), isPending: false },
   showToast: vi.fn(),
+  downloadReceipt: vi.fn(),
   isMobile: false,
 }));
 
@@ -34,6 +35,7 @@ vi.mock("@/features/users/hooks/use-users", () => ({
   useUsers: () => mocks.usersQuery,
 }));
 
+vi.mock("../receipt", () => ({ downloadReceipt: mocks.downloadReceipt }));
 vi.mock("../hooks/use-payments", () => ({
   useLedger: () => ({
     data:
@@ -127,6 +129,7 @@ beforeEach(() => {
   mocks.createPayment.isPending = false;
   mocks.deletePayment.isPending = false;
   mocks.showToast.mockReset();
+  mocks.downloadReceipt.mockReset();
   mocks.isMobile = false;
 });
 
@@ -440,7 +443,7 @@ it("opens filtered movements and the matching read-only detail from finances", a
   await user.click(screen.getByRole("button", { name: "Finanzas" }));
   expect(screen.getByText("Personas que pagaron")).toBeVisible();
   await user.click(screen.getByRole("button", { name: /100%/ }));
-  expect(screen.getByRole("button", { name: "CSV" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "CSV" })).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: /Ana Pérez/ }));
   expect(
     await screen.findByRole("dialog", { name: "Detalle del pago" }),
@@ -455,4 +458,32 @@ it("shows an empty trend without inventing income", async () => {
     screen.getByRole("heading", { name: /Ingresos recibidos/ }),
   ).toBeVisible();
   expect(screen.queryByRole("button", { name: "CSV" })).not.toBeInTheDocument();
+});
+
+it("downloads the selected receipt from history and allows retry after failure", async () => {
+  mocks.usersQuery.data = [ana];
+  mocks.paymentsQuery.data = [payment];
+  mocks.downloadReceipt.mockRejectedValueOnce(new Error("Canvas unavailable"));
+  const user = setup();
+  await selectUser(user);
+  const detail = within(await openDetail(user));
+  const pdf = detail.getByRole("button", { name: "Descargar recibo en PDF" });
+  await user.click(pdf);
+  expect(mocks.showToast).toHaveBeenCalledWith(
+    expect.objectContaining({ titleKey: "payments.receipt.errorTitle" }),
+  );
+  expect(pdf).toBeEnabled();
+  await user.click(pdf);
+  await user.click(
+    detail.getByRole("button", { name: "Descargar recibo en JPG" }),
+  );
+  for (const format of ["pdf", "jpg"])
+    expect(mocks.downloadReceipt).toHaveBeenCalledWith(
+      payment,
+      ana.fullName,
+      format,
+      expect.any(Function),
+      "es",
+    );
+  expect(mocks.downloadReceipt).toHaveBeenCalledTimes(3);
 });

@@ -118,3 +118,23 @@
 .gapSm {
   gap: var(--mantine-spacing-sm);
 }
+
+.receipt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--type-aux);
+  font-weight: var(--weight-semibold);
+}
+.receipt button {
+  min-height: var(--target-touch);
+}
+@media (width < 36em) {
+  .receipt {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .receipt > span {
+    grid-column: 1 / -1;
+  }
+}

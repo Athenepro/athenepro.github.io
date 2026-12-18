@@ -278,7 +278,7 @@
     },
     "list": {
       "title": "Payment history",
-      "description": "Select a payment to view its details. You can delete it from the detail with confirmation.",
+      "description": "Select a payment to view details or download a PDF or JPG receipt.",
       "readOnly": "Read only",
       "received": "Received"
     },
@@ -367,7 +367,6 @@
     "finance": {
       "noRecords": "No payments recorded yet",
       "noBreakdown": "When you record a payment, its category and share of the total will appear here.",
-      "csv": "CSV",
       "overview": "Finances",
       "change": "Change user",
       "trend": "Payments received",
@@ -398,6 +397,14 @@
       "movements": "Transactions",
       "seeAll": "View all",
       "loadMore": "Show more"
+    },
+    "receipt": {
+      "title": "Payment receipt",
+      "total": "Total received",
+      "download": "Download receipt",
+      "format": "Download receipt as {{format}}",
+      "errorTitle": "Could not download the receipt",
+      "errorMessage": "Try again from the payment details."
     }
   },
   "toast": {
@@ -646,7 +653,6 @@
       "download": "Download",
       "preparing": "Preparing...",
       "pdf": "PDF",
-      "csv": "CSV",
       "jpg": "JPG",
       "reportTitle": "Rating report",
       "generated": "Generated {{date}}",
@@ -655,12 +661,6 @@
       "errorMessage": "Could not generate the file. Try again.",
       "fmsTotal": "FMS total",
       "filePrefix": "rating",
-      "csvHeaders": {
-        "section": "Section",
-        "field": "Field",
-        "value": "Value",
-        "unit": "Unit"
-      },
       "metadata": {
         "summary": "Rating",
         "user": "User",
