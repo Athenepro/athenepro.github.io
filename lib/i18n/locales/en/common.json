@@ -6,6 +6,10 @@
     "brandSubtitle": "Administration"
   },
   "auth": {
+    "brand": "AthenePro",
+    "tagline": "Every workout counts.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "title": "Sign in",
     "description": "Use your account to continue.",
     "email": "Email",
@@ -152,7 +156,13 @@
   },
   "users": {
     "title": "Users",
-    "description": "Manage user records, edits and account status.",
+    "description": "Review each profile before editing it.",
+    "profile": "User profile",
+    "contact": "Contact details",
+    "age_other": "{{age}} years old",
+    "age_one": "{{age}} year old",
+    "visibleCount": "{{shown}} of {{total}} users",
+    "searchHint": "Name, email or phone",
     "new": "New user",
     "search": "Search by name, email or phone",
     "filterLabel": "Filter by status",

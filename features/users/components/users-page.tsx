@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Modal, Skeleton, Stack, Text, Title } from "@mantine/core";
-import { Plus } from "lucide-react";
+import { UserPlus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/shared/error-state";
@@ -22,6 +22,14 @@ import { UsersList } from "./users-list";
 import classes from "./users-page.styles.module.css";
 import { uiTokens } from "@/styles/theme";
 
+function searchKey(value: string) {
+  return value
+    .trim()
+    .toLocaleLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "");
+}
+
 type FormMode = "create" | "edit";
 
 function PageHeader({ onCreate }: { onCreate: () => void }) {
@@ -30,21 +38,16 @@ function PageHeader({ onCreate }: { onCreate: () => void }) {
   return (
     <div className={classes.pageHeader}>
       <div className={classes.pageHeaderText}>
-        <Text
-          size="xs"
-          className={[classes.breadcrumb, classes.mbXxs].join(" ")}
-        >
-          {t("nav.users")}
-        </Text>
-        <Title order={1} size="h2">
+        <Title order={1} size="h1">
           {t("users.title")}
         </Title>
-        <Text size="sm" className={classes.cMuted_mtXxs}>
-          {t("users.description")}
-        </Text>
+        <Text className={classes.cMuted_mtXxs}>{t("users.description")}</Text>
       </div>
       <Button
-        leftSection={<Plus size={uiTokens.icons.control} aria-hidden="true" />}
+        size="md"
+        leftSection={
+          <UserPlus size={uiTokens.icons.control} aria-hidden="true" />
+        }
         onClick={onCreate}
       >
         {t("users.new")}
@@ -87,14 +90,14 @@ export function UsersPage() {
   const users = useMemo(() => usersQuery.data ?? [], [usersQuery.data]);
 
   const filteredUsers = useMemo(() => {
-    const term = search.trim().toLocaleLowerCase();
+    const term = searchKey(search);
 
     return users.filter((user) => {
       if (statusFilter !== "all" && user.status !== statusFilter) return false;
       if (!term) return true;
 
       return [user.fullName, user.email, user.phoneNumber].some((value) =>
-        value.toLocaleLowerCase().includes(term),
+        searchKey(value).includes(term),
       );
     });
   }, [search, statusFilter, users]);
@@ -223,12 +226,13 @@ export function UsersPage() {
 
       <UsersList
         users={filteredUsers}
-        total={users.length}
+        allUsers={users}
         search={search}
         onSearchChange={setSearch}
         statusFilter={statusFilter}
         onStatusFilterChange={setStatusFilter}
-        onSelect={openEdit}
+        onEdit={openEdit}
+        onDelete={openDelete}
         onCreate={openCreate}
         searchInputRef={searchInputRef}
       />

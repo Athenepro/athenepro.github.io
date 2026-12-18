@@ -94,6 +94,7 @@ async function openDeleteFromEdit(
   email = "ana@example.com",
 ) {
   await user.click(await rowButtonFor(email));
+  await user.click(screen.getByRole("button", { name: "Editar usuario" }));
   const editDialog = await screen.findByRole("dialog", {
     name: "Editar usuario",
   });
@@ -237,6 +238,7 @@ describe("users workspace", () => {
     const user = setup();
 
     await user.click(await rowButtonFor("ana@example.com"));
+    await user.click(screen.getByRole("button", { name: "Editar usuario" }));
     const dialog = await screen.findByRole("dialog", {
       name: "Editar usuario",
     });
@@ -279,7 +281,7 @@ describe("users workspace", () => {
     );
   });
 
-  it("opens the edit modal from the list at mobile widths", async () => {
+  it("returns to the mobile row after editing from its profile", async () => {
     mocks.isMobile = true;
     mocks.usersQuery.data = [ana];
     const user = setup();
@@ -290,6 +292,11 @@ describe("users workspace", () => {
     ).not.toBeInTheDocument();
 
     await user.click(row);
+    const profile = await screen.findByRole("dialog", {
+      name: "Ficha de usuario",
+    });
+    expect(within(profile).getByText("Luis Pérez")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Editar usuario" }));
     const dialog = await screen.findByRole("dialog", {
       name: "Editar usuario",
     });
@@ -299,13 +306,19 @@ describe("users workspace", () => {
     expect(
       within(dialog).getByRole("button", { name: "Eliminar usuario" }),
     ).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(row).toHaveFocus());
   });
 
-  it("opens a row in the edit modal on desktop widths", async () => {
-    mocks.usersQuery.data = [carla];
+  it("selects another profile before editing on desktop", async () => {
+    mocks.usersQuery.data = [ana, carla];
     const user = setup();
 
+    expect(screen.getByRole("heading", { name: ana.fullName })).toBeVisible();
     await user.click(await rowButtonFor("carla@example.com"));
+    expect(screen.getByRole("heading", { name: carla.fullName })).toBeVisible();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Editar usuario" }));
     const dialog = await screen.findByRole("dialog", {
       name: "Editar usuario",
     });
@@ -318,6 +331,27 @@ describe("users workspace", () => {
     expect(
       screen.queryByRole("button", { name: "Eliminar a Carla Rodríguez" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("confirms deletion of the filtered profile without editing", async () => {
+    mocks.usersQuery.data = [ana, carla];
+    const user = setup();
+    await user.type(screen.getByRole("textbox"), "rodriguez");
+    const profile = screen.getByRole("region", { name: "Ficha de usuario" });
+    expect(within(profile).getByText(carla.email)).toBeVisible();
+    await user.click(
+      within(profile).getByRole("button", { name: "Eliminar usuario" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Eliminar usuario",
+    });
+    expect(mocks.deleteUser.mutateAsync).not.toHaveBeenCalled();
+    await user.click(
+      within(dialog).getByRole("button", { name: "Eliminar usuario" }),
+    );
+    await waitFor(() =>
+      expect(mocks.deleteUser.mutateAsync).toHaveBeenCalledWith(carla.uid),
+    );
   });
 
   it("deletes a user after confirmation from inside the edit modal", async () => {
@@ -354,6 +388,7 @@ describe("users workspace", () => {
     const user = setup();
 
     await user.click(await rowButtonFor("ana@example.com"));
+    await user.click(screen.getByRole("button", { name: "Editar usuario" }));
     const editDialog = await screen.findByRole("dialog", {
       name: "Editar usuario",
     });
@@ -432,6 +467,7 @@ describe("users workspace", () => {
     );
 
     await user.click(await rowButtonFor("ana@example.com"));
+    await user.click(screen.getByRole("button", { name: "Editar usuario" }));
     const editDialog = await screen.findByRole("dialog", {
       name: "Editar usuario",
     });
@@ -464,7 +500,7 @@ describe("users workspace", () => {
     await waitFor(() => expect(newButton).toHaveFocus());
   });
 
-  it("filters the list by status without showing a detail pane", async () => {
+  it("filters the list by status and updates the detail pane", async () => {
     mocks.usersQuery.data = [ana, carla];
     const user = setup();
 
@@ -472,8 +508,11 @@ describe("users workspace", () => {
     expect(within(list).getByText("Ana Pérez")).toBeInTheDocument();
     expect(within(list).getByText("Carla Rodríguez")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("radio", { name: "Inactivos" }));
+    await user.click(screen.getByRole("button", { name: /Inactivos/ }));
 
+    expect(
+      screen.getByRole("heading", { name: "Carla Rodríguez" }),
+    ).toBeVisible();
     expect(within(list).queryByText("Ana Pérez")).not.toBeInTheDocument();
     expect(within(list).getByText("Carla Rodríguez")).toBeInTheDocument();
     expect(
@@ -499,7 +538,7 @@ describe("users workspace", () => {
     expect(within(list).getByText("Ana Pérez")).toBeInTheDocument();
     expect(within(list).queryByText("Carla Rodríguez")).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("radio", { name: "Inactivos" }));
+    await user.click(screen.getByRole("button", { name: /Inactivos/ }));
     expect(within(list).queryByText("Ana Pérez")).not.toBeInTheDocument();
     expect(
       screen.getByText("Ningún usuario coincide con la búsqueda."),

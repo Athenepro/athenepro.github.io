@@ -1,119 +1,220 @@
-.listPane {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-height: 0;
-  max-height: calc(100dvh - var(--app-size-228px));
-}
-
-.listHeader {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.listControls {
+.directory,
+.profile,
+.actions,
+.section,
+.identity,
+.empty,
+.list,
+.person {
   display: grid;
-  grid-template-columns:
-    minmax(var(--app-grid-template-columns-220px), 2fr)
-    minmax(var(--app-grid-template-columns-300px), 3fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+.controls,
+.filters,
+.row,
+.status,
+.section h3,
+.section > div {
+  display: flex;
   align-items: center;
   gap: var(--space-3);
 }
-
-.searchInput {
-  min-width: 0;
+.controls,
+.filters {
+  flex-wrap: wrap;
 }
-
-.statusFilter {
-  width: 100%;
-  min-width: 0;
-}
-
-.listScroll {
+.search {
   flex: 1;
-  min-height: 0;
+  min-width: min(100%, var(--app-grid-template-columns-220px));
 }
-
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.search input,
+.results,
+.detail,
+.empty {
+  background: var(--surface-default);
 }
-
-.listItem {
-  width: 100%;
-  min-width: 0;
-  padding: var(--app-space-10px) var(--space-3);
-  text-align: start;
+.search input {
+  border-color: transparent;
+}
+.search input:focus,
+.search input:focus-within {
+  border-color: var(--mantine-color-accent-filled);
+}
+.filters,
+.actions {
+  gap: var(--space-2);
+}
+.filter,
+.row {
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--mantine-radius-md);
-  transition: background-color var(--app-transition-120ms) ease;
 }
-
-.listItem:hover {
-  background: var(--mantine-color-default-hover);
+.filter {
+  font-size: var(--type-aux);
+  font-weight: var(--weight-semibold);
 }
-
-.listItem:focus-visible {
+.filter:hover,
+.row:hover {
+  background: var(--surface-hover);
+}
+.filter[aria-pressed="true"],
+.row[aria-pressed="true"] {
+  background: var(--app-selected-bg);
+  color: var(--text-primary);
+}
+.row[aria-pressed="true"] {
+  border-inline-start: var(--app-outline-2px) solid
+    var(--mantine-color-accent-filled);
+}
+.filter:focus-visible,
+.row:focus-visible {
   outline: var(--app-outline-2px) solid var(--mantine-color-accent-filled);
   outline-offset: var(--app-outline-offset-2px);
 }
-
-.listItemBody {
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+}
+.results,
+.detail,
+.empty {
+  border-radius: var(--mantine-radius-lg);
+  padding: var(--space-6);
+}
+.results {
+  padding: var(--space-3);
+}
+.results:only-child {
+  grid-column: 1/-1;
+}
+.detail {
+  position: sticky;
+  top: var(--space-4);
   min-width: 0;
+}
+.count {
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-secondary);
+}
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  gap: var(--space-1);
+  grid-template-columns: minmax(0, 1fr);
+}
+.row {
+  width: 100%;
+  text-align: start;
+  padding-block: var(--space-4);
+}
+.person {
   flex: 1;
+  gap: 0;
+  overflow-wrap: anywhere;
 }
-
-.listItemTop {
-  min-width: 0;
+.muted {
+  font-size: var(--type-aux);
+  color: var(--text-secondary);
 }
-
-.emptyState {
-  min-height: var(--app-size-360px);
-}
-
-@media (width < 48em) {
-  .listPane {
-    max-height: none;
-  }
-
-  .listControls {
-    grid-template-columns: 1fr;
-  }
-}
-
-.cMuted {
-  color: var(--mantine-color-dimmed);
-}
-.gapXxs {
-  gap: var(--mantine-spacing-xxs);
-}
-.gapSm {
-  gap: var(--mantine-spacing-sm);
-}
-.gapXs {
-  gap: var(--mantine-spacing-xs);
-}
-.fwSemibold {
+.status {
+  gap: var(--space-1);
+  font-size: var(--type-aux);
   font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
 }
-.gapSm_pXl {
-  gap: var(--mantine-spacing-sm);
-  padding: var(--mantine-spacing-xl);
+.status[data-active="true"] {
+  color: var(--mantine-color-success);
 }
-.taCenter {
+.profile {
+  gap: var(--space-6);
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+.identity,
+.empty {
+  justify-items: center;
   text-align: center;
 }
-.cMuted_taCenter_mawEmpty {
-  color: var(--mantine-color-dimmed);
-  text-align: center;
-  max-width: var(--app-form-max-width);
+.identity {
+  gap: var(--space-2);
 }
-.cMuted_taCenter_pMd {
-  color: var(--mantine-color-dimmed);
-  text-align: center;
-  padding: var(--mantine-spacing-md);
+.section {
+  gap: var(--space-3);
+}
+.section svg {
+  flex-shrink: 0;
+  color: var(--mantine-color-accent-text);
+}
+.section .contact {
+  display: grid;
+  gap: 0;
+}
+@media (width <= 62em) {
+  .columns {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+  .arrow,
+  .row .status svg {
+    display: none;
+  }
+  .detail {
+    padding: var(--space-4);
+  }
+  .row {
+    gap: var(--space-2);
+    padding: var(--space-3);
+    font-size: var(--type-aux);
+  }
+  .status {
+    font-size: var(--type-caption);
+  }
+  .filter {
+    padding-inline: var(--space-2);
+  }
+}
+@media (width < 48em) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .detail {
+    display: none;
+  }
+  .results {
+    padding: var(--space-2);
+  }
+  .controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .filters {
+    gap: var(--space-1);
+  }
+  .filter {
+    font-size: var(--type-caption);
+    padding-inline: var(--space-2);
+  }
+  .muted {
+    font-size: var(--type-caption);
+  }
+}
+
+:global([data-mantine-color-scheme="light"]) .search input,
+:global([data-mantine-color-scheme="light"]) .results,
+:global([data-mantine-color-scheme="light"]) .detail,
+:global([data-mantine-color-scheme="light"]) .empty {
+  background: var(--mantine-color-gray-0);
+}
+
+:global([data-mantine-color-scheme="light"]) .row[aria-pressed="true"] {
+  background: var(--mantine-color-nord-1);
+}
+
+:global([data-mantine-color-scheme="dark"]) .row[aria-pressed="true"] .muted,
+:global([data-mantine-color-scheme="dark"]) .row[aria-pressed="true"] .status {
+  color: var(--text-primary);
 }

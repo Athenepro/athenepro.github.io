@@ -6,6 +6,10 @@
     "brandSubtitle": "Administración"
   },
   "auth": {
+    "brand": "AthenePro",
+    "tagline": "Cada entrenamiento cuenta.",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
     "title": "Iniciar sesión",
     "description": "Accede con tu cuenta para continuar.",
     "email": "Correo electrónico",
@@ -152,7 +156,13 @@
   },
   "users": {
     "title": "Usuarios",
-    "description": "Gestioná altas, ediciones y estado de las cuentas.",
+    "description": "Consulta la ficha de cada persona antes de editarla.",
+    "profile": "Ficha de usuario",
+    "contact": "Datos de contacto",
+    "age_other": "{{age}} años",
+    "age_one": "{{age}} año",
+    "visibleCount": "{{shown}} de {{total}} usuarios",
+    "searchHint": "Nombre, correo o teléfono",
     "new": "Nuevo usuario",
     "search": "Buscar por nombre, email o teléfono",
     "filterLabel": "Filtrar por estado",

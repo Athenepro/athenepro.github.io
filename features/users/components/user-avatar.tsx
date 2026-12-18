@@ -13,12 +13,14 @@ export function userInitials(fullName: string) {
 export function UserAvatar({
   fullName,
   size = 40,
+  color = "accent",
 }: {
   fullName: string;
   size?: number | string;
+  color?: string;
 }) {
   return (
-    <Avatar color="accent" variant="light" radius="xl" size={size}>
+    <Avatar color={color} variant="light" radius="xl" size={size}>
       {userInitials(fullName)}
     </Avatar>
   );

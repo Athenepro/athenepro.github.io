@@ -10,10 +10,6 @@
   min-width: 0;
 }
 
-.breadcrumb {
-  color: var(--app-caption-color);
-}
-
 .skeletonPane {
   max-height: calc(100dvh - var(--app-size-228px));
   overflow: hidden;
@@ -28,8 +24,7 @@
 @media (width < 48em) {
   .pageHeader {
     flex-direction: column;
-    align-items: center;
-    text-align: center;
+    align-items: stretch;
   }
 
   .pageHeaderText {
@@ -41,9 +36,6 @@
   }
 }
 
-.mbXxs {
-  margin-bottom: var(--mantine-spacing-xxs);
-}
 .cMuted_mtXxs {
   color: var(--mantine-color-dimmed);
   margin-top: var(--mantine-spacing-xxs);
