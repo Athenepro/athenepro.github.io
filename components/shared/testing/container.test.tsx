@@ -18,16 +18,10 @@ it("renders the shared frame with its scoped layout class", () => {
 });
 
 it("lets callers extend the shared frame without losing its defaults", () => {
-  render(
-    <Container
-      data-testid="frame"
-      className="extra"
-      style={{ minHeight: "100vh" }}
-    />,
-  );
+  render(<Container data-testid="frame" className="extra" id="custom" />);
 
   const frame = screen.getByTestId("frame");
   expect(frame).toHaveClass(classes.frame);
   expect(frame).toHaveClass("extra");
-  expect(frame.style.minHeight).toBe("100vh");
+  expect(frame).toHaveAttribute("id", "custom");
 });

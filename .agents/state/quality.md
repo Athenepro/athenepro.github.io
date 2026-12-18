@@ -13,9 +13,8 @@ constraints.
   source-local `testing/` directories.
 - Local gate: `check:all` runs validators/regressions, unit tests, formatting, lint,
   types, Rust and critical E2E. CI `check:ci` omits E2E.
-- Validation suites: `check:agents`, `test:validation`, `test:factory`, `test:models`,
-  `test:template` and `test:council`; hooks generate final-tree receipts. Multi-commit
-  change sets use one `validate:batch` gate under ADR-0005; intermediate commits reuse
+- Validation suites: `check:agents`, `test:validation`, and `test:template`; hooks generate final-tree receipts. Multi-commit
+  change sets use one `validate:batch` gate under ADR-0003; intermediate commits reuse
   the batch receipt and the final commit receives the trailer.
 - Template updates: `template:sync` applies only the paths in `template-sync.json`
   with a 3-way patch; `test:template` covers the manifest and conflict logic offline.
@@ -29,7 +28,7 @@ constraints.
 ## Browser E2E
 
 Playwright covers login rendering/validation, direct signed-out access to
-`/dashboard`, `/users` and `/ratings`, and the not-found return path. Dashboard
+`/dashboard`, `/users`, `/ratings` and `/payments`, and the not-found return path. Dashboard
 shell, navigation, localization, responsive dismissal and route-guard behavior are
 covered by component tests. Chromium runs in the local gate; the full
 Chromium/Firefox/WebKit matrix is manual. `E2E_PORT` overrides the default 4183 so

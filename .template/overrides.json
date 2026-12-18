@@ -1,0 +1,13 @@
+{
+  "protect": [],
+  "manual": [
+    "next.config.ts",
+    "styles/theme.ts",
+    "providers/app-providers.tsx",
+    "scripts/eslint/design-system.mjs",
+    "scripts/validation/i18n.mjs",
+    "scripts/ui-audit.mjs",
+    ".agents/rules/security.md"
+  ],
+  "disabledModules": []
+}

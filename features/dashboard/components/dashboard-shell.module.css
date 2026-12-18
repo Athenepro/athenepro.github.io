@@ -9,18 +9,14 @@
 .brandMark {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: var(--app-size-36px);
+  height: var(--app-size-36px);
   flex: none;
-  border-radius: 11px;
-  background: linear-gradient(
-    135deg,
-    var(--mantine-primary-color-filled),
-    var(--mantine-primary-color-filled-hover)
-  );
+  border-radius: var(--app-radius-11px);
+  background: var(--app-brand-gradient);
   color: var(--mantine-primary-color-contrast);
-  font-size: 18px;
-  font-weight: 800;
+  font-size: var(--app-font-size-18px);
+  font-weight: var(--app-font-weight-800);
 }
 
 .headerPreferences {
@@ -81,26 +77,26 @@
 }
 
 .navigationLink {
-  border-inline-start: 3px solid transparent;
+  border-inline-start: var(--app-border-inline-start-3px) solid transparent;
   border-radius: var(--mantine-radius-md);
-  font-weight: 500;
+  font-weight: var(--weight-label);
 }
 
 .navigationLink[data-active] {
   border-inline-start-color: var(--mantine-primary-color-filled);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .navigationLink:focus-visible {
-  outline: 2px solid var(--mantine-primary-color-filled);
-  outline-offset: 2px;
+  outline: var(--app-outline-2px) solid var(--mantine-primary-color-filled);
+  outline-offset: var(--app-outline-offset-2px);
 }
 
-@media (max-width: 47.99em) {
+@media (width < 48em) {
   .brandMark {
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-    font-size: 15px;
+    width: var(--app-size-30px);
+    height: var(--app-size-30px);
+    border-radius: var(--app-radius-9px);
+    font-size: var(--app-font-size-15px);
   }
 }

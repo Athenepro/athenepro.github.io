@@ -1,5 +1,5 @@
 .page {
-  min-height: 100vh;
+  min-height: var(--app-size-100vh);
   display: flex;
   flex-direction: column;
   gap: var(--mantine-spacing-xl);
@@ -9,4 +9,21 @@
   flex: 1;
   display: grid;
   place-items: center;
+}
+
+.gapLg_wFull_mawEmpty {
+  gap: var(--mantine-spacing-lg);
+  width: 100%;
+  max-width: var(--app-form-max-width);
+}
+.gapSm_taCenter {
+  gap: var(--mantine-spacing-sm);
+  text-align: center;
+}
+.cMuted {
+  color: var(--mantine-color-dimmed);
+}
+.pXl_wFull {
+  padding: var(--mantine-spacing-xl);
+  width: 100%;
 }

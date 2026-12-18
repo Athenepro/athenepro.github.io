@@ -1,4 +1,5 @@
 "use client";
+import ui from "./sign-out-button.styles.module.css";
 
 import { useState } from "react";
 import { Alert, Button, Stack } from "@mantine/core";
@@ -25,7 +26,7 @@ export function SignOutButton() {
   };
 
   return (
-    <Stack gap="xs">
+    <Stack className={ui.gapXs}>
       {error ? (
         <Alert color="red" variant="light" role="alert">
           {t("auth.signOutError")}

@@ -1,4 +1,5 @@
 "use client";
+import ui from "./dashboard-shell.styles.module.css";
 
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import {
@@ -26,15 +27,18 @@ function Brand() {
   const { t } = useTranslation();
 
   return (
-    <Group gap="sm" wrap="nowrap" className={classes.brand}>
+    <Group wrap="nowrap" className={[classes.brand, ui.gapSm].join(" ")}>
       <div className={classes.brandMark} aria-hidden="true">
         {t("app.brandName").slice(0, 1)}
       </div>
       <div>
-        <Text fw={700} size="sm" lh={1.1}>
+        <Text size="sm" className={ui.fwBold_lhTight}>
           {t("app.brandName")}
         </Text>
-        <Text size="xs" c="dimmed" className={classes.brandSubtitle}>
+        <Text
+          size="xs"
+          className={[classes.brandSubtitle, ui.cMuted].join(" ")}
+        >
           {t("app.brandSubtitle")}
         </Text>
       </div>
@@ -70,12 +74,17 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
           breakpoint: "lg",
           collapsed: { mobile: true },
         }}
-        padding={0}
+
         withBorder={false}
+        className={ui.padding0}
       >
         <AppShell.Header>
-          <Group h="100%" px="md" justify="space-between" wrap="nowrap">
-            <Group gap="sm" wrap="nowrap">
+          <Group
+            justify="space-between"
+            wrap="nowrap"
+            className={ui.hFull_pxMd}
+          >
+            <Group wrap="nowrap" className={ui.gapSm}>
               <Burger
                 ref={toggleRef}
                 hiddenFrom="lg"
@@ -98,11 +107,15 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
           </Group>
         </AppShell.Header>
 
-        <AppShell.Navbar p="sm" aria-label={t("nav.primary")} visibleFrom="lg">
+        <AppShell.Navbar
+          aria-label={t("nav.primary")}
+          visibleFrom="lg"
+          className={ui.pSm}
+        >
           <AppShell.Section grow>
             <DashboardNavigation />
           </AppShell.Section>
-          <AppShell.Section pt="sm">
+          <AppShell.Section className={ui.ptSm}>
             <SignOutButton />
           </AppShell.Section>
         </AppShell.Navbar>
@@ -118,13 +131,16 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
         onClose={closeNavigation}
         position="left"
         size="xs"
-        padding="md"
+        className={ui.paddingMd}
       >
-        <Drawer.Overlay {...APP_OVERLAY_PROPS} />
+        <Drawer.Overlay
+          backgroundOpacity={APP_OVERLAY_PROPS.backgroundOpacity}
+          blur={APP_OVERLAY_PROPS.blur}
+        />
         <Drawer.Content aria-label={t("nav.primary")}>
           <Drawer.Body className={classes.drawerBody}>
-            <Stack h="100%" justify="space-between" gap="xl">
-              <Stack gap="lg">
+            <Stack justify="space-between" className={ui.hFull_gapXl}>
+              <Stack className={ui.gapLg}>
                 <Group justify="space-between" align="center" wrap="nowrap">
                   <div className={classes.drawerBrand}>
                     <Brand />
@@ -137,7 +153,7 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
                 </Group>
                 <DashboardNavigation onNavigate={closeNavigation} />
               </Stack>
-              <Stack gap="sm">
+              <Stack className={ui.gapSm}>
                 <div className={classes.drawerPreferences}>
                   <AppPreferences justify="center" />
                 </div>

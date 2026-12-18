@@ -1,0 +1,13 @@
+.gapLg {
+  gap: var(--mantine-spacing-lg);
+}
+.fwSemibold {
+  font-weight: var(--weight-semibold);
+}
+.cMuted_mtXxs {
+  color: var(--mantine-color-dimmed);
+  margin-top: var(--mantine-spacing-xxs);
+}
+.gapSm {
+  gap: var(--mantine-spacing-sm);
+}

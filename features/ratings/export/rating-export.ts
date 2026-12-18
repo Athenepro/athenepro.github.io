@@ -39,7 +39,7 @@ export function triggerBlobDownload(blob: Blob, filename: string) {
   anchor.href = url;
   anchor.download = filename;
   anchor.rel = "noopener";
-  anchor.style.display = "none";
+  anchor.hidden = true;
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();

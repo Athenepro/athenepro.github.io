@@ -1,4 +1,5 @@
 "use client";
+import ui from "./error.styles.module.css";
 
 import { Button, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
@@ -20,9 +21,9 @@ export default function ErrorPage({
 
   return (
     <Container role="main">
-      <Stack align="flex-start" gap="md">
+      <Stack align="flex-start" className={ui.gapMd}>
         <Title order={1}>{t("error.title")}</Title>
-        <Text c="dimmed">{t("error.description")}</Text>
+        <Text className={ui.cMuted}>{t("error.description")}</Text>
         <Button onClick={reset}>{t("common.retry")}</Button>
       </Stack>
     </Container>

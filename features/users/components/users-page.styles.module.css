@@ -15,17 +15,17 @@
 }
 
 .skeletonPane {
-  max-height: calc(100dvh - 228px);
+  max-height: calc(100dvh - var(--app-size-228px));
   overflow: hidden;
 }
 
 .skeletonList {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
-@media (max-width: 47.99em) {
+@media (width < 48em) {
   .pageHeader {
     flex-direction: column;
     align-items: center;
@@ -39,4 +39,15 @@
   .skeletonPane {
     max-height: none;
   }
+}
+
+.mbXxs {
+  margin-bottom: var(--mantine-spacing-xxs);
+}
+.cMuted_mtXxs {
+  color: var(--mantine-color-dimmed);
+  margin-top: var(--mantine-spacing-xxs);
+}
+.gapLg {
+  gap: var(--mantine-spacing-lg);
 }

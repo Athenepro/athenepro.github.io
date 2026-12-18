@@ -30,13 +30,16 @@ function PageHeader({ onCreate }: { onCreate: () => void }) {
   return (
     <div className={classes.pageHeader}>
       <div className={classes.pageHeaderText}>
-        <Text size="xs" className={classes.breadcrumb} mb="xxs">
+        <Text
+          size="xs"
+          className={[classes.breadcrumb, classes.mbXxs].join(" ")}
+        >
           {t("nav.users")}
         </Text>
         <Title order={1} size="h2">
           {t("users.title")}
         </Title>
-        <Text c="dimmed" size="sm" mt="xxs">
+        <Text size="sm" className={classes.cMuted_mtXxs}>
           {t("users.description")}
         </Text>
       </div>
@@ -193,7 +196,7 @@ export function UsersPage() {
 
   if (usersQuery.isPending) {
     return (
-      <Stack gap="lg">
+      <Stack className={classes.gapLg}>
         <PageHeader onCreate={openCreate} />
         <UsersSkeleton />
       </Stack>
@@ -202,7 +205,7 @@ export function UsersPage() {
 
   if (usersQuery.isError) {
     return (
-      <Stack gap="lg">
+      <Stack className={classes.gapLg}>
         <PageHeader onCreate={openCreate} />
         <ErrorState
           title={t("users.errors.load")}
@@ -215,7 +218,7 @@ export function UsersPage() {
   }
 
   return (
-    <Stack gap="lg">
+    <Stack className={classes.gapLg}>
       <PageHeader onCreate={openCreate} />
 
       <UsersList

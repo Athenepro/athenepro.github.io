@@ -1,4 +1,5 @@
 "use client";
+import ui from "./rating-comparison-modal.styles.module.css";
 
 import {
   Badge,
@@ -56,10 +57,8 @@ import {
 import { formatRatingDate, formatRuffierIndex } from "../format";
 import { isRatingComplete } from "../metrics";
 import { uiTokens } from "@/styles/theme";
-import {
-  comparisonModalClassNames,
-  toneClass,
-} from "./rating-comparison-modal.style";
+import { toneClass } from "./rating-comparison-modal.style";
+import comparisonModalClassNames from "@/components/shared/dialog.styles.module.css";
 import classes from "./rating-comparison-modal.styles.module.css";
 
 type ComparisonFormat = "pdf" | "csv" | "jpg";
@@ -137,7 +136,9 @@ function renderComparisonDelta(
   }
   const unit = field.unitKey ? ` ${t(field.unitKey)}` : "";
   return (
-    <span className={[classes.deltaText, toneClass(delta.tone)].join(" ")}>
+    <span
+      className={[classes.deltaText, classes[toneClass(delta.tone)]].join(" ")}
+    >
       {delta.direction === "up" ? "↑" : "↓"}{" "}
       {formatSignedDifference(delta.diff ?? 0, field, language)}
       {unit}
@@ -236,7 +237,7 @@ function ComparePhoto({ url, label }: { url: string | null; label: string }) {
           classes.photoThumbMissing,
         ].join(" ")}
       >
-        <Text size="xs" ta="center" className={classes.missing}>
+        <Text size="xs" className={[classes.missing, ui.taCenter].join(" ")}>
           {t("ratings.detail.notCaptured")}
         </Text>
       </div>
@@ -424,7 +425,10 @@ export function RatingComparisonModal({
     >
       <div className={classes.compareFrame}>
         <div className={classes.compareTop}>
-          <Text size="xs" c="dimmed" ta="center" className={classes.orderNote}>
+          <Text
+            size="xs"
+            className={[classes.orderNote, ui.cMuted_taCenter].join(" ")}
+          >
             {t("ratings.compare.subtitle", {
               name: owner.fullName,
               baseDate,
@@ -437,17 +441,20 @@ export function RatingComparisonModal({
                 <Text
                   component="span"
                   size="xs"
-                  fw={700}
-                  className={classes.pairRole}
+
+                  className={[classes.pairRole, ui.fwBold].join(" ")}
                 >
                   {t("ratings.compare.baseRole")}
                 </Text>
                 <ComparisonStatusBadge rating={displayBase} />
               </div>
-              <Text fw={700} size="sm" className={classes.pairDate}>
+              <Text
+                size="sm"
+                className={[classes.pairDate, ui.fwBold].join(" ")}
+              >
                 {baseDate}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" className={ui.cMuted}>
                 {t("ratings.compare.fieldsSummary", {
                   filled: getRatingCompleteness(displayBase).filled,
                   photos: getRatingPhotoCount(displayBase),
@@ -468,17 +475,20 @@ export function RatingComparisonModal({
                 <Text
                   component="span"
                   size="xs"
-                  fw={700}
-                  className={classes.pairRole}
+
+                  className={[classes.pairRole, ui.fwBold].join(" ")}
                 >
                   {t("ratings.compare.followRole")}
                 </Text>
                 <ComparisonStatusBadge rating={displayFollow} />
               </div>
-              <Text fw={700} size="sm" className={classes.pairDate}>
+              <Text
+                size="sm"
+                className={[classes.pairDate, ui.fwBold].join(" ")}
+              >
                 {followDate}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" className={ui.cMuted}>
                 {t("ratings.compare.fieldsSummary", {
                   filled: getRatingCompleteness(displayFollow).filled,
                   photos: getRatingPhotoCount(displayFollow),
@@ -521,7 +531,7 @@ export function RatingComparisonModal({
                 aria-hidden="true"
               />
               <div>
-                <Text fw={600} size="sm">
+                <Text size="sm" className={ui.fwSemibold}>
                   {t("ratings.compare.completeTitle")}
                 </Text>
                 <Text size="xs">
@@ -540,7 +550,7 @@ export function RatingComparisonModal({
                 aria-hidden="true"
               />
               <div>
-                <Text fw={600} size="sm">
+                <Text size="sm" className={ui.fwSemibold}>
                   {t("ratings.compare.partialTitle", { comparable })}
                 </Text>
                 <Text size="xs">
@@ -563,10 +573,10 @@ export function RatingComparisonModal({
           >
             <div className={classes.sectionHead}>
               <div>
-                <Text component="h3" fw={600} size="sm">
+                <Text component="h3" size="sm" className={ui.fwSemibold}>
                   {t("ratings.compare.sectionSummary")}
                 </Text>
-                <Text size="xs" c="dimmed">
+                <Text size="xs" className={ui.cMuted}>
                   {t("ratings.compare.summaryDescription")}
                 </Text>
               </div>
@@ -596,10 +606,13 @@ export function RatingComparisonModal({
                         )}${metric.unitKey ? ` ${t(metric.unitKey)}` : ""}`;
                 return (
                   <div key={metric.key} className={classes.summaryCard}>
-                    <Text size="xs" c="dimmed" fw={600}>
+                    <Text size="xs" className={ui.cMuted_fwSemibold}>
                       {t(metric.labelKey)}
                     </Text>
-                    <Text size="sm" fw={600} className={classes.summaryFlow}>
+                    <Text
+                      size="sm"
+                      className={[classes.summaryFlow, ui.fwSemibold].join(" ")}
+                    >
                       <span
                         className={
                           metric.baseValue === null
@@ -624,7 +637,7 @@ export function RatingComparisonModal({
                       className={[
                         classes.summaryDelta,
                         delta.status === "changed"
-                          ? toneClass(delta.tone)
+                          ? classes[toneClass(delta.tone)]
                           : delta.status === "missing"
                             ? classes.toneMissing
                             : classes.toneUnchanged,
@@ -642,7 +655,7 @@ export function RatingComparisonModal({
                     >
                       {deltaText}
                     </span>
-                    <Text size="xs" c="dimmed">
+                    <Text size="xs" className={ui.cMuted}>
                       {t(getSummaryNoteKey(metric.key, delta))}
                     </Text>
                   </div>
@@ -658,14 +671,14 @@ export function RatingComparisonModal({
           >
             <div className={classes.sectionHead}>
               <div>
-                <Text component="h3" fw={600} size="sm">
+                <Text component="h3" size="sm" className={ui.fwSemibold}>
                   {t("ratings.compare.sectionAnthropometry")}
                 </Text>
-                <Text size="xs" c="dimmed">
+                <Text size="xs" className={ui.cMuted}>
                   {t("ratings.compare.anthropometryDescription")}
                 </Text>
               </div>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" className={ui.cMuted}>
                 {t("ratings.chips.fields", {
                   count: COMPARISON_ANTHROPOMETRY_FIELDS.length,
                 })}
@@ -685,14 +698,14 @@ export function RatingComparisonModal({
           >
             <div className={classes.sectionHead}>
               <div>
-                <Text component="h3" fw={600} size="sm">
+                <Text component="h3" size="sm" className={ui.fwSemibold}>
                   {t("ratings.compare.sectionCardio")}
                 </Text>
-                <Text size="xs" c="dimmed">
+                <Text size="xs" className={ui.cMuted}>
                   {t("ratings.compare.cardioDescription")}
                 </Text>
               </div>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" className={ui.cMuted}>
                 {formatRuffierIndex(getRatingRuffier(displayBase), language)} →{" "}
                 {formatRuffierIndex(getRatingRuffier(displayFollow), language)}
               </Text>
@@ -711,14 +724,14 @@ export function RatingComparisonModal({
           >
             <div className={classes.sectionHead}>
               <div>
-                <Text component="h3" fw={600} size="sm">
+                <Text component="h3" size="sm" className={ui.fwSemibold}>
                   {t("ratings.compare.sectionFms")}
                 </Text>
-                <Text size="xs" c="dimmed">
+                <Text size="xs" className={ui.cMuted}>
                   {t("ratings.compare.fmsDescription")}
                 </Text>
               </div>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" className={ui.cMuted}>
                 {baseFmsTotal === null ? "—" : `${baseFmsTotal} / 21`} →{" "}
                 {followFmsTotal === null ? "—" : `${followFmsTotal} / 21`}
               </Text>
@@ -730,11 +743,11 @@ export function RatingComparisonModal({
             />
             <div className={classes.painCompare}>
               <div className={classes.painCard}>
-                <Text size="xs" c="dimmed" fw={700}>
+                <Text size="xs" className={ui.cMuted_fwBold}>
                   {t("ratings.compare.painBase")}
                 </Text>
                 {basePain.length > 0 ? (
-                  <Group gap="xxs" mt="xxs">
+                  <Group className={ui.gapXxs_mtXxs}>
                     {basePain.map((label) => (
                       <span key={label} className={classes.painTag}>
                         {t("ratings.compare.painItem", { label })}
@@ -742,17 +755,17 @@ export function RatingComparisonModal({
                     ))}
                   </Group>
                 ) : (
-                  <Text size="xs" c="dimmed" mt="xxs">
+                  <Text size="xs" className={ui.cMuted_mtXxs}>
                     {t("ratings.compare.painNone")}
                   </Text>
                 )}
               </div>
               <div className={classes.painCard}>
-                <Text size="xs" c="dimmed" fw={700}>
+                <Text size="xs" className={ui.cMuted_fwBold}>
                   {t("ratings.compare.painFollow")}
                 </Text>
                 {followPain.length > 0 ? (
-                  <Group gap="xxs" mt="xxs">
+                  <Group className={ui.gapXxs_mtXxs}>
                     {followPain.map((label) => (
                       <span key={label} className={classes.painTag}>
                         {t("ratings.compare.painItem", { label })}
@@ -760,7 +773,7 @@ export function RatingComparisonModal({
                     ))}
                   </Group>
                 ) : (
-                  <Text size="xs" c="dimmed" mt="xxs">
+                  <Text size="xs" className={ui.cMuted_mtXxs}>
                     {t("ratings.compare.painNone")}
                   </Text>
                 )}
@@ -775,14 +788,14 @@ export function RatingComparisonModal({
           >
             <div className={classes.sectionHead}>
               <div>
-                <Text component="h3" fw={600} size="sm">
+                <Text component="h3" size="sm" className={ui.fwSemibold}>
                   {t("ratings.compare.sectionPattern")}
                 </Text>
-                <Text size="xs" c="dimmed">
+                <Text size="xs" className={ui.cMuted}>
                   {t("ratings.compare.patternDescription")}
                 </Text>
               </div>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" className={ui.cMuted}>
                 {t("ratings.chips.fields", {
                   count: COMPARISON_PATTERN_FIELDS.length,
                 })}
@@ -802,14 +815,14 @@ export function RatingComparisonModal({
           >
             <div className={classes.sectionHead}>
               <div>
-                <Text component="h3" fw={600} size="sm">
+                <Text component="h3" size="sm" className={ui.fwSemibold}>
                   {t("ratings.compare.sectionPhotos")}
                 </Text>
-                <Text size="xs" c="dimmed">
+                <Text size="xs" className={ui.cMuted}>
                   {t("ratings.compare.photosDescription")}
                 </Text>
               </div>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" className={ui.cMuted}>
                 {t("ratings.compare.photosCount", {
                   base: getRatingPhotoCount(displayBase),
                   follow: getRatingPhotoCount(displayFollow),
@@ -824,10 +837,10 @@ export function RatingComparisonModal({
                 return (
                   <div key={slot.key} className={classes.photoCard}>
                     <div className={classes.photoHead}>
-                      <Text fw={600} size="sm">
+                      <Text size="sm" className={ui.fwSemibold}>
                         {t(slot.labelKey)}
                       </Text>
-                      <Text size="xs" c="dimmed">
+                      <Text size="xs" className={ui.cMuted}>
                         {t(`ratings.compare.photoDelta.${photoStatus}`)}
                       </Text>
                     </div>
@@ -835,9 +848,11 @@ export function RatingComparisonModal({
                       <div className={classes.photoSide}>
                         <Text
                           size="xs"
-                          c="dimmed"
-                          fw={600}
-                          className={classes.miniLabel}
+
+                          className={[
+                            classes.miniLabel,
+                            ui.cMuted_fwSemibold,
+                          ].join(" ")}
                         >
                           {t("ratings.compare.baseShort")}
                         </Text>
@@ -849,9 +864,11 @@ export function RatingComparisonModal({
                       <div className={classes.photoSide}>
                         <Text
                           size="xs"
-                          c="dimmed"
-                          fw={600}
-                          className={classes.miniLabel}
+
+                          className={[
+                            classes.miniLabel,
+                            ui.cMuted_fwSemibold,
+                          ].join(" ")}
                         >
                           {t("ratings.compare.followShort")}
                         </Text>
@@ -872,7 +889,7 @@ export function RatingComparisonModal({
           <Button type="button" variant="subtle" size="sm" onClick={onClose}>
             {t("ratings.detail.close")}
           </Button>
-          <Group gap="sm" className={classes.footerActions}>
+          <Group className={[classes.footerActions, ui.gapSm].join(" ")}>
             <Menu position="top-end" withinPortal>
               <Menu.Target>
                 <Button

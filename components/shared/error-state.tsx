@@ -1,4 +1,5 @@
 "use client";
+import ui from "./error-state.styles.module.css";
 
 import { Alert, Button, Group } from "@mantine/core";
 import { TriangleAlert as TriangleAlertIcon } from "lucide-react";
@@ -24,7 +25,12 @@ export function ErrorState({
       title={title}
       icon={<TriangleAlertIcon size={uiTokens.icons.action} />}
     >
-      <Group justify="space-between" align="center" gap="md" wrap="wrap">
+      <Group
+        justify="space-between"
+        align="center"
+        wrap="wrap"
+        className={ui.gapMd}
+      >
         {description ? <span>{description}</span> : null}
         {retryLabel && onRetry ? (
           <Button size="xs" variant="light" color="red" onClick={onRetry}>

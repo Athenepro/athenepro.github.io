@@ -1,0 +1,9 @@
+.gapLg {
+  gap: var(--mantine-spacing-lg);
+}
+.cMuted {
+  color: var(--mantine-color-dimmed);
+}
+.gapSm {
+  gap: var(--mantine-spacing-sm);
+}

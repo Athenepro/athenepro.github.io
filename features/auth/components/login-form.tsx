@@ -1,4 +1,5 @@
 "use client";
+import ui from "./login-form.styles.module.css";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -78,7 +79,7 @@ export function LoginForm({
 
   return (
     <form onSubmit={submit} noValidate>
-      <Stack gap="xl">
+      <Stack className={ui.gapXl}>
         <Controller
           control={form.control}
           name="email"

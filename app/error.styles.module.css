@@ -1,0 +1,6 @@
+.gapMd {
+  gap: var(--mantine-spacing-md);
+}
+.cMuted {
+  color: var(--mantine-color-dimmed);
+}

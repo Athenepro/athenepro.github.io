@@ -1,0 +1,27 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--app-size-2rem));
+  overflow: hidden;
+}
+
+.content[data-full-screen] {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+}
+
+.header {
+  flex: none;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import es from "@/lib/i18n/locales/es/common.json";
-import { globalErrorStyles } from "./global-error.style";
+import { messages, defaultLanguage } from "@/config/languages";
+import globalErrorStyles from "./global-error.module.css";
 
 /** Root recovery must work even when the theme/i18n providers fail. */
 export default function GlobalError({
@@ -17,25 +17,25 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <html lang="es">
+    <html lang={defaultLanguage}>
       <head>
-        <title>{es.error.title}</title>
+        <title>{messages.error.title}</title>
       </head>
-      <body style={globalErrorStyles.body}>
-        <main style={globalErrorStyles.main}>
-          <h1>{es.error.title}</h1>
-          <p>{es.error.description}</p>
+      <body className={globalErrorStyles.body}>
+        <main className={globalErrorStyles.main}>
+          <h1>{messages.error.title}</h1>
+          <p>{messages.error.description}</p>
           <button
             type="button"
             onClick={reset}
-            style={globalErrorStyles.button}
+            className={globalErrorStyles.button}
           >
-            {es.common.retry}
+            {messages.common.retry}
           </button>
           <p>
             {/* A full navigation also restarts failed provider initialization. */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/">{es.notFound.backHome}</a>
+            <a href="/">{messages.notFound.backHome}</a>
           </p>
         </main>
       </body>

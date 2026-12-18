@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import es from "@/lib/i18n/locales/es/common.json";
-import { UsersPage } from "@/features/users/components/users-page";
+import { UsersPage } from "@/features/users/public";
 
 export const metadata: Metadata = { title: es.users.title };
 

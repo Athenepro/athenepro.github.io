@@ -1,5 +1,12 @@
 .root {
-  min-height: 100vh;
+  min-height: var(--app-size-100vh);
   display: grid;
   place-items: center;
+}
+
+.gapSm {
+  gap: var(--mantine-spacing-sm);
+}
+.cMuted {
+  color: var(--mantine-color-dimmed);
 }

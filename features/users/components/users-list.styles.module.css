@@ -1,22 +1,24 @@
 .listPane {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
   min-height: 0;
-  max-height: calc(100dvh - 228px);
+  max-height: calc(100dvh - var(--app-size-228px));
 }
 
 .listHeader {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .listControls {
   display: grid;
-  grid-template-columns: minmax(220px, 2fr) minmax(300px, 3fr);
+  grid-template-columns:
+    minmax(var(--app-grid-template-columns-220px), 2fr)
+    minmax(var(--app-grid-template-columns-300px), 3fr);
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .searchInput {
@@ -36,7 +38,7 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -45,10 +47,10 @@
 .listItem {
   width: 100%;
   min-width: 0;
-  padding: 10px 12px;
+  padding: var(--app-space-10px) var(--space-3);
   text-align: start;
   border-radius: var(--mantine-radius-md);
-  transition: background-color 120ms ease;
+  transition: background-color var(--app-transition-120ms) ease;
 }
 
 .listItem:hover {
@@ -56,8 +58,8 @@
 }
 
 .listItem:focus-visible {
-  outline: 2px solid var(--mantine-color-accent-filled);
-  outline-offset: 2px;
+  outline: var(--app-outline-2px) solid var(--mantine-color-accent-filled);
+  outline-offset: var(--app-outline-offset-2px);
 }
 
 .listItemBody {
@@ -70,10 +72,10 @@
 }
 
 .emptyState {
-  min-height: 360px;
+  min-height: var(--app-size-360px);
 }
 
-@media (max-width: 47.99em) {
+@media (width < 48em) {
   .listPane {
     max-height: none;
   }
@@ -81,4 +83,37 @@
   .listControls {
     grid-template-columns: 1fr;
   }
+}
+
+.cMuted {
+  color: var(--mantine-color-dimmed);
+}
+.gapXxs {
+  gap: var(--mantine-spacing-xxs);
+}
+.gapSm {
+  gap: var(--mantine-spacing-sm);
+}
+.gapXs {
+  gap: var(--mantine-spacing-xs);
+}
+.fwSemibold {
+  font-weight: var(--weight-semibold);
+}
+.gapSm_pXl {
+  gap: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-xl);
+}
+.taCenter {
+  text-align: center;
+}
+.cMuted_taCenter_mawEmpty {
+  color: var(--mantine-color-dimmed);
+  text-align: center;
+  max-width: var(--app-form-max-width);
+}
+.cMuted_taCenter_pMd {
+  color: var(--mantine-color-dimmed);
+  text-align: center;
+  padding: var(--mantine-spacing-md);
 }

@@ -5,23 +5,8 @@ Always read before acting. Paths in rule files are project-root-relative unless
 explicitly stated otherwise.
 
 ## Rules
-- Use the development factory only when the current user prompt explicitly requests
-  it (including `/factory`). Ordinary development requests do not activate it, and
-  a previous factory run does not authorize starting or resuming one implicitly.
-- Do not create, use, or leave ad-hoc Git worktrees, extra branches, or worktree
-  directories. Work directly in the current checkout and branch; isolated
-  worktrees are permitted only through the explicitly requested development-factory
-  workflow, which owns their creation, publication, and cleanup. Keep only the
-  current branch after cleanup unless the user explicitly requests otherwise.
-- Use the council only when the current user prompt explicitly requests it (including
-  `/council`). Ordinary research, review or decision requests do not activate it, and a
-  previous council run does not authorize another implicitly. The council is read-only;
-  implementation and Git authority remain separate.
 - Create commits or push changes only when the user explicitly instructs it in
-  a prompt. An explicit request to use the development factory includes its scoped
-  publication: the approver's `approve` decision for the current candidate is the
-  completeness gate that authorizes the hook-validated commit, push and integration.
-  Never commit or push on the agent's own initiative outside those conditions.
+  a prompt. Never commit or push on the agent's own initiative.
 - All commit messages must follow Conventional Commits without a scope:
   `type: description` or `type!: description` for breaking changes. For example,
   use `feat: add settings page`, never `feat(settings): add settings page`.
@@ -35,7 +20,7 @@ explicitly stated otherwise.
   survives unchanged into the final tree. A single commit is appropriate only for a
   single coherent change.
 - Before any authorized commit, install the versioned hook with `npm run hooks:install`.
-  The hook must pass all local checks, including Rust. For a batch, the hook reuses the
+  The hook must pass all local checks, including Rust for active native targets. For a batch, the hook reuses the
   batch receipt for intermediate commits and writes the final tree-bound receipt only on
   the final commit. Do not bypass it, disable it, or skip checks unless the user
   explicitly authorizes an exception. Resolve failures before committing; never

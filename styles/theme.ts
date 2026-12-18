@@ -49,7 +49,7 @@ const fontFamily =
   'var(--font-roboto, Roboto), -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
 
 // Nord remains the central palette and typography for this project
-// (ADR-0003); the template's profile controls geometry, heading weight and
+// (ADR-APP-0001); the template's profile controls geometry, heading weight and
 // Card defaults without replacing the project's Nord tokens.
 export function createAppTheme(styleId: DesignStyleId = activeDesignStyle) {
   const profile = designStyleProfiles[styleId];

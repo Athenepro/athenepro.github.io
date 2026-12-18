@@ -1,8 +1,12 @@
 .frame {
   box-sizing: border-box;
   width: 100%;
-  max-width: 80rem;
+  max-width: var(--app-size-80rem);
   margin-inline: auto;
-  padding-inline: clamp(1rem, 4vw, 2rem);
-  padding-block: 2rem;
+  padding-inline: clamp(
+    var(--app-space-1rem),
+    var(--app-space-4vw),
+    var(--app-space-2rem)
+  );
+  padding-block: var(--app-space-2rem);
 }

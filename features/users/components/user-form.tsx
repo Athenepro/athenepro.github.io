@@ -74,7 +74,7 @@ export function UserForm({
   return (
     <form onSubmit={submit} noValidate className={classes.form}>
       <div className={classes.formSection}>
-        <Text fw={600} size="sm">
+        <Text size="sm" className={classes.fwSemibold}>
           {t("users.form.personalSection")}
         </Text>
         <div className={classes.formGrid}>
@@ -83,7 +83,11 @@ export function UserForm({
             name="fullName"
             render={({ field, fieldState }) => (
               <TextInput
-                {...field}
+                name={field.name}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                ref={field.ref}
                 label={t("users.form.fullName")}
                 placeholder={t("users.form.fullNamePlaceholder")}
                 error={error(fieldState.error?.message)}
@@ -97,7 +101,11 @@ export function UserForm({
             name="email"
             render={({ field, fieldState }) => (
               <TextInput
-                {...field}
+                name={field.name}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                ref={field.ref}
                 label={t("users.form.email")}
                 placeholder={t("users.form.emailPlaceholder")}
                 error={error(fieldState.error?.message)}
@@ -113,7 +121,11 @@ export function UserForm({
             name="phoneNumber"
             render={({ field, fieldState }) => (
               <TextInput
-                {...field}
+                name={field.name}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                ref={field.ref}
                 label={t("users.form.phoneNumber")}
                 placeholder={t("users.form.phoneNumberPlaceholder")}
                 error={error(fieldState.error?.message)}
@@ -129,7 +141,11 @@ export function UserForm({
             name="age"
             render={({ field, fieldState }) => (
               <TextInput
-                {...field}
+                name={field.name}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                ref={field.ref}
                 label={t("users.form.age")}
                 placeholder={t("users.form.agePlaceholder")}
                 error={error(fieldState.error?.message)}
@@ -166,7 +182,7 @@ export function UserForm({
       </div>
 
       <div className={classes.formSection}>
-        <Text fw={600} size="sm">
+        <Text size="sm" className={classes.fwSemibold}>
           {t("users.form.emergencySection")}
         </Text>
         <div className={classes.formGrid}>
@@ -175,7 +191,11 @@ export function UserForm({
             name="emergencyContactName"
             render={({ field, fieldState }) => (
               <TextInput
-                {...field}
+                name={field.name}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                ref={field.ref}
                 label={t("users.form.emergencyContactName")}
                 placeholder={t("users.form.emergencyContactNamePlaceholder")}
                 error={error(fieldState.error?.message)}
@@ -189,7 +209,11 @@ export function UserForm({
             name="emergencyContactPhone"
             render={({ field, fieldState }) => (
               <TextInput
-                {...field}
+                name={field.name}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                ref={field.ref}
                 label={t("users.form.emergencyContactPhone")}
                 placeholder={t("users.form.emergencyContactPhonePlaceholder")}
                 error={error(fieldState.error?.message)}
@@ -203,7 +227,7 @@ export function UserForm({
       </div>
 
       <div className={classes.formSection}>
-        <Text fw={600} size="sm">
+        <Text size="sm" className={classes.fwSemibold}>
           {t("users.form.accountSection")}
         </Text>
         <Controller

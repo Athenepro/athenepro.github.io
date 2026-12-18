@@ -39,28 +39,67 @@ test("Not found: returns to the login instead of trapping the user", async ({
   ).toBeVisible();
 });
 
-for (const route of [
-  "/dashboard",
-  "/users",
-  "/ratings",
-  "/payments",
-] as const) {
-  test(`Protected route ${route}: returns signed-out visitors to login`, async ({
-    page,
-  }) => {
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
+test("Dashboard: returns signed-out visitors to login", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
 
-    await page.goto(route);
+  await page.goto("/dashboard");
 
-    await expect(page).toHaveURL("/");
-    await expect(
-      page.getByRole("heading", { name: "Iniciar sesión", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("navigation", { name: "Navegación principal" }),
-    ).toHaveCount(0);
-    await expect(page.getByText("Panel", { exact: true })).toHaveCount(0);
-    expect(errors).toEqual([]);
-  });
-}
+  await expect(page).toHaveURL("/");
+  await expect(
+    page.getByRole("heading", { name: "Iniciar sesión", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Navegación principal" }),
+  ).toHaveCount(0);
+  await expect(page.getByText("Panel", { exact: true })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+test("Users: returns signed-out visitors to login", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto("/users");
+
+  await expect(page).toHaveURL("/");
+  await expect(
+    page.getByRole("heading", { name: "Iniciar sesión", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Navegación principal" }),
+  ).toHaveCount(0);
+  await expect(page.getByText("Panel", { exact: true })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+test("Ratings: returns signed-out visitors to login", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto("/ratings");
+
+  await expect(page).toHaveURL("/");
+  await expect(
+    page.getByRole("heading", { name: "Iniciar sesión", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Navegación principal" }),
+  ).toHaveCount(0);
+  await expect(page.getByText("Panel", { exact: true })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+test("Payments: returns signed-out visitors to login", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto("/payments");
+
+  await expect(page).toHaveURL("/");
+  await expect(
+    page.getByRole("heading", { name: "Iniciar sesión", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Navegación principal" }),
+  ).toHaveCount(0);
+  await expect(page.getByText("Panel", { exact: true })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

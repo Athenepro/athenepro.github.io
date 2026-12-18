@@ -1,0 +1,52 @@
+[
+  {
+    "id": "login",
+    "path": "/",
+    "titleKey": "auth.title",
+    "journey": "app",
+    "test": "Login"
+  },
+  {
+    "id": "dashboard",
+    "path": "/dashboard",
+    "titleKey": "nav.dashboard",
+    "labelKey": "nav.dashboard",
+    "icon": "LayoutDashboard",
+    "journey": "app",
+    "test": "Dashboard"
+  },
+  {
+    "id": "users",
+    "path": "/users",
+    "titleKey": "nav.users",
+    "labelKey": "nav.users",
+    "icon": "Users",
+    "journey": "app",
+    "test": "Users"
+  },
+  {
+    "id": "ratings",
+    "path": "/ratings",
+    "titleKey": "nav.ratings",
+    "labelKey": "nav.ratings",
+    "icon": "HeartPulse",
+    "journey": "app",
+    "test": "Ratings"
+  },
+  {
+    "id": "payments",
+    "path": "/payments",
+    "titleKey": "nav.payments",
+    "labelKey": "nav.payments",
+    "icon": "Wallet",
+    "journey": "app",
+    "test": "Payments"
+  },
+  {
+    "id": "not-found",
+    "path": "/missing-e2e-route",
+    "titleKey": "notFound.title",
+    "journey": "app",
+    "test": "Not found"
+  }
+]

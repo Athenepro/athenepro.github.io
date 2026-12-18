@@ -7,9 +7,9 @@ import classes from "./loading-state.styles.module.css";
 export function LoadingState({ label }: { label: string }) {
   return (
     <Container className={classes.root}>
-      <Stack align="center" gap="sm">
+      <Stack align="center" className={classes.gapSm}>
         <Loader />
-        <Text c="dimmed">{label}</Text>
+        <Text className={classes.cMuted}>{label}</Text>
       </Stack>
     </Container>
   );

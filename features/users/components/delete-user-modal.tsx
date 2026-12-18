@@ -1,3 +1,4 @@
+import ui from "./delete-user-modal.styles.module.css";
 import { Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -32,13 +33,13 @@ export function DeleteUserModal({
       returnFocus={returnFocus}
       closeButtonProps={{ "aria-label": t("common.close") }}
     >
-      <Stack gap="lg">
-        <Text size="sm" c="dimmed">
+      <Stack className={ui.gapLg}>
+        <Text size="sm" className={ui.cMuted}>
           {t("users.form.deleteDescription", {
             name: user?.fullName ?? "",
           })}
         </Text>
-        <Group justify="flex-end" gap="sm">
+        <Group justify="flex-end" className={ui.gapSm}>
           <Button variant="default" onClick={onClose} disabled={loading}>
             {t("users.form.cancel")}
           </Button>

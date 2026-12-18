@@ -1,4 +1,5 @@
 "use client";
+import ui from "./app-preferences.styles.module.css";
 
 import {
   ActionIcon,
@@ -74,11 +75,11 @@ export function AppPreferences({
 
   return (
     <Group
-      gap="xs"
       justify={justify}
       wrap="nowrap"
       role="group"
       aria-label={t("home.settings.title")}
+      className={ui.gapXs}
     >
       <LanguageToggle />
       <ThemeToggle />

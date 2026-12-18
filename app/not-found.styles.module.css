@@ -1,0 +1,9 @@
+.gapMd {
+  gap: var(--mantine-spacing-md);
+}
+.fwBold {
+  font-weight: var(--weight-bold);
+}
+.cMuted {
+  color: var(--mantine-color-dimmed);
+}

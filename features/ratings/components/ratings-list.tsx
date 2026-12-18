@@ -33,7 +33,10 @@ export function RatingsList({
 
   return (
     <ScrollArea className={classes.listScroll} type="auto">
-      <Stack component="ul" className={classes.list} gap="xxs">
+      <Stack
+        component="ul"
+        className={[classes.list, classes.gapXxs].join(" ")}
+      >
         {ratings.map((rating) => {
           const complete = isRatingComplete(rating);
           const { weight, height, ruffier, fms, photos } = chipValues(rating);

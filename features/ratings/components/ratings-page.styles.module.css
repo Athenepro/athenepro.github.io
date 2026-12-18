@@ -17,9 +17,9 @@
 .workspace {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
   min-height: 0;
-  max-height: calc(100dvh - 228px);
+  max-height: calc(100dvh - var(--app-size-228px));
 }
 
 .workspace:focus {
@@ -33,7 +33,7 @@
 
 .userSelect {
   width: 100%;
-  max-width: 30rem;
+  max-width: var(--app-size-30rem);
   min-width: 0;
 }
 
@@ -47,14 +47,14 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--app-space-10px);
 }
 
 .resultsMeta {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .countLine {
@@ -67,7 +67,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .compareToolbar {
@@ -75,47 +75,47 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
+  gap: var(--space-2) var(--space-3);
 }
 
 .compareHint {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--app-space-6px);
   margin: 0;
 }
 
 .selectionBar {
   position: sticky;
   bottom: 0;
-  z-index: 4;
+  z-index: var(--app-z-index-4);
   display: flex;
   flex: none;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
-  padding: 10px 12px;
-  border: 1px solid var(--mantine-color-default-border);
+  gap: var(--space-2) var(--space-3);
+  padding: var(--app-space-10px) var(--space-3);
+  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
   background: var(--mantine-color-body);
-  box-shadow: 0 -12px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--app-box-shadow-0-12px-24px-rgba-0-0-0-0_12);
 }
 
 .selectionSummary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
+  gap: var(--app-space-6px) var(--space-2);
   min-width: 0;
 }
 
 .selectionPill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 7px;
-  border: 1px solid var(--mantine-color-default-border);
+  gap: var(--app-space-5px);
+  padding: var(--app-space-3px) var(--app-space-7px);
+  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
   background: var(--mantine-color-default-hover);
   font-size: var(--mantine-font-size-xs);
@@ -124,50 +124,52 @@
 .selectionPill b {
   display: grid;
   place-items: center;
-  width: 17px;
-  height: 17px;
-  border-radius: 4px;
+  width: var(--app-size-17px);
+  height: var(--app-size-17px);
+  border-radius: var(--app-radius-4px);
   background: var(--mantine-primary-color-filled);
   color: var(--mantine-primary-color-contrast);
-  font-size: 10px;
+  font-size: var(--app-font-size-10px);
 }
 
 .selectionActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--app-space-6px);
   margin-left: auto;
 }
 
 .loadingRegion {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .emptyState {
-  min-height: 280px;
-  padding: 32px 20px;
+  min-height: var(--app-size-280px);
+  padding: var(--space-8) var(--space-5);
   text-align: center;
 }
 
 .emptyDescription {
-  max-width: 360px;
+  max-width: var(--app-size-360px);
 }
 
 .listSkeleton {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .skeletonRow {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr) 20px;
-  gap: 12px;
+  grid-template-columns:
+    var(--app-grid-template-columns-120px) minmax(0, 1fr)
+    var(--app-grid-template-columns-20px);
+  gap: var(--space-3);
   align-items: start;
-  padding: 10px 12px;
+  padding: var(--app-space-10px) var(--space-3);
 }
 
 .skeletonDate,
@@ -178,17 +180,17 @@
 }
 
 .skeletonDate {
-  gap: 6px;
+  gap: var(--app-space-6px);
 }
 
 .skeletonMain {
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .skeletonChips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--app-space-6px);
 }
 
 .skeletonChevron {
@@ -199,12 +201,12 @@
 .skeletonPane {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  max-height: calc(100dvh - 228px);
+  gap: var(--space-3);
+  max-height: calc(100dvh - var(--app-size-228px));
   overflow: hidden;
 }
 
-@media (max-width: 47.99em) {
+@media (width < 48em) {
   .pageHeader {
     flex-direction: column;
     align-items: center;
@@ -224,9 +226,9 @@
   }
 
   .skeletonRow {
-    grid-template-columns: minmax(0, 1fr) 18px;
-    gap: 8px 10px;
-    padding: 12px;
+    grid-template-columns: minmax(0, 1fr) var(--app-grid-template-columns-18px);
+    gap: var(--space-2) var(--app-space-10px);
+    padding: var(--space-3);
     border-radius: var(--mantine-radius-md);
     background: var(--mantine-color-body);
   }
@@ -270,4 +272,31 @@
   .selectionActions {
     justify-content: flex-end;
   }
+}
+
+.mbXxs {
+  margin-bottom: var(--mantine-spacing-xxs);
+}
+.cMuted_mtXxs {
+  color: var(--mantine-color-dimmed);
+  margin-top: var(--mantine-spacing-xxs);
+}
+.gapSm {
+  gap: var(--mantine-spacing-sm);
+}
+.taCenter {
+  text-align: center;
+}
+.cMuted_taCenter {
+  color: var(--mantine-color-dimmed);
+  text-align: center;
+}
+.cMuted {
+  color: var(--mantine-color-dimmed);
+}
+.gapLg {
+  gap: var(--mantine-spacing-lg);
+}
+.fwSemibold {
+  font-weight: var(--weight-semibold);
 }

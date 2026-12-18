@@ -1,4 +1,5 @@
 "use client";
+import ui from "./rating-wizard-modal.styles.module.css";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -64,7 +65,7 @@ import {
 import type { RatingImageUploads } from "../api/ratings";
 import { formatRatingDate, formatRatingNumber } from "../format";
 import { uiTokens } from "@/styles/theme";
-import { progressBarStyle } from "./rating-wizard.style";
+
 import classes from "./rating-wizard.styles.module.css";
 
 type RatingWizardModalProps = {
@@ -224,7 +225,10 @@ function ImageSlotField({
           />
         </div>
         <div className={classes.imageFooter}>
-          <Text size="xs" fw={600} className={classes.imageLabel}>
+          <Text
+            size="xs"
+            className={[classes.imageLabel, ui.fwSemibold].join(" ")}
+          >
             {label}
           </Text>
           <Button
@@ -239,7 +243,10 @@ function ImageSlotField({
           </Button>
         </div>
         {pending ? (
-          <Text size="xs" c="dimmed" className={classes.pendingNote}>
+          <Text
+            size="xs"
+            className={[classes.pendingNote, ui.cMuted].join(" ")}
+          >
             {pending.name}
           </Text>
         ) : null}
@@ -266,13 +273,13 @@ function ImageSlotField({
         <span className={classes.imagePlus}>
           <ImagePlus size={uiTokens.icons.control} aria-hidden="true" />
         </span>
-        <Text size="xs" fw={600}>
+        <Text size="xs" className={ui.fwSemibold}>
           {label}
         </Text>
-        <Text size="xs" c="dimmed">
+        <Text size="xs" className={ui.cMuted}>
           {emptyLabel}
         </Text>
-        <Text size="xs" c="dimmed">
+        <Text size="xs" className={ui.cMuted}>
           {optionalLabel}
         </Text>
       </UnstyledButton>
@@ -312,7 +319,7 @@ function ReferenceSection({
   return (
     <div className={classes.referenceBox}>
       <div className={classes.referenceHead}>
-        <Text size="xs" fw={600} c="dimmed">
+        <Text size="xs" className={ui.fwSemibold_cMuted}>
           {t("ratings.reference.summary")}
         </Text>
         <Badge size="xs" variant="light" color={value ? "accent" : "gray"}>
@@ -334,7 +341,7 @@ function ReferenceSection({
         onRemove={onRemove}
         compact
       />
-      <Text size="xs" c="dimmed" mt="xxs">
+      <Text size="xs" className={ui.cMuted_mtXxs}>
         {t("ratings.reference.hint")}
       </Text>
     </div>
@@ -501,7 +508,10 @@ export function RatingWizardModal({
 
   const renderPhotosStep = () => (
     <>
-      <Text size="sm" c="dimmed" className={classes.stepDescription}>
+      <Text
+        size="sm"
+        className={[classes.stepDescription, ui.cMuted].join(" ")}
+      >
         {t("ratings.steps.photos.description")}
       </Text>
       <div className={classes.photoGrid}>
@@ -545,11 +555,14 @@ export function RatingWizardModal({
 
   const renderAnthropometryStep = () => (
     <>
-      <Text size="sm" c="dimmed" className={classes.stepDescription}>
+      <Text
+        size="sm"
+        className={[classes.stepDescription, ui.cMuted].join(" ")}
+      >
         {t("ratings.steps.anthropometry.description")}
       </Text>
       <div className={classes.sectionBlock}>
-        <Text fw={600} size="sm" mb="xs">
+        <Text size="sm" className={ui.fwSemibold_mbXs}>
           {t("ratings.steps.anthropometry.basics")}
         </Text>
         <div className={classes.fieldGridTwo}>
@@ -570,7 +583,7 @@ export function RatingWizardModal({
         </div>
       </div>
       <div className={classes.sectionBlock}>
-        <Text fw={600} size="sm" mb="xs">
+        <Text size="sm" className={ui.fwSemibold_mbXs}>
           {t("ratings.steps.anthropometry.girths")}
         </Text>
         <div className={classes.fieldGrid}>
@@ -587,7 +600,7 @@ export function RatingWizardModal({
         </div>
       </div>
       <div className={classes.sectionBlock}>
-        <Text fw={600} size="sm" mb="xs">
+        <Text size="sm" className={ui.fwSemibold_mbXs}>
           {t("ratings.steps.anthropometry.skinfolds")}
         </Text>
         <div className={classes.fieldGrid}>
@@ -611,7 +624,10 @@ export function RatingWizardModal({
     const reference = REFERENCE_SLOTS[0];
     return (
       <>
-        <Text size="sm" c="dimmed" className={classes.stepDescription}>
+        <Text
+          size="sm"
+          className={[classes.stepDescription, ui.cMuted].join(" ")}
+        >
           {t("ratings.steps.cardio.description")}
         </Text>
         <div className={classes.fieldGrid}>
@@ -628,14 +644,17 @@ export function RatingWizardModal({
         </div>
         <div className={classes.computedBox}>
           <div>
-            <Text size="sm" c="dimmed">
+            <Text size="sm" className={ui.cMuted}>
               {t("ratings.fields.ruffierIndex")}
             </Text>
-            <Text size="xs" c="dimmed">
+            <Text size="xs" className={ui.cMuted}>
               {t("ratings.steps.cardio.formula")}
             </Text>
           </div>
-          <Text fw={700} size="xl" className={classes.computedValue}>
+          <Text
+            size="xl"
+            className={[classes.computedValue, ui.fwBold].join(" ")}
+          >
             {ruffier === null
               ? "—"
               : formatRatingNumber(ruffier, i18n.language, 1)}
@@ -679,7 +698,10 @@ export function RatingWizardModal({
     const reference = REFERENCE_SLOTS[1];
     return (
       <>
-        <Text size="sm" c="dimmed" className={classes.stepDescription}>
+        <Text
+          size="sm"
+          className={[classes.stepDescription, ui.cMuted].join(" ")}
+        >
           {t("ratings.steps.fms.description")}
         </Text>
         <div className={classes.fmsLegend}>
@@ -760,7 +782,10 @@ export function RatingWizardModal({
     const reference = REFERENCE_SLOTS[2];
     return (
       <>
-        <Text size="sm" c="dimmed" className={classes.stepDescription}>
+        <Text
+          size="sm"
+          className={[classes.stepDescription, ui.cMuted].join(" ")}
+        >
           {t("ratings.steps.pattern.description")}
         </Text>
         <div className={classes.fieldGridTwo}>
@@ -812,7 +837,10 @@ export function RatingWizardModal({
     const complete = isRatingComplete(values as RatingSnapshot);
     return (
       <>
-        <Text size="sm" c="dimmed" className={classes.stepDescription}>
+        <Text
+          size="sm"
+          className={[classes.stepDescription, ui.cMuted].join(" ")}
+        >
           {t("ratings.steps.review.description")}
         </Text>
         <div className={classes.reviewGrid}>
@@ -821,10 +849,10 @@ export function RatingWizardModal({
             return (
               <div key={section.stepKey} className={classes.reviewCard}>
                 <div>
-                  <Text fw={600} size="sm">
+                  <Text size="sm" className={ui.fwSemibold}>
                     {t(`ratings.steps.${section.stepKey}.title` as never)}
                   </Text>
-                  <Text size="xs" c="dimmed">
+                  <Text size="xs" className={ui.cMuted}>
                     {t("ratings.steps.review.fields", {
                       filled: section.filled,
                       total: section.total,
@@ -934,7 +962,7 @@ export function RatingWizardModal({
     >
       <form onSubmit={submit} noValidate className={classes.form}>
         <div className={classes.metaRow}>
-          <Text size="xs" c="dimmed">
+          <Text size="xs" className={ui.cMuted}>
             {owner.fullName} · {subtitle}
           </Text>
           {mode === "edit" && rating ? (
@@ -962,11 +990,12 @@ export function RatingWizardModal({
             </span>
             <strong>{stepTitle(step)}</strong>
           </div>
-          <div className={classes.progressBar}>
-            <span
-              style={progressBarStyle(((step + 1) / RATING_STEPS.length) * 100)}
-            />
-          </div>
+          <progress
+            className={classes.progressBar}
+            aria-label={stepTitle(step)}
+            value={step + 1}
+            max={RATING_STEPS.length}
+          />
         </div>
 
         <ol className={classes.stepperNav}>
@@ -993,14 +1022,14 @@ export function RatingWizardModal({
         </ol>
 
         <div className={classes.stepContent}>
-          <Text component="h3" fw={700} size="lg" mb="xxs">
+          <Text component="h3" size="lg" className={ui.fwBold_mbXxs}>
             {stepTitle(step)}
           </Text>
           {renderStep()}
         </div>
 
         <div className={classes.footer}>
-          <Group gap="sm">
+          <Group className={ui.gapSm}>
             {mode === "edit" && onDelete ? (
               <Button
                 type="button"
@@ -1026,7 +1055,7 @@ export function RatingWizardModal({
               {t("ratings.wizard.cancel")}
             </Button>
           </Group>
-          <Group gap="sm" ml="auto">
+          <Group className={ui.gapSm_mlAuto}>
             {step > 0 ? (
               <Button
                 type="button"

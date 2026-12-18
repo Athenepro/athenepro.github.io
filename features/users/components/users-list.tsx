@@ -78,37 +78,40 @@ export function UsersList({
             ]}
           />
         </div>
-        <Text size="xs" c="dimmed">
+        <Text size="xs" className={classes.cMuted}>
           {t("users.count", { count: total })}
         </Text>
       </div>
 
       <ScrollArea className={classes.listScroll} type="auto">
-        <Stack component="ul" className={classes.list} gap="xxs">
+        <Stack
+          component="ul"
+          className={[classes.list, classes.gapXxs].join(" ")}
+        >
           {users.map((user) => (
             <Box component="li" key={user.uid}>
               <UnstyledButton
                 className={classes.listItem}
                 onClick={() => onSelect(user)}
               >
-                <Group gap="sm" wrap="nowrap" align="center">
+                <Group wrap="nowrap" align="center" className={classes.gapSm}>
                   <UserAvatar fullName={user.fullName} size="md" />
                   <div className={classes.listItemBody}>
                     <Group
                       justify="space-between"
-                      gap="xs"
+
                       wrap="nowrap"
-                      className={classes.listItemTop}
+                      className={[classes.listItemTop, classes.gapXs].join(" ")}
                     >
-                      <Text fw={600} size="sm" truncate>
+                      <Text size="sm" truncate className={classes.fwSemibold}>
                         {user.fullName}
                       </Text>
                       <UserStatusBadge status={user.status} />
                     </Group>
-                    <Text size="xs" c="dimmed" truncate>
+                    <Text size="xs" truncate className={classes.cMuted}>
                       {user.email}
                     </Text>
-                    <Text size="xs" c="dimmed" truncate>
+                    <Text size="xs" truncate className={classes.cMuted}>
                       {user.phoneNumber}
                     </Text>
                   </div>
@@ -122,9 +125,8 @@ export function UsersList({
           <Stack
             align="center"
             justify="center"
-            gap="sm"
-            p="xl"
-            className={classes.emptyState}
+
+            className={[classes.emptyState, classes.gapSm_pXl].join(" ")}
           >
             <ThemeIcon
               size={uiTokens.iconTiles.empty}
@@ -134,14 +136,13 @@ export function UsersList({
             >
               <Users size={uiTokens.icons.empty} aria-hidden="true" />
             </ThemeIcon>
-            <Title order={2} size="h3" ta="center">
+            <Title order={2} size="h3" className={classes.taCenter}>
               {t("users.empty.title")}
             </Title>
             <Text
-              c="dimmed"
               size="sm"
-              ta="center"
-              maw={uiTokens.layout.emptyStateMaxWidth}
+
+              className={classes.cMuted_taCenter_mawEmpty}
             >
               {t("users.empty.description")}
             </Text>
@@ -155,7 +156,7 @@ export function UsersList({
             </Button>
           </Stack>
         ) : users.length === 0 ? (
-          <Text c="dimmed" size="sm" ta="center" p="md">
+          <Text size="sm" className={classes.cMuted_taCenter_pMd}>
             {t("users.noMatches")}
           </Text>
         ) : null}

@@ -1,7 +1,7 @@
 .body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .metaRow {
@@ -9,12 +9,12 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--app-space-10px);
 }
 
 .detailCard {
-  padding: 12px;
-  border: 1px solid var(--mantine-color-default-border);
+  padding: var(--space-3);
+  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
   background: var(--mantine-color-default-hover);
 }
@@ -22,19 +22,19 @@
 .detailGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--app-space-10px);
 }
 
 .detailGridTwo {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--app-space-10px);
 }
 
 .detailField {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--app-space-2px);
   min-width: 0;
 }
 
@@ -46,22 +46,22 @@
 .detailList {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .detailLine {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  padding: 2px 0;
+  gap: var(--space-3);
+  padding: var(--app-space-2px) 0;
 }
 
 .photoGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: start;
-  gap: 10px;
+  gap: var(--app-space-10px);
 }
 
 .photoTile {
@@ -75,16 +75,16 @@
 .photoTileEmpty {
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: var(--app-space-3px);
   aspect-ratio: 3 / 4;
-  padding: 12px;
-  border: 1px dashed var(--mantine-color-default-border);
+  padding: var(--space-3);
+  border: var(--app-border-1px) dashed var(--mantine-color-default-border);
   background: var(--mantine-color-body);
   text-align: center;
 }
 
 .photoTileFilled {
-  border: 1px solid var(--mantine-color-default-border);
+  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   background: var(--mantine-color-body);
 }
 
@@ -108,7 +108,7 @@
 
 .imageLoaded {
   opacity: 1;
-  transition: opacity 160ms ease;
+  transition: opacity var(--app-transition-160ms) ease;
 }
 
 .photoThumbPortrait {
@@ -130,18 +130,18 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 6px 10px;
+  gap: var(--space-2);
+  padding: var(--app-space-6px) var(--app-space-10px);
 }
 
 .computedBox {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 12px;
-  padding: 12px;
-  border: 1px solid var(--mantine-color-default-border);
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
   background: var(--mantine-color-body);
 }
@@ -153,14 +153,14 @@
 .warningCallout {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 12px;
-  padding: 10px 12px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding: var(--app-space-10px) var(--space-3);
   border-radius: var(--mantine-radius-md);
   background: var(--mantine-color-yellow-light);
   color: var(--mantine-color-yellow-light-color);
   font-size: var(--mantine-font-size-sm);
-  line-height: 1.4;
+  line-height: var(--app-line-height-1_4);
 }
 
 .warningCallout strong {
@@ -169,14 +169,14 @@
 }
 
 .reference {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 .referenceImage {
   position: relative;
-  height: 140px;
-  margin-top: 6px;
-  border: 1px solid var(--mantine-color-default-border);
+  height: var(--app-size-140px);
+  margin-top: var(--app-space-6px);
+  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
   overflow: hidden;
   background: var(--mantine-color-body);
@@ -190,8 +190,8 @@
 }
 
 .footer {
-  padding-top: 12px;
-  border-top: 1px solid var(--mantine-color-default-border);
+  padding-top: var(--space-3);
+  border-top: var(--app-border-1px) solid var(--mantine-color-default-border);
 }
 
 .footerLeft {
@@ -203,14 +203,14 @@
   justify-content: flex-end;
 }
 
-@media (max-width: 61.99em) {
+@media (width < 62em) {
   .detailGrid,
   .detailGridTwo {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 47.99em) {
+@media (width < 48em) {
   .detailGrid,
   .detailGridTwo {
     grid-template-columns: 1fr;
@@ -219,4 +219,54 @@
   .photoGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+.cMuted_fwSemibold {
+  color: var(--mantine-color-dimmed);
+  font-weight: var(--weight-semibold);
+}
+.fwBody_cMuted {
+  font-weight: var(--weight-body);
+  color: var(--mantine-color-dimmed);
+}
+.label {
+  font-weight: var(--weight-label);
+}
+.fwSemibold {
+  font-weight: var(--weight-semibold);
+}
+.cMuted {
+  color: var(--mantine-color-dimmed);
+}
+.fwSemibold_mbXs {
+  font-weight: var(--weight-semibold);
+  margin-bottom: var(--mantine-spacing-xs);
+}
+.fwSemibold_cMuted {
+  font-weight: var(--weight-semibold);
+  color: var(--mantine-color-dimmed);
+}
+.fwSemibold_cMuted_mbXxs {
+  font-weight: var(--weight-semibold);
+  color: var(--mantine-color-dimmed);
+  margin-bottom: var(--mantine-spacing-xxs);
+}
+.fwSemibold_cMuted_mtSm_mbXxs {
+  font-weight: var(--weight-semibold);
+  color: var(--mantine-color-dimmed);
+  margin-top: var(--mantine-spacing-sm);
+  margin-bottom: var(--mantine-spacing-xxs);
+}
+.fwBold {
+  font-weight: var(--weight-bold);
+}
+.cMuted_mbXs {
+  color: var(--mantine-color-dimmed);
+  margin-bottom: var(--mantine-spacing-xs);
+}
+.semibold {
+  font-weight: var(--weight-semibold);
+}
+.gapSm {
+  gap: var(--mantine-spacing-sm);
 }

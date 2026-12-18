@@ -10,9 +10,9 @@ export default function LoadingPage() {
 
   return (
     <Container role="status" aria-live="polite" className={classes.root}>
-      <Stack align="center" gap="sm">
+      <Stack align="center" className={classes.gapSm}>
         <Loader aria-hidden="true" />
-        <Text c="dimmed">{t("common.loading")}</Text>
+        <Text className={classes.cMuted}>{t("common.loading")}</Text>
       </Stack>
     </Container>
   );

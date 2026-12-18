@@ -1,0 +1,33 @@
+.gapSm {
+  gap: var(--mantine-spacing-sm);
+}
+.fwBold_lhTight {
+  font-weight: var(--weight-bold);
+  line-height: var(--app-leading-tight);
+}
+.cMuted {
+  color: var(--mantine-color-dimmed);
+}
+.padding0 {
+  padding: 0;
+}
+.hFull_pxMd {
+  height: 100%;
+  padding-inline: var(--mantine-spacing-md);
+}
+.pSm {
+  padding: var(--mantine-spacing-sm);
+}
+.ptSm {
+  padding-top: var(--mantine-spacing-sm);
+}
+.paddingMd {
+  padding: var(--mantine-spacing-md);
+}
+.hFull_gapXl {
+  height: 100%;
+  gap: var(--mantine-spacing-xl);
+}
+.gapLg {
+  gap: var(--mantine-spacing-lg);
+}

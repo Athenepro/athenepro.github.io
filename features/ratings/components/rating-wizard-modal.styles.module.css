@@ -1,0 +1,32 @@
+.fwSemibold {
+  font-weight: var(--weight-semibold);
+}
+.cMuted {
+  color: var(--mantine-color-dimmed);
+}
+.fwSemibold_cMuted {
+  font-weight: var(--weight-semibold);
+  color: var(--mantine-color-dimmed);
+}
+.cMuted_mtXxs {
+  color: var(--mantine-color-dimmed);
+  margin-top: var(--mantine-spacing-xxs);
+}
+.fwSemibold_mbXs {
+  font-weight: var(--weight-semibold);
+  margin-bottom: var(--mantine-spacing-xs);
+}
+.fwBold {
+  font-weight: var(--weight-bold);
+}
+.fwBold_mbXxs {
+  font-weight: var(--weight-bold);
+  margin-bottom: var(--mantine-spacing-xxs);
+}
+.gapSm {
+  gap: var(--mantine-spacing-sm);
+}
+.gapSm_mlAuto {
+  gap: var(--mantine-spacing-sm);
+  margin-left: auto;
+}

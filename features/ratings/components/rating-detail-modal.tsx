@@ -61,14 +61,14 @@ function DetailField({
 
   return (
     <div className={classes.detailField}>
-      <Text component="span" size="xs" c="dimmed" fw={600}>
+      <Text component="span" size="xs" className={classes.cMuted_fwSemibold}>
         {label}
       </Text>
       <Text
         component="strong"
         size="sm"
-        fw={missing ? 400 : 500}
-        c={missing ? "dimmed" : undefined}
+
+        className={missing ? classes.fwBody_cMuted : classes.label}
       >
         {missing ? t("ratings.detail.notCaptured") : value}
       </Text>
@@ -90,7 +90,7 @@ function ReferencePreview({
 
   return (
     <div className={classes.reference}>
-      <Text size="xs" c="dimmed" fw={600}>
+      <Text size="xs" className={classes.cMuted_fwSemibold}>
         {title}
       </Text>
       <div className={classes.referenceImage}>
@@ -155,10 +155,10 @@ function RatingPhoto({ url, label }: { url: string; label: string }) {
         />
       </div>
       <div className={classes.photoFooter}>
-        <Text size="xs" fw={600}>
+        <Text size="xs" className={classes.fwSemibold}>
           {label}
         </Text>
-        <Text size="xs" c="dimmed">
+        <Text size="xs" className={classes.cMuted}>
           {t("ratings.detail.captured")}
         </Text>
       </div>
@@ -271,10 +271,10 @@ export function RatingDetailModal({
       <div className={classes.body}>
         <div className={classes.metaRow}>
           <div>
-            <Text size="sm" fw={600}>
+            <Text size="sm" className={classes.fwSemibold}>
               {owner.fullName}
             </Text>
-            <Text size="xs" c="dimmed">
+            <Text size="xs" className={classes.cMuted}>
               {t("ratings.detail.created", { date: createdDate })}
               {updatedDiffers
                 ? ` · ${t("ratings.detail.updated", { date: updatedDate })}`
@@ -305,7 +305,7 @@ export function RatingDetailModal({
           className={classes.detailCard}
           aria-label={t("ratings.detail.photos")}
         >
-          <Text component="h3" fw={600} size="sm" mb="xs">
+          <Text component="h3" size="sm" className={classes.fwSemibold_mbXs}>
             {t("ratings.detail.photos")}
           </Text>
           <div className={classes.photoGrid}>
@@ -322,10 +322,10 @@ export function RatingDetailModal({
                     " ",
                   )}
                 >
-                  <Text size="xs" fw={600} c="dimmed">
+                  <Text size="xs" className={classes.fwSemibold_cMuted}>
                     {label}
                   </Text>
-                  <Text size="xs" c="dimmed">
+                  <Text size="xs" className={classes.cMuted}>
                     {t("ratings.detail.notCaptured")}
                   </Text>
                 </div>
@@ -338,10 +338,10 @@ export function RatingDetailModal({
           className={classes.detailCard}
           aria-label={t("ratings.steps.anthropometry.title")}
         >
-          <Text component="h3" fw={600} size="sm" mb="xs">
+          <Text component="h3" size="sm" className={classes.fwSemibold_mbXs}>
             {t("ratings.steps.anthropometry.title")}
           </Text>
-          <Text size="xs" fw={600} c="dimmed" mb="xxs">
+          <Text size="xs" className={classes.fwSemibold_cMuted_mbXxs}>
             {t("ratings.steps.anthropometry.basics")}
           </Text>
           <div className={classes.detailGridTwo}>
@@ -362,7 +362,7 @@ export function RatingDetailModal({
               )}
             />
           </div>
-          <Text size="xs" fw={600} c="dimmed" mt="sm" mb="xxs">
+          <Text size="xs" className={classes.fwSemibold_cMuted_mtSm_mbXxs}>
             {t("ratings.steps.anthropometry.girths")}
           </Text>
           <div className={classes.detailGrid}>
@@ -378,7 +378,7 @@ export function RatingDetailModal({
               />
             ))}
           </div>
-          <Text size="xs" fw={600} c="dimmed" mt="sm" mb="xxs">
+          <Text size="xs" className={classes.fwSemibold_cMuted_mtSm_mbXxs}>
             {t("ratings.steps.anthropometry.skinfolds")}
           </Text>
           <div className={classes.detailGrid}>
@@ -400,7 +400,7 @@ export function RatingDetailModal({
           className={classes.detailCard}
           aria-label={t("ratings.steps.cardio.title")}
         >
-          <Text component="h3" fw={600} size="sm" mb="xs">
+          <Text component="h3" size="sm" className={classes.fwSemibold_mbXs}>
             {t("ratings.steps.cardio.title")}
           </Text>
           <div className={classes.detailGrid}>
@@ -418,14 +418,17 @@ export function RatingDetailModal({
           </div>
           <div className={classes.computedBox}>
             <div>
-              <Text size="sm" c="dimmed">
+              <Text size="sm" className={classes.cMuted}>
                 {t("ratings.detail.ruffierIndex")}
               </Text>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" className={classes.cMuted}>
                 {t("ratings.steps.cardio.formula")}
               </Text>
             </div>
-            <Text fw={700} size="xl" className={classes.computedValue}>
+            <Text
+              size="xl"
+              className={[classes.computedValue, classes.fwBold].join(" ")}
+            >
               {formatRuffierIndex(ruffier, language)}
             </Text>
           </div>
@@ -439,10 +442,10 @@ export function RatingDetailModal({
           className={classes.detailCard}
           aria-label={t("ratings.steps.fms.title")}
         >
-          <Text component="h3" fw={600} size="sm" mb="xs">
+          <Text component="h3" size="sm" className={classes.fwSemibold_mbXs}>
             {t("ratings.steps.fms.title")}
           </Text>
-          <Text size="sm" c="dimmed" mb="xs">
+          <Text size="sm" className={classes.cMuted_mbXs}>
             {t("ratings.detail.fmsTotal", {
               value: fms === null ? "—" : `${fms} / 21`,
             })}
@@ -465,14 +468,16 @@ export function RatingDetailModal({
               const score = rating.movementQualityFms[field.key];
               return (
                 <div key={field.key} className={classes.detailLine}>
-                  <Text component="span" size="sm" c="dimmed">
+                  <Text component="span" size="sm" className={classes.cMuted}>
                     {t(field.labelKey)}
                   </Text>
                   <Text
                     component="strong"
                     size="sm"
-                    fw={score === null ? 400 : 600}
-                    c={score === null ? "dimmed" : undefined}
+
+                    className={
+                      score === null ? classes.fwBody_cMuted : classes.semibold
+                    }
                   >
                     {score === null
                       ? t("ratings.detail.notCaptured")
@@ -494,7 +499,7 @@ export function RatingDetailModal({
           className={classes.detailCard}
           aria-label={t("ratings.steps.pattern.title")}
         >
-          <Text component="h3" fw={600} size="sm" mb="xs">
+          <Text component="h3" size="sm" className={classes.fwSemibold_mbXs}>
             {t("ratings.steps.pattern.title")}
           </Text>
           <div className={classes.detailGrid}>
@@ -517,13 +522,16 @@ export function RatingDetailModal({
           />
         </section>
 
-        <Group justify="space-between" gap="sm" className={classes.footer}>
-          <Group gap="sm" className={classes.footerLeft}>
+        <Group
+          justify="space-between"
+          className={[classes.footer, classes.gapSm].join(" ")}
+        >
+          <Group className={[classes.footerLeft, classes.gapSm].join(" ")}>
             <Button type="button" variant="subtle" size="sm" onClick={onClose}>
               {t("ratings.detail.close")}
             </Button>
           </Group>
-          <Group gap="sm" className={classes.footerActions}>
+          <Group className={[classes.footerActions, classes.gapSm].join(" ")}>
             <Menu position="top-end" withinPortal>
               <Menu.Target>
                 <Button

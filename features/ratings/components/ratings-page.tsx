@@ -17,8 +17,8 @@ import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/shared/error-state";
 import { showToast } from "@/lib/notifications";
 import type { Test, UserDocument } from "@/lib/firebase/schemas";
-import { UserAvatar } from "@/features/users/components/user-avatar";
-import { UserStatusBadge } from "@/features/users/components/user-status-badge";
+import { UserAvatar } from "@/features/users/public";
+import { UserStatusBadge } from "@/features/users/public";
 import type { RatingImageUploads } from "../api/ratings";
 import { compareRatingChronology } from "../comparison";
 import { formatRatingDate } from "../format";
@@ -35,7 +35,7 @@ import {
   useRatings,
   useUpdateRating,
 } from "../hooks/use-ratings";
-import { useUsers } from "@/features/users/hooks/use-users";
+import { useUsers } from "@/features/users/public";
 import type { RatingData } from "../schemas/rating-form";
 import classes from "./ratings-page.styles.module.css";
 
@@ -58,13 +58,16 @@ function PageHeader({
   return (
     <div className={classes.pageHeader}>
       <div className={classes.pageHeaderText}>
-        <Text size="xs" className={classes.breadcrumb} mb="xxs">
+        <Text
+          size="xs"
+          className={[classes.breadcrumb, classes.mbXxs].join(" ")}
+        >
           {t("nav.ratings")}
         </Text>
         <Title order={1} size="h2">
           {t("ratings.title")}
         </Title>
-        <Text c="dimmed" size="sm" mt="xxs">
+        <Text size="sm" className={classes.cMuted_mtXxs}>
           {t("ratings.description")}
         </Text>
       </div>
@@ -94,8 +97,8 @@ function EmptyState({
     <Stack
       align="center"
       justify="center"
-      gap="sm"
-      className={classes.emptyState}
+
+      className={[classes.emptyState, classes.gapSm].join(" ")}
     >
       <ThemeIcon
         size={uiTokens.iconTiles.empty}
@@ -105,14 +108,15 @@ function EmptyState({
       >
         {icon}
       </ThemeIcon>
-      <Title order={2} size="h3" ta="center">
+      <Title order={2} size="h3" className={classes.taCenter}>
         {title}
       </Title>
       <Text
-        c="dimmed"
         size="sm"
-        ta="center"
-        className={classes.emptyDescription}
+
+        className={[classes.emptyDescription, classes.cMuted_taCenter].join(
+          " ",
+        )}
       >
         {description}
       </Text>
@@ -125,7 +129,7 @@ function LoadingStatus({ label }: { label: string }) {
   return (
     <div className={classes.loadingStatus} role="status" aria-live="polite">
       <Loader size={uiTokens.icons.detail} color="accent" aria-hidden="true" />
-      <Text size="xs" c="dimmed">
+      <Text size="xs" className={classes.cMuted}>
         {label}
       </Text>
     </div>
@@ -451,7 +455,7 @@ export function RatingsPage() {
 
   if (usersQuery.isPending) {
     return (
-      <Stack gap="lg">
+      <Stack className={classes.gapLg}>
         <PageHeader disabled onCreate={openCreate} />
         <PageSkeleton label={t("ratings.loading.users")} />
       </Stack>
@@ -460,7 +464,7 @@ export function RatingsPage() {
 
   if (usersQuery.isError) {
     return (
-      <Stack gap="lg">
+      <Stack className={classes.gapLg}>
         <PageHeader disabled onCreate={openCreate} />
         <ErrorState
           title={t("users.errors.load")}
@@ -474,7 +478,7 @@ export function RatingsPage() {
 
   if (users.length === 0) {
     return (
-      <Stack gap="lg">
+      <Stack className={classes.gapLg}>
         <PageHeader disabled onCreate={openCreate} />
         <EmptyState
           icon={<Users size={uiTokens.icons.empty} aria-hidden="true" />}
@@ -497,7 +501,7 @@ export function RatingsPage() {
   }
 
   return (
-    <Stack gap="lg">
+    <Stack className={classes.gapLg}>
       <PageHeader disabled={!selectedUser} onCreate={openCreate} />
 
       <div
@@ -527,7 +531,10 @@ export function RatingsPage() {
 
         {!selectedUser ? (
           <>
-            <Text size="xs" c="dimmed" className={classes.selectorHint}>
+            <Text
+              size="xs"
+              className={[classes.selectorHint, classes.cMuted].join(" ")}
+            >
               {t("ratings.selectUserHint")}
             </Text>
             <EmptyState
@@ -540,11 +547,11 @@ export function RatingsPage() {
           <>
             <div className={classes.selectedUser}>
               <UserAvatar fullName={selectedUser.fullName} size="md" />
-              <Text fw={600} size="sm">
+              <Text size="sm" className={classes.fwSemibold}>
                 {selectedUser.fullName}
               </Text>
               <UserStatusBadge status={selectedUser.status} />
-              <Text size="xs" c="dimmed">
+              <Text size="xs" className={classes.cMuted}>
                 {selectedUser.email}
               </Text>
             </div>
@@ -561,7 +568,10 @@ export function RatingsPage() {
             ) : (
               <>
                 <div className={classes.resultsMeta}>
-                  <Text size="xs" c="dimmed" className={classes.countLine}>
+                  <Text
+                    size="xs"
+                    className={[classes.countLine, classes.cMuted].join(" ")}
+                  >
                     {t("ratings.count", { count: ratings.length })}
                   </Text>
                   {ratingsQuery.isFetching ? (
@@ -575,7 +585,7 @@ export function RatingsPage() {
                         color="accent"
                         aria-hidden="true"
                       />
-                      <Text size="xs" c="dimmed">
+                      <Text size="xs" className={classes.cMuted}>
                         {t("ratings.loading.refreshing")}
                       </Text>
                     </div>
@@ -604,8 +614,10 @@ export function RatingsPage() {
                       <>
                         <Text
                           size="xs"
-                          c="dimmed"
-                          className={classes.compareHint}
+
+                          className={[classes.compareHint, classes.cMuted].join(
+                            " ",
+                          )}
                         >
                           {ratings.length < 2
                             ? t("ratings.compare.needTwo")
@@ -694,7 +706,7 @@ export function RatingsPage() {
                               )}
                             </span>
                           ))}
-                          <Text size="xs" c="dimmed">
+                          <Text size="xs" className={classes.cMuted}>
                             {t("ratings.compare.selectionLegend")}
                           </Text>
                         </>

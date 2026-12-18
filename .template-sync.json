@@ -1,4 +1,79 @@
 {
   "template": "git@github.com:studio-norian/template.git",
-  "version": "v0.2.0-template"
+  "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
+  "schemaVersion": 2,
+  "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5",
+  "groups": {
+    "agents": {
+      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
+      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+    },
+    "ci": {
+      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
+      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+    },
+    "quality": {
+      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
+      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+    },
+    "testing": {
+      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
+      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+    },
+    "firebase": {
+      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
+      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+    },
+    "sqlite": {
+      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
+      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+    },
+    "native": {
+      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
+      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+    },
+    "design": {
+      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
+      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+    },
+    "i18n": {
+      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
+      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+    },
+    "tooling": {
+      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
+      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+    },
+    "core": {
+      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
+      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+    }
+  },
+  "profile": {
+    "name": "Template",
+    "slug": "template",
+    "identifier": "com.example.template",
+    "defaultLanguage": "es",
+    "version": "0.1.0",
+    "storagePrefix": "template",
+    "platforms": [
+      "web",
+      "macos",
+      "windows",
+      "linux",
+      "android",
+      "ios"
+    ],
+    "firebase": true,
+    "sqlite": true,
+    "mode": "clean"
+  },
+  "modified": false,
+  "migrations": [
+    "001-identity",
+    "002-extensions",
+    "003-feature-contracts",
+    "004-capabilities",
+    "005-norian"
+  ]
 }

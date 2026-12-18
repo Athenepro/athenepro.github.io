@@ -1,4 +1,5 @@
 "use client";
+import ui from "./delete-rating-modal.styles.module.css";
 
 import { Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { Trash2 } from "lucide-react";
@@ -37,14 +38,14 @@ export function DeleteRatingModal({
       returnFocus={returnFocus}
       closeButtonProps={{ "aria-label": t("common.close") }}
     >
-      <Stack gap="lg">
+      <Stack className={ui.gapLg}>
         <div>
           {owner ? (
-            <Text size="sm" fw={600}>
+            <Text size="sm" className={ui.fwSemibold}>
               {owner.fullName}
             </Text>
           ) : null}
-          <Text size="sm" c="dimmed" mt="xxs">
+          <Text size="sm" className={ui.cMuted_mtXxs}>
             {t("ratings.delete.description", {
               date: rating
                 ? formatRatingDate(rating.createdAt, i18n.language)
@@ -52,7 +53,7 @@ export function DeleteRatingModal({
             })}
           </Text>
         </div>
-        <Group justify="flex-end" gap="sm">
+        <Group justify="flex-end" className={ui.gapSm}>
           <Button variant="default" onClick={onClose} disabled={loading}>
             {t("ratings.wizard.cancel")}
           </Button>
