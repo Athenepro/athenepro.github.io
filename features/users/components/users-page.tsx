@@ -14,6 +14,7 @@ import {
   useUpdateUser,
   useUsers,
 } from "../hooks/use-users";
+import { filterDirectory } from "../filter-directory";
 import type { UserFormOutput } from "../schemas/user-form";
 import type { UserStatusFilter } from "../types";
 import { DeleteUserModal } from "./delete-user-modal";
@@ -21,14 +22,6 @@ import { UserForm } from "./user-form";
 import { UsersList } from "./users-list";
 import classes from "./users-page.styles.module.css";
 import { uiTokens } from "@/styles/theme";
-
-function searchKey(value: string) {
-  return value
-    .trim()
-    .toLocaleLowerCase()
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "");
-}
 
 type FormMode = "create" | "edit";
 
@@ -89,18 +82,10 @@ export function UsersPage() {
 
   const users = useMemo(() => usersQuery.data ?? [], [usersQuery.data]);
 
-  const filteredUsers = useMemo(() => {
-    const term = searchKey(search);
-
-    return users.filter((user) => {
-      if (statusFilter !== "all" && user.status !== statusFilter) return false;
-      if (!term) return true;
-
-      return [user.fullName, user.email, user.phoneNumber].some((value) =>
-        searchKey(value).includes(term),
-      );
-    });
-  }, [search, statusFilter, users]);
+  const filteredUsers = useMemo(
+    () => filterDirectory(users, search, statusFilter),
+    [search, statusFilter, users],
+  );
 
   useEffect(() => {
     if (deleteTarget === null && focusListAfterDeleteRef.current) {

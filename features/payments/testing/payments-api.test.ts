@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Timestamp, type Firestore } from "firebase/firestore";
-import { createPayment, deletePayment, listPayments } from "../api/payments";
+import {
+  createPayment,
+  deletePayment,
+  listPayments,
+  listLedger,
+} from "../api/payments";
 
 const timeSentinel = { __serverTimestamp: true };
 
@@ -45,6 +50,8 @@ const mocks = vi.hoisted(() => {
   const serverTimestamp = vi.fn(() => timeSentinel);
   return {
     collection,
+    collectionGroup: vi.fn(),
+    getDocsFromServer: vi.fn(),
     doc,
     getDocs,
     setDoc,
@@ -195,4 +202,28 @@ describe("payments Firestore API", () => {
       }),
     );
   });
+});
+
+it("reads the server ledger by path, sorts across owners and rejects mismatched IDs", async () => {
+  const entry = (path: string, time: number) => ({
+    ref: { path },
+    id: "payment-1",
+    data: () => makePayment({ createdAt: Timestamp.fromMillis(time) }),
+  });
+  mocks.getDocsFromServer.mockResolvedValueOnce({
+    docs: [
+      entry("users/a/payments/payment-1", 1),
+      entry("other/b/payments/payment-1", 3),
+      entry("users/c/payments/payment-1", 2),
+    ],
+  });
+  expect((await listLedger(firestore)).map((p) => p.ownerUid)).toEqual([
+    "c",
+    "a",
+  ]);
+  expect(mocks.collectionGroup).toHaveBeenCalledWith(firestore, "payments");
+  mocks.getDocsFromServer.mockResolvedValueOnce({
+    docs: [{ ...entry("users/a/payments/bad", 1), id: "bad" }],
+  });
+  await expect(listLedger(firestore)).rejects.toThrow();
 });

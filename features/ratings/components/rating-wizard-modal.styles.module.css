@@ -12,10 +12,6 @@
   color: var(--mantine-color-dimmed);
   margin-top: var(--mantine-spacing-xxs);
 }
-.fwSemibold_mbXs {
-  font-weight: var(--weight-semibold);
-  margin-bottom: var(--mantine-spacing-xs);
-}
 .fwBold {
   font-weight: var(--weight-bold);
 }

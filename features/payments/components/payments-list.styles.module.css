@@ -10,13 +10,14 @@
 }
 
 .paymentRow {
+  overflow-wrap: anywhere;
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--space-3);
   width: 100%;
   min-width: 0;
-  padding: var(--app-space-11px) var(--space-3);
+  padding: var(--space-4) var(--space-3);
   border: 0;
   border-radius: var(--mantine-radius-md);
   background: transparent;
@@ -26,7 +27,7 @@
 }
 
 .paymentRow:hover {
-  background: var(--mantine-color-default-hover);
+  background: var(--app-accent-surface);
 }
 
 .paymentRow:focus-visible {
@@ -49,7 +50,7 @@
   height: var(--app-size-28px);
   border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
-  background: var(--mantine-color-default-hover);
+  background: var(--app-accent-surface);
   color: var(--mantine-primary-color-filled);
 }
 

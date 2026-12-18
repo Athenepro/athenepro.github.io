@@ -1,33 +1,157 @@
-.gapSm {
-  gap: var(--mantine-spacing-sm);
+.header,
+.rail,
+.drawerBody {
+  background: var(--surface-default);
 }
-.fwBold_lhTight {
-  font-weight: var(--weight-bold);
-  line-height: var(--app-leading-tight);
+.header {
+  border-bottom: var(--border-width) solid var(--border-subtle);
 }
-.cMuted {
-  color: var(--mantine-color-dimmed);
+.bar,
+.section,
+.brand,
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
 }
-.padding0 {
+.bar {
+  height: 100%;
+  max-width: var(--app-size-80rem);
+  margin-inline: auto;
+  padding-inline: clamp(var(--space-4), var(--app-space-4vw), var(--space-8));
+}
+.section {
+  margin-inline-end: auto;
+  font-size: var(--type-component);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--app-letter-spacing--0_02em);
+}
+.section svg {
+  color: var(--mantine-color-accent-text);
+}
+.bar button,
+.footer button {
+  min-width: var(--target-touch);
+  min-height: var(--target-touch);
+  border-radius: var(--mantine-radius-md);
+}
+.bar [role="group"] button,
+.footer [role="group"] button {
+  background: var(--app-content-bg);
+  border-color: transparent;
+  color: var(--text-primary);
+}
+@media (hover: hover) {
+  .bar [role="group"] button:hover,
+  .footer [role="group"] button:hover {
+    background: var(--app-accent-surface);
+    color: var(--mantine-color-accent-text);
+  }
+}
+.rail {
+  border-inline-end: var(--border-width) solid var(--border-subtle);
+  overflow-y: auto;
+}
+.drawerBody {
   padding: 0;
-}
-.hFull_pxMd {
   height: 100%;
-  padding-inline: var(--mantine-spacing-md);
 }
-.pSm {
-  padding: var(--mantine-spacing-sm);
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  gap: var(--space-6);
 }
-.ptSm {
-  padding-top: var(--mantine-spacing-sm);
+.brand {
+  background-color: var(--mantine-color-dark-4);
+  background-image:
+    var(--app-login-scrim), url("../../../styles/assets/mountains.svg");
+  background-size: cover;
+  background-position: center 55%;
+  background-blend-mode: normal, multiply;
+  color: var(--app-login-paper);
+  font-size: var(--app-login-brand-size);
+  letter-spacing: var(--app-letter-spacing--0_02em);
+  font-weight: var(--weight-bold);
+  padding: var(--space-8) var(--space-5);
 }
-.paddingMd {
-  padding: var(--mantine-spacing-md);
+.brand > svg {
+  box-sizing: content-box;
+  padding: var(--space-2);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-nord-1);
+  color: var(--mantine-color-dark-8);
 }
-.hFull_gapXl {
+.brand .close {
+  color: var(--app-login-paper);
+  background: var(--mantine-color-dark-7);
+  border-radius: var(--mantine-radius-md);
+  margin-inline-start: auto;
+  min-width: var(--target-touch);
+  min-height: var(--target-touch);
+}
+.brand .close:hover {
+  background: var(--mantine-color-dark-5);
+}
+.brand .close:focus-visible {
+  outline-color: var(--app-login-paper);
+}
+@media (width < 36em) {
+  .section svg {
+    display: none;
+  }
+  .bar {
+    gap: var(--space-2);
+  }
+  .section {
+    font-size: var(--type-body);
+  }
+}
+.links,
+.footer {
+  padding-inline: var(--space-4);
+}
+.links p {
+  color: var(--text-secondary);
+  font-size: var(--type-caption);
+  font-weight: var(--weight-semibold);
+  margin: 0 var(--space-4) var(--space-3);
+  text-transform: uppercase;
+}
+.footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-top: auto;
+  padding-bottom: var(--space-4);
+}
+.account {
+  border-top: var(--border-width) solid var(--border-subtle);
+  padding: var(--space-5) var(--space-2) 0;
+  font-size: var(--type-aux);
+}
+.account > div {
+  min-width: 0;
+}
+.account strong,
+.account small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.account small {
+  color: var(--text-secondary);
+  font-size: var(--type-caption);
+}
+.main {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--app-content-bg);
+}
+
+.content {
   height: 100%;
-  gap: var(--mantine-spacing-xl);
-}
-.gapLg {
-  gap: var(--mantine-spacing-lg);
+  overflow-y: auto;
 }

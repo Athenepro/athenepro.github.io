@@ -3,22 +3,36 @@
 import {
   Button,
   Loader,
-  Select,
+  UnstyledButton,
   Skeleton,
   Stack,
   Text,
   ThemeIcon,
   Title,
 } from "@mantine/core";
-import { GitCompareArrows, HeartPulse, Plus, Users } from "lucide-react";
+import { useMediaQuery } from "@mantine/hooks";
+import {
+  ArrowLeftRight,
+  ChevronRight,
+  GitCompareArrows,
+  HeartPulse,
+  Plus,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/shared/error-state";
 import { showToast } from "@/lib/notifications";
 import type { Test, UserDocument } from "@/lib/firebase/schemas";
-import { UserAvatar } from "@/features/users/public";
-import { UserStatusBadge } from "@/features/users/public";
+import {
+  DirectoryAvatar,
+  DirectoryControls,
+  filterDirectory,
+  type UserStatusFilter,
+  UserStatusBadge,
+  useUsers,
+} from "@/features/users/public";
 import type { RatingImageUploads } from "../api/ratings";
 import { compareRatingChronology } from "../comparison";
 import { formatRatingDate } from "../format";
@@ -28,6 +42,7 @@ import { DeleteRatingModal } from "./delete-rating-modal";
 import { RatingComparisonModal } from "./rating-comparison-modal";
 import { RatingDetailModal } from "./rating-detail-modal";
 import { RatingWizardModal } from "./rating-wizard-modal";
+import { RatingSummary } from "./rating-summary";
 import { RatingsList } from "./ratings-list";
 import {
   useCreateRating,
@@ -35,7 +50,6 @@ import {
   useRatings,
   useUpdateRating,
 } from "../hooks/use-ratings";
-import { useUsers } from "@/features/users/public";
 import type { RatingData } from "../schemas/rating-form";
 import classes from "./ratings-page.styles.module.css";
 
@@ -47,37 +61,38 @@ type WizardConfig = {
 };
 
 function PageHeader({
-  disabled,
+  directory,
   onCreate,
 }: {
-  disabled: boolean;
+  directory: boolean;
   onCreate: () => void;
 }) {
   const { t } = useTranslation();
 
   return (
-    <div className={classes.pageHeader}>
+    <div className={classes.pageHeader} data-directory={directory}>
       <div className={classes.pageHeaderText}>
-        <Text
-          size="xs"
-          className={[classes.breadcrumb, classes.mbXxs].join(" ")}
-        >
-          {t("nav.ratings")}
-        </Text>
         <Title order={1} size="h2">
           {t("ratings.title")}
         </Title>
         <Text size="sm" className={classes.cMuted_mtXxs}>
-          {t("ratings.description")}
+          {t(
+            directory
+              ? "ratings.selectEmptyDescription"
+              : "ratings.description",
+          )}
         </Text>
       </div>
-      <Button
-        leftSection={<Plus size={uiTokens.icons.control} aria-hidden="true" />}
-        onClick={onCreate}
-        disabled={disabled}
-      >
-        {t("ratings.new")}
-      </Button>
+      {!directory && (
+        <Button
+          leftSection={
+            <Plus size={uiTokens.icons.control} aria-hidden="true" />
+          }
+          onClick={onCreate}
+        >
+          {t("ratings.new")}
+        </Button>
+      )}
     </div>
   );
 }
@@ -226,6 +241,9 @@ export function RatingsPage() {
   const deleteRating = useDeleteRating(activeOwnerUid);
 
   const ratings = useMemo(() => ratingsQuery.data ?? [], [ratingsQuery.data]);
+  const mobile = useMediaQuery("(width < 48em)");
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const current = ratings.find((r) => r.testId === activeId) ?? ratings[0];
   const selectedForCompare = useMemo(() => {
     const selected = new Set(compareSelectedIds);
     return ratings
@@ -249,11 +267,21 @@ export function RatingsPage() {
     compareOpened && compareBase && compareFollow,
   );
 
-  const userOptions = useMemo(
-    () => users.map((user) => ({ value: user.uid, label: user.fullName })),
-    [users],
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<UserStatusFilter>("all");
+  const visibleUsers = useMemo(
+    () => filterDirectory(users, search, filter),
+    [users, search, filter],
   );
-
+  const searchRef = useRef<HTMLInputElement>(null);
+  const changeRef = useRef<HTMLButtonElement>(null);
+  const switching = useRef(false);
+  useEffect(() => {
+    if (!switching.current) return;
+    switching.current = false;
+    (selectedUser ? changeRef : searchRef).current?.focus();
+    listRegionRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, [selectedUser]);
   useEffect(() => {
     if (deleteTarget !== null || !focusListAfterDeleteRef.current) return;
     focusListAfterDeleteRef.current = false;
@@ -384,6 +412,7 @@ export function RatingsPage() {
     try {
       if (mode === "create") {
         await createRating.mutateAsync({ data, uploads });
+        setActiveId(null);
         showToast({
           tone: "success",
           titleKey: "ratings.toast.createdTitle",
@@ -444,6 +473,8 @@ export function RatingsPage() {
   };
 
   const handleUserChange = (value: string | null) => {
+    setActiveId(null);
+    switching.current = true;
     setSelectedUid(value);
     setDetailTarget(null);
     setCompareMode(false);
@@ -456,7 +487,7 @@ export function RatingsPage() {
   if (usersQuery.isPending) {
     return (
       <Stack className={classes.gapLg}>
-        <PageHeader disabled onCreate={openCreate} />
+        <PageHeader directory onCreate={openCreate} />
         <PageSkeleton label={t("ratings.loading.users")} />
       </Stack>
     );
@@ -465,7 +496,7 @@ export function RatingsPage() {
   if (usersQuery.isError) {
     return (
       <Stack className={classes.gapLg}>
-        <PageHeader disabled onCreate={openCreate} />
+        <PageHeader directory onCreate={openCreate} />
         <ErrorState
           title={t("users.errors.load")}
           description={t("users.errors.loadDescription")}
@@ -479,7 +510,7 @@ export function RatingsPage() {
   if (users.length === 0) {
     return (
       <Stack className={classes.gapLg}>
-        <PageHeader disabled onCreate={openCreate} />
+        <PageHeader directory onCreate={openCreate} />
         <EmptyState
           icon={<Users size={uiTokens.icons.empty} aria-hidden="true" />}
           title={t("ratings.noUsersTitle")}
@@ -502,7 +533,7 @@ export function RatingsPage() {
 
   return (
     <Stack className={classes.gapLg}>
-      <PageHeader disabled={!selectedUser} onCreate={openCreate} />
+      <PageHeader directory={!selectedUser} onCreate={openCreate} />
 
       <div
         ref={listRegionRef}
@@ -514,48 +545,90 @@ export function RatingsPage() {
           selectedUser && (ratingsQuery.isPending || ratingsQuery.isFetching),
         )}
       >
-        <div className={classes.controlsRow}>
-          <Select
-            label={t("ratings.userLabel")}
-            placeholder={t("ratings.selectUserPlaceholder")}
-            data={userOptions}
-            value={selectedUser?.uid ?? null}
-            onChange={handleUserChange}
-            searchable
-            clearable
-            clearButtonProps={{ "aria-label": t("common.clear") }}
-            nothingFoundMessage={t("users.noMatches")}
-            className={classes.userSelect}
-          />
-        </div>
-
         {!selectedUser ? (
-          <>
-            <Text
-              size="xs"
-              className={[classes.selectorHint, classes.cMuted].join(" ")}
-            >
-              {t("ratings.selectUserHint")}
-            </Text>
-            <EmptyState
-              icon={<Users size={uiTokens.icons.empty} aria-hidden="true" />}
-              title={t("ratings.selectEmptyTitle")}
-              description={t("ratings.selectEmptyDescription")}
+          <div className={classes.directory}>
+            <DirectoryControls
+              allUsers={users}
+              search={search}
+              onSearchChange={setSearch}
+              statusFilter={filter}
+              onStatusFilterChange={setFilter}
+              searchInputRef={searchRef}
             />
-          </>
+            <section className={classes.results}>
+              <div className={classes.historyTitle}>
+                <Title order={2} size="h4">
+                  {t("ratings.selectEmptyTitle")}
+                </Title>
+                <Text role="status" size="sm" className={classes.cMuted}>
+                  {t("users.visibleCount", {
+                    shown: visibleUsers.length,
+                    total: users.length,
+                  })}
+                </Text>
+              </div>
+              {visibleUsers.length ? (
+                <ul className={classes.people}>
+                  {visibleUsers.map((person) => (
+                    <li key={person.uid}>
+                      <UnstyledButton
+                        className={classes.person}
+                        onClick={() => handleUserChange(person.uid)}
+                      >
+                        <DirectoryAvatar user={person} />
+                        <span className={classes.identity}>
+                          <b>{person.fullName}</b>
+                          <span>{person.email}</span>
+                        </span>
+                        <UserStatusBadge status={person.status} />
+                        <ChevronRight
+                          size={uiTokens.icons.action}
+                          aria-hidden="true"
+                        />
+                      </UnstyledButton>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className={classes.noMatches}>
+                  <Text>{t("users.noMatches")}</Text>
+                  <Button
+                    variant="light"
+                    onClick={() => {
+                      setFilter("all");
+                      setSearch("");
+                      searchRef.current?.focus();
+                    }}
+                  >
+                    {t("ratings.reset")}
+                  </Button>
+                </div>
+              )}
+            </section>
+          </div>
         ) : (
           <>
             <div className={classes.selectedUser}>
-              <UserAvatar fullName={selectedUser.fullName} size="md" />
-              <Text size="sm" className={classes.fwSemibold}>
-                {selectedUser.fullName}
-              </Text>
+              <DirectoryAvatar user={selectedUser} />
+              <div className={classes.identity}>
+                <b>{selectedUser.fullName}</b>
+                <span>{selectedUser.email}</span>
+              </div>
               <UserStatusBadge status={selectedUser.status} />
-              <Text size="xs" className={classes.cMuted}>
-                {selectedUser.email}
-              </Text>
+              <Button
+                ref={changeRef}
+                variant="light"
+                leftSection={
+                  <ArrowLeftRight
+                    size={uiTokens.icons.control}
+                    aria-hidden="true"
+                  />
+                }
+                onClick={() => handleUserChange(null)}
+              >
+                {t("ratings.changeUser")}
+              </Button>
             </div>
-
             {ratingsQuery.isPending ? (
               <ListSkeleton label={t("ratings.loading.ratings")} />
             ) : ratingsQuery.isError ? (
@@ -567,30 +640,6 @@ export function RatingsPage() {
               />
             ) : (
               <>
-                <div className={classes.resultsMeta}>
-                  <Text
-                    size="xs"
-                    className={[classes.countLine, classes.cMuted].join(" ")}
-                  >
-                    {t("ratings.count", { count: ratings.length })}
-                  </Text>
-                  {ratingsQuery.isFetching ? (
-                    <div
-                      className={classes.refreshingStatus}
-                      role="status"
-                      aria-live="polite"
-                    >
-                      <Loader
-                        size={uiTokens.icons.detail}
-                        color="accent"
-                        aria-hidden="true"
-                      />
-                      <Text size="xs" className={classes.cMuted}>
-                        {t("ratings.loading.refreshing")}
-                      </Text>
-                    </div>
-                  ) : null}
-                </div>
                 {ratings.length > 0 ? (
                   <div className={classes.compareToolbar}>
                     {compareMode ? (
@@ -614,7 +663,6 @@ export function RatingsPage() {
                       <>
                         <Text
                           size="xs"
-
                           className={[classes.compareHint, classes.cMuted].join(
                             " ",
                           )}
@@ -666,14 +714,62 @@ export function RatingsPage() {
                     }
                   />
                 ) : (
-                  <RatingsList
-                    ratings={ratings}
-                    onSelect={openDetail}
-                    selectable={compareMode}
-                    selectedRoleById={selectedRoleById}
-                    selectionFull={selectedForCompare.length >= 2}
-                    onToggleSelect={toggleCompareRating}
-                  />
+                  <div className={classes.columns}>
+                    <section className={classes.history}>
+                      <div className={classes.historyTitle}>
+                        <Title order={2} size="h4">
+                          {t("ratings.summary.history")}
+                        </Title>
+                        <div className={classes.resultsMeta}>
+                          <Text
+                            size="xs"
+                            className={[classes.countLine, classes.cMuted].join(
+                              " ",
+                            )}
+                          >
+                            {t("ratings.count", { count: ratings.length })}
+                          </Text>
+                          {ratingsQuery.isFetching ? (
+                            <div
+                              className={classes.refreshingStatus}
+                              role="status"
+                              aria-live="polite"
+                            >
+                              <Loader
+                                size={uiTokens.icons.detail}
+                                color="accent"
+                                aria-hidden="true"
+                              />
+                              <Text size="xs" className={classes.cMuted}>
+                                {t("ratings.loading.refreshing")}
+                              </Text>
+                            </div>
+                          ) : null}
+                        </div>
+                      </div>
+                      <RatingsList
+                        activeId={current?.testId}
+                        ratings={ratings}
+                        onSelect={(rating) => {
+                          setActiveId(rating.testId);
+                          if (mobile) openDetail(rating);
+                        }}
+                        selectable={compareMode}
+                        selectedRoleById={selectedRoleById}
+                        selectionFull={selectedForCompare.length >= 2}
+                        onToggleSelect={toggleCompareRating}
+                      />
+                    </section>
+                    {current && !compareMode ? (
+                      <RatingSummary
+                        key={selectedUser.uid}
+                        current={current}
+                        ratings={ratings}
+                        name={selectedUser.fullName}
+                        onOpen={openDetail}
+                      />
+                    ) : null}
+                  </div>
                 )}
                 {compareMode && ratings.length > 0 ? (
                   <div

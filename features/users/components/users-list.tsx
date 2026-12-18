@@ -35,6 +35,59 @@ type UsersListProps = {
   searchInputRef?: Ref<HTMLInputElement>;
 };
 
+export function DirectoryControls({
+  allUsers,
+  search,
+  onSearchChange,
+  statusFilter,
+  onStatusFilterChange,
+  searchInputRef,
+}: Pick<
+  UsersListProps,
+  | "allUsers"
+  | "search"
+  | "onSearchChange"
+  | "statusFilter"
+  | "onStatusFilterChange"
+  | "searchInputRef"
+>) {
+  const { t } = useTranslation();
+  const total = allUsers.length;
+  const active = allUsers.filter((user) => user.status === "active").length;
+  const counts = { all: total, active, inactive: total - active };
+  return (
+    <div className={classes.controls}>
+      <TextInput
+        ref={searchInputRef}
+        value={search}
+        onChange={(event) => onSearchChange(event.currentTarget.value)}
+        placeholder={t("users.searchHint")}
+        aria-label={t("users.search")}
+        leftSection={<Search size={uiTokens.icons.action} aria-hidden="true" />}
+        size="md"
+        radius="md"
+        className={classes.search}
+      />
+      <div
+        className={classes.filters}
+        role="group"
+        aria-label={t("users.filterLabel")}
+      >
+        {(["all", "active", "inactive"] as const).map((value) => (
+          <UnstyledButton
+            key={value}
+            className={classes.filter}
+            aria-pressed={statusFilter === value}
+            onClick={() => onStatusFilterChange(value)}
+          >
+            {t(`users.filters.${value}`)} · {counts[value]}
+          </UnstyledButton>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function UsersList({
   users,
   allUsers,
@@ -54,8 +107,6 @@ export function UsersList({
   const [showProfile, setShowProfile] = useState(false);
   const selected = users.find((user) => user.uid === selectedId) ?? users[0];
   const total = allUsers.length;
-  const active = allUsers.filter((user) => user.status === "active").length;
-  const counts = { all: total, active, inactive: total - active };
   function leaveProfile() {
     // Keep the next modal's return target mounted after the mobile profile closes.
     if (mobile) selectedRow.current?.focus({ preventScroll: true });
@@ -77,37 +128,14 @@ export function UsersList({
   );
   return (
     <div className={classes.directory}>
-      <div className={classes.controls}>
-        <TextInput
-          ref={searchInputRef}
-          value={search}
-          onChange={(event) => onSearchChange(event.currentTarget.value)}
-          placeholder={t("users.searchHint")}
-          aria-label={t("users.search")}
-          leftSection={
-            <Search size={uiTokens.icons.action} aria-hidden="true" />
-          }
-          size="md"
-          radius="md"
-          className={classes.search}
-        />
-        <div
-          className={classes.filters}
-          role="group"
-          aria-label={t("users.filterLabel")}
-        >
-          {(["all", "active", "inactive"] as const).map((value) => (
-            <UnstyledButton
-              key={value}
-              className={classes.filter}
-              aria-pressed={statusFilter === value}
-              onClick={() => onStatusFilterChange(value)}
-            >
-              {t(`users.filters.${value}`)} · {counts[value]}
-            </UnstyledButton>
-          ))}
-        </div>
-      </div>
+      <DirectoryControls
+        allUsers={allUsers}
+        search={search}
+        onSearchChange={onSearchChange}
+        statusFilter={statusFilter}
+        onStatusFilterChange={onStatusFilterChange}
+        searchInputRef={searchInputRef}
+      />
       {!total ? (
         <div className={classes.empty}>
           <Users size={uiTokens.icons.empty} aria-hidden="true" />

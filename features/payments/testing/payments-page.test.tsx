@@ -35,6 +35,10 @@ vi.mock("@/features/users/hooks/use-users", () => ({
 }));
 
 vi.mock("../hooks/use-payments", () => ({
+  useLedger: () => ({
+    data:
+      mocks.paymentsQuery.data?.map((p) => ({ ...p, ownerUid: ana.uid })) ?? [],
+  }),
   usePayments: () => mocks.paymentsQuery,
   useCreatePayment: () => mocks.createPayment,
   useDeletePayment: () => mocks.deletePayment,
@@ -140,8 +144,7 @@ async function selectUser(
   user: ReturnType<typeof userEvent.setup>,
   optionName = /Ana Pérez/,
 ) {
-  await user.click(await screen.findByRole("combobox", { name: "Usuario" }));
-  await user.click(await screen.findByRole("option", { name: optionName }));
+  await user.click(await screen.findByRole("button", { name: optionName }));
 }
 
 async function openDetail(user: ReturnType<typeof userEvent.setup>) {
@@ -151,14 +154,14 @@ async function openDetail(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("payments workspace", () => {
-  it("uses the shared user select, shows summary cards and opens read-only payment details with QR and Bre-B key", async () => {
+  it("uses the shared user directory, shows summary cards and opens read-only payment details with QR and Bre-B key", async () => {
     mocks.usersQuery.data = [ana];
     mocks.paymentsQuery.data = [payment];
     const user = setup();
 
     expect(
       screen.getByRole("button", { name: "Registrar pago" }),
-    ).toBeDisabled();
+    ).toBeEnabled();
     expect(screen.getByText("Seleccioná un usuario")).toBeInTheDocument();
 
     await selectUser(user);
@@ -412,4 +415,44 @@ describe("payment detail modal component", () => {
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+});
+
+it("starts with Users active and exposes QR and key before choosing an owner on mobile", async () => {
+  mocks.usersQuery.data = [ana];
+  mocks.isMobile = true;
+  const user = setup();
+  expect(
+    screen.getByRole("button", { name: "Usuarios", pressed: true }),
+  ).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Registrar pago" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  expect(dialog.getByAltText("QR general de recepción")).toBeVisible();
+  expect(dialog.getByText("@AthenaPro2026COL")).toBeVisible();
+  expect(dialog.getByRole("button", { name: "Registrar pago" })).toBeDisabled();
+  await user.click(dialog.getByRole("combobox", { name: /Usuario/ }));
+  await user.click(await screen.findByRole("option", { name: /Ana Pérez/ }));
+  expect(dialog.getByText("@AthenaPro2026COL")).toBeVisible();
+});
+it("opens filtered movements and the matching read-only detail from finances", async () => {
+  mocks.usersQuery.data = [ana];
+  mocks.paymentsQuery.data = [payment];
+  const user = setup();
+  await user.click(screen.getByRole("button", { name: "Finanzas" }));
+  expect(screen.getByText("Personas que pagaron")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: /100%/ }));
+  expect(screen.getByRole("button", { name: "CSV" })).toBeVisible();
+  await user.click(screen.getByRole("button", { name: /Ana Pérez/ }));
+  expect(
+    await screen.findByRole("dialog", { name: "Detalle del pago" }),
+  ).toBeVisible();
+});
+
+it("shows an empty trend without inventing income", async () => {
+  const user = setup();
+  await user.click(screen.getByRole("button", { name: "Finanzas" }));
+  expect(screen.getByText("Todavía no hay pagos registrados")).toBeVisible();
+  expect(
+    screen.getByRole("heading", { name: /Ingresos recibidos/ }),
+  ).toBeVisible();
+  expect(screen.queryByRole("button", { name: "CSV" })).not.toBeInTheDocument();
 });

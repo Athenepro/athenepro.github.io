@@ -1,0 +1,188 @@
+.panel,
+.card,
+.filters,
+.stats,
+.charts {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.panel,
+.card {
+  grid-template-columns: minmax(0, 1fr);
+}
+.card,
+.stats > div {
+  background: var(--surface-default);
+  border-radius: var(--mantine-radius-lg);
+  padding: var(--space-5);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.card {
+  align-content: start;
+  gap: var(--space-3);
+}
+.card h2,
+.card p {
+  margin: 0;
+}
+.card h2 {
+  font-size: var(--type-component);
+}
+.card p,
+.stats span,
+.row small {
+  color: var(--text-secondary);
+  font-size: var(--type-aux);
+}
+.filters {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--app-size-180px)), 1fr)
+  );
+  gap: var(--space-3);
+  align-items: end;
+}
+.filters > * {
+  min-width: 0;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.tools > div {
+  flex: 1;
+  min-width: min(100%, var(--app-size-180px));
+}
+.stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.stats b {
+  display: block;
+  font-size: var(--type-section);
+  margin-top: var(--space-2);
+  letter-spacing: var(--app-letter-spacing--0_02em);
+}
+.stats > div:first-child {
+  background: var(--mantine-primary-color-filled);
+  color: var(--mantine-primary-color-contrast);
+}
+.stats > div:first-child span {
+  color: inherit;
+}
+.charts {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+}
+.interactivePlot {
+  display: grid;
+  grid-template-rows: auto var(--space-10);
+}
+.chart {
+  grid-area: 1/1;
+  width: 100%;
+  height: auto;
+  color: var(--mantine-color-accent-text);
+  border-color: var(--mantine-color-default-border);
+}
+.axis {
+  grid-area: 1/1/3/2;
+  display: flex;
+}
+.axis button {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  padding-bottom: var(--space-2);
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font-size: var(--type-caption);
+  color: var(--mantine-color-accent-text);
+  min-height: var(--space-10);
+  border-radius: var(--mantine-radius-md);
+}
+.share,
+.row {
+  display: grid;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--mantine-radius-md);
+  width: 100%;
+  overflow-wrap: anywhere;
+  font-size: var(--type-aux);
+}
+.share {
+  grid-template-columns: 1fr auto auto;
+}
+.share > span,
+.payer,
+.stats span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.stats svg,
+.share span > * {
+  flex: none;
+}
+.row {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto auto;
+}
+.row small {
+  display: block;
+  font-size: var(--type-caption);
+}
+.row:hover,
+.share:hover {
+  background: var(--surface-hover);
+}
+@media (width < 62em) {
+  .stats b {
+    font-size: var(--type-component);
+  }
+  .stats > div,
+  .card {
+    padding: var(--space-4);
+  }
+  .charts {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .share {
+    grid-template-columns: 1fr auto;
+  }
+  .share span {
+    grid-column: 1/-1;
+  }
+}
+@media (width < 48em) {
+  .stats,
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  .stats span {
+    font-size: var(--type-caption);
+  }
+  .charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .row {
+    grid-template-columns: 1fr auto;
+  }
+  .row > svg {
+    display: none;
+  }
+  .row > span:first-child {
+    grid-column: 1/-1;
+  }
+  .filters label {
+    font-size: var(--type-caption);
+  }
+}

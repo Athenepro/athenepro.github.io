@@ -1,10 +1,14 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--app-space-14px);
+  gap: var(--space-5);
 }
 
 .metaRow {
+  padding: var(--space-4);
+  border-radius: var(--mantine-radius-md);
+  background: var(--app-accent-surface);
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -25,10 +29,6 @@
   color: var(--mantine-color-dimmed);
   font-size: var(--mantine-font-size-xs);
   font-weight: var(--weight-semibold);
-}
-
-.stepperMobileTop strong {
-  color: var(--mantine-color-text);
 }
 
 .progressBar {
@@ -53,11 +53,13 @@
 
 .stepperNav {
   display: flex;
-  gap: var(--app-space-6px);
-  padding: 0;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   margin: 0;
   list-style: none;
-  overflow-x: auto;
+  background: var(--surface-hover);
+  padding: var(--space-2);
+  border-radius: var(--mantine-radius-md);
 }
 
 .stepperNav li {
@@ -70,7 +72,7 @@
   gap: var(--app-space-7px);
   width: 100%;
   padding: var(--app-space-7px) var(--app-space-9px);
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
+  border: var(--app-border-1px) solid transparent;
   border-radius: var(--mantine-radius-sm);
   background: transparent;
   color: var(--mantine-color-dimmed);
@@ -85,7 +87,7 @@
 
 .stepButtonCurrent {
   border-color: var(--mantine-primary-color-filled);
-  background: var(--mantine-color-default-hover);
+  background: var(--surface-default);
   color: var(--mantine-color-text);
 }
 
@@ -120,7 +122,30 @@
 }
 
 .sectionBlock {
-  margin-bottom: var(--space-4);
+  border-radius: var(--mantine-radius-md);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+.sectionBlock legend {
+  font-weight: var(--weight-semibold);
+  margin-bottom: var(--space-3);
+  padding: 0;
+}
+.girthGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.girthGrid > * {
+  grid-column: span 2;
+}
+.girthGrid > :nth-child(n + 4) {
+  grid-column: span 3;
+}
+.stepContent h3 {
+  scroll-margin-top: var(--app-size-84px);
 }
 
 .sectionBlock:last-child {
@@ -181,7 +206,7 @@
   width: 100%;
   min-height: var(--app-size-128px);
   padding: var(--space-3);
-  color: var(--mantine-color-dimmed);
+  color: var(--mantine-color-text);
   text-align: center;
 }
 
@@ -191,7 +216,7 @@
 }
 
 .imagePickerButton:hover {
-  color: var(--mantine-color-text);
+  background: var(--app-accent-surface);
 }
 
 .imagePlus {
@@ -238,6 +263,7 @@
 }
 
 .imageFooter {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -253,6 +279,7 @@
 }
 
 .pendingNote {
+  overflow-wrap: anywhere;
   padding: 0 var(--app-space-10px) var(--app-space-6px);
 }
 
@@ -412,6 +439,7 @@
 }
 
 .reviewCard {
+  flex-wrap: wrap;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -422,6 +450,12 @@
   background: var(--mantine-color-default-hover);
 }
 
+.reviewCard p {
+  color: var(--mantine-color-text);
+}
+.primaryAction:hover:not(:disabled) {
+  background: var(--mantine-primary-color-filled);
+}
 .footer {
   display: flex;
   align-items: center;
@@ -441,19 +475,33 @@
     display: block;
   }
 
+  .girthGrid,
   .fieldGrid,
   .fieldGridTwo,
-  .photoGrid,
   .reviewGrid {
     grid-template-columns: 1fr;
   }
 
+  .girthGrid > :nth-child(n) {
+    grid-column: 1;
+  }
+  .imageFooter {
+    justify-content: center;
+  }
+  .imageLabel {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .fmsRow {
+    flex-direction: column;
     align-items: flex-start;
   }
 
+  .fmsSeg {
+    width: 100%;
+  }
   .fmsButton {
-    width: var(--app-size-34px);
-    height: var(--app-size-32px);
+    flex: 1;
+    height: var(--space-12);
   }
 }

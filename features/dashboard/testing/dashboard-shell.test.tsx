@@ -112,6 +112,7 @@ describe("localized navigation", () => {
         screen.getByRole("link", { name: label }),
       );
 
+      expect(screen.getByRole("banner")).toHaveTextContent(labels[1]);
       expect(links[0]).toHaveAttribute("href", "/dashboard");
       expect(links[1]).toHaveAttribute("href", "/users");
       expect(links[2]).toHaveAttribute("href", "/ratings");
@@ -138,13 +139,14 @@ describe("shell identity controls", () => {
   it("renders the brand, language toggle and theme control", () => {
     setup();
 
-    expect(screen.getAllByText("AthenaPro").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("AthenePro").length).toBeGreaterThan(0);
     expect(
       screen.getByRole("button", { name: "Cambiar a inglés" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Cambiar a modo oscuro" }),
     ).toBeInTheDocument();
+    expect(screen.getByText("Lucía Gómez")).toBeVisible();
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     expect(screen.queryByRole("menuitem")).not.toBeInTheDocument();
   });

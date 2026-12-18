@@ -177,7 +177,9 @@ function ComparisonTable({
           <Fragment key={field.key}>
             {showGroup && field.groupKey ? (
               <div className={classes.groupRow} role="row">
-                <span>{t(field.groupKey)}</span>
+                <span role="cell" aria-colspan={4}>
+                  {t(field.groupKey)}
+                </span>
               </div>
             ) : null}
             <div className={classes.row} role="row">
@@ -519,7 +521,13 @@ export function RatingComparisonModal({
           </nav>
         </div>
 
-        <div ref={scrollRef} className={classes.compareScroll}>
+        <div
+          ref={scrollRef}
+          className={classes.compareScroll}
+          tabIndex={0}
+          role="region"
+          aria-label={t("ratings.compare.title")}
+        >
           {completeBoth ? (
             <div
               className={[classes.callout, classes.calloutOk].join(" ")}

@@ -1,0 +1,412 @@
+.page,
+.stack,
+.stats,
+.widgets,
+.details,
+.cross,
+.spark,
+.meter,
+.breakdown,
+.meters {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-4);
+}
+.page,
+.stack,
+.breakdown,
+.meters,
+.cross,
+.spark {
+  grid-template-columns: minmax(0, 1fr);
+}
+.page {
+  gap: var(--space-5);
+  font-variant-numeric: tabular-nums;
+}
+.page h2,
+.page p,
+.stack p,
+.details,
+.details dd {
+  margin: 0;
+}
+.page small,
+.card p,
+.stack small,
+.stack p,
+.details dt {
+  font-size: var(--type-aux);
+  color: var(--text-secondary);
+}
+.hero,
+.actions,
+.heading,
+.action,
+.profile,
+.row,
+.notice,
+.stat span,
+.coverage,
+.legend,
+.plot,
+.axis {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.hero,
+.heading,
+.action,
+.notice {
+  justify-content: space-between;
+}
+.hero {
+  background-color: var(--mantine-color-dark-4);
+  background-image:
+    var(--app-login-scrim), url("../../../styles/assets/mountains.svg");
+  background-size: cover;
+  background-position: center 57%;
+  background-blend-mode: normal, multiply;
+  color: var(--app-login-paper);
+  padding: var(--space-8);
+  border-radius: var(--mantine-radius-lg);
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.hero h1 {
+  font-size: var(--app-login-heading);
+}
+.hero p::first-letter {
+  text-transform: uppercase;
+}
+.actions {
+  flex-wrap: wrap;
+}
+.hero button {
+  color: var(--mantine-color-nord-8);
+}
+.stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.widgets {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--app-size-280px)), 1fr)
+  );
+}
+.card,
+.stat {
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  background: var(--surface-default);
+  padding: var(--space-5);
+  border-radius: var(--mantine-radius-lg);
+  min-width: 0;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+.stat {
+  font-weight: var(--weight-semibold);
+  font-size: var(--type-aux);
+}
+.stat b {
+  font-size: var(--type-title);
+  line-height: var(--app-line-height-1_15);
+}
+.stat small {
+  font-weight: var(--weight-body);
+}
+.stat:first-child {
+  background: var(--mantine-primary-color-filled);
+  color: var(--mantine-primary-color-contrast);
+}
+.stat:first-child small {
+  color: inherit;
+}
+.stat:nth-child(2) b {
+  color: var(--mantine-color-red-text);
+}
+.stat:hover,
+.widgets .card:hover {
+  outline: var(--focus-width) solid var(--mantine-color-accent-filled);
+}
+.card h2,
+.coverage b,
+.cross b {
+  font-size: var(--type-component);
+}
+.heading,
+.action,
+.row,
+.meter,
+.legend,
+.day,
+.axis button,
+.notice {
+  min-height: var(--target-touch);
+  border-radius: var(--mantine-radius-md);
+  width: 100%;
+}
+.heading {
+  font-size: inherit;
+  font-weight: var(--weight-bold);
+}
+.heading svg,
+.action,
+.axis button,
+.day,
+.percent {
+  color: var(--mantine-color-accent-text);
+}
+.row:hover {
+  background: var(--app-accent-surface);
+}
+.action {
+  border-top: var(--border-width) solid var(--mantine-color-default-border);
+  border-radius: 0;
+  margin-top: auto;
+  font-size: var(--type-aux);
+  font-weight: var(--weight-semibold);
+}
+.page svg,
+.stack svg {
+  flex: none;
+}
+.coverage,
+.cross,
+.breakdown,
+.meters,
+.plot,
+.spark {
+  flex: 1;
+  margin-block: var(--space-3);
+  gap: var(--space-3);
+  align-content: center;
+}
+.percent {
+  display: block;
+  text-align: center;
+  font-size: var(--type-section);
+}
+.coverage span,
+.row span,
+.profile span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.coverage small,
+.profile small,
+.row small {
+  display: block;
+  margin-top: var(--space-1);
+}
+.cross {
+  gap: var(--space-2);
+}
+.plot,
+.axis {
+  gap: 0;
+  align-items: stretch;
+}
+.day,
+.axis button {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: var(--type-caption);
+}
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+}
+.day:first-child {
+  background: var(--app-accent-surface);
+}
+.day small {
+  font-size: inherit;
+}
+.column {
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: var(--space-16);
+}
+.column > div {
+  width: var(--space-16);
+  transform: rotate(-90deg);
+  grid-area: 1/1;
+}
+.spark {
+  align-items: end;
+}
+.line,
+.axis {
+  grid-area: 1/1;
+  width: 100%;
+}
+.line {
+  height: auto;
+  color: var(--mantine-color-accent-text);
+  border-color: var(--mantine-color-default-border);
+  margin-bottom: var(--space-8);
+}
+.axis {
+  height: 100%;
+}
+.axis button {
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  padding-bottom: var(--space-1);
+}
+.legend,
+.meter {
+  font-size: var(--type-aux);
+  gap: var(--space-2);
+}
+.meters,
+.breakdown {
+  gap: var(--space-1);
+}
+.legend b {
+  margin-inline-start: auto;
+}
+.legend span {
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-accent-filled);
+  flex: none;
+}
+.legend [data-color="green"] {
+  background: var(--mantine-color-green-filled);
+}
+.legend [data-color="violet"] {
+  background: var(--mantine-color-violet-filled);
+}
+.meter {
+  grid-template-columns: 1fr auto;
+  align-content: center;
+}
+.meter > div {
+  grid-column: 1/-1;
+}
+.notice,
+.failure {
+  background: var(--app-accent-surface);
+  font-size: var(--type-aux);
+  padding: var(--space-4);
+  border-radius: var(--mantine-radius-md);
+}
+.failure {
+  background: var(--mantine-color-red-light);
+  color: var(--mantine-color-red-light-color);
+}
+.row,
+.profile {
+  padding: var(--space-3);
+  gap: var(--space-3);
+}
+.row span {
+  flex: 1;
+}
+.details {
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.details dd {
+  text-align: end;
+  font-weight: var(--weight-semibold);
+}
+@media (width < 62em) {
+  .stats {
+    gap: var(--space-2);
+  }
+  .stat {
+    padding: var(--space-3);
+  }
+  .card {
+    padding: var(--space-4);
+  }
+}
+@media (width < 48em) {
+  .page {
+    gap: var(--space-3);
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .widgets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero {
+    padding: var(--space-5);
+  }
+  .hero h1 {
+    font-size: var(--type-section);
+  }
+  .hero p,
+  .stat {
+    font-size: var(--type-aux);
+  }
+
+  .stat b {
+    font-size: var(--type-section);
+  }
+  .stat small,
+  .row small {
+    font-size: var(--type-caption);
+  }
+  .row {
+    padding: var(--space-2);
+    gap: var(--space-2);
+  }
+
+  .coverage {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .coverage span {
+    flex: 1;
+    min-width: var(--app-grid-template-columns-120px);
+  }
+  .actions {
+    width: 100%;
+    gap: var(--space-1);
+  }
+  .actions button:first-child {
+    flex-basis: 100%;
+  }
+  .actions button:nth-child(2) {
+    flex: 1;
+    padding-inline: var(--space-1);
+    font-size: var(--type-caption);
+  }
+}
+
+.card {
+  position: relative;
+}
+.heading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--mantine-radius-lg);
+}
+.card button:not(.heading) {
+  position: relative;
+}
+.stack button {
+  white-space: normal;
+}
+.stack button span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

@@ -6,6 +6,7 @@ import {
   Badge,
   Button,
   Group,
+  Menu,
   Modal,
   Skeleton,
   Text,
@@ -16,6 +17,7 @@ import { useMediaQuery } from "@mantine/hooks";
 import {
   AlertTriangle,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ImagePlus,
@@ -80,6 +82,12 @@ type RatingWizardModalProps = {
   onDelete?: () => void;
   onSubmit: (data: RatingData, uploads: RatingImageUploads) => Promise<void>;
 };
+
+// Place trunk measurements first, followed by left/right pairs.
+const girths = [...GIRTH_FIELDS].sort(
+  (a, b) =>
+    Number(/^(left|right)/.test(a.key)) - Number(/^(left|right)/.test(b.key)),
+);
 
 function createPreviewUrl(file: File) {
   return typeof URL.createObjectURL === "function"
@@ -233,7 +241,8 @@ function ImageSlotField({
           </Text>
           <Button
             type="button"
-            size="compact-xs"
+            size="xs"
+            aria-label={`${removeLabel} · ${label}`}
             variant="subtle"
             color="red"
             onClick={onRemove}
@@ -471,6 +480,15 @@ export function RatingWizardModal({
 
   const stepTitle = (index: number) => t(RATING_STEPS[index].titleKey as never);
 
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const previousStep = useRef(step);
+  useEffect(() => {
+    if (previousStep.current !== step) {
+      previousStep.current = step;
+      stepHeading.current?.focus();
+    }
+  }, [step]);
+
   const goToStep = (nextStep: number) => {
     setStep(Math.max(0, Math.min(RATING_STEPS.length - 1, nextStep)));
   };
@@ -561,10 +579,8 @@ export function RatingWizardModal({
       >
         {t("ratings.steps.anthropometry.description")}
       </Text>
-      <div className={classes.sectionBlock}>
-        <Text size="sm" className={ui.fwSemibold_mbXs}>
-          {t("ratings.steps.anthropometry.basics")}
-        </Text>
+      <fieldset className={classes.sectionBlock}>
+        <legend>{t("ratings.steps.anthropometry.basics")}</legend>
         <div className={classes.fieldGridTwo}>
           <NumericField
             control={form.control}
@@ -581,13 +597,11 @@ export function RatingWizardModal({
             disabled={loading}
           />
         </div>
-      </div>
-      <div className={classes.sectionBlock}>
-        <Text size="sm" className={ui.fwSemibold_mbXs}>
-          {t("ratings.steps.anthropometry.girths")}
-        </Text>
-        <div className={classes.fieldGrid}>
-          {GIRTH_FIELDS.map((field) => (
+      </fieldset>
+      <fieldset className={classes.sectionBlock}>
+        <legend>{t("ratings.steps.anthropometry.girths")}</legend>
+        <div className={classes.girthGrid}>
+          {girths.map((field) => (
             <NumericField
               key={field.path}
               control={form.control}
@@ -598,12 +612,10 @@ export function RatingWizardModal({
             />
           ))}
         </div>
-      </div>
-      <div className={classes.sectionBlock}>
-        <Text size="sm" className={ui.fwSemibold_mbXs}>
-          {t("ratings.steps.anthropometry.skinfolds")}
-        </Text>
-        <div className={classes.fieldGrid}>
+      </fieldset>
+      <fieldset className={classes.sectionBlock}>
+        <legend>{t("ratings.steps.anthropometry.skinfolds")}</legend>
+        <div className={classes.fieldGridTwo}>
           {SKINFOLD_FIELDS.map((field) => (
             <NumericField
               key={field.path}
@@ -615,7 +627,7 @@ export function RatingWizardModal({
             />
           ))}
         </div>
-      </div>
+      </fieldset>
     </>
   );
 
@@ -867,7 +879,7 @@ export function RatingWizardModal({
                 <Button
                   type="button"
                   variant="subtle"
-                  size="compact-xs"
+                  size="xs"
                   onClick={() => goToStep(section.step)}
                   disabled={loading}
                 >
@@ -960,11 +972,18 @@ export function RatingWizardModal({
         disabled: locked,
       }}
     >
-      <form onSubmit={submit} noValidate className={classes.form}>
+      <form
+        onSubmit={isLast ? submit : (event) => event.preventDefault()}
+        noValidate
+        className={classes.form}
+      >
         <div className={classes.metaRow}>
-          <Text size="xs" className={ui.cMuted}>
-            {owner.fullName} · {subtitle}
-          </Text>
+          <div>
+            <Text size="sm" className={ui.fwSemibold}>
+              {owner.fullName}
+            </Text>
+            <Text size="xs">{subtitle}</Text>
+          </div>
           {mode === "edit" && rating ? (
             <Badge
               size="xs"
@@ -988,7 +1007,35 @@ export function RatingWizardModal({
                 total: RATING_STEPS.length,
               })}
             </span>
-            <strong>{stepTitle(step)}</strong>
+            <Menu position="bottom-end" withinPortal>
+              <Menu.Target>
+                <Button
+                  type="button"
+                  variant="light"
+                  size="sm"
+                  disabled={loading}
+                  rightSection={
+                    <ChevronDown
+                      size={uiTokens.icons.control}
+                      aria-hidden="true"
+                    />
+                  }
+                >
+                  {t("ratings.wizard.jump")}
+                </Button>
+              </Menu.Target>
+              <Menu.Dropdown>
+                {RATING_STEPS.map((item, index) => (
+                  <Menu.Item
+                    key={item.key}
+                    aria-current={index === step ? "step" : undefined}
+                    onClick={() => goToStep(index)}
+                  >
+                    {index + 1} · {t(item.shortKey)}
+                  </Menu.Item>
+                ))}
+              </Menu.Dropdown>
+            </Menu>
           </div>
           <progress
             className={classes.progressBar}
@@ -1022,7 +1069,13 @@ export function RatingWizardModal({
         </ol>
 
         <div className={classes.stepContent}>
-          <Text component="h3" size="lg" className={ui.fwBold_mbXxs}>
+          <Text
+            ref={stepHeading}
+            tabIndex={-1}
+            component="h3"
+            size="lg"
+            className={ui.fwBold_mbXxs}
+          >
             {stepTitle(step)}
           </Text>
           {renderStep()}
@@ -1075,7 +1128,9 @@ export function RatingWizardModal({
             ) : null}
             {isLast ? (
               <Button
+                key="save"
                 type="submit"
+                className={classes.primaryAction}
                 size="sm"
                 loading={loading}
                 leftSection={
@@ -1092,6 +1147,8 @@ export function RatingWizardModal({
               <Button
                 type="button"
                 size="sm"
+                key="next"
+                className={classes.primaryAction}
                 rightSection={
                   <ChevronRight
                     size={uiTokens.icons.detail}

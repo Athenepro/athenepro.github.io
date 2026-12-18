@@ -12,7 +12,8 @@
 
 .landscape {
   background-color: var(--mantine-color-nord-9);
-  background-image: var(--app-login-scrim), url("./mountains.svg");
+  background-image:
+    var(--app-login-scrim), url("../../../styles/assets/mountains.svg");
   background-position:
     center,
     center 58%;
@@ -118,7 +119,7 @@
     grid-template-rows: auto;
   }
   .landscape {
-    background-image: url("./mountains.svg");
+    background-image: url("../../../styles/assets/mountains.svg");
     background-position: center bottom;
     padding: var(--app-login-inset);
   }

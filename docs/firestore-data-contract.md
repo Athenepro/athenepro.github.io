@@ -43,6 +43,8 @@ account.
 
 ```text
 settings/app
+dashboardPreferences/{adminUid}
+  days/{YYYY-MM-DD}
 
 users (collection)
   {uid} (document; ID = Firebase Auth UID)
@@ -51,6 +53,23 @@ users (collection)
     tests (subcollection)
       {testId} (document; ID = testId)
 ```
+
+### Dashboard records
+
+- The last valid day is one calendar month after the most recent payment's
+  local `createdAt` date, clamped to the last day of the next month. All payment
+  concepts count. The dashboard derives this date without storing it. Profiles
+  without payments have no expiration.
+- `dashboardPreferences/{adminUid}` stores the signed-in administrator's `days`
+  (7, 14 or 30, including today), `interval` (30, 60 or 90) and server
+  `updatedAt`. Defaults are 7 and 60. Per-administrator paths organize state
+  within the existing all-admin authorization model.
+- The `days/{YYYY-MM-DD}` subcollection uses the local calendar day. Each day
+  stores a server `updatedAt` and an atomic `reviewed` string array. Each member
+  is a JSON tuple of profile UID, category and the relevant expiration or
+  assessment day number (days since 1970-01-01, or null for no payment or assessment).
+  A changed date or a new day yields a new alert. A review never renews a
+  membership or edits a test, payment or profile.
 
 ### Why subcollections
 

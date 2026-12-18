@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge, Button, Group, Modal, Text } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { CheckCircle2, Lock, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
@@ -24,6 +25,7 @@ export function PaymentDetailModal({
   closeOnClickOutside = true,
   onClose,
   onDelete,
+  onHistory,
 }: {
   opened: boolean;
   owner: UserDocument | null;
@@ -34,9 +36,11 @@ export function PaymentDetailModal({
   closeOnClickOutside?: boolean;
   onClose: () => void;
   onDelete: () => void;
+  onHistory?: () => void;
 }) {
   const { t, i18n } = useTranslation();
 
+  const mobile = useMediaQuery("(width < 48em)");
   if (!owner || !payment) {
     return (
       <Modal
@@ -59,6 +63,7 @@ export function PaymentDetailModal({
       title={t("payments.detail.title")}
       centered
       size="lg"
+      fullScreen={mobile}
       returnFocus={returnFocus}
       closeOnEscape={closeOnEscape}
       closeOnClickOutside={closeOnClickOutside}
@@ -183,6 +188,11 @@ export function PaymentDetailModal({
           >
             {t("payments.detail.delete")}
           </Button>
+          {onHistory && (
+            <Button variant="light" disabled={loading} onClick={onHistory}>
+              {t("payments.list.title")}
+            </Button>
+          )}
           <Button
             type="button"
             variant="default"

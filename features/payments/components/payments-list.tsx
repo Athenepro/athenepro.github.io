@@ -61,7 +61,7 @@ export function PaymentsList({
                   )}
                 </span>
                 <span className={classes.rowAmountSub}>
-                  {payment.paymentId}
+                  #{payment.paymentNumber} · {payment.paymentId}
                 </span>
               </span>
               <span className={classes.rowStatus}>

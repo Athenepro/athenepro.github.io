@@ -148,13 +148,14 @@ async function selectUser(
   user: ReturnType<typeof userEvent.setup>,
   optionName = /Ana Pérez/,
 ) {
-  await user.click(await screen.findByRole("combobox", { name: "Usuario" }));
-  await user.click(await screen.findByRole("option", { name: optionName }));
+  await user.click(await screen.findByRole("button", { name: optionName }));
 }
 
 async function openFirstDetail(user: ReturnType<typeof userEvent.setup>) {
   const list = await screen.findByRole("list");
   await user.click(within(list).getAllByRole("button")[0]);
+  if (!mocks.isMobile)
+    await user.click(screen.getByRole("button", { name: "Ver valoración" }));
   return screen.findByRole("dialog", { name: "Detalle de valoración" });
 }
 
@@ -235,8 +236,8 @@ describe("ratings workspace", () => {
     const user = setup();
 
     expect(
-      screen.getByRole("button", { name: "Nueva valoración" }),
-    ).toBeDisabled();
+      screen.queryByRole("button", { name: "Nueva valoración" }),
+    ).not.toBeInTheDocument();
     expect(screen.getByText("Seleccioná un usuario")).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -244,15 +245,21 @@ describe("ratings workspace", () => {
       ),
     ).toBeInTheDocument();
 
-    await user.click(await screen.findByRole("combobox", { name: "Usuario" }));
+    const input = screen.getByRole("textbox", { name: /Buscar por nombre/ });
+    await user.type(input, "perez");
+    await user.click(screen.getByRole("button", { name: /Inactivos/ }));
     expect(
-      await screen.findByRole("option", { name: "Ana Pérez" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("option", { name: /Activo|Inactivo/ }),
-    ).not.toBeInTheDocument();
-    await user.click(screen.getByRole("option", { name: "Ana Pérez" }));
-
+      screen.getByText("Ningún usuario coincide con la búsqueda."),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: /Activos/ }));
+    await selectUser(user);
+    await user.click(screen.getByRole("button", { name: "Cambiar usuario" }));
+    expect(screen.getByRole("textbox")).toHaveValue("perez");
+    expect(screen.getByRole("button", { name: /Activos/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await selectUser(user);
     expect(
       screen.getByRole("button", { name: "Nueva valoración" }),
     ).toBeEnabled();
@@ -276,6 +283,34 @@ describe("ratings workspace", () => {
       within(emptyRow).getByText("Sin datos capturados"),
     ).toBeInTheDocument();
     expect(within(emptyRow).getByText(/Actualizada/)).toBeInTheDocument();
+  });
+
+  it("tracks the selected date and leaves missing measurements out of trends", async () => {
+    mocks.usersQuery.data = [ana];
+    const { base, follow } = makeComparisonPair();
+    mocks.ratingsQuery.data = [follow, makeRating("missing"), base];
+    const user = setup();
+    await selectUser(user);
+    const summary = within(screen.getByRole("article"));
+    expect(summary.getByRole("button", { name: /Peso/ })).toHaveTextContent(
+      "70 kg",
+    );
+    expect(summary.getByRole("img")).toHaveAccessibleName(
+      /75,5 kg.*Sin capturar.*70 kg/,
+    );
+    await clickRating(user, /75,5 kg/);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(summary.getByRole("button", { name: /Peso/ })).toHaveTextContent(
+      "75,5 kg",
+    );
+    await user.click(summary.getByRole("button", { name: /Abdomen/ }));
+    expect(
+      summary.getByRole("heading", { name: "Evolución · Abdomen" }),
+    ).toBeVisible();
+    await clickRating(user, /Sin datos capturados/);
+    expect(summary.getByRole("button", { name: /Abdomen/ })).toHaveTextContent(
+      "Sin capturar",
+    );
   });
 
   it("opens a read-only detail with captured and missing values", async () => {
@@ -314,6 +349,7 @@ describe("ratings workspace", () => {
 
     const rows = within(await screen.findByRole("list")).getAllByRole("button");
     await user.click(rows[1]);
+    await user.click(screen.getByRole("button", { name: "Ver valoración" }));
     const emptyDetail = await screen.findByRole("dialog", {
       name: "Detalle de valoración",
     });
@@ -390,6 +426,7 @@ describe("ratings workspace", () => {
     await user.type(within(wizard).getByLabelText("Empuje"), "4");
 
     await user.click(within(wizard).getByRole("button", { name: "Siguiente" }));
+    expect(mocks.createRating.mutateAsync).not.toHaveBeenCalled();
     expect(
       within(wizard).getByText("Valoración incompleta"),
     ).toBeInTheDocument();
@@ -818,6 +855,7 @@ describe("ratings workspace", () => {
     await selectUser(user);
 
     await clickRating(user, /70 kg/);
+    await user.click(screen.getByRole("button", { name: "Ver valoración" }));
     const detail = await screen.findByRole("dialog", {
       name: "Detalle de valoración",
     });
@@ -1035,8 +1073,8 @@ describe("ratings workspace", () => {
       "/users",
     );
     expect(
-      screen.getByRole("button", { name: "Nueva valoración" }),
-    ).toBeDisabled();
+      screen.queryByRole("button", { name: "Nueva valoración" }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows a user loading status and skeleton before the selector resolves", () => {
@@ -1047,8 +1085,8 @@ describe("ratings workspace", () => {
       "Cargando usuarios...",
     );
     expect(
-      screen.getByRole("button", { name: "Nueva valoración" }),
-    ).toBeDisabled();
+      screen.queryByRole("button", { name: "Nueva valoración" }),
+    ).not.toBeInTheDocument();
     expect(
       document.querySelectorAll(".mantine-Skeleton-root").length,
     ).toBeGreaterThan(0);

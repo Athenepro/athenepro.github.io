@@ -37,6 +37,7 @@
 }
 
 .pairFollow {
+  background: var(--app-accent-surface);
   border-color: var(--mantine-primary-color-filled);
 }
 
@@ -66,8 +67,8 @@
 .swapButton {
   display: grid;
   place-items: center;
-  width: var(--app-size-32px);
-  height: var(--app-size-32px);
+  width: var(--space-12);
+  height: var(--space-12);
   padding: 0;
   border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--app-radius-999px);
@@ -115,10 +116,14 @@
 }
 
 .sectionTabActive {
-  background: var(--app-accent-surface);
-  color: var(--mantine-color-text);
+  background: var(--mantine-primary-color-filled);
+  color: var(--mantine-primary-color-contrast);
 }
 
+.compareScroll:focus-visible {
+  outline: var(--app-outline-2px) solid var(--mantine-color-accent-filled);
+  outline-offset: calc(-1 * var(--app-outline-2px));
+}
 .compareScroll {
   display: flex;
   flex: 1;
@@ -181,6 +186,7 @@
 }
 
 .summaryCard {
+  font-variant-numeric: tabular-nums;
   display: flex;
   flex-direction: column;
   gap: var(--app-space-7px);
@@ -479,8 +485,8 @@
   }
 
   .swapButton {
-    width: var(--app-size-28px);
-    height: var(--app-size-28px);
+    width: var(--space-10);
+    height: var(--space-10);
   }
 
   .sectionNav {
@@ -556,11 +562,12 @@
   }
 
   .compareFooter {
+    justify-content: center;
     padding: var(--app-space-10px) var(--space-3);
   }
 
   .footerActions {
-    width: 100%;
+    display: contents;
     justify-content: flex-start;
   }
 }

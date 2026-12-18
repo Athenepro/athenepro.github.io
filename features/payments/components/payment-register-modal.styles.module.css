@@ -97,17 +97,10 @@
   margin-left: auto;
 }
 
-@media (width < 62em) {
+@media (width < 48em) {
   .formGrid {
     grid-template-columns: 1fr;
   }
-
-  .formGrid > aside {
-    order: -1;
-  }
-}
-
-@media (width < 48em) {
   .formFrame {
     max-height: none;
   }
@@ -126,11 +119,12 @@
 
   .footerActions {
     width: 100%;
-    margin-left: var(--space-1);
+    margin-left: 0;
   }
 
   .footerActions button {
-    flex: 1;
+    flex: 1 0 auto;
+    padding-inline: var(--space-2);
   }
 }
 

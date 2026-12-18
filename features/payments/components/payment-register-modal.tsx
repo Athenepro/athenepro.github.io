@@ -37,6 +37,8 @@ import classes from "./payment-register-modal.styles.module.css";
 export function PaymentRegisterModal({
   opened,
   owner,
+  users,
+  onOwnerChange,
   loading = false,
   returnFocus = true,
   onClose,
@@ -44,6 +46,8 @@ export function PaymentRegisterModal({
 }: {
   opened: boolean;
   owner: UserDocument | null;
+  users?: UserDocument[];
+  onOwnerChange?: (uid: string | null) => void;
   loading?: boolean;
   returnFocus?: boolean;
   onClose: () => void;
@@ -61,10 +65,11 @@ export function PaymentRegisterModal({
     name: ["amount", "concept", "confirmed"],
   });
 
-  if (!owner) return null;
+  if (!owner && !users) return null;
 
   const amountNumber = Number(String(amount ?? "").replace(/[^\d]/g, ""));
   const canSubmit =
+    Boolean(owner) &&
     amountNumber > 0 &&
     String(concept ?? "").trim().length > 0 &&
     Boolean(confirmed);
@@ -91,22 +96,44 @@ export function PaymentRegisterModal({
       classNames={registerModalClassNames}
     >
       <form onSubmit={submit} noValidate className={classes.formFrame}>
-        <div className={classes.formScroll}>
+        <div className={classes.formScroll} data-autofocus tabIndex={-1}>
+          {isMobile && <PaymentQrPanel />}
           <Text size="xs" className={ui.cMuted}>
             {t("payments.register.description")}
           </Text>
 
           <div className={classes.fixedGrid}>
             <div className={classes.fixedIsland}>
-              <span className={classes.fixedLabel}>
-                {t("payments.register.userLabel")}
-              </span>
-              <div className={classes.fixedValue}>
-                <UserAvatar fullName={owner.fullName} size="sm" />
-                <Text size="sm" className={ui.fwSemibold}>
-                  {owner.fullName}
-                </Text>
-              </div>
+              {onOwnerChange ? (
+                <Select
+                  searchable
+                  required
+                  disabled={loading}
+                  label={t("payments.register.userLabel")}
+                  placeholder={t("payments.selectUserPlaceholder")}
+                  value={owner?.uid ?? null}
+                  data={users?.map((u) => ({
+                    value: u.uid,
+                    label: u.fullName + " · " + u.email,
+                  }))}
+                  onChange={onOwnerChange}
+                  nothingFoundMessage={t("users.noMatches")}
+                />
+              ) : (
+                owner && (
+                  <>
+                    <span className={classes.fixedLabel}>
+                      {t("payments.register.userLabel")}
+                    </span>
+                    <div className={classes.fixedValue}>
+                      <UserAvatar fullName={owner.fullName} size="sm" />
+                      <Text size="sm" className={ui.fwSemibold}>
+                        {owner.fullName}
+                      </Text>
+                    </div>
+                  </>
+                )
+              )}{" "}
             </div>
             <div className={classes.fixedIsland}>
               <span className={classes.fixedLabel}>
@@ -239,7 +266,7 @@ export function PaymentRegisterModal({
                 )}
               />
             </div>
-            <PaymentQrPanel />
+            {!isMobile && <PaymentQrPanel />}
           </div>
         </div>
 
@@ -265,7 +292,7 @@ export function PaymentRegisterModal({
               loading={loading}
               disabled={!canSubmit || loading}
               leftSection={
-                loading ? undefined : (
+                loading || isMobile ? undefined : (
                   <Check size={uiTokens.icons.control} aria-hidden="true" />
                 )
               }

@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation";
 import { navigation } from "@/config/navigation";
 import { useTranslation } from "react-i18next";
 import { uiTokens } from "@/styles/theme";
-import classes from "./dashboard-shell.module.css";
 
 function normalizePathname(pathname: string) {
   const normalized = pathname.replace(/\/+$/, "");
@@ -23,10 +22,7 @@ export function DashboardNavigation({
   const { t } = useTranslation();
 
   return (
-    <Stack
-      component="ul"
-      className={[classes.navigationList, ui.gapXxs].join(" ")}
-    >
+    <Stack component="ul" className={ui.navigationList}>
       {navigation.map(({ labelKey, href, icon: Icon }) => {
         const active = pathname === href;
 
@@ -37,12 +33,13 @@ export function DashboardNavigation({
               href={href}
               active={active}
               aria-current={active ? "page" : undefined}
-              className={classes.navigationLink}
+              variant="filled"
+              className={ui.navigationLink}
               label={t(labelKey)}
               leftSection={
                 <Icon
                   aria-hidden="true"
-                  size={uiTokens.icons.action}
+                  size={uiTokens.icons.feature}
                   strokeWidth={1.8}
                 />
               }

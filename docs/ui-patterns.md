@@ -13,7 +13,7 @@ These are the project's durable UI conventions; the workflow lives in the
 | Implemented tokens, components and runtime behavior  | Mantine 9 and the project theme in `styles/theme.ts`                      |
 | Visual style direction, presets and profile values   | [Design style profiles](design-style.md) / `styles/style-profiles.ts`     |
 | Contrast overrides and global CSS                    | `app/globals.css`, including light/dark `dimmed` and `placeholder` values |
-| Shell and navigation                                 | `components/layout/workspace-shell.tsx`                                   |
+| Shell and navigation                                 | `features/dashboard/components/dashboard-shell.tsx`                       |
 | Shared state components                              | `components/shared/`                                                      |
 | App providers and notifications root                 | `providers/app-providers.tsx`                                             |
 | Copy and localization                                | `lib/i18n/locales/{en,es}/common.json`                                    |
@@ -76,8 +76,8 @@ Use PageContainer, PageHeader, optional Toolbar, PageSection and meaningful load
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
 | Page title, description and primary action | `PageHeader`; one solid primary `Button` with a Lucide `leftSection` icon in `actions`                                     |
 | Secondary page actions                     | `PageHeader` `actions`, `variant="light"` or `"default"`                                                                   |
-| Global utilities (theme, language)         | `WorkspaceShell` header right, icon-only `ActionIcon` with translated `aria-label`                                         |
-| Primary navigation                         | `WorkspaceShell` navbar `NavLink`; active item uses `aria-current="page"`                                                  |
+| Global utilities (theme, language)         | `DashboardShell` header right, icon-only `ActionIcon` with translated `aria-label`                                         |
+| Primary navigation                         | `DashboardShell` navbar `NavLink`; active item uses `aria-current="page"`                                                  |
 | List filters/search                        | Above the list inside its card, only when there is data to filter                                                          |
 | Empty state                                | Replaces the content area with `EmptyState`; hide unusable controls                                                        |
 | No-match state                             | Keeps the search input visible and shows a dimmed explanation in place of results                                          |

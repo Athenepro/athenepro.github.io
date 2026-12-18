@@ -1,0 +1,105 @@
+.panel {
+  min-width: 0;
+  background: var(--surface-default);
+  border-radius: var(--mantine-radius-lg);
+  overflow: hidden;
+}
+.banner {
+  background-image:
+    var(--app-login-scrim), url("../../../styles/assets/mountains.svg");
+  background-size: cover;
+  background-position: center 62%;
+  background-color: var(--mantine-color-dark-3);
+  background-blend-mode: normal, multiply;
+  color: var(--app-login-paper);
+  padding: var(--space-6);
+  display: grid;
+  gap: var(--space-2);
+}
+.status {
+  background: var(--surface-default);
+}
+.banner h2,
+.content h3,
+.content p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.banner h2 {
+  font-size: var(--type-section);
+}
+.banner > span:first-child,
+.metric > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--type-aux);
+}
+.content {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+.content h3 {
+  font-size: var(--type-body);
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+.metric {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--mantine-radius-md);
+  overflow-wrap: anywhere;
+}
+.metric:hover {
+  background: var(--surface-hover);
+}
+.metric[aria-pressed="true"] {
+  background: var(--app-accent-surface);
+}
+.metric:focus-visible {
+  outline: var(--app-outline-2px) solid var(--mantine-color-accent-filled);
+}
+.metric strong {
+  font-size: var(--type-component);
+}
+.metric small,
+.range,
+.content p {
+  font-size: var(--type-aux);
+  color: var(--text-secondary);
+  font-weight: var(--weight-body);
+}
+.plot {
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  color: var(--mantine-color-accent-text);
+  border-color: var(--mantine-color-default-border);
+}
+.range {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--type-caption);
+}
+@media (width < 75em) {
+  .metric {
+    padding: var(--space-2);
+  }
+  .metric svg {
+    display: none;
+  }
+  .metric > span,
+  .metric small {
+    font-size: var(--type-caption);
+  }
+  .content,
+  .banner {
+    padding: var(--space-4);
+  }
+}

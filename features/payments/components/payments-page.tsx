@@ -5,19 +5,24 @@ import {
   Button,
   Group,
   Loader,
-  Select,
+  UnstyledButton,
   Skeleton,
   Stack,
   Text,
   ThemeIcon,
   Title,
 } from "@mantine/core";
-import { Eye, Plus, Users, Wallet } from "lucide-react";
+import { ChartLine, ReceiptText, Eye, Plus, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/shared/error-state";
-import { UserAvatar } from "@/features/users/public";
+import {
+  DirectoryControls,
+  DirectoryAvatar,
+  filterDirectory,
+  type UserStatusFilter,
+} from "@/features/users/public";
 import { UserStatusBadge } from "@/features/users/public";
 import { useUsers } from "@/features/users/public";
 import { showToast } from "@/lib/notifications";
@@ -29,11 +34,13 @@ import {
   useCreatePayment,
   useDeletePayment,
   usePayments,
+  useLedger,
 } from "../hooks/use-payments";
 import type { PaymentFormOutput } from "../schemas/payment-form";
 import { DeletePaymentModal } from "./delete-payment-modal";
 import { PaymentDetailModal } from "./payment-detail-modal";
 import { PaymentRegisterModal } from "./payment-register-modal";
+import { FinancePanel } from "./finance-panel";
 import { PaymentsList } from "./payments-list";
 import classes from "./payments-page.styles.module.css";
 
@@ -49,12 +56,6 @@ function PageHeader({
   return (
     <div className={classes.pageHeader}>
       <div className={classes.pageHeaderText}>
-        <Text
-          size="xs"
-          className={[classes.breadcrumb, classes.mbXxs].join(" ")}
-        >
-          {t("nav.payments")}
-        </Text>
         <Title order={1} size="h2">
           {t("payments.title")}
         </Title>
@@ -191,8 +192,14 @@ export function PaymentsPage() {
     () => users.find((user) => user.uid === selectedUid) ?? null,
     [selectedUid, users],
   );
-  const paymentsQuery = usePayments(selectedUser?.uid ?? null);
-  const createPayment = useCreatePayment(selectedUser?.uid ?? null);
+  const [view, setView] = useState("users");
+  const [registerUid, setRegisterUid] = useState<string | null>(null);
+  const fixedOwner = view === "users" ? selectedUser : null;
+  const registerOwner =
+    fixedOwner ?? users.find((person) => person.uid === registerUid) ?? null;
+  const ledger = useLedger();
+  const paymentsQuery = usePayments(fixedOwner?.uid ?? null);
+  const createPayment = useCreatePayment(registerOwner?.uid ?? null);
   const deletePayment = useDeletePayment(selectedUser?.uid ?? null);
 
   const payments = useMemo(
@@ -200,15 +207,31 @@ export function PaymentsPage() {
     [paymentsQuery.data],
   );
   const totalCents = useMemo(
-    () => payments.reduce((sum, payment) => sum + payment.amountCents, 0),
+    () =>
+      payments
+        .filter((p) => p.currency === PAYMENT_CURRENCY)
+        .reduce((sum, payment) => sum + payment.amountCents, 0),
     [payments],
   );
   const latestPayment = payments[0] ?? null;
 
-  const userOptions = useMemo(
-    () => users.map((user) => ({ value: user.uid, label: user.fullName })),
-    [users],
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<UserStatusFilter>("all");
+  const searchRef = useRef<HTMLInputElement>(null);
+  const visibleUsers = useMemo(
+    () => filterDirectory(users, search, filter),
+    [users, search, filter],
   );
+  const balances = useMemo(() => {
+    const map = new Map<string, { count: number; cents: number }>();
+    for (const p of ledger.data ?? []) {
+      const entry = map.get(p.ownerUid) ?? { count: 0, cents: 0 };
+      entry.count++;
+      if (p.currency === PAYMENT_CURRENCY) entry.cents += p.amountCents;
+      map.set(p.ownerUid, entry);
+    }
+    return map;
+  }, [ledger.data]);
 
   useEffect(() => {
     if (deleteTarget !== null || !focusListAfterDeleteRef.current) return;
@@ -217,7 +240,7 @@ export function PaymentsPage() {
   }, [deleteTarget]);
 
   const openRegister = () => {
-    if (!selectedUser) return;
+    setRegisterUid(null);
     setRegisterKey((key) => key + 1);
     setRegisterOpen(true);
   };
@@ -253,7 +276,7 @@ export function PaymentsPage() {
   };
 
   const handleRegister = async (values: PaymentFormOutput) => {
-    if (!selectedUser) return;
+    if (!registerOwner) return;
 
     try {
       await createPayment.mutateAsync({
@@ -269,7 +292,7 @@ export function PaymentsPage() {
         titleKey: "payments.toast.createdTitle",
         messageKey: "payments.toast.createdMessage",
         values: {
-          name: selectedUser.fullName,
+          name: registerOwner.fullName,
           amount: formatPaymentAmount(
             values.amountCents,
             PAYMENT_CURRENCY,
@@ -345,33 +368,36 @@ export function PaymentsPage() {
     );
   }
 
-  if (users.length === 0) {
-    return (
-      <Stack className={classes.gapLg}>
-        <PageHeader disabled onCreate={openRegister} />
-        <EmptyState
-          icon={<Users size={uiTokens.icons.empty} aria-hidden="true" />}
-          title={t("payments.noUsersTitle")}
-          description={t("payments.noUsersDescription")}
-          action={
-            <Button
-              component={Link}
-              href="/users"
-              leftSection={
-                <Users size={uiTokens.icons.control} aria-hidden="true" />
-              }
-            >
-              {t("payments.goToUsers")}
-            </Button>
-          }
-        />
-      </Stack>
-    );
-  }
-
   return (
     <Stack className={classes.gapLg}>
-      <PageHeader disabled={!selectedUser} onCreate={openRegister} />
+      <PageHeader disabled={!users.length} onCreate={openRegister} />
+      <div
+        className={classes.tabs}
+        role="group"
+        aria-label={t("payments.title")}
+      >
+        {(
+          [
+            { key: "users", Icon: Users },
+            { key: "overview", Icon: ChartLine },
+            { key: "movements", Icon: ReceiptText },
+          ] as const
+        ).map(({ key, Icon }) => (
+          <UnstyledButton
+            key={key}
+            aria-pressed={view === key}
+            onClick={() => {
+              if (view !== key) {
+                handleUserChange(null);
+                setView(key);
+              }
+            }}
+          >
+            <Icon aria-hidden="true" size={uiTokens.icons.control} />
+            {t(`payments.finance.${key}`)}
+          </UnstyledButton>
+        ))}
+      </div>
 
       <div
         ref={listRegionRef}
@@ -380,42 +406,125 @@ export function PaymentsPage() {
         role="region"
         aria-label={t("nav.payments")}
         aria-busy={Boolean(
-          selectedUser && (paymentsQuery.isPending || paymentsQuery.isFetching),
+          view !== "users"
+            ? ledger.isFetching
+            : selectedUser &&
+                (paymentsQuery.isPending || paymentsQuery.isFetching),
         )}
       >
-        <div className={classes.controlsRow}>
-          <Select
-            label={t("payments.userLabel")}
-            placeholder={t("payments.selectUserPlaceholder")}
-            data={userOptions}
-            value={selectedUser?.uid ?? null}
-            onChange={handleUserChange}
-            searchable
-            clearable
-            clearButtonProps={{ "aria-label": t("common.clear") }}
-            nothingFoundMessage={t("users.noMatches")}
-            className={classes.userSelect}
-          />
-        </div>
-
-        {!selectedUser ? (
-          <>
-            <Text
-              size="xs"
-              className={[classes.selectorHint, classes.cMuted].join(" ")}
-            >
-              {t("payments.selectUserHint")}
-            </Text>
-            <EmptyState
-              icon={<Users size={uiTokens.icons.empty} aria-hidden="true" />}
-              title={t("payments.selectEmptyTitle")}
-              description={t("payments.selectEmptyDescription")}
+        {view !== "users" ? (
+          ledger.isPending ? (
+            <ListSkeleton label={t("payments.loading.payments")} />
+          ) : ledger.isError ? (
+            <ErrorState
+              title={t("payments.errors.load")}
+              description={t("payments.errors.loadDescription")}
+              retryLabel={t("common.retry")}
+              onRetry={() => void ledger.refetch()}
             />
-          </>
+          ) : (
+            <FinancePanel
+              records={ledger.data}
+              users={users}
+              overview={view === "overview"}
+              onMovements={() => {
+                setView("movements");
+                listRegionRef.current?.focus();
+                listRegionRef.current?.scrollIntoView({ block: "start" });
+              }}
+              onSelect={(payment) => {
+                setSelectedUid(payment.ownerUid);
+                openDetail(payment);
+              }}
+            />
+          )
+        ) : !users.length ? (
+          <EmptyState
+            icon={<Users size={uiTokens.icons.empty} aria-hidden="true" />}
+            title={t("payments.noUsersTitle")}
+            description={t("payments.noUsersDescription")}
+            action={
+              <Button
+                component={Link}
+                href="/users"
+                leftSection={
+                  <Users size={uiTokens.icons.control} aria-hidden="true" />
+                }
+              >
+                {t("payments.goToUsers")}
+              </Button>
+            }
+          />
+        ) : !selectedUser ? (
+          <div className={classes.directory}>
+            <DirectoryControls
+              allUsers={users}
+              search={search}
+              onSearchChange={setSearch}
+              statusFilter={filter}
+              onStatusFilterChange={setFilter}
+              searchInputRef={searchRef}
+            />
+            <div className={classes.results}>
+              <Title order={2} size="h4">
+                {t("payments.selectEmptyTitle")}
+              </Title>
+              {ledger.isError && (
+                <Button variant="subtle" onClick={() => void ledger.refetch()}>
+                  {t("payments.errors.load")} {t("common.retry")}
+                </Button>
+              )}
+              {!visibleUsers.length ? (
+                <Text>{t("users.noMatches")}</Text>
+              ) : (
+                <ul className={classes.people}>
+                  {visibleUsers.map((person) => {
+                    const balance = balances.get(person.uid);
+                    return (
+                      <li key={person.uid}>
+                        <UnstyledButton
+                          className={classes.person}
+                          onClick={() => {
+                            handleUserChange(person.uid);
+                            requestAnimationFrame(() =>
+                              listRegionRef.current?.focus(),
+                            );
+                          }}
+                        >
+                          <DirectoryAvatar user={person} />
+                          <span className={classes.identity}>
+                            <b>{person.fullName}</b>
+                            <span>{person.email}</span>
+                          </span>
+                          <UserStatusBadge status={person.status} />
+                          {ledger.data && !ledger.isError && (
+                            <span className={classes.balance}>
+                              <b>
+                                {formatPaymentAmount(
+                                  balance?.cents ?? 0,
+                                  PAYMENT_CURRENCY,
+                                  i18n.language,
+                                )}
+                              </b>
+                              <span>
+                                {t("payments.count", {
+                                  count: balance?.count ?? 0,
+                                })}
+                              </span>
+                            </span>
+                          )}
+                        </UnstyledButton>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          </div>
         ) : (
           <>
             <div className={classes.selectedUser}>
-              <UserAvatar fullName={selectedUser.fullName} size="md" />
+              <DirectoryAvatar user={selectedUser} />
               <Stack className={classes.gapXxs}>
                 <Group className={classes.gapXs}>
                   <Text size="sm" className={classes.fwSemibold}>
@@ -427,6 +536,15 @@ export function PaymentsPage() {
                   {selectedUser.email}
                 </Text>
               </Stack>
+              <Button
+                variant="light"
+                onClick={() => {
+                  handleUserChange(null);
+                  requestAnimationFrame(() => searchRef.current?.focus());
+                }}
+              >
+                {t("payments.finance.change")}
+              </Button>
             </div>
 
             {paymentsQuery.isPending ? (
@@ -453,7 +571,7 @@ export function PaymentsPage() {
                       )}
                     </span>
                     <span className={classes.summaryNote}>
-                      {t("payments.summary.totalNote")}
+                      {t("payments.summary.totalNote")} · {PAYMENT_CURRENCY}
                     </span>
                   </div>
                   <div className={classes.summaryCard}>
@@ -572,17 +690,20 @@ export function PaymentsPage() {
         )}
       </div>
 
+      <PaymentRegisterModal
+        key={registerKey}
+        opened={registerOpen}
+        owner={registerOwner}
+        users={users}
+        onOwnerChange={fixedOwner ? undefined : setRegisterUid}
+        loading={createPayment.isPending}
+        returnFocus
+        onClose={closeRegister}
+        onSubmit={handleRegister}
+      />
       {selectedUser ? (
         <>
-          <PaymentRegisterModal
-            key={registerKey}
-            opened={registerOpen}
-            owner={selectedUser}
-            loading={createPayment.isPending}
-            returnFocus
-            onClose={closeRegister}
-            onSubmit={handleRegister}
-          />
+          {" "}
           <PaymentDetailModal
             opened={detailTarget !== null}
             owner={selectedUser}
@@ -591,6 +712,16 @@ export function PaymentsPage() {
             returnFocus={detailReturnFocus}
             closeOnEscape={deleteTarget === null}
             closeOnClickOutside={deleteTarget === null}
+            onHistory={
+              view === "users"
+                ? undefined
+                : () => {
+                    setDetailReturnFocus(false);
+                    closeDetail();
+                    setView("users");
+                    requestAnimationFrame(() => listRegionRef.current?.focus());
+                  }
+            }
             onClose={closeDetail}
             onDelete={() => {
               if (detailTarget) openDelete(detailTarget);

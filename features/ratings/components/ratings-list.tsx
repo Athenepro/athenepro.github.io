@@ -15,6 +15,7 @@ import { uiTokens } from "@/styles/theme";
 
 export function RatingsList({
   ratings,
+  activeId,
   onSelect,
   selectable = false,
   selectedRoleById = {},
@@ -22,6 +23,7 @@ export function RatingsList({
   onToggleSelect,
 }: {
   ratings: Test[];
+  activeId?: string;
   onSelect: (rating: Test) => void;
   selectable?: boolean;
   selectedRoleById?: Record<string, "A" | "B">;
@@ -90,7 +92,9 @@ export function RatingsList({
           const selectedRole = selectable
             ? selectedRoleById[rating.testId]
             : undefined;
-          const selected = selectedRole !== undefined;
+          const selected = selectable
+            ? selectedRole !== undefined
+            : activeId === rating.testId;
           const selectionDisabled = selectable && selectionFull && !selected;
 
           return (
@@ -107,7 +111,7 @@ export function RatingsList({
                   selectable ? onToggleSelect?.(rating) : onSelect(rating)
                 }
                 disabled={selectionDisabled}
-                aria-pressed={selectable ? selected : undefined}
+                aria-pressed={selected}
               >
                 {selectable ? (
                   <span className={classes.checkBox} aria-hidden="true">
@@ -125,9 +129,6 @@ export function RatingsList({
                   ) : null}
                 </span>
                 <span className={classes.rowMain}>
-                  <span className={classes.rowTitle}>
-                    {t("ratings.ratingLabel")}
-                  </span>
                   <span className={classes.metricChips}>
                     {chips.map((chip, index) => (
                       <span key={`${chip}-${index}`} className={classes.chip}>

@@ -5,6 +5,10 @@
 }
 
 .metaRow {
+  padding: var(--space-4);
+  border-radius: var(--mantine-radius-md);
+  background: var(--app-accent-surface);
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -13,10 +17,12 @@
 }
 
 .detailCard {
-  padding: var(--space-3);
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
-  border-radius: var(--mantine-radius-md);
-  background: var(--mantine-color-default-hover);
+  padding: var(--space-5) 0;
+  border-top: var(--app-border-1px) solid var(--mantine-color-default-border);
+}
+.detailCard h3 {
+  font-size: var(--type-component);
+  margin-bottom: var(--space-4);
 }
 
 .detailGrid {
@@ -32,6 +38,11 @@
 }
 
 .detailField {
+  padding: var(--space-3);
+  border-radius: var(--mantine-radius-md);
+  background: var(--surface-hover);
+  overflow-wrap: anywhere;
+
   display: flex;
   flex-direction: column;
   gap: var(--app-space-2px);
