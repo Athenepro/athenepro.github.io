@@ -5,7 +5,11 @@ import { CalendarDays, CheckCircle2, Eye } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Payment } from "@/lib/firebase/schemas";
 import { uiTokens } from "@/styles/theme";
-import { formatPaymentAmount, formatPaymentDate } from "../format";
+import {
+  formatPaymentAmount,
+  formatPaymentConcept,
+  formatPaymentDate,
+} from "../format";
 import classes from "./payments-list.styles.module.css";
 
 export function PaymentsList({
@@ -20,7 +24,10 @@ export function PaymentsList({
 
   return (
     <ScrollArea className={classes.listScroll} type="auto">
-      <Stack component="ul" className={classes.list} gap="xxs">
+      <Stack
+        component="ul"
+        className={[classes.list, classes.gapXxs].join(" ")}
+      >
         {payments.map((payment) => (
           <li key={payment.paymentId}>
             <UnstyledButton
@@ -39,7 +46,7 @@ export function PaymentsList({
                     {formatPaymentDate(payment.createdAt, language)}
                   </span>
                   <span className={classes.rowSecondary}>
-                    {payment.concept}
+                    {formatPaymentConcept(payment.concept, t)}
                     {" · "}
                     {t(`payments.methods.${payment.paymentMethod}`)}
                   </span>

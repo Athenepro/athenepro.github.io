@@ -177,7 +177,7 @@ export type Payment = {
 | `amountCents`   | number         | `number`         | yes      | Integer greater than or equal to 0, in minor currency units. `1234` means `12.34` for a two-decimal currency. |
 | `currency`      | string         | `string`         | yes      | ISO 4217 code, for example `USD` or `ARS`.                                                                    |
 | `paymentMethod` | string         | `PaymentMethod`  | yes      | Value from the `PaymentMethod` union.                                                                         |
-| `concept`       | string         | `string`         | yes      | Trimmed, 1-120 characters describing the payment.                                                             |
+| `concept`       | string         | `string`         | yes      | UI choices `monthly`, `installments` or `extras`; legacy text up to 120 characters remains readable.          |
 | `note`          | string \| null | `string \| null` | yes      | Optional trimmed note up to 500 characters, or `null` when absent.                                            |
 
 Write examples:
@@ -199,7 +199,7 @@ await setDoc(paymentRef, {
   amountCents: 500000,
   currency: "ARS",
   paymentMethod: "transfer",
-  concept: "Plan mensual",
+  concept: "monthly",
   note: null,
 });
 

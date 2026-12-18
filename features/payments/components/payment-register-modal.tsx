@@ -1,24 +1,27 @@
 "use client";
+import ui from "./payment-register-modal.styles.module.css";
 
 import {
   Button,
   Checkbox,
   Group,
   Modal,
+  Select,
   Text,
   TextInput,
   Textarea,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { CalendarDays, Check, Lock } from "lucide-react";
+import { CalendarDays, Check } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "react-i18next";
 import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
-import { UserAvatar } from "@/features/users/components/user-avatar";
+import { UserAvatar } from "@/features/users/public";
 import type { UserDocument } from "@/lib/firebase/schemas";
 import { uiTokens } from "@/styles/theme";
+import { PAYMENT_CONCEPTS } from "../constants";
 import { formatPaymentDate } from "../format";
 import {
   paymentFormDefaults,
@@ -27,7 +30,8 @@ import {
   type PaymentFormOutput,
 } from "../schemas/payment-form";
 import { PaymentQrPanel } from "./payment-qr-panel";
-import { registerModalClassNames } from "./payment-register-modal.style";
+
+import registerModalClassNames from "@/components/shared/dialog.styles.module.css";
 import classes from "./payment-register-modal.styles.module.css";
 
 export function PaymentRegisterModal({
@@ -88,52 +92,31 @@ export function PaymentRegisterModal({
     >
       <form onSubmit={submit} noValidate className={classes.formFrame}>
         <div className={classes.formScroll}>
-          <Text size="xs" c="dimmed">
+          <Text size="xs" className={ui.cMuted}>
             {t("payments.register.description")}
           </Text>
 
-          <div className={classes.fixedPanel}>
-            <div className={classes.fixedPanelHead}>
-              <div className={classes.fixedPanelTitle}>
-                <Lock size={uiTokens.icons.detail} aria-hidden="true" />
-                <Text size="xs" fw={700}>
-                  {t("payments.register.fixedTitle")}
+          <div className={classes.fixedGrid}>
+            <div className={classes.fixedIsland}>
+              <span className={classes.fixedLabel}>
+                {t("payments.register.userLabel")}
+              </span>
+              <div className={classes.fixedValue}>
+                <UserAvatar fullName={owner.fullName} size="sm" />
+                <Text size="sm" className={ui.fwSemibold}>
+                  {owner.fullName}
                 </Text>
               </div>
-              <Text size="xs" c="dimmed">
-                {t("payments.register.fixedBadge")}
-              </Text>
             </div>
-            <div className={classes.fixedGrid}>
-              <div className={classes.fixedField}>
-                <span className={classes.fixedLabel}>
-                  {t("payments.register.userLabel")}
-                </span>
-                <div className={classes.fixedValue} aria-readonly="true">
-                  <UserAvatar fullName={owner.fullName} size="sm" />
-                  <Text size="sm" fw={600}>
-                    {owner.fullName}
-                  </Text>
-                </div>
-              </div>
-              <div className={classes.fixedField}>
-                <span className={classes.fixedLabel}>
-                  {t("payments.register.dateLabel")}
-                </span>
-                <div
-                  className={[classes.fixedValue, classes.fixedValueMuted]
-                    .filter(Boolean)
-                    .join(" ")}
-                  aria-readonly="true"
-                >
-                  <CalendarDays
-                    size={uiTokens.icons.detail}
-                    aria-hidden="true"
-                  />
-                  <Text size="sm" fw={500}>
-                    {formatPaymentDate(openedAt, i18n.language)}
-                  </Text>
-                </div>
+            <div className={classes.fixedIsland}>
+              <span className={classes.fixedLabel}>
+                {t("payments.register.dateLabel")}
+              </span>
+              <div className={classes.fixedValue}>
+                <CalendarDays size={uiTokens.icons.detail} aria-hidden="true" />
+                <Text size="sm" className={ui.fwSemibold}>
+                  {formatPaymentDate(openedAt, i18n.language)}
+                </Text>
               </div>
             </div>
           </div>
@@ -145,19 +128,23 @@ export function PaymentRegisterModal({
                 name="amount"
                 render={({ field, fieldState }) => (
                   <TextInput
-                    {...field}
+                    name={field.name}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    ref={field.ref}
                     label={t("payments.register.amountLabel", {
                       currency: t("payments.currencyCode"),
                     })}
                     placeholder={t("payments.register.amountPlaceholder")}
                     inputMode="numeric"
                     leftSection={
-                      <Text size="sm" c="dimmed">
+                      <Text size="sm" className={ui.cMuted}>
                         $
                       </Text>
                     }
                     rightSection={
-                      <Text size="xs" c="dimmed">
+                      <Text size="xs" className={ui.cMuted}>
                         {t("payments.currencyCode")}
                       </Text>
                     }
@@ -175,16 +162,25 @@ export function PaymentRegisterModal({
                 control={form.control}
                 name="concept"
                 render={({ field, fieldState }) => (
-                  <TextInput
-                    {...field}
+                  <Select
                     label={t("payments.register.conceptLabel")}
                     placeholder={t("payments.register.conceptPlaceholder")}
                     description={t("payments.register.conceptHint")}
+                    data={PAYMENT_CONCEPTS.map((value) => ({
+                      value,
+                      label: t(`payments.concepts.${value}`),
+                    }))}
+                    value={field.value}
+                    onChange={(value) => field.onChange(value ?? "")}
+                    onBlur={field.onBlur}
+                    name={field.name}
+                    ref={field.ref}
                     error={
                       fieldState.error?.message
                         ? t(fieldState.error.message)
                         : undefined
                     }
+                    allowDeselect={false}
                     disabled={loading}
                     required
                   />
@@ -195,7 +191,11 @@ export function PaymentRegisterModal({
                 name="note"
                 render={({ field, fieldState }) => (
                   <Textarea
-                    {...field}
+                    name={field.name}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    ref={field.ref}
                     label={t("payments.register.noteLabel")}
                     placeholder={t("payments.register.notePlaceholder")}
                     error={
@@ -244,14 +244,14 @@ export function PaymentRegisterModal({
         </div>
 
         <div className={classes.footer}>
-          <Text size="xs" c="dimmed" className={classes.footerHint}>
+          <Text size="xs" className={[classes.footerHint, ui.cMuted].join(" ")}>
             {t(
               canSubmit
                 ? "payments.register.footerReady"
                 : "payments.register.footerHint",
             )}
           </Text>
-          <Group gap="sm" className={classes.footerActions}>
+          <Group className={[classes.footerActions, ui.gapSm].join(" ")}>
             <Button
               type="button"
               variant="default"

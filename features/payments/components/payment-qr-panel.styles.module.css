@@ -1,22 +1,22 @@
 .qrPanel {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--mantine-color-default-border);
+  gap: var(--app-space-10px);
+  padding: var(--space-3);
+  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
   background: var(--mantine-color-default-hover);
 }
 
 .qrPanelCompact {
-  padding: 10px;
+  padding: var(--app-space-10px);
 }
 
 .qrHead {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .qrHeadText {
@@ -26,62 +26,65 @@
 .qrFrame {
   display: grid;
   place-items: center;
-  padding: 10px;
-  border: 1px solid var(--mantine-color-default-border);
+  padding: var(--app-space-10px);
+  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
-  background: #ffffff;
+  background: var(--app-qr-paper);
 }
 
 .qrImage {
   display: block;
   width: 100%;
-  max-width: 190px;
+  max-width: var(--app-size-190px);
   height: auto;
 }
 
 .qrPanelCompact .qrImage {
-  max-width: 140px;
+  max-width: var(--app-size-140px);
 }
 
 .brebKeyBox {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 9px 10px;
-  border: 1px solid var(--mantine-color-default-border);
+  gap: var(--app-space-3px);
+  padding: var(--app-space-9px) var(--app-space-10px);
+  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
   background: var(--mantine-color-body);
 }
 
 .brebKey {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  letter-spacing: 0.02em;
+  font-family: var(
+    --app-font-family-ui-monospace-sfmono-regular-menlo-monaco-consolas-mon
+  );
+  letter-spacing: var(--app-letter-spacing-0_02em);
   overflow-wrap: anywhere;
-}
-
-.qrCaption {
-  line-height: 1.45;
+  text-align: center;
 }
 
 .qrWarning {
   display: flex;
   align-items: flex-start;
-  gap: 7px;
-  padding: 9px 10px;
-  border: 1px solid var(--mantine-color-yellow-light-hover);
+  gap: var(--app-space-7px);
+  padding: var(--app-space-9px) var(--app-space-10px);
+  border: var(--app-border-1px) solid var(--mantine-color-yellow-light-hover);
   border-radius: var(--mantine-radius-sm);
   background: var(--mantine-color-yellow-light);
   color: var(--mantine-color-warning);
-  line-height: 1.4;
+  line-height: var(--app-line-height-1_4);
 }
 
 .qrWarning svg {
   flex: none;
-  margin-top: 1px;
+  margin-top: var(--app-space-1px);
 }
 
-@media (max-width: 47.99em) {
+@media (width < 48em) {
   .qrImage {
-    max-width: 150px;
+    max-width: var(--app-size-150px);
   }
+}
+
+.fwBold {
+  font-weight: var(--weight-bold);
 }

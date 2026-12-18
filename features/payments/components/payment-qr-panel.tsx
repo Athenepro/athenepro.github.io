@@ -19,11 +19,8 @@ export function PaymentQrPanel({ compact = false }: { compact?: boolean }) {
     >
       <div className={classes.qrHead}>
         <div className={classes.qrHeadText}>
-          <Text fw={700} size="sm">
+          <Text size="sm" className={classes.fwBold}>
             {t("payments.qr.title")}
-          </Text>
-          <Text size="xs" c="dimmed">
-            {t("payments.qr.subtitle")}
           </Text>
         </div>
         <Badge color="yellow" variant="light" size="xs" radius="sm">
@@ -39,19 +36,10 @@ export function PaymentQrPanel({ compact = false }: { compact?: boolean }) {
         />
       </div>
       <div className={classes.brebKeyBox}>
-        <Text size="xs" c="dimmed" fw={600}>
-          {t("payments.qr.keyLabel")}
-        </Text>
-        <Text size="sm" fw={700} className={classes.brebKey}>
+        <Text size="sm" className={[classes.brebKey, classes.fwBold].join(" ")}>
           {BREB_KEY}
         </Text>
-        <Text size="xs" c="dimmed">
-          {t("payments.qr.keyHint")}
-        </Text>
       </div>
-      <Text size="xs" c="dimmed" className={classes.qrCaption}>
-        {t("payments.qr.caption")}
-      </Text>
       <div className={classes.qrWarning} role="note">
         <AlertTriangle size={uiTokens.icons.detail} aria-hidden="true" />
         <Text size="xs" component="span">

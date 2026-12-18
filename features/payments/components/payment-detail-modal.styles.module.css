@@ -1,7 +1,7 @@
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--app-space-14px);
 }
 
 .hero {
@@ -9,9 +9,9 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 12px 14px;
-  border: 1px solid var(--mantine-color-default-border);
+  gap: var(--app-space-10px);
+  padding: var(--space-3) var(--app-space-14px);
+  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
   background: var(--mantine-color-default-hover);
 }
@@ -22,24 +22,24 @@
 
 .amount {
   margin: 0;
-  font-size: 1.55rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: var(--app-font-size-1_55rem);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--app-letter-spacing--0_02em);
   font-variant-numeric: tabular-nums;
-  line-height: 1.15;
+  line-height: var(--app-line-height-1_15);
 }
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 210px;
+  grid-template-columns: minmax(0, 1fr) var(--app-grid-template-columns-210px);
   align-items: start;
-  gap: 14px;
+  gap: var(--app-space-14px);
 }
 
 .detailGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 16px;
+  gap: var(--space-3) var(--space-4);
 }
 
 .detailItem {
@@ -52,42 +52,42 @@
 
 .detailLabel {
   display: block;
-  margin-bottom: 3px;
+  margin-bottom: var(--app-space-3px);
   color: var(--mantine-color-dimmed);
   font-size: var(--mantine-font-size-xs);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .detailValue {
   display: block;
   font-size: var(--mantine-font-size-sm);
-  font-weight: 500;
+  font-weight: var(--weight-label);
   overflow-wrap: anywhere;
 }
 
 .readonlyNote {
   display: flex;
   align-items: flex-start;
-  gap: 7px;
-  margin-top: 14px;
-  padding: 9px 10px;
-  border: 1px solid var(--mantine-color-default-border);
+  gap: var(--app-space-7px);
+  margin-top: var(--app-space-14px);
+  padding: var(--app-space-9px) var(--app-space-10px);
+  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
   background: var(--mantine-color-default-hover);
 }
 
 .readonlyNote svg {
   flex: none;
-  margin-top: 1px;
+  margin-top: var(--app-space-1px);
   color: var(--mantine-color-dimmed);
 }
 
 .footer {
-  padding-top: 12px;
-  border-top: 1px solid var(--mantine-color-default-border);
+  padding-top: var(--space-3);
+  border-top: var(--app-border-1px) solid var(--mantine-color-default-border);
 }
 
-@media (max-width: 61.99em) {
+@media (width < 62em) {
   .layout {
     grid-template-columns: 1fr;
   }
@@ -97,7 +97,7 @@
   }
 }
 
-@media (max-width: 47.99em) {
+@media (width < 48em) {
   .detailGrid {
     grid-template-columns: 1fr;
   }
@@ -105,4 +105,15 @@
   .detailItemWide {
     grid-column: auto;
   }
+}
+
+.cMuted {
+  color: var(--mantine-color-dimmed);
+}
+.cMuted_mtXxs {
+  color: var(--mantine-color-dimmed);
+  margin-top: var(--mantine-spacing-xxs);
+}
+.gapSm {
+  gap: var(--mantine-spacing-sm);
 }

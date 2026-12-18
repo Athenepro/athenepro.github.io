@@ -1,4 +1,13 @@
+import type { TFunction } from "i18next";
+import { PAYMENT_CONCEPTS } from "./constants";
+
 type DateLike = Date | string | { toDate: () => Date };
+
+export function formatPaymentConcept(concept: string, t: TFunction) {
+  return (PAYMENT_CONCEPTS as readonly string[]).includes(concept)
+    ? t(`payments.concepts.${concept}`)
+    : concept;
+}
 
 function toDate(value: DateLike): Date {
   if (typeof value === "string") return new Date(value);

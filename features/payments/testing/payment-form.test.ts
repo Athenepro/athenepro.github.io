@@ -5,14 +5,14 @@ describe("payment form schema", () => {
   it("normalizes the amount to minor units and converts an empty note to null", () => {
     const parsed = paymentFormSchema.parse({
       amount: "95.000",
-      concept: "  Sesión individual  ",
+      concept: "monthly",
       note: "   ",
       confirmed: true,
     });
 
     expect(parsed).toEqual({
       amountCents: 9_500_000,
-      concept: "Sesión individual",
+      concept: "monthly",
       note: null,
     });
   });
@@ -20,7 +20,7 @@ describe("payment form schema", () => {
   it("keeps a non-empty note trimmed", () => {
     const parsed = paymentFormSchema.parse({
       amount: "120000",
-      concept: "Plan mensual",
+      concept: "installments",
       note: "  Recibido en caja  ",
       confirmed: true,
     });
@@ -31,7 +31,7 @@ describe("payment form schema", () => {
   it("rejects missing, invalid or zero amounts", () => {
     const base = {
       amount: "1000",
-      concept: "Plan mensual",
+      concept: "monthly",
       note: "",
       confirmed: true,
     };
@@ -40,19 +40,24 @@ describe("payment form schema", () => {
     expect(() => paymentFormSchema.parse({ ...base, amount: "0" })).toThrow();
   });
 
-  it("requires concept, confirmation and bounded copy", () => {
+  it("accepts only allowed concepts, requires confirmation and bounds the note", () => {
     const base = {
       amount: "1000",
-      concept: "Plan mensual",
+      concept: "monthly",
       note: "",
       confirmed: true,
     };
+    for (const concept of ["monthly", "installments", "extras"]) {
+      expect(paymentFormSchema.parse({ ...base, concept }).concept).toBe(
+        concept,
+      );
+    }
     expect(() => paymentFormSchema.parse({ ...base, concept: " " })).toThrow();
     expect(() =>
-      paymentFormSchema.parse({ ...base, confirmed: false }),
+      paymentFormSchema.parse({ ...base, concept: "custom" }),
     ).toThrow();
     expect(() =>
-      paymentFormSchema.parse({ ...base, concept: "x".repeat(121) }),
+      paymentFormSchema.parse({ ...base, confirmed: false }),
     ).toThrow();
     expect(() =>
       paymentFormSchema.parse({ ...base, note: "x".repeat(501) }),

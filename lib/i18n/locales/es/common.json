@@ -283,25 +283,19 @@
     },
     "qr": {
       "title": "QR general de recepción",
-      "subtitle": "Mismo QR para todos los usuarios",
       "badge": "Bre-B",
       "alt": "QR general de recepción",
-      "caption": "Mostrá este QR para que el usuario transfiera desde su banco o billetera. No está asociado a un usuario ni a un monto.",
-      "warning": "Verificá en tu cuenta que el dinero ya llegó antes de registrar el pago.",
-      "keyLabel": "Llave Bre-B",
-      "keyHint": "Si el usuario prefiere, puede escribir esta llave Bre-B en su app bancaria."
+      "warning": "Verificá en tu cuenta que el dinero ya llegó antes de registrar el pago."
     },
     "register": {
       "title": "Registrar pago",
       "description": "Completá los datos faltantes y confirmá manualmente la recepción del dinero.",
-      "fixedTitle": "Datos fijos · no editables",
-      "fixedBadge": "Se completan solos",
       "userLabel": "Usuario",
       "dateLabel": "Fecha de registro",
       "amountLabel": "Monto recibido ({{currency}})",
       "amountPlaceholder": "0",
       "conceptLabel": "Concepto",
-      "conceptPlaceholder": "Ej.: Plan mensual, sesión individual",
+      "conceptPlaceholder": "Seleccioná un concepto",
       "conceptHint": "Se mostrará en el historial de pagos del usuario.",
       "noteLabel": "Nota opcional",
       "notePlaceholder": "Ej.: pago recibido en caja, abono parcial...",
@@ -343,7 +337,6 @@
       "amountInvalid": "Ingresá un monto válido en pesos colombianos",
       "amountPositive": "El monto debe ser mayor a 0",
       "conceptRequired": "Ingresá el concepto del pago",
-      "conceptTooLong": "El concepto debe tener 120 caracteres o menos",
       "noteTooLong": "La nota debe tener 500 caracteres o menos",
       "confirmedRequired": "Confirmá que recibiste el dinero físicamente"
     },
@@ -355,6 +348,11 @@
       "errorTitle": "No se pudo completar la acción",
       "createError": "No se pudo registrar el pago. Inténtalo de nuevo.",
       "deleteError": "No se pudo eliminar el pago. Inténtalo de nuevo."
+    },
+    "concepts": {
+      "monthly": "Mensualidad",
+      "installments": "Abonos",
+      "extras": "Extras"
     }
   },
   "toast": {

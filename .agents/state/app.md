@@ -22,9 +22,7 @@ guidance.
   `FIREBASE_TEST_EMAIL`/`FIREBASE_TEST_PASSWORD` values in ignored `.env.local`.
   Production exports receive no credentials.
 - Custom component styles live in `NAME.styles.module.css` files
-  ([ADR-0004](../adr/0004-component-style-files.md)); `*.style.ts` modules hold
-  shared/runtime style helpers and value maps, and simple Mantine layout/style
-  props and theme tokens stay in composition. The `project/design-system` lint
+  ([ADR-APP-0002](../adr/app-0002-component-style-files.md)). Use CSS Modules for spacing and presentation, with product tokens in styles/brand.css. The `project/design-system` lint
   enforces tokens, spacing, copy, icon and reduced-motion constraints.
 - Authenticated route bodies render inside the shared `Container` (max-width
   80rem with responsive design-system padding). The shell content container is
@@ -129,10 +127,12 @@ guidance.
   newest first through TanStack Query (`features/payments/hooks/use-payments.ts`
   and `api/payments.ts`) and shows summary cards plus a read-only payment history
   with empty/loading/error/no-user states. The header **Registrar pago** action
-  is disabled until a user is selected. The registration modal locks the selected
-  user and current registration date, shows the shared general Bre-B QR image
-  and its Bre-B key below the QR, collects amount in COP, concept, optional note
-  and an explicit physical-receipt confirmation checkbox; the submit action stays
+  is disabled until a user is selected. The registration modal shows the selected
+  user and current registration date as two separate plain-text islands, shows
+  the shared general Bre-B QR image with its Bre-B key below the QR, collects
+  amount in COP, concept from a select (`monthly`, `installments` or `extras`),
+  optional note and an explicit physical-receipt confirmation checkbox; legacy
+  free-text concepts remain readable in history and delete copy. The submit action stays
   disabled until amount, concept and confirmation are valid, then creates the
   payment with `paymentNumber`, `amountCents`, COP currency, `transfer` method and
   server timestamps, closes the modal and shows a success toast. The payment
@@ -174,12 +174,12 @@ guidance.
   Lucide, Motion and i18next remain the implementation stack; Mantine theme
   values and components are the source of truth for tokens and behavior. The
   shared `styles/theme.ts` exposes `uiTokens` and profile defaults while this
-  project keeps Nord as its central palette and Roboto typography (ADR-0003). No
+  project keeps Nord as its central palette and Roboto typography (ADR-APP-0001). No
   external design-system MCP or external design-system packages are configured.
-- Theme: Nord is the central light/dark theme ([ADR-0003](../adr/0003-nord-central-theme.md)).
+- Theme: Nord is the central light/dark theme ([ADR-APP-0001](../adr/app-0001-nord-central-theme.md)).
   `styles/nord.ts` contains the official palette plus Mantine-compatible 10-shade
   extensions; `styles/theme.ts` exposes a scheme-aware `accent` primary, Nord
-  neutrals and Aurora state colors. `app/globals.css` maps dimmed, placeholder,
+  neutrals and Aurora state colors. `styles/brand.css` maps dimmed, placeholder,
   error and success semantics plus a scheme-aware module content background for
   both schemes.
 - Typography: Roboto variable (latin, normal and italic) is self-hosted with

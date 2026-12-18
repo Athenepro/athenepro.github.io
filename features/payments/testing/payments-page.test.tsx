@@ -102,7 +102,7 @@ const payment = {
   amountCents: 9_500_000,
   currency: "COP",
   paymentMethod: "transfer",
-  concept: "Plan mensual",
+  concept: "monthly",
   note: "Pago confirmado en caja",
 } satisfies Payment;
 
@@ -146,7 +146,7 @@ async function selectUser(
 
 async function openDetail(user: ReturnType<typeof userEvent.setup>) {
   const list = await screen.findByRole("list");
-  await user.click(within(list).getByRole("button", { name: /Plan mensual/ }));
+  await user.click(within(list).getByRole("button", { name: /Mensualidad/ }));
   return screen.findByRole("dialog", { name: "Detalle del pago" });
 }
 
@@ -181,7 +181,7 @@ describe("payments workspace", () => {
       within(detail).getByText("Registro de solo lectura · payment-1"),
     ).toBeInTheDocument();
     expect(within(detail).getByText("Ana Pérez")).toBeInTheDocument();
-    expect(within(detail).getByText(/Plan mensual/)).toBeInTheDocument();
+    expect(within(detail).getByText(/Mensualidad/)).toBeInTheDocument();
     expect(
       within(detail).getByText("Pago confirmado en caja"),
     ).toBeInTheDocument();
@@ -189,7 +189,10 @@ describe("payments workspace", () => {
       within(detail).getByAltText("QR general de recepción"),
     ).toBeInTheDocument();
     expect(within(detail).getByText("@AthenaPro2026COL")).toBeInTheDocument();
-    expect(within(detail).getByText("Llave Bre-B")).toBeInTheDocument();
+    expect(
+      within(detail).queryByText("Mismo QR para todos los usuarios"),
+    ).not.toBeInTheDocument();
+    expect(within(detail).queryByText("Llave Bre-B")).not.toBeInTheDocument();
     expect(
       within(detail).queryByRole("button", { name: /Editar/ }),
     ).not.toBeInTheDocument();
@@ -225,16 +228,26 @@ describe("payments workspace", () => {
       name: "Registrar pago",
     });
 
-    expect(
-      within(dialog).getByText("Datos fijos · no editables"),
-    ).toBeInTheDocument();
     expect(within(dialog).getByText("Ana Pérez")).toBeInTheDocument();
     expect(within(dialog).getByText("Fecha de registro")).toBeInTheDocument();
     expect(
+      within(dialog).queryByText("Datos fijos · no editables"),
+    ).not.toBeInTheDocument();
+    expect(
+      within(dialog).queryByText("Se completan solos"),
+    ).not.toBeInTheDocument();
+    expect(
       within(dialog).getByAltText("QR general de recepción"),
     ).toBeInTheDocument();
-    expect(within(dialog).getByText("Llave Bre-B")).toBeInTheDocument();
+    expect(within(dialog).queryByText("Llave Bre-B")).not.toBeInTheDocument();
+    expect(
+      within(dialog).queryByText("Mismo QR para todos los usuarios"),
+    ).not.toBeInTheDocument();
     expect(within(dialog).getByText("@AthenaPro2026COL")).toBeInTheDocument();
+    expect(within(dialog).queryByText(/app bancaria/)).not.toBeInTheDocument();
+    expect(
+      within(dialog).queryByText(/Mostrá este QR/),
+    ).not.toBeInTheDocument();
 
     const submit = within(dialog).getByRole("button", {
       name: "Registrar pago",
@@ -242,10 +255,10 @@ describe("payments workspace", () => {
     expect(submit).toBeDisabled();
 
     await user.type(within(dialog).getByLabelText(/Monto recibido/), "95000");
-    await user.type(
-      within(dialog).getByLabelText(/^Concepto/),
-      "Sesión individual",
+    await user.click(
+      within(dialog).getByRole("combobox", { name: /^Concepto/ }),
     );
+    await user.click(await screen.findByRole("option", { name: "Abonos" }));
     await user.type(
       within(dialog).getByLabelText(/Nota opcional/),
       "Recibido en caja",
@@ -266,7 +279,7 @@ describe("payments workspace", () => {
         amountCents: 9_500_000,
         currency: "COP",
         paymentMethod: "transfer",
-        concept: "Sesión individual",
+        concept: "installments",
         note: "Recibido en caja",
       }),
     );

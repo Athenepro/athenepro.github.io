@@ -283,25 +283,19 @@
     },
     "qr": {
       "title": "General receiving QR",
-      "subtitle": "Same QR for all users",
       "badge": "Bre-B",
       "alt": "General receiving QR",
-      "caption": "Show this QR so the user can transfer from their bank or wallet. It is not linked to a user or an amount.",
-      "warning": "Check your account to confirm the money has arrived before registering the payment.",
-      "keyLabel": "Bre-B key",
-      "keyHint": "If the user prefers, they can type this Bre-B key into their banking app."
+      "warning": "Check your account to confirm the money has arrived before registering the payment."
     },
     "register": {
       "title": "Register payment",
       "description": "Complete the missing details and manually confirm that the money was received.",
-      "fixedTitle": "Fixed data · not editable",
-      "fixedBadge": "Completed automatically",
       "userLabel": "User",
       "dateLabel": "Registration date",
       "amountLabel": "Amount received ({{currency}})",
       "amountPlaceholder": "0",
       "conceptLabel": "Concept",
-      "conceptPlaceholder": "e.g. Monthly plan, single session",
+      "conceptPlaceholder": "Select a concept",
       "conceptHint": "It will be shown in the user's payment history.",
       "noteLabel": "Optional note",
       "notePlaceholder": "e.g. payment received in cash, partial payment...",
@@ -343,7 +337,6 @@
       "amountInvalid": "Enter a valid amount in Colombian pesos",
       "amountPositive": "Amount must be greater than 0",
       "conceptRequired": "Enter the payment concept",
-      "conceptTooLong": "Concept must be 120 characters or fewer",
       "noteTooLong": "Note must be 500 characters or fewer",
       "confirmedRequired": "Confirm that you received the money physically"
     },
@@ -355,6 +348,11 @@
       "errorTitle": "The action could not be completed",
       "createError": "The payment could not be registered. Try again.",
       "deleteError": "The payment could not be deleted. Try again."
+    },
+    "concepts": {
+      "monthly": "Monthly",
+      "installments": "Installments",
+      "extras": "Extras"
     }
   },
   "toast": {

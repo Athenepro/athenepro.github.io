@@ -1,4 +1,5 @@
 "use client";
+import ui from "./delete-payment-modal.styles.module.css";
 
 import { Alert, Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { AlertTriangle, Trash2 } from "lucide-react";
@@ -6,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
 import type { Payment, UserDocument } from "@/lib/firebase/schemas";
 import { uiTokens } from "@/styles/theme";
-import { formatPaymentAmount } from "../format";
+import { formatPaymentAmount, formatPaymentConcept } from "../format";
 
 export function DeletePaymentModal({
   payment,
@@ -29,6 +30,7 @@ export function DeletePaymentModal({
   const amount = payment
     ? formatPaymentAmount(payment.amountCents, payment.currency, i18n.language)
     : "";
+  const concept = payment ? formatPaymentConcept(payment.concept, t) : "";
 
   return (
     <Modal
@@ -40,17 +42,17 @@ export function DeletePaymentModal({
       returnFocus={returnFocus}
       closeButtonProps={{ "aria-label": t("common.close") }}
     >
-      <Stack gap="lg">
+      <Stack className={ui.gapLg}>
         <div>
           {owner ? (
-            <Text size="sm" fw={600}>
+            <Text size="sm" className={ui.fwSemibold}>
               {owner.fullName}
             </Text>
           ) : null}
-          <Text size="sm" c="dimmed" mt="xxs">
+          <Text size="sm" className={ui.cMuted_mtXxs}>
             {t("payments.delete.description", {
               amount,
-              concept: payment?.concept ?? "",
+              concept,
               name: owner?.fullName ?? "",
             })}
           </Text>
@@ -65,7 +67,7 @@ export function DeletePaymentModal({
         >
           {t("payments.delete.bankWarning")}
         </Alert>
-        <Group justify="flex-end" gap="sm">
+        <Group justify="flex-end" className={ui.gapSm}>
           <Button variant="default" onClick={onClose} disabled={loading}>
             {t("payments.delete.cancel")}
           </Button>

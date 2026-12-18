@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PAYMENT_CONCEPTS } from "../constants";
 
 export const paymentFormSchema = z
   .strictObject({
@@ -16,8 +17,10 @@ export const paymentFormSchema = z
     concept: z
       .string()
       .trim()
-      .min(1, "payments.validation.conceptRequired")
-      .max(120, "payments.validation.conceptTooLong"),
+      .refine(
+        (value) => (PAYMENT_CONCEPTS as readonly string[]).includes(value),
+        "payments.validation.conceptRequired",
+      ),
     note: z.string().trim().max(500, "payments.validation.noteTooLong"),
     confirmed: z
       .boolean()

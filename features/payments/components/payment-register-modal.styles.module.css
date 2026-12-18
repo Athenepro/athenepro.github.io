@@ -1,123 +1,71 @@
-.modalContent {
-  display: flex;
-  flex-direction: column;
-  max-height: calc(100dvh - 2rem);
-  overflow: hidden;
-}
-
-.modalContent[data-full-screen] {
-  width: 100%;
-  max-width: none;
-  height: 100dvh;
-  max-height: 100dvh;
-  border-radius: 0;
-}
-
-.modalHeader {
-  flex: none;
-}
-
-.modalBody {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-  padding: 0;
-  overflow: hidden;
-}
-
 .formFrame {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  max-height: 780px;
+  max-height: var(--app-size-780px);
 }
 
 .formScroll {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--app-space-14px);
   min-height: 0;
-  padding: 16px 18px 18px;
+  padding: var(--space-4) var(--app-space-18px) var(--app-space-18px);
   overflow-y: auto;
-}
-
-.fixedPanel {
-  padding: 12px 14px;
-  border: 1px solid var(--mantine-color-default-border);
-  border-radius: var(--mantine-radius-md);
-  background: var(--mantine-color-default-hover);
-}
-
-.fixedPanelHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-  margin-bottom: 10px;
-}
-
-.fixedPanelTitle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--mantine-color-dimmed);
 }
 
 .fixedGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: 10px 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--app-space-10px) var(--app-space-14px);
 }
 
-.fixedField {
+.fixedIsland {
   min-width: 0;
+  padding: var(--space-3) var(--app-space-14px);
+  border: var(--app-border-1px) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-default-hover);
 }
 
 .fixedLabel {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
   color: var(--mantine-color-dimmed);
   font-size: var(--mantine-font-size-xs);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .fixedValue {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 34px;
-  padding: 6px 9px;
-  border: 1px solid var(--mantine-color-default-border);
-  border-radius: var(--mantine-radius-sm);
-  background: var(--mantine-color-body);
+  gap: var(--space-2);
+  min-height: var(--app-size-34px);
   overflow-wrap: anywhere;
-}
-
-.fixedValueMuted {
-  color: var(--mantine-color-dimmed);
 }
 
 .formGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(240px, 0.92fr);
+  grid-template-columns: minmax(0, 1.08fr) minmax(
+      var(--app-grid-template-columns-240px),
+      0.92fr
+    );
   align-items: start;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .formFields {
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: var(--app-space-13px);
   min-width: 0;
 }
 
 .confirmBox {
-  padding: 10px 12px;
-  border: 1px solid var(--mantine-color-default-border);
+  padding: var(--app-space-10px) var(--space-3);
+  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
   background: var(--mantine-color-default-hover);
 }
@@ -133,14 +81,14 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
-  padding: 12px 18px;
-  border-top: 1px solid var(--mantine-color-default-border);
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--app-space-18px);
+  border-top: var(--app-border-1px) solid var(--mantine-color-default-border);
   background: var(--mantine-color-body);
 }
 
 .footerHint {
-  flex: 1 1 180px;
+  flex: 1 1 var(--app-flex-180px);
 }
 
 .footerActions {
@@ -149,7 +97,7 @@
   margin-left: auto;
 }
 
-@media (max-width: 61.99em) {
+@media (width < 62em) {
   .formGrid {
     grid-template-columns: 1fr;
   }
@@ -159,13 +107,13 @@
   }
 }
 
-@media (max-width: 47.99em) {
+@media (width < 48em) {
   .formFrame {
     max-height: none;
   }
 
   .formScroll {
-    padding: 14px 14px 16px;
+    padding: var(--app-space-14px) var(--app-space-14px) var(--space-4);
   }
 
   .fixedGrid {
@@ -173,15 +121,25 @@
   }
 
   .footer {
-    padding: 10px 14px;
+    padding: var(--app-space-10px) var(--app-space-14px);
   }
 
   .footerActions {
     width: 100%;
-    margin-left: 4px;
+    margin-left: var(--space-1);
   }
 
   .footerActions button {
     flex: 1;
   }
+}
+
+.cMuted {
+  color: var(--mantine-color-dimmed);
+}
+.fwSemibold {
+  font-weight: var(--weight-semibold);
+}
+.gapSm {
+  gap: var(--mantine-spacing-sm);
 }

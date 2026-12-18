@@ -6,7 +6,11 @@ import { useTranslation } from "react-i18next";
 import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
 import type { Payment, UserDocument } from "@/lib/firebase/schemas";
 import { uiTokens } from "@/styles/theme";
-import { formatPaymentAmount, formatPaymentDate } from "../format";
+import {
+  formatPaymentAmount,
+  formatPaymentConcept,
+  formatPaymentDate,
+} from "../format";
 import { PaymentQrPanel } from "./payment-qr-panel";
 import classes from "./payment-detail-modal.styles.module.css";
 
@@ -62,7 +66,7 @@ export function PaymentDetailModal({
       closeButtonProps={{ "aria-label": t("common.close") }}
     >
       <div className={classes.stack}>
-        <Text size="xs" c="dimmed">
+        <Text size="xs" className={classes.cMuted}>
           {t("payments.detail.subtitle", { id: payment.paymentId })}
         </Text>
 
@@ -75,10 +79,10 @@ export function PaymentDetailModal({
                 language,
               )}
             </Text>
-            <Text size="xs" c="dimmed" mt="xxs">
+            <Text size="xs" className={classes.cMuted_mtXxs}>
               {t(`payments.methods.${payment.paymentMethod}`)}
               {" · "}
-              {payment.concept}
+              {formatPaymentConcept(payment.concept, t)}
             </Text>
           </div>
           <Badge
@@ -155,7 +159,7 @@ export function PaymentDetailModal({
             </div>
             <div className={classes.readonlyNote} role="note">
               <Lock size={uiTokens.icons.detail} aria-hidden="true" />
-              <Text size="xs" c="dimmed">
+              <Text size="xs" className={classes.cMuted}>
                 {t("payments.detail.readonlyNote")}
               </Text>
             </div>
@@ -163,7 +167,10 @@ export function PaymentDetailModal({
           <PaymentQrPanel compact />
         </div>
 
-        <Group justify="space-between" gap="sm" className={classes.footer}>
+        <Group
+          justify="space-between"
+          className={[classes.footer, classes.gapSm].join(" ")}
+        >
           <Button
             type="button"
             variant="subtle"

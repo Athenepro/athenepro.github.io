@@ -17,9 +17,9 @@
 .workspace {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
   min-height: 0;
-  max-height: calc(100dvh - 228px);
+  max-height: calc(100dvh - var(--app-size-228px));
 }
 
 .workspace:focus {
@@ -33,7 +33,7 @@
 
 .userSelect {
   width: 100%;
-  max-width: 30rem;
+  max-width: var(--app-size-30rem);
   min-width: 0;
 }
 
@@ -47,44 +47,44 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--app-space-10px);
 }
 
 .summaryGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .summaryCard {
-  padding: 12px 14px;
-  border: 1px solid var(--mantine-color-default-border);
+  padding: var(--space-3) var(--app-space-14px);
+  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
   background: var(--mantine-color-body);
 }
 
 .summaryValue {
   display: block;
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
+  font-size: var(--app-font-size-1_15rem);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--app-letter-spacing--0_01em);
+  line-height: var(--app-line-height-1_25);
   font-variant-numeric: tabular-nums;
 }
 
 .summaryNote {
   display: block;
-  margin-top: 4px;
+  margin-top: var(--space-1);
   color: var(--mantine-color-dimmed);
   font-size: var(--mantine-font-size-xs);
-  line-height: 1.35;
+  line-height: var(--app-line-height-1_35);
 }
 
 .resultsMeta {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .countLine {
@@ -97,12 +97,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .listCard {
   overflow: hidden;
-  border: 1px solid var(--mantine-color-default-border);
+  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
   background: var(--mantine-color-body);
 }
@@ -112,9 +112,9 @@
   align-items: flex-start;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px 12px;
-  padding: 12px 14px 10px;
-  border-bottom: 1px solid var(--mantine-color-default-border);
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--app-space-14px) var(--app-space-10px);
+  border-bottom: var(--app-border-1px) solid var(--mantine-color-default-border);
 }
 
 .listHeaderText {
@@ -124,44 +124,46 @@
 .listTitle {
   display: block;
   font-size: var(--mantine-font-size-sm);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 .listDescription {
   display: block;
-  margin-top: 3px;
+  margin-top: var(--app-space-3px);
   color: var(--mantine-color-dimmed);
   font-size: var(--mantine-font-size-xs);
 }
 
 .emptyState {
-  min-height: 270px;
-  padding: 32px 20px;
+  min-height: var(--app-size-270px);
+  padding: var(--space-8) var(--space-5);
   text-align: center;
 }
 
 .emptyDescription {
-  max-width: 360px;
+  max-width: var(--app-size-360px);
 }
 
 .loadingRegion {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .listSkeleton {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .skeletonRow {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr) 20px;
-  gap: 12px;
+  grid-template-columns:
+    var(--app-grid-template-columns-120px) minmax(0, 1fr)
+    var(--app-grid-template-columns-20px);
+  gap: var(--space-3);
   align-items: start;
-  padding: 10px 12px;
+  padding: var(--app-space-10px) var(--space-3);
 }
 
 .skeletonDate,
@@ -169,11 +171,11 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  gap: 6px;
+  gap: var(--app-space-6px);
 }
 
 .skeletonMain {
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .skeletonChevron {
@@ -184,12 +186,12 @@
 .skeletonPane {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  max-height: calc(100dvh - 228px);
+  gap: var(--space-3);
+  max-height: calc(100dvh - var(--app-size-228px));
   overflow: hidden;
 }
 
-@media (max-width: 47.99em) {
+@media (width < 48em) {
   .pageHeader {
     flex-direction: column;
     align-items: center;
@@ -211,4 +213,41 @@
   .skeletonPane {
     max-height: none;
   }
+}
+
+.mbXxs {
+  margin-bottom: var(--mantine-spacing-xxs);
+}
+.cMuted_mtXxs {
+  color: var(--mantine-color-dimmed);
+  margin-top: var(--mantine-spacing-xxs);
+}
+.gapSm {
+  gap: var(--mantine-spacing-sm);
+}
+.taCenter {
+  text-align: center;
+}
+.cMuted_taCenter {
+  color: var(--mantine-color-dimmed);
+  text-align: center;
+}
+.cMuted {
+  color: var(--mantine-color-dimmed);
+}
+.gapLg {
+  gap: var(--mantine-spacing-lg);
+}
+.gapXxs {
+  gap: var(--mantine-spacing-xxs);
+}
+.gapXs {
+  gap: var(--mantine-spacing-xs);
+}
+.fwSemibold {
+  font-weight: var(--weight-semibold);
+}
+.cMuted_fwSemibold {
+  color: var(--mantine-color-dimmed);
+  font-weight: var(--weight-semibold);
 }
