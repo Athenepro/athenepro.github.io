@@ -9,6 +9,8 @@ import {
   Stack,
   TextInput,
 } from "@mantine/core";
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import { uiTokens } from "@/styles/theme";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -38,6 +40,11 @@ function authErrorMessage(error: unknown) {
   return "auth.errors.generic";
 }
 
+function PasswordVisibility({ reveal }: { reveal: boolean }) {
+  const Icon = reveal ? EyeOff : Eye;
+  return <Icon size={uiTokens.icons.action} aria-hidden="true" />;
+}
+
 type LoginFormProps = {
   defaultEmail?: string;
   defaultPassword?: string;
@@ -48,6 +55,7 @@ export function LoginForm({
   defaultPassword = "",
 }: LoginFormProps) {
   const { t } = useTranslation();
+  const [visible, setVisible] = useState(false);
   const [remember, setRemember] = useState(false);
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -79,13 +87,19 @@ export function LoginForm({
 
   return (
     <form onSubmit={submit} noValidate>
-      <Stack className={ui.gapXl}>
+      <Stack className={ui.fields}>
         <Controller
           control={form.control}
           name="email"
           render={({ field, fieldState }) => (
             <TextInput
               size="md"
+              variant="filled"
+              radius="md"
+              withAsterisk={false}
+              leftSection={
+                <Mail size={uiTokens.icons.action} aria-hidden="true" />
+              }
               label={t("auth.email")}
               value={field.value}
               name={field.name}
@@ -113,6 +127,21 @@ export function LoginForm({
           render={({ field, fieldState }) => (
             <PasswordInput
               size="md"
+              variant="filled"
+              radius="md"
+              withAsterisk={false}
+              leftSection={
+                <LockKeyhole size={uiTokens.icons.action} aria-hidden="true" />
+              }
+              visibilityToggleIcon={PasswordVisibility}
+              visibilityToggleFocusable
+              visible={visible}
+              onVisibilityChange={setVisible}
+              visibilityToggleButtonProps={{
+                "aria-label": t(
+                  visible ? "auth.hidePassword" : "auth.showPassword",
+                ),
+              }}
               label={t("auth.password")}
               value={field.value}
               name={field.name}
@@ -138,7 +167,15 @@ export function LoginForm({
           disabled={form.formState.isSubmitting}
         />
 
-        <Button type="submit" size="md" loading={form.formState.isSubmitting}>
+        <Button
+          type="submit"
+          size="md"
+          className={ui.submit}
+          rightSection={
+            <ArrowRight size={uiTokens.icons.action} aria-hidden="true" />
+          }
+          loading={form.formState.isSubmitting}
+        >
           {t("auth.signIn")}
         </Button>
       </Stack>

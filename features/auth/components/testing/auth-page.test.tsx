@@ -82,7 +82,7 @@ it("shows configuration status without hiding the form", () => {
     screen.getByRole("textbox", { name: /Correo electrónico/ }),
   ).toBeInTheDocument();
   expect(
-    screen.getByRole("button", { name: "Cambiar a inglés" }),
+    screen.getByRole("button", { name: "EN · Cambiar a inglés" }),
   ).toBeInTheDocument();
   expect(
     screen.getByRole("button", { name: "Cambiar a modo oscuro" }),
@@ -123,7 +123,7 @@ it("places the title, description and preferences outside the named login card",
   expect(card).not.toContainElement(heading);
   expect(card).not.toContainElement(description);
   expect(card).not.toContainElement(
-    screen.getByRole("button", { name: "Cambiar a inglés" }),
+    screen.getByRole("button", { name: "EN · Cambiar a inglés" }),
   );
   expect(card).not.toContainElement(
     screen.getByRole("button", { name: "Cambiar a modo oscuro" }),

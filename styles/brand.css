@@ -136,4 +136,21 @@
   --app-transition-120ms: 120ms;
   --app-transition-160ms: 160ms;
   --app-z-index-4: 4;
+  --app-login-height: 100dvh;
+  --app-login-banner: 9.25rem;
+  --app-login-tablet-banner: 14rem;
+  --app-login-form: 24.5rem;
+  --app-login-control: 3.25rem;
+  --app-login-brand-size: 1.375rem;
+  --app-login-heading: clamp(1.875rem, 4vw, 2.375rem);
+  --app-login-message: clamp(1.5rem, 3.6vw, 3rem);
+  --app-login-message-width: 14ch;
+  --app-login-inset: clamp(2rem, 5vw, 4.5rem);
+  --app-login-scrim: linear-gradient(
+    110deg,
+    rgba(19, 40, 65, 0.86),
+    rgba(19, 40, 65, 0.48) 44%,
+    transparent 74%
+  );
+  --app-login-paper: #fff;
 }

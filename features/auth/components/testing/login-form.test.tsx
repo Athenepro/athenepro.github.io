@@ -212,3 +212,19 @@ it("shows Firebase failures as a toast instead of a field error", async () => {
   ).toBeInTheDocument();
   expect(email).not.toHaveAttribute("aria-invalid", "true");
 });
+
+it("toggles password visibility from the keyboard without submitting", async () => {
+  const user = setup();
+  const password = screen.getByLabelText(/Contraseña/);
+  await user.type(password, "secret");
+  await user.tab();
+  const toggle = screen.getByRole("button", { name: "Mostrar contraseña" });
+  expect(toggle).toHaveFocus();
+  await user.keyboard("{Enter}");
+  expect(password).toHaveAttribute("type", "text");
+  expect(toggle).toHaveAccessibleName("Ocultar contraseña");
+  await user.keyboard("{Enter}");
+  expect(password).toHaveAttribute("type", "password");
+  expect(password).toHaveValue("secret");
+  expect(signIn).not.toHaveBeenCalled();
+});

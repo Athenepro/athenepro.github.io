@@ -1,29 +1,128 @@
 .page {
-  min-height: var(--app-size-100vh);
+  min-height: var(--app-login-height);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--app-login-banner) 1fr;
+  background: var(--surface-canvas);
+}
+
+:global([data-mantine-color-scheme="light"]) .page {
+  background: var(--app-login-paper);
+}
+
+.landscape {
+  background-color: var(--mantine-color-nord-9);
+  background-image: var(--app-login-scrim), url("./mountains.svg");
+  background-position:
+    center,
+    center 58%;
+  background-size: cover;
+  padding: var(--space-5) var(--space-6);
+  color: var(--app-login-paper);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--app-login-brand-size);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--app-letter-spacing--0_02em);
+}
+
+.brand svg {
+  box-sizing: content-box;
+  padding: var(--space-2);
+  background: var(--mantine-color-nord-1);
+  color: var(--mantine-color-dark-8);
+  border-radius: var(--mantine-radius-md);
+}
+
+.tagline {
+  display: none;
+  margin: var(--space-8) 0 0;
+  max-width: var(--app-login-message-width);
+  font-size: var(--app-login-message);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--app-letter-spacing--0_02em);
+  line-height: var(--app-line-height-1_15);
+}
+
+.access {
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--mantine-spacing-xl);
+  padding: var(--space-2) var(--space-6) var(--space-6);
+}
+
+.preferences button {
+  width: auto;
+  min-width: var(--target-touch);
+  height: var(--target-touch);
+  padding-inline: var(--space-3);
+  border: none;
+  color: var(--mantine-color-accent-text);
+  background: transparent;
+}
+
+.preferences button:hover {
+  background: var(--surface-hover);
 }
 
 .content {
   flex: 1;
   display: grid;
   place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: var(--space-2) var(--space-5);
 }
 
-.gapLg_wFull_mawEmpty {
-  gap: var(--mantine-spacing-lg);
+.form {
+  gap: var(--space-6);
   width: 100%;
-  max-width: var(--app-form-max-width);
+  max-width: var(--app-login-form);
 }
-.gapSm_taCenter {
-  gap: var(--mantine-spacing-sm);
-  text-align: center;
+
+.heading {
+  font-size: var(--app-login-heading);
+  letter-spacing: var(--app-letter-spacing--0_02em);
+  line-height: var(--app-line-height-1_15);
 }
-.cMuted {
-  color: var(--mantine-color-dimmed);
+
+.description {
+  color: var(--text-secondary);
+  margin-top: var(--space-2);
 }
-.pXl_wFull {
-  padding: var(--mantine-spacing-xl);
-  width: 100%;
+
+@media (width >= 48em) {
+  .page {
+    grid-template-rows: var(--app-login-tablet-banner) 1fr;
+  }
+  .landscape {
+    padding: var(--space-8);
+  }
+  .access {
+    padding: var(--space-6) var(--space-12) var(--space-8);
+  }
+  .content {
+    padding-block: var(--space-6);
+  }
+  .form {
+    gap: var(--space-8);
+  }
+}
+
+@media (width >= 75em) {
+  .page {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+  .landscape {
+    background-image: url("./mountains.svg");
+    background-position: center bottom;
+    padding: var(--app-login-inset);
+  }
+  .tagline {
+    display: block;
+  }
 }

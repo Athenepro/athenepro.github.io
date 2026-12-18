@@ -14,11 +14,12 @@ import { useTranslation } from "react-i18next";
 import { usePreferencesStore } from "@/stores/preferences";
 import { uiTokens } from "@/styles/theme";
 
-export function LanguageToggle() {
+export function LanguageToggle({ showCode = false }: { showCode?: boolean }) {
   const { t } = useTranslation();
   const language = usePreferencesStore((state) => state.language);
   const setLanguage = usePreferencesStore((state) => state.setLanguage);
   const nextLanguage = language === "es" ? "en" : "es";
+  const code = nextLanguage.toUpperCase();
   const label = t(
     nextLanguage === "en"
       ? "settings.language.switchToEnglish"
@@ -31,10 +32,11 @@ export function LanguageToggle() {
         variant="default"
         size="lg"
         radius="md"
-        aria-label={label}
+        aria-label={showCode ? `${code} · ${label}` : label}
         onClick={() => setLanguage(nextLanguage)}
       >
         <Languages size={uiTokens.icons.action} aria-hidden="true" />
+        {showCode && <span className={ui.code}>{code}</span>}
       </ActionIcon>
     </Tooltip>
   );
@@ -68,8 +70,10 @@ export function ThemeToggle() {
 
 export function AppPreferences({
   justify = "flex-end",
+  showLanguageCode = false,
 }: {
   justify?: GroupProps["justify"];
+  showLanguageCode?: boolean;
 }) {
   const { t } = useTranslation();
 
@@ -81,7 +85,7 @@ export function AppPreferences({
       aria-label={t("home.settings.title")}
       className={ui.gapXs}
     >
-      <LanguageToggle />
+      <LanguageToggle showCode={showLanguageCode} />
       <ThemeToggle />
     </Group>
   );

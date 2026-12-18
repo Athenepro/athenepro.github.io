@@ -14,8 +14,10 @@ guidance.
   returns the shared 404 page.
 - Spanish is the default language; English resources remain available.
 - UI: Mantine and Lucide. The login form uses React Hook Form and Zod.
-- The signed-out login screen uses the same language toggle and light/dark control
-  as the authenticated shell, positioned above the form. The language button
+- The signed-out login places the landscape above the centered form below 75em
+  and beside it in equal columns at 75em and wider. The language toggle shows
+  the target language code. Login shares the language and light/dark controls
+  with the authenticated shell, positioned above the form. The language button
   switches between Spanish and English on each activation and persists the choice
   through the Zustand preference store; Mantine manages the color scheme.
 - In development only, the login form prefills from private
@@ -27,18 +29,17 @@ guidance.
 - Authenticated route bodies render inside the shared `Container` (max-width
   80rem with responsive design-system padding). The shell content container is
   viewport-bounded and scrolls internally when its content exceeds the screen.
-  The `/users` workspace is one responsive flat list-only region aligned with
-  the page title and create action, with no panel border, background, outer
-  padding or margin. Search and status filters share one row above the mobile
-  breakpoint and stack on mobile; there is no inline detail pane or mobile sheet.
+  The `/users` directory shows a list and a read-only profile side by side on
+  tablets and desktops. Below 48em, selecting a row opens
+  the profile in a modal. Status filters include totals across all users.
 - Firebase Auth owns the session. The `/users` workspace persists user profiles
   in Firestore through TanStack Query (`features/users/hooks/use-users.ts` and
   `api/users.ts`): search/status filtering, create and edit in centered Mantine
-  modals, and a delete action inside the edit modal footer that opens a
+  modals, and a delete action in the profile and edit modal footer that opens a
   confirmation modal. Dismissing delete confirmation cancels only; the explicit
-  confirmation button invokes the mutation. Activating a row opens its prefilled
-  edit modal, and the page header or empty state opens the blank create modal.
-  Search trims and locale-lowercases the query, matches substrings across name,
+  confirmation button invokes the mutation. Editing a profile opens its prefilled
+  form, and the page header or empty state opens the blank create modal.
+  Search trims, removes accents and locale-lowercases the query, matches substrings across name,
   email and phone, and combines with the exact status filter; search/filter and
   modal/delete-target state are local to `UsersPage` and are not persisted.
   Loading uses a list-only skeleton; initial empty, no-results and query-error
@@ -226,7 +227,7 @@ guidance.
 - Component tests cover login validation, the authenticated root redirect,
   session states, dashboard navigation/localization, narrow-screen dismissal and
   focus return, sign-out failure recovery, protected-route gating and `/users`
-  list-only create/edit/delete modal, validation, mutation-failure retry,
+  directory selection and create/edit/delete modal, validation, mutation-failure retry,
   dismissal/confirmation, shared-backdrop, focus-return and search/filter flows.
   Payments tests cover the Firestore list/create/delete API and payment number
   allocation, form validation and minor-unit conversion, shared user selector,

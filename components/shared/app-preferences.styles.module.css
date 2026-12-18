@@ -1,3 +1,9 @@
 .gapXs {
   gap: var(--mantine-spacing-xs);
 }
+
+.code {
+  margin-inline-start: var(--space-2);
+  font-size: var(--type-aux);
+  font-weight: var(--weight-semibold);
+}

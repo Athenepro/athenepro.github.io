@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import { Alert, Paper, Stack, Text, Title } from "@mantine/core";
+import { Alert, Stack, Text, Title } from "@mantine/core";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { AppPreferences } from "@/components/shared/app-preferences";
-import { Container } from "@/components/shared/container";
+import { Activity } from "lucide-react";
+import { uiTokens } from "@/styles/theme";
 import { LoadingState } from "@/components/shared/loading-state";
 import { useFirebase } from "@/providers/firebase-provider";
 import classes from "./auth-page.styles.module.css";
@@ -30,44 +31,48 @@ export function AuthPage({ loginDefaults }: AuthPageProps) {
   }
 
   return (
-    <Container role="main" className={classes.page}>
-      <AppPreferences />
-
-      <div className={classes.content}>
-        <Stack className={classes.gapLg_wFull_mawEmpty}>
-          <Stack align="center" className={classes.gapSm_taCenter}>
-            <Title order={1} size="h2" id="login-title">
-              {t("auth.title")}
-            </Title>
-            <Text className={classes.cMuted}>{t("auth.description")}</Text>
-          </Stack>
-
-          {status === "disabled" ? (
-            <Alert color="yellow" variant="light">
-              {t("auth.disabled")}
-            </Alert>
-          ) : null}
-          {status === "error" ? (
-            <Alert color="red" variant="light">
-              {t("auth.unavailable")}
-            </Alert>
-          ) : null}
-
-          <Paper
-            withBorder
-            radius="lg"
-
-            role="region"
-            aria-labelledby="login-title"
-            className={classes.pXl_wFull}
-          >
-            <LoginForm
-              defaultEmail={loginDefaults?.email}
-              defaultPassword={loginDefaults?.password}
-            />
-          </Paper>
-        </Stack>
+    <main className={classes.page}>
+      <div className={classes.landscape}>
+        <div className={classes.brand}>
+          <Activity size={uiTokens.icons.empty} aria-hidden="true" />
+          {t("auth.brand")}
+        </div>
+        <p className={classes.tagline}>{t("auth.tagline")}</p>
       </div>
-    </Container>
+      <div className={classes.access}>
+        <div className={classes.preferences}>
+          <AppPreferences showLanguageCode />
+        </div>
+        <div className={classes.content}>
+          <Stack className={classes.form}>
+            <div>
+              <Title order={1} id="login-title" className={classes.heading}>
+                {t("auth.title")}
+              </Title>
+              <Text className={classes.description}>
+                {t("auth.description")}
+              </Text>
+            </div>
+            {status === "disabled" ? (
+              <Alert color="yellow" variant="light">
+                {t("auth.disabled")}
+              </Alert>
+            ) : null}
+            {status === "error" ? (
+              <Alert color="red" variant="light">
+                {t("auth.unavailable")}
+              </Alert>
+            ) : null}
+
+            <section aria-labelledby="login-title">
+              <LoginForm
+                defaultEmail={loginDefaults?.email}
+                defaultPassword={loginDefaults?.password}
+              />
+            </section>
+          </Stack>
+        </div>
+      </div>
+    </main>
   );
 }
