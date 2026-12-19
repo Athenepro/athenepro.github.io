@@ -1,12 +1,23 @@
 .root {
-  min-height: var(--app-size-100vh);
   display: grid;
-  place-items: center;
+  justify-items: center;
+  grid-template-rows: 1fr auto 1fr;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  text-align: center;
 }
-
-.gapSm {
-  gap: var(--mantine-spacing-sm);
+.root[data-scope="screen"] {
+  min-height: 100dvh;
 }
-.cMuted {
-  color: var(--mantine-color-dimmed);
+.root[data-scope="module"] {
+  position: absolute;
+  inset: 0;
+}
+.root > :first-child {
+  grid-row: 2;
+}
+.label {
+  grid-row: 3;
+  align-self: start;
+  color: var(--text-secondary);
 }

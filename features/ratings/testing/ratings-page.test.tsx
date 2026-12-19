@@ -146,10 +146,9 @@ async function selectUser(
 }
 
 async function openFirstDetail(user: ReturnType<typeof userEvent.setup>) {
-  const list = await screen.findByRole("list");
+  const list = await screen.findByRole("list", { name: "Historial" });
   await user.click(within(list).getAllByRole("button")[0]);
-  if (!mocks.isMobile)
-    await user.click(screen.getByRole("button", { name: "Ver valoración" }));
+
   return screen.findByRole("dialog", { name: "Detalle de valoración" });
 }
 
@@ -205,7 +204,7 @@ async function clickRating(
   user: ReturnType<typeof userEvent.setup>,
   name: RegExp,
 ) {
-  const list = await screen.findByRole("list");
+  const list = await screen.findByRole("list", { name: "Historial" });
   await user.click(within(list).getByRole("button", { name: name }));
 }
 
@@ -219,7 +218,53 @@ async function openComparisonFromList(
 }
 
 describe("ratings workspace", () => {
-  it("requires a selected user and shows that user's ratings with metrics and completeness", async () => {
+  it("starts a mobile assessment from the header for a person on a later page", async () => {
+    mocks.isMobile = true;
+    mocks.usersQuery.data = Array.from({ length: 7 }, (_, i) => ({
+      ...ana,
+      uid: String(i),
+      fullName: `Persona ${i + 1}`,
+    }));
+    const user = setup();
+    await user.click(screen.getByRole("button", { name: "Nueva valoración" }));
+    const picker = within(
+      await screen.findByRole("dialog", { name: "Seleccioná un usuario" }),
+    );
+    await user.click(picker.getByRole("button", { name: "Página siguiente" }));
+    await user.click(picker.getByRole("button", { name: /Persona 7/ }));
+    const wizard = within(
+      await screen.findByRole("dialog", { name: "Nueva valoración Persona 7" }),
+    );
+    expect(wizard.getByText("Persona 7")).toBeVisible();
+    expect(wizard.getByText("Paso 1 de 6")).toBeVisible();
+    await user.click(wizard.getByRole("button", { name: "Siguiente" }));
+    expect(wizard.getByText("Paso 2 de 6")).toBeVisible();
+  });
+
+  it("compares assessments across history pages without paging the directory", async () => {
+    mocks.usersQuery.data = [ana];
+    const { base, follow } = makeComparisonPair();
+    mocks.ratingsQuery.data = [
+      follow,
+      makeRating("mid1"),
+      makeRating("mid2"),
+      base,
+    ];
+    const user = setup();
+    await user.click(
+      screen.getByRole("button", { name: "Comparar valoraciones" }),
+    );
+    await clickRating(user, /70 kg/);
+    const pager = within(screen.getByRole("group", { name: "Historial" }));
+    await user.click(pager.getByRole("button", { name: "Página siguiente" }));
+    await clickRating(user, /75,5 kg/);
+    await user.click(screen.getByRole("button", { name: "Comparar (2/2)" }));
+    expect(
+      await screen.findByRole("dialog", { name: "Comparar valoraciones" }),
+    ).toBeVisible();
+  });
+
+  it("shows the first user and their ratings with metrics and completeness", async () => {
     mocks.usersQuery.data = [ana];
     const complete = makeRating("rating-1", completeRatingData);
     const older = makeRating("rating-2", emptyRatingData, {
@@ -230,9 +275,10 @@ describe("ratings workspace", () => {
     const user = setup();
 
     expect(
-      screen.queryByRole("button", { name: "Nueva valoración" }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByText("Seleccioná un usuario")).toBeInTheDocument();
+      screen.getByRole("button", { name: "Nueva valoración" }),
+    ).toBeEnabled();
+    expect(screen.getByRole("list", { name: "Usuarios" })).toBeVisible();
+    expect(screen.getByRole("list", { name: "Historial" })).toBeVisible();
     expect(
       screen.getByText(
         "Elegí un usuario para consultar sus valoraciones y registrar nuevas evaluaciones.",
@@ -247,7 +293,9 @@ describe("ratings workspace", () => {
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: /Activos/ }));
     await selectUser(user);
-    await user.click(screen.getByRole("button", { name: "Cambiar usuario" }));
+    expect(
+      screen.queryByRole("button", { name: "Cambiar usuario" }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("textbox")).toHaveValue("perez");
     expect(screen.getByRole("button", { name: /Activos/ })).toHaveAttribute(
       "aria-pressed",
@@ -257,10 +305,16 @@ describe("ratings workspace", () => {
     expect(
       screen.getByRole("button", { name: "Nueva valoración" }),
     ).toBeEnabled();
-    expect(screen.getByText("ana@example.com")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "Valoraciones" })).getByText(
+        "ana@example.com",
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByText("2 valoraciones")).toBeInTheDocument();
 
-    const rows = within(await screen.findByRole("list")).getAllByRole("button");
+    const rows = within(
+      await screen.findByRole("list", { name: "Historial" }),
+    ).getAllByRole("button");
     expect(rows).toHaveLength(2);
 
     const completeRow = rows[0];
@@ -293,7 +347,13 @@ describe("ratings workspace", () => {
       /75,5 kg.*Sin capturar.*70 kg/,
     );
     await clickRating(user, /75,5 kg/);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole("dialog", { name: "Detalle de valoración" }),
+    ).toBeVisible();
+    await user.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
     expect(summary.getByRole("button", { name: /Peso/ })).toHaveTextContent(
       "75,5 kg",
     );
@@ -341,9 +401,11 @@ describe("ratings workspace", () => {
       ).not.toBeInTheDocument(),
     );
 
-    const rows = within(await screen.findByRole("list")).getAllByRole("button");
+    const rows = within(
+      await screen.findByRole("list", { name: "Historial" }),
+    ).getAllByRole("button");
     await user.click(rows[1]);
-    await user.click(screen.getByRole("button", { name: "Ver valoración" }));
+
     const emptyDetail = await screen.findByRole("dialog", {
       name: "Detalle de valoración",
     });
@@ -369,7 +431,7 @@ describe("ratings workspace", () => {
       screen.getByRole("button", { name: "Crear primera valoración" }),
     );
     const wizard = await screen.findByRole("dialog", {
-      name: "Nueva valoración",
+      name: /^Nueva valoración /,
     });
 
     const file = new File(["photo"], "front.jpg", { type: "image/jpeg" });
@@ -496,7 +558,7 @@ describe("ratings workspace", () => {
     );
     await waitFor(() =>
       expect(
-        screen.queryByRole("dialog", { name: "Nueva valoración" }),
+        screen.queryByRole("dialog", { name: /^Nueva valoración / }),
       ).not.toBeInTheDocument(),
     );
   });
@@ -507,7 +569,7 @@ describe("ratings workspace", () => {
     await selectUser(user);
     await user.click(screen.getByRole("button", { name: "Nueva valoración" }));
     const wizard = await screen.findByRole("dialog", {
-      name: "Nueva valoración",
+      name: /^Nueva valoración /,
     });
 
     await user.click(within(wizard).getByRole("button", { name: "Siguiente" }));
@@ -840,7 +902,7 @@ describe("ratings workspace", () => {
     await selectUser(user);
 
     await clickRating(user, /70 kg/);
-    await user.click(screen.getByRole("button", { name: "Ver valoración" }));
+
     const detail = await screen.findByRole("dialog", {
       name: "Detalle de valoración",
     });
@@ -1029,7 +1091,11 @@ describe("ratings workspace", () => {
     const user = setup();
     await selectUser(user);
 
-    expect(screen.getByText("ana@example.com")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "Valoraciones" })).getByText(
+        "ana@example.com",
+      ),
+    ).toBeInTheDocument();
     expect(
       screen.getByText("No se pudieron cargar las valoraciones."),
     ).toBeInTheDocument();
@@ -1062,7 +1128,7 @@ describe("ratings workspace", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows a user loading status and skeleton before the selector resolves", () => {
+  it("announces module loading before the selector resolves", () => {
     mocks.usersQuery.isPending = true;
     setup();
 
@@ -1072,9 +1138,7 @@ describe("ratings workspace", () => {
     expect(
       screen.queryByRole("button", { name: "Nueva valoración" }),
     ).not.toBeInTheDocument();
-    expect(
-      document.querySelectorAll(".mantine-Skeleton-root").length,
-    ).toBeGreaterThan(0);
+    expect(screen.getByRole("status")).toHaveAttribute("data-scope", "module");
   });
 
   it("keeps the selector and selected user visible while ratings load", async () => {
@@ -1083,10 +1147,16 @@ describe("ratings workspace", () => {
     const user = setup();
     await selectUser(user);
 
-    expect(screen.getByText("ana@example.com")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Cargando valoraciones...",
-    );
+    expect(
+      within(screen.getByRole("region", { name: "Valoraciones" })).getByText(
+        "ana@example.com",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "Valoraciones" })).getByRole(
+        "status",
+      ),
+    ).toHaveTextContent("Cargando valoraciones...");
     expect(
       screen.getByRole("region", { name: "Valoraciones" }),
     ).toHaveAttribute("aria-busy", "true");
@@ -1102,12 +1172,16 @@ describe("ratings workspace", () => {
     const user = setup();
     await selectUser(user);
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "Actualizando valoraciones...",
-    );
+    expect(
+      await within(
+        screen.getByRole("region", { name: "Valoraciones" }),
+      ).findByRole("status"),
+    ).toHaveTextContent("Actualizando valoraciones...");
     expect(screen.getByText("1 valoración")).toBeInTheDocument();
     expect(
-      within(await screen.findByRole("list")).getByText("Completa"),
+      within(await screen.findByRole("list", { name: "Historial" })).getByText(
+        "Completa",
+      ),
     ).toBeInTheDocument();
   });
 });

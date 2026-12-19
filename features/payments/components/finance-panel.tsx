@@ -1,6 +1,7 @@
 "use client";
 import {
   Button,
+  Menu,
   Progress,
   ColorSwatch,
   NativeSelect,
@@ -9,9 +10,14 @@ import {
   UnstyledButton,
   useComputedColorScheme,
 } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
+import { downloadFinance, conceptsPerSheet } from "../finance-report";
 import { UserAvatar } from "@/features/users/public";
 import {
   Wallet,
+  Download,
+  FileText,
+  FileImage,
   ReceiptText,
   Users,
   TrendingUp,
@@ -38,6 +44,9 @@ import {
   formatPaymentDate,
 } from "../format";
 import { PAYMENT_CONCEPTS, PAYMENT_CURRENCY } from "../constants";
+import { PageControls } from "@/components/shared/page-controls";
+import { showToast } from "@/lib/notifications";
+import { downloadMovements, MOVEMENTS_PER_PAGE } from "../movement-report";
 import c from "./finance-panel.styles.module.css";
 
 function Trend({
@@ -179,7 +188,8 @@ export function FinancePanel({
   const { t, i18n } = useTranslation();
   const [filters, setFilters] = useState<Filters>(initialFilters);
   const [advanced, setAdvanced] = useState(false);
-  const [limit, setLimit] = useState(10);
+  const [requested, setPage] = useState(1);
+  const [exporting, setExporting] = useState(false);
   const names = useMemo(
     () => new Map(users.map((u) => [u.uid, u.fullName])),
     [users],
@@ -189,7 +199,7 @@ export function FinancePanel({
   const money = (amount: number) =>
     formatPaymentAmount(amount, filters.currency, i18n.language);
   const update = (patch: Partial<Filters>) => {
-    setLimit(10);
+    setPage(1);
     setFilters((previous) => ({ ...previous, ...patch }));
   };
   const invalid =
@@ -202,6 +212,50 @@ export function FinancePanel({
     Number(filters.max) < 0;
   const now = new Date();
   const rows = filterPayments(records, filters, names, now);
+  const mobile = useMediaQuery("(width < 48em)");
+  const tablet = useMediaQuery("(width <= 62em)");
+  const pageSize = mobile ? 4 : tablet ? 5 : 7;
+  const pages = Math.ceil(rows.length / pageSize);
+  const page = Math.min(requested, pages);
+  const download = async (format: "pdf" | "jpg") => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      if (overview) {
+        const scope = [
+          filters.owner && name(filters.owner),
+          filters.concept && concept(filters.concept),
+          filters.term,
+          filters.min &&
+            t("payments.finance.min") +
+              " " +
+              money(Math.round(Number(filters.min) * 100)),
+          filters.max &&
+            t("payments.finance.max") +
+              " " +
+              money(Math.round(Number(filters.max) * 100)),
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        await downloadFinance(
+          { stats, segments, points, currency: filters.currency, total, scope },
+          format,
+          t,
+          i18n.language,
+        );
+      } else await downloadMovements(rows, names, format, t, i18n.language);
+    } catch {
+      showToast({
+        tone: "error",
+        titleKey: overview
+          ? "payments.finance.summaryError"
+          : "payments.finance.exportError",
+        messageKey: "payments.finance.retryExport",
+      });
+    } finally {
+      setExporting(false);
+    }
+  };
   const total = rows.reduce((n, p) => n + p.amountCents, 0);
   const breakdown = totals(
     rows,
@@ -226,6 +280,46 @@ export function FinancePanel({
       rows.length ? money(Math.round(total / rows.length)) : "—",
     ],
   ];
+  const points = overview && !invalid ? timeline(rows, filters, now) : [];
+  const downloadMenu = (
+    <Menu withinPortal position="bottom-end">
+      <Menu.Target>
+        <Button
+          loading={exporting}
+          className={c.download}
+          leftSection={<Download size={uiTokens.icons.control} aria-hidden />}
+        >
+          {t(
+            overview
+              ? "payments.finance.downloadSummary"
+              : "payments.finance.download",
+          )}
+        </Button>
+      </Menu.Target>
+      <Menu.Dropdown>
+        <Menu.Item
+          leftSection={<FileText size={uiTokens.icons.control} aria-hidden />}
+          onClick={() => void download("pdf")}
+        >
+          {t("payments.finance.pdf")}
+        </Menu.Item>
+        <Menu.Item
+          leftSection={<FileImage size={uiTokens.icons.control} aria-hidden />}
+          onClick={() => void download("jpg")}
+        >
+          {t(
+            (
+              overview
+                ? segments.length > conceptsPerSheet
+                : rows.length > MOVEMENTS_PER_PAGE
+            )
+              ? "payments.finance.zip"
+              : "payments.finance.jpg",
+          )}
+        </Menu.Item>
+      </Menu.Dropdown>
+    </Menu>
+  );
   return (
     <div className={c.panel}>
       <div className={c.filters}>
@@ -263,7 +357,7 @@ export function FinancePanel({
           onChange={(v) => update({ owner: v ?? "" })}
           data={users.map((u) => ({
             value: u.uid,
-            label: u.fullName + " · " + u.email,
+            label: u.fullName,
           }))}
         />
         {currencies.length > 1 && (
@@ -354,6 +448,7 @@ export function FinancePanel({
         >
           {t("payments.finance.reset")}
         </Button>
+        {overview && !invalid && rows.length > 0 && downloadMenu}
       </div>
       {invalid ? (
         <section className={c.card} role="alert">
@@ -378,7 +473,7 @@ export function FinancePanel({
           {overview && (
             <div className={c.charts}>
               <Trend
-                points={timeline(rows, filters, now)}
+                points={points}
                 currency={filters.currency}
                 onRange={(from, to) => {
                   update({ period: "custom", from, to });
@@ -408,6 +503,7 @@ export function FinancePanel({
                   >
                     <span>
                       <ColorSwatch
+                        withShadow={false}
                         size={uiTokens.icons.detail}
                         color={`var(--mantine-color-${colors[i % colors.length]}-filled)`}
                       />
@@ -447,57 +543,49 @@ export function FinancePanel({
                 </Button>
               )}
             </section>
-          ) : (
-            <>
-              <section className={c.card}>
-                <div className={c.tools}>
-                  <h2>
-                    {t("payments.finance.movements")} · {rows.length}
-                  </h2>
-                  {overview && (
-                    <Button variant="light" onClick={onMovements}>
-                      {t("payments.finance.seeAll")}
-                    </Button>
-                  )}
-                </div>
-                {rows.slice(0, overview ? 4 : limit).map((p) => (
-                  <UnstyledButton
-                    key={JSON.stringify([p.ownerUid, p.paymentId])}
-                    className={c.row}
-                    disabled={!names.has(p.ownerUid)}
-                    onClick={() => onSelect(p)}
-                  >
-                    <span className={c.payer}>
-                      <UserAvatar fullName={name(p.ownerUid)} size="sm" />
-                      <span>
-                        <b>{name(p.ownerUid)}</b>
-                        <small>
-                          {formatPaymentDate(p.createdAt, i18n.language)}
-                        </small>
-                      </span>
-                    </span>
+          ) : !overview ? (
+            <section className={c.card}>
+              <div className={c.tools}>
+                <h2>
+                  {t("payments.finance.movements")} · {rows.length}
+                </h2>
+                {downloadMenu}
+              </div>
+              {rows.slice((page - 1) * pageSize, page * pageSize).map((p) => (
+                <UnstyledButton
+                  key={JSON.stringify([p.ownerUid, p.paymentId])}
+                  className={c.row}
+                  disabled={!names.has(p.ownerUid)}
+                  onClick={() => onSelect(p)}
+                >
+                  <span className={c.payer}>
+                    <UserAvatar fullName={name(p.ownerUid)} size="sm" />
                     <span>
-                      {concept(p.concept)}
+                      <b>{name(p.ownerUid)}</b>
                       <small>
-                        {t(`payments.methods.${p.paymentMethod}`)} · #
-                        {p.paymentNumber}
+                        {formatPaymentDate(p.createdAt, i18n.language)}
                       </small>
                     </span>
-                    <b>{money(p.amountCents)}</b>
-                    <ChevronRight
-                      size={uiTokens.icons.control}
-                      aria-hidden="true"
-                    />
-                  </UnstyledButton>
-                ))}
-                {!overview && limit < rows.length && (
-                  <Button variant="light" onClick={() => setLimit(limit + 10)}>
-                    {t("payments.finance.loadMore")}
-                  </Button>
-                )}
-              </section>
-            </>
-          )}
+                  </span>
+                  <span>
+                    {concept(p.concept)}
+                    <small>{t(`payments.methods.${p.paymentMethod}`)}</small>
+                  </span>
+                  <b>{money(p.amountCents)}</b>
+                  <ChevronRight
+                    size={uiTokens.icons.control}
+                    aria-hidden="true"
+                  />
+                </UnstyledButton>
+              ))}
+              <PageControls
+                page={page}
+                pages={pages}
+                label={t("payments.finance.movements")}
+                onPageChange={setPage}
+              />
+            </section>
+          ) : null}
         </>
       )}
     </div>

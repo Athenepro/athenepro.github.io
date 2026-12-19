@@ -1,3 +1,13 @@
+.ownerName {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--type-aux);
+  font-weight: var(--weight-body);
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+  color: var(--mantine-color-nord-1);
+}
+
 .form {
   display: flex;
   flex-direction: column;
@@ -72,7 +82,7 @@
   gap: var(--app-space-7px);
   width: 100%;
   padding: var(--app-space-7px) var(--app-space-9px);
-  border: var(--app-border-1px) solid transparent;
+  border: 0;
   border-radius: var(--mantine-radius-sm);
   background: transparent;
   color: var(--mantine-color-dimmed);
@@ -86,13 +96,12 @@
 }
 
 .stepButtonCurrent {
-  border-color: var(--mantine-primary-color-filled);
-  background: var(--surface-default);
+  background: var(--app-selected-bg);
   color: var(--mantine-color-text);
 }
 
 .stepButtonError {
-  border-color: var(--mantine-color-error);
+  color: var(--mantine-color-error);
 }
 
 .stepNumber {
@@ -174,7 +183,6 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
   overflow: hidden;
   background: var(--mantine-color-default-hover);
@@ -185,7 +193,6 @@
 }
 
 .imageSlotEmpty {
-  border-style: dashed;
   min-height: var(--app-size-128px);
 }
 
@@ -216,7 +223,7 @@
 }
 
 .imagePickerButton:hover {
-  background: var(--app-accent-surface);
+  background: var(--app-item-hover);
 }
 
 .imagePlus {
@@ -239,13 +246,6 @@
   background: var(--mantine-color-default-hover);
 }
 
-.imageSkeleton {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
 .imagePreview img {
   display: block;
   width: 100%;
@@ -253,22 +253,13 @@
   object-fit: contain;
 }
 
-.imageLoading {
-  opacity: 0;
-}
-
-.imageLoaded {
-  opacity: 1;
-  transition: opacity var(--app-transition-160ms) ease;
-}
-
 .imageFooter {
   flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--app-space-6px) var(--app-space-10px);
+  gap: var(--space-1) var(--space-2);
+  padding: var(--app-space-6px) var(--space-2);
 }
 
 .imageLabel {
@@ -290,9 +281,8 @@
 .referenceBox {
   margin-top: var(--app-space-14px);
   padding: var(--app-space-10px);
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
-  background: var(--mantine-color-default-hover);
+  background: var(--app-inset-background);
 }
 
 .referenceHead {
@@ -310,9 +300,8 @@
   gap: var(--space-3);
   margin-top: var(--app-space-14px);
   padding: var(--space-3);
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
-  background: var(--mantine-color-default-hover);
+  background: var(--app-inset-background);
 }
 
 .computedValue {
@@ -349,9 +338,8 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-2) var(--app-space-10px);
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
-  background: var(--mantine-color-default-hover);
+  background: var(--app-inset-background);
 }
 
 .fmsLabel {
@@ -361,7 +349,6 @@
 .fmsSeg {
   display: inline-flex;
   flex: none;
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
   overflow: hidden;
 }
@@ -370,15 +357,14 @@
   width: var(--app-size-30px);
   height: var(--app-size-28px);
   border: 0;
-  border-right: var(--app-border-1px) solid var(--mantine-color-default-border);
   background: transparent;
   color: var(--mantine-color-dimmed);
   font-size: var(--mantine-font-size-xs);
   font-weight: var(--weight-bold);
 }
 
-.fmsButton:last-child {
-  border-right: 0;
+.fmsButton:not([aria-pressed="true"]):hover {
+  background: var(--app-item-hover);
 }
 
 .fmsButton:hover {
@@ -386,12 +372,12 @@
 }
 
 .fmsButtonActive {
-  background: var(--mantine-primary-color-filled);
+  background-color: var(--mantine-primary-color-filled);
   color: var(--mantine-primary-color-contrast);
 }
 
 .fmsButtonPain.fmsButtonActive {
-  background: var(--mantine-color-yellow-filled);
+  background-color: var(--mantine-color-yellow-filled);
   color: var(--mantine-color-yellow-contrast);
 }
 
@@ -420,7 +406,7 @@
 }
 
 .infoCallout {
-  background: var(--mantine-color-default-hover);
+  background: var(--app-inset-background);
   color: var(--mantine-color-dimmed);
 }
 
@@ -445,17 +431,14 @@
   justify-content: space-between;
   gap: var(--app-space-10px);
   padding: var(--app-space-10px) var(--space-3);
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
-  background: var(--mantine-color-default-hover);
+  background: var(--app-inset-background);
 }
 
 .reviewCard p {
   color: var(--mantine-color-text);
 }
-.primaryAction:hover:not(:disabled) {
-  background: var(--mantine-primary-color-filled);
-}
+
 .footer {
   display: flex;
   align-items: center;
@@ -463,16 +446,32 @@
   flex-wrap: wrap;
   gap: var(--space-3);
   padding-top: var(--space-3);
-  border-top: var(--app-border-1px) solid var(--mantine-color-default-border);
 }
 
 @media (width < 48em) {
   .stepperNav {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-1);
+    padding: 0;
+    background: transparent;
+  }
+  .stepButton {
+    justify-content: center;
+    min-height: var(--target-touch);
+    padding: 0;
+  }
+  .stepButton > :last-child {
     display: none;
   }
-
+  .stepNumber {
+    width: var(--space-8);
+    height: var(--space-8);
+    font-size: var(--type-aux);
+  }
   .stepperMobile {
     display: block;
+    margin-bottom: calc(-1 * var(--space-3));
   }
 
   .girthGrid,

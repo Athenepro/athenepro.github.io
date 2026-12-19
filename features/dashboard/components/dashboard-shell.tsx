@@ -1,4 +1,5 @@
 "use client";
+import { Banner } from "@/components/shared/banner";
 import ui from "./dashboard-shell.styles.module.css";
 
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
@@ -26,6 +27,7 @@ function Sidebar({ close }: { close?: () => void }) {
   return (
     <div className={ui.sidebar}>
       <div className={ui.brand}>
+        <Banner location="sidebar" />
         <Activity size={uiTokens.icons.empty} aria-hidden />
         {t("app.brandName")}
         {close && (
@@ -37,21 +39,21 @@ function Sidebar({ close }: { close?: () => void }) {
           />
         )}
       </div>
+      <div className={ui.account}>
+        <Avatar color="accent" radius="xl" aria-hidden>
+          {identity.slice(0, 1).toUpperCase()}
+        </Avatar>
+        <div>
+          <strong title={identity}>{identity}</strong>
+          <small>{t("app.brandSubtitle")}</small>
+        </div>
+      </div>
       <div className={ui.links}>
         <p>{t("nav.primary")}</p>
         <DashboardNavigation onNavigate={close} />
       </div>
       <div className={ui.footer}>
         {close && <AppPreferences justify="center" />}
-        <div className={ui.account}>
-          <Avatar color="accent" radius="xl" aria-hidden>
-            {identity.slice(0, 1).toUpperCase()}
-          </Avatar>
-          <div>
-            <strong title={identity}>{identity}</strong>
-            <small>{t("app.brandSubtitle")}</small>
-          </div>
-        </div>
         <SignOutButton />
       </div>
     </div>
@@ -120,7 +122,9 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
           <Sidebar />
         </AppShell.Navbar>
         <AppShell.Main className={ui.main}>
-          <Container className={ui.content}>{children}</Container>
+          <Container key={pathname} className={ui.content}>
+            {children}
+          </Container>
         </AppShell.Main>
       </AppShell>
 

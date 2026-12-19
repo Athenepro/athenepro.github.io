@@ -4,6 +4,7 @@ import {
   Users,
   HeartPulse,
   Wallet,
+  Settings,
   type LucideIcon,
 } from "lucide-react";
 export const routes = {
@@ -12,6 +13,7 @@ export const routes = {
   users: "/users",
   ratings: "/ratings",
   payments: "/payments",
+  settings: "/settings",
   "not-found": "/missing-e2e-route",
 } as const;
 export const navigation = [
@@ -23,6 +25,7 @@ export const navigation = [
   { href: routes["users"], labelKey: "nav.users", icon: Users },
   { href: routes["ratings"], labelKey: "nav.ratings", icon: HeartPulse },
   { href: routes["payments"], labelKey: "nav.payments", icon: Wallet },
+  { href: routes["settings"], labelKey: "nav.settings", icon: Settings },
 ] as const satisfies readonly {
   href: string;
   labelKey: MessageKey;

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 400">
+  <defs>
+    <linearGradient id="steel" x2=".7" y2="1"><stop stop-color="#d8e8ef"/><stop offset=".5" stop-color="#88c0d0"/><stop offset="1" stop-color="#4b7795"/></linearGradient>
+    <linearGradient id="face" x2="1" y2="1"><stop stop-color="#385a77"/><stop offset="1" stop-color="#152b45"/></linearGradient>
+  </defs>
+  <g transform="translate(262 217) rotate(17)">
+    <circle r="191" fill="none" stroke="#88c0d0" stroke-width="2" opacity=".3"/>
+    <path fill="#17314a" d="M-16-177H16V-130H-16z"/>
+    <rect x="-39" y="-193" width="78" height="31" rx="8" fill="#ebcb8b"/>
+    <rect x="-24" y="-169" width="48" height="34" rx="6" transform="rotate(46)" fill="url(#steel)"/>
+    <circle cy="9" r="150" fill="#132943"/>
+    <circle r="150" fill="url(#steel)"/>
+    <circle r="135" fill="url(#face)"/>
+    <g fill="none" stroke="#9ccbd7">
+      <circle r="115" stroke-dasharray="2 10.043" stroke-width="10"/>
+      <circle r="112" stroke-dasharray="4 54.643" stroke-width="17"/>
+    </g>
+    <path d="M0 0V-95A95 95 0 0 1 89 33Z" fill="#88c0d0" opacity=".32"/>
+    <path d="M0-95A95 95 0 0 1 89 33" fill="none" stroke="#88c0d0" stroke-width="7"/>
+    <path d="M-26-9L91 34" stroke="#ebcb8b" stroke-width="8" stroke-linecap="round"/>
+    <circle r="13" fill="#ebcb8b"/><circle r="5" fill="#243b56"/>
+    <circle cy="62" r="25" fill="none" stroke="#81a1c1" stroke-width="4"/>
+    <path d="M0 62L-9 49" stroke="#eceff4" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>

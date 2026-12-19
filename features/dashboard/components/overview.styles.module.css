@@ -4,10 +4,7 @@
 .widgets,
 .details,
 .cross,
-.spark,
-.meter,
-.breakdown,
-.meters {
+.breakdown {
   display: grid;
   min-width: 0;
   gap: var(--space-4);
@@ -15,9 +12,7 @@
 .page,
 .stack,
 .breakdown,
-.meters,
-.cross,
-.spark {
+.cross {
   grid-template-columns: minmax(0, 1fr);
 }
 .page {
@@ -39,7 +34,6 @@
   font-size: var(--type-aux);
   color: var(--text-secondary);
 }
-.hero,
 .actions,
 .heading,
 .action,
@@ -49,43 +43,30 @@
 .stat span,
 .coverage,
 .legend,
-.plot,
-.axis {
+.plot {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
-.hero,
 .heading,
 .action,
 .notice {
   justify-content: space-between;
 }
-.hero {
-  background-color: var(--mantine-color-dark-4);
-  background-image:
-    var(--app-login-scrim), url("../../../styles/assets/mountains.svg");
-  background-size: cover;
-  background-position: center 57%;
-  background-blend-mode: normal, multiply;
-  color: var(--app-login-paper);
-  padding: var(--space-8);
-  border-radius: var(--mantine-radius-lg);
-  flex-wrap: wrap;
-  gap: var(--space-4);
-}
-.hero h1 {
-  font-size: var(--app-login-heading);
-}
-.hero p::first-letter {
+
+.date::first-letter {
   text-transform: uppercase;
+}
+.settingsFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--space-3);
 }
 .actions {
   flex-wrap: wrap;
 }
-.hero button {
-  color: var(--mantine-color-nord-8);
-}
+
 .stats {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
@@ -100,7 +81,7 @@
   display: flex;
   align-items: stretch;
   flex-direction: column;
-  background: var(--surface-default);
+  background: var(--app-panel-background);
   padding: var(--space-5);
   border-radius: var(--mantine-radius-lg);
   min-width: 0;
@@ -108,6 +89,7 @@
   overflow-wrap: anywhere;
 }
 .stat {
+  background: var(--surface-default);
   font-weight: var(--weight-semibold);
   font-size: var(--type-aux);
 }
@@ -128,9 +110,11 @@
 .stat:nth-child(2) b {
   color: var(--mantine-color-red-text);
 }
-.stat:hover,
-.widgets .card:hover {
-  outline: var(--focus-width) solid var(--mantine-color-accent-filled);
+.stat:hover {
+  background: var(--app-item-hover);
+}
+.stat:first-child:hover {
+  background: var(--mantine-primary-color-filled-hover);
 }
 .card h2,
 .coverage b,
@@ -140,31 +124,29 @@
 .heading,
 .action,
 .row,
-.meter,
 .legend,
 .day,
-.axis button,
 .notice {
   min-height: var(--target-touch);
   border-radius: var(--mantine-radius-md);
   width: 100%;
 }
 .heading {
+  background-color: var(--surface-hover);
+  padding-inline: var(--space-2);
   font-size: inherit;
   font-weight: var(--weight-bold);
 }
 .heading svg,
 .action,
-.axis button,
 .day,
 .percent {
   color: var(--mantine-color-accent-text);
 }
 .row:hover {
-  background: var(--app-accent-surface);
+  background: var(--app-item-hover);
 }
 .action {
-  border-top: var(--border-width) solid var(--mantine-color-default-border);
   border-radius: 0;
   margin-top: auto;
   font-size: var(--type-aux);
@@ -177,9 +159,7 @@
 .coverage,
 .cross,
 .breakdown,
-.meters,
-.plot,
-.spark {
+.plot {
   flex: 1;
   margin-block: var(--space-3);
   gap: var(--space-3);
@@ -205,19 +185,16 @@
 .cross {
   gap: var(--space-2);
 }
-.plot,
-.axis {
+.plot {
+  pointer-events: none;
   gap: 0;
   align-items: stretch;
 }
-.day,
-.axis button {
+.day {
   flex: 1;
   min-width: 0;
   text-align: center;
   font-size: var(--type-caption);
-}
-.day {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -243,35 +220,10 @@
   transform: rotate(-90deg);
   grid-area: 1/1;
 }
-.spark {
-  align-items: end;
-}
-.line,
-.axis {
-  grid-area: 1/1;
-  width: 100%;
-}
-.line {
-  height: auto;
-  color: var(--mantine-color-accent-text);
-  border-color: var(--mantine-color-default-border);
-  margin-bottom: var(--space-8);
-}
-.axis {
-  height: 100%;
-}
-.axis button {
-  display: flex;
-  justify-content: center;
-  align-items: end;
-  padding-bottom: var(--space-1);
-}
-.legend,
-.meter {
+.legend {
   font-size: var(--type-aux);
   gap: var(--space-2);
 }
-.meters,
 .breakdown {
   gap: var(--space-1);
 }
@@ -291,13 +243,6 @@
 .legend [data-color="violet"] {
   background: var(--mantine-color-violet-filled);
 }
-.meter {
-  grid-template-columns: 1fr auto;
-  align-content: center;
-}
-.meter > div {
-  grid-column: 1/-1;
-}
 .notice,
 .failure {
   background: var(--app-accent-surface);
@@ -309,17 +254,41 @@
   background: var(--mantine-color-red-light);
   color: var(--mantine-color-red-light-color);
 }
+.stack {
+  gap: var(--space-5);
+}
+.stack .back {
+  justify-self: start;
+}
+.filters {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--app-grid-template-columns-220px)), 1fr)
+  );
+  gap: var(--space-4);
+}
 .row,
 .profile {
-  padding: var(--space-3);
+  padding: var(--space-4);
   gap: var(--space-3);
+}
+.stack .profile {
+  background: var(--app-accent-surface);
+  border-radius: var(--mantine-radius-md);
+}
+.legend:hover {
+  background: var(--app-item-hover);
 }
 .row span {
   flex: 1;
 }
 .details {
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-5) var(--space-3);
+  padding-block: var(--space-2);
+  padding-bottom: var(--space-5);
 }
 .details dd {
   text-align: end;
@@ -346,13 +315,7 @@
   .widgets {
     grid-template-columns: minmax(0, 1fr);
   }
-  .hero {
-    padding: var(--space-5);
-  }
-  .hero h1 {
-    font-size: var(--type-section);
-  }
-  .hero p,
+
   .stat {
     font-size: var(--type-aux);
   }
@@ -365,7 +328,7 @@
     font-size: var(--type-caption);
   }
   .row {
-    padding: var(--space-2);
+    padding: var(--space-3);
     gap: var(--space-2);
   }
 
@@ -382,9 +345,6 @@
     gap: var(--space-1);
   }
   .actions button:first-child {
-    flex-basis: 100%;
-  }
-  .actions button:nth-child(2) {
     flex: 1;
     padding-inline: var(--space-1);
     font-size: var(--type-caption);
@@ -395,6 +355,7 @@
   position: relative;
 }
 .heading::after {
+  cursor: pointer;
   content: "";
   position: absolute;
   inset: 0;
@@ -409,4 +370,13 @@
 .stack button span {
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+button:is(.coverage, .cross, .notice):hover {
+  background: var(--app-item-hover);
+}
+
+.card button:is(.action, .legend, .coverage, .cross) {
+  padding: var(--space-2);
+  border-radius: var(--mantine-radius-md);
 }

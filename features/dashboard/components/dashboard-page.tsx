@@ -1,8 +1,12 @@
 "use client";
+import { PageBanner } from "@/components/shared/banner";
+import { LoadingState } from "@/components/shared/loading-state";
+import { DialogTitle } from "@/components/shared/dialog";
+import dialogClasses from "@/components/shared/dialog.styles.module.css";
 import {
   ActionIcon,
+  VisuallyHidden,
   Button,
-  Loader,
   NativeSelect,
   Title,
   UnstyledButton,
@@ -28,7 +32,7 @@ import { DirectoryAvatar } from "@/features/users/public";
 import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
 import { ErrorState } from "@/components/shared/error-state";
 import { uiTokens } from "@/styles/theme";
-import type { Change } from "../api";
+
 import {
   categories,
   dayMs,
@@ -46,8 +50,8 @@ import c from "./overview.styles.module.css";
 const size = uiTokens.icons.action;
 const icons = [CalendarClock, CalendarX2, CalendarDays, ClipboardList];
 export type Entry = { person: Member; category?: Category };
-export type ListView = { title: string; entries: Entry[] };
-type Save = (change: Change) => Promise<void>;
+export type ListView = { title: string; entries: Entry[]; weekly?: boolean };
+type Save = (prefs: Preferences) => Promise<void>;
 
 function AlertSettings({
   prefs,
@@ -68,31 +72,28 @@ function AlertSettings({
       label: t("overview.duration", { n }),
     }));
   return (
-    <form
-      className={c.stack}
-      onSubmit={handleSubmit((values) =>
-        save({ kind: "settings", prefs: values }),
-      )}
-    >
+    <form className={c.stack} onSubmit={handleSubmit((values) => save(values))}>
       <p>{t("overview.settingsHint")}</p>
-      {(["days", "interval"] as const).map((key) => (
-        <Controller
-          key={key}
-          control={control}
-          name={key}
-          render={({ field }) => (
-            <NativeSelect
-              label={t(`overview.${key}`)}
-              data={options(key === "days" ? [7, 14, 30] : [30, 60, 90])}
-              name={field.name}
-              ref={field.ref}
-              value={field.value}
-              onChange={(e) => field.onChange(Number(e.currentTarget.value))}
-              onBlur={field.onBlur}
-            />
-          )}
-        />
-      ))}{" "}
+      <div className={c.settingsFields}>
+        {(["days", "interval"] as const).map((key) => (
+          <Controller
+            key={key}
+            control={control}
+            name={key}
+            render={({ field }) => (
+              <NativeSelect
+                label={t(`overview.${key}`)}
+                data={options(key === "days" ? [7, 14, 30] : [30, 60, 90])}
+                name={field.name}
+                ref={field.ref}
+                value={field.value}
+                onChange={(e) => field.onChange(Number(e.currentTarget.value))}
+                onBlur={field.onBlur}
+              />
+            )}
+          />
+        ))}
+      </div>
       <Button loading={busy} type="submit">
         {t("overview.save")}
       </Button>
@@ -101,24 +102,20 @@ function AlertSettings({
 }
 function MemberDetail({
   entry,
-  save,
   back,
-  busy,
   date,
 }: {
   entry: Entry;
-  save: Save;
   back: () => void;
-  busy: boolean;
   date: (day: number) => string;
 }) {
   const { t } = useTranslation();
-  const { person: p, category } = entry;
+  const { person: p } = entry;
   return (
     <div className={c.stack}>
       <Button
         variant="subtle"
-        disabled={busy}
+        className={c.back}
         leftSection={<ArrowLeft size={size} aria-hidden />}
         onClick={back}
       >
@@ -144,28 +141,6 @@ function MemberDetail({
         <dd>{date(eventDay(p.user.createdAt.toDate()))}</dd>
       </dl>
       <p>{t("overview.dateHint")}</p>
-      {p.alerts
-        .filter((a) => !category || a === category)
-        .map((a) => (
-          <div key={a} className={c.stack}>
-            {category ? null : <b>{t(`overview.${a}`)}</b>}
-            <Button
-              loading={busy}
-              onClick={() =>
-                save({
-                  kind: "review",
-                  key: p.key(a),
-                  remove: !p.pending.includes(a),
-                })
-              }
-            >
-              {p.pending.includes(a)
-                ? t("overview.review")
-                : t("overview.undo")}
-            </Button>
-          </div>
-        ))}
-      {p.alerts.length > 0 && <p>{t("overview.reviewHint")}</p>}
     </div>
   );
 }
@@ -182,12 +157,7 @@ export function DashboardPage() {
       />
     );
   if (!source.data)
-    return (
-      <div className={c.profile} role="status">
-        <Loader size="sm" />
-        {t("overview.loading")}
-      </div>
-    );
+    return <LoadingState scope="module" label={t("overview.loading")} />;
   return (
     <Overview
       key={source.data.today}
@@ -213,6 +183,7 @@ export function Overview({
   const { t, i18n } = useTranslation();
   const mobile = useMediaQuery("(width < 48em)");
   const model = overview(data);
+  const [day, setDay] = useState("");
   const [search, setSearch] = useState("");
   const [view, setView] = useState<"settings" | ListView | null>(null);
   const [selected, select] = useState<Entry | null>(null);
@@ -234,6 +205,7 @@ export function Overview({
     setStatus("idle");
     select(null);
     setSearch("");
+    setDay("");
     setView(next);
   };
   const categoryList = (category: Category) =>
@@ -266,10 +238,12 @@ export function Overview({
     value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
   const visible =
     view && view !== "settings"
-      ? view.entries.filter(({ person }) =>
-          normalize(person.user.fullName + " " + person.user.email).includes(
-            normalize(search),
-          ),
+      ? view.entries.filter(
+          ({ person }) =>
+            (!day || person.expiry === Number(day)) &&
+            normalize(person.user.fullName + " " + person.user.email).includes(
+              normalize(search),
+            ),
         )
       : [];
   function note({ person: p, category }: Entry) {
@@ -298,24 +272,12 @@ export function Overview({
   }
   return (
     <div className={c.page}>
-      <div className={c.hero}>
+      <PageBanner location="dashboard">
         <div>
           <Title order={1}>{t("overview.title")}</Title>
-          <p>{fmt(data.today, { dateStyle: "full" })}</p>
+          <p className={c.date}>{fmt(data.today, { dateStyle: "full" })}</p>
         </div>
         <div className={c.actions}>
-          <Button
-            variant="white"
-            onClick={() =>
-              open({
-                title: t("overview.memberships"),
-                entries: model.active.map((person) => ({ person })),
-              })
-            }
-            leftSection={<CalendarDays size={size} aria-hidden />}
-          >
-            {t("overview.memberships")}
-          </Button>
           <Button
             variant="white"
             onClick={() => open("settings")}
@@ -333,7 +295,7 @@ export function Overview({
             <RefreshCw size={size} aria-hidden />
           </ActionIcon>
         </div>
-      </div>
+      </PageBanner>
       {status === "success" && (
         <p role="status" className={c.notice}>
           {t("overview.success")}
@@ -400,36 +362,65 @@ export function Overview({
           if (!busy) open(null);
         }}
         closeButtonProps={{ "aria-label": t("common.close"), disabled: busy }}
-        title={view === "settings" ? t("overview.settings") : view?.title}
+        classNames={dialogClasses}
+        title={
+          <DialogTitle kind={view === "settings" ? "settings" : "overview"}>
+            {view === "settings" ? t("overview.settings") : view?.title}
+          </DialogTitle>
+        }
       >
         {view === "settings" ? (
           <AlertSettings prefs={data.prefs} save={save} busy={busy} />
         ) : selected ? (
           <>
-            <h3 tabIndex={-1} ref={listRef}>
+            <VisuallyHidden component="h3" tabIndex={-1} ref={listRef}>
               {selected.category
                 ? t(`overview.${selected.category}`)
                 : t("overview.title")}
-            </h3>
-            <MemberDetail
-              entry={selected}
-              busy={busy}
-              save={save}
-              back={back}
-              date={fmt}
-            />
+            </VisuallyHidden>
+            <MemberDetail entry={selected} back={back} date={fmt} />
           </>
         ) : (
           view && (
             <div className={c.stack}>
-              {view.entries.length > 0 && (
-                <TextInput
-                  type="search"
-                  label={t("common.search")}
-                  value={search}
-                  onChange={(event) => setSearch(event.currentTarget.value)}
-                />
-              )}
+              <div className={c.filters}>
+                {view.weekly && (
+                  <NativeSelect
+                    label={t("overview.expiryDay")}
+                    value={day}
+                    onChange={(event) => setDay(event.currentTarget.value)}
+                    data={[
+                      { value: "", label: t("overview.allWeek") },
+                      ...Array.from({ length: 7 }, (_, i) => {
+                        const date = data.today + i;
+                        const count = view.entries.filter(
+                          ({ person }) => person.expiry === date,
+                        ).length;
+                        return {
+                          value: String(date),
+                          label:
+                            fmt(date, {
+                              weekday: "long",
+                              day: "numeric",
+                              month: "short",
+                            }) +
+                            " (" +
+                            count +
+                            ")",
+                        };
+                      }),
+                    ]}
+                  />
+                )}
+                {view.entries.length > 0 && (
+                  <TextInput
+                    type="search"
+                    label={t("common.search")}
+                    value={search}
+                    onChange={(event) => setSearch(event.currentTarget.value)}
+                  />
+                )}
+              </div>
               {!visible.length ? (
                 <>
                   <p>{t("overview.noMatches")}</p>
@@ -468,9 +459,6 @@ export function Overview({
                           </small>
                         )}
                       </span>
-                      {category && !p.pending.includes(category) && (
-                        <small>{t("overview.reviewed")}</small>
-                      )}
                       <ChevronRight size={size} aria-hidden />
                     </UnstyledButton>
                   );

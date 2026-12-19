@@ -1,6 +1,11 @@
 "use client";
+import { PageBanner } from "@/components/shared/banner";
+import { LoadingState } from "@/components/shared/loading-state";
 
-import { Button, Modal, Skeleton, Stack, Text, Title } from "@mantine/core";
+import { DialogTitle } from "@/components/shared/dialog";
+import dialogClasses from "@/components/shared/dialog.styles.module.css";
+import { Button, Modal, Stack, Text, Title } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { UserPlus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -29,15 +34,14 @@ function PageHeader({ onCreate }: { onCreate: () => void }) {
   const { t } = useTranslation();
 
   return (
-    <div className={classes.pageHeader}>
-      <div className={classes.pageHeaderText}>
+    <PageBanner location="users">
+      <div>
         <Title order={1} size="h1">
           {t("users.title")}
         </Title>
         <Text className={classes.cMuted_mtXxs}>{t("users.description")}</Text>
       </div>
       <Button
-        size="md"
         leftSection={
           <UserPlus size={uiTokens.icons.control} aria-hidden="true" />
         }
@@ -45,25 +49,12 @@ function PageHeader({ onCreate }: { onCreate: () => void }) {
       >
         {t("users.new")}
       </Button>
-    </div>
-  );
-}
-
-function UsersSkeleton() {
-  return (
-    <div className={classes.skeletonPane}>
-      <div className={classes.skeletonList}>
-        <Skeleton height={38} radius="md" />
-        <Skeleton height={32} radius="md" />
-        {[1, 2, 3, 4, 5].map((item) => (
-          <Skeleton key={item} height={64} radius="md" />
-        ))}
-      </div>
-    </div>
+    </PageBanner>
   );
 }
 
 export function UsersPage() {
+  const mobile = useMediaQuery("(width < 48em)");
   const { t } = useTranslation();
   const usersQuery = useUsers();
   const createUser = useCreateUser();
@@ -183,12 +174,7 @@ export function UsersPage() {
   };
 
   if (usersQuery.isPending) {
-    return (
-      <Stack className={classes.gapLg}>
-        <PageHeader onCreate={openCreate} />
-        <UsersSkeleton />
-      </Stack>
-    );
+    return <LoadingState scope="module" label={t("common.loading")} />;
   }
 
   if (usersQuery.isError) {
@@ -225,13 +211,17 @@ export function UsersPage() {
       <Modal
         opened={formMode !== null}
         onClose={closeForm}
+        classNames={dialogClasses}
         title={
-          formMode === "edit"
-            ? t("users.form.editTitle")
-            : t("users.form.createTitle")
+          <DialogTitle kind={formMode === "edit" ? "edit" : "create"}>
+            {formMode === "edit"
+              ? t("users.form.editTitle")
+              : t("users.form.createTitle")}
+          </DialogTitle>
         }
         centered
         size="lg"
+        fullScreen={mobile}
         closeOnEscape={deleteTarget === null}
         closeOnClickOutside={deleteTarget === null}
         overlayProps={APP_OVERLAY_PROPS}

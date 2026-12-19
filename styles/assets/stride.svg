@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 400">
+  <defs>
+    <linearGradient id="upper" x2=".82" y2="1"><stop stop-color="#d8e7ec"/><stop offset=".6" stop-color="#88c0d0"/><stop offset="1" stop-color="#548bac"/></linearGradient>
+    <pattern id="mesh" width="10" height="9" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.7" fill="#335b79"/></pattern>
+  </defs>
+  <g fill="none" stroke="#88c0d0" opacity=".34">
+    <circle cx="331" cy="198" r="175" stroke-width="2"/>
+    <circle cx="331" cy="198" r="147" stroke-width="18" stroke-dasharray="650 300" transform="rotate(-38 331 198)"/>
+    <path d="M19 161H220M43 183H129M9 205H184M56 227H142" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g transform="rotate(12 300 210)">
+    <path d="M103 144Q80 98 109 102L127 155" stroke="#ebcb8b" stroke-width="11" fill="none"/>
+    <path d="M84 251Q76 198 102 137Q113 104 137 121C180 156 215 155 251 95Q264 77 283 99Q353 174 432 193C492 207 552 184 568 237C567 283 505 307 386 302L109 283Z" fill="url(#upper)"/>
+    <path d="M222 178L277 121Q371 203 443 213L539 224L522 256 335 279Z" fill="url(#mesh)" opacity=".65"/>
+    <path d="M87 207L164 201Q199 198 220 173L260 126 290 146 192 254 81 251Z" fill="#43678a"/>
+    <path d="M102 142L154 173 90 185Z" fill="#ebcb8b"/>
+    <path d="M213 252L292 157 326 178 255 258M273 261L342 185 374 199 320 266" fill="#2e5072"/>
+    <path d="M272 118L236 142M297 137L264 157M324 155L293 174M353 171L323 189M383 185L354 204" stroke="#eceff4" stroke-linecap="round" stroke-width="10"/>
+    <path d="M79 246C176 218 266 259 390 261Q506 265 570 230Q580 295 444 312Q377 321 257 298L107 292Q69 290 79 246Z" fill="#e5ecf1"/>
+    <path d="M92 271L211 278M307 288L352 293M368 295L416 296" stroke="#81a1c1" stroke-width="9" stroke-linecap="round"/>
+    <path d="M91 289L206 295M271 302Q494 343 557 262" stroke="#ebcb8b" stroke-width="11" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

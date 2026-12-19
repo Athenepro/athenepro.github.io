@@ -1,0 +1,25 @@
+.skeleton,
+.unavailable {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.unavailable {
+  display: grid;
+  place-items: center;
+  padding: var(--space-2);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.loading {
+  opacity: 0;
+}
+.loaded {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loaded {
+    transition: opacity var(--app-transition-160ms) ease;
+  }
+}

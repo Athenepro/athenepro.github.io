@@ -1,21 +1,13 @@
 "use client";
 
-import {
-  Badge,
-  Button,
-  UnstyledButton,
-  useComputedColorScheme,
-} from "@mantine/core";
-import {
-  Activity,
-  CalendarDays,
-  ClipboardList,
-  Ruler,
-  Scale,
-} from "lucide-react";
+import { InfoChip } from "@/components/shared/info-chip";
+import { Banner } from "@/components/shared/banner";
+import { UnstyledButton, useComputedColorScheme } from "@mantine/core";
+import { Activity, CalendarDays, Ruler, Scale } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { Test } from "@/lib/firebase/schemas";
+import { DirectoryStatus } from "@/features/users/public";
+import type { Test, UserDocument } from "@/lib/firebase/schemas";
 import { uiTokens } from "@/styles/theme";
 import { formatRatingDate, formatRatingNumber } from "../format";
 import { fmsTotal, isRatingComplete, numericValue } from "../metrics";
@@ -38,13 +30,47 @@ const measures = [
 export function RatingSummary({
   ratings,
   current,
-  name,
-  onOpen,
+  user,
+  showMeasures,
+}: {
+  ratings: Test[];
+  current: Test | undefined;
+  user: UserDocument;
+  showMeasures: boolean;
+}) {
+  const { t, i18n } = useTranslation();
+  const complete = current && isRatingComplete(current);
+  return (
+    <article className={classes.panel}>
+      <header className={classes.banner}>
+        <Banner location="summary" />
+        <div className={classes.identity}>
+          <h2>{user.fullName}</h2>
+          <DirectoryStatus user={user} />
+        </div>
+        <span className={classes.email}>{user.email}</span>
+        {current && (
+          <div className={classes.meta}>
+            <CalendarDays size={uiTokens.icons.detail} aria-hidden="true" />
+            {formatRatingDate(current.createdAt, i18n.language)}
+            <InfoChip tone={complete ? "success" : "warning"}>
+              {t(complete ? "ratings.complete" : "ratings.incomplete")}
+            </InfoChip>
+          </div>
+        )}
+      </header>
+      {current && showMeasures && (
+        <Measurements ratings={ratings} current={current} />
+      )}
+    </article>
+  );
+}
+function Measurements({
+  ratings,
+  current,
 }: {
   ratings: Test[];
   current: Test;
-  name: string;
-  onOpen: (rating: Test) => void;
 }) {
   const { t, i18n } = useTranslation();
   const scheme = useComputedColorScheme();
@@ -55,7 +81,7 @@ export function RatingSummary({
     t("ratings.summary.fms"),
   ];
   const units = [t("ratings.units.kg"), t("ratings.units.cm"), "/21"];
-  const complete = isRatingComplete(current);
+
   const format = (value: number) => formatRatingNumber(value, i18n.language);
   // Keep the selected date in a six-assessment window, oldest first.
   const start = Math.max(0, ratings.indexOf(current) - 5);
@@ -119,88 +145,62 @@ export function RatingSummary({
   }
   const missing = t("ratings.detail.notCaptured");
   return (
-    <article className={classes.panel}>
-      <div className={classes.banner}>
-        <span>
-          <CalendarDays size={uiTokens.icons.detail} aria-hidden="true" />
-          {formatRatingDate(current.createdAt, i18n.language)}
-        </span>
-        <h2>{name}</h2>
-        <Badge
-          color={complete ? "green" : "yellow"}
-          variant="light"
-          className={classes.status}
-        >
-          {t(complete ? "ratings.complete" : "ratings.incomplete")}
-        </Badge>
+    <div className={classes.content}>
+      <h3>{t("ratings.summary.measures")}</h3>
+      <div className={classes.metrics}>
+        {measures.map(({ key, icon: Icon, read }, i) => {
+          const value = read(current);
+          return (
+            <UnstyledButton
+              key={key}
+              className={classes.metric}
+              aria-pressed={i === index}
+              onClick={() => setIndex(i)}
+            >
+              <span>
+                <Icon size={uiTokens.icons.detail} aria-hidden="true" />
+                {labels[i]}
+              </span>
+              {value === null ? (
+                <small>{missing}</small>
+              ) : (
+                <strong>
+                  {format(value)} <small>{units[i]}</small>
+                </strong>
+              )}
+            </UnstyledButton>
+          );
+        })}
       </div>
-      <div className={classes.content}>
-        <h3>{t("ratings.summary.measures")}</h3>
-        <div className={classes.metrics}>
-          {measures.map(({ key, icon: Icon, read }, i) => {
-            const value = read(current);
-            return (
-              <UnstyledButton
-                key={key}
-                className={classes.metric}
-                aria-pressed={i === index}
-                onClick={() => setIndex(i)}
-              >
-                <span>
-                  <Icon size={uiTokens.icons.detail} aria-hidden="true" />
-                  {labels[i]}
-                </span>
-                {value === null ? (
-                  <small>{missing}</small>
-                ) : (
-                  <strong>
-                    {format(value)} <small>{units[i]}</small>
-                  </strong>
-                )}
-              </UnstyledButton>
-            );
-          })}
-        </div>
-        <h3>{t("ratings.summary.trend", { metric: labels[index] })}</h3>
-        {values.length < 2 ? (
-          <p>{t("ratings.summary.needTwo")}</p>
-        ) : (
-          <>
-            <canvas
-              className={classes.plot}
-              width={880}
-              height={248}
-              role="img"
-              key={scheme}
-              ref={drawTrend}
-              aria-label={series
-                .map(
-                  (p) =>
-                    p.date +
-                    ": " +
-                    (p.value === null
-                      ? missing
-                      : format(p.value) + " " + units[index]),
-                )
-                .join(", ")}
-            />
-            <div className={classes.range}>
-              <span>{series[0].date}</span>
-              <span>{series[series.length - 1].date}</span>
-            </div>
-          </>
-        )}
-        <Button
-          variant="light"
-          fullWidth
-          leftSection={
-            <ClipboardList size={uiTokens.icons.control} aria-hidden="true" />
-          }
-          onClick={() => onOpen(current)}
-        >
-          {t("ratings.summary.open")}
-        </Button>
-      </div>
-    </article>
+      <h3>{t("ratings.summary.trend", { metric: labels[index] })}</h3>
+      {values.length < 2 ? (
+        <p>{t("ratings.summary.needTwo")}</p>
+      ) : (
+        <>
+          <canvas
+            className={classes.plot}
+            width={880}
+            height={248}
+            role="img"
+            key={scheme}
+            ref={drawTrend}
+            aria-label={series
+              .map(
+                (p) =>
+                  p.date +
+                  ": " +
+                  (p.value === null
+                    ? missing
+                    : format(p.value) + " " + units[index]),
+              )
+              .join(", ")}
+          />
+          <div className={classes.range}>
+            <span>{series[0].date}</span>
+            <span>{series[series.length - 1].date}</span>
+          </div>
+        </>
+      )}
+    </div>
   );
 }

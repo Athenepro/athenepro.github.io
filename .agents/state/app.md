@@ -9,10 +9,16 @@ guidance.
   route or Server Actions.
 - `/` shows the Firebase email/password login when signed out; an authenticated
   session is redirected to `/dashboard`. The shared authenticated shell hosts
-  `/dashboard`, `/users`, `/ratings` and `/payments`. Not-found still
+  `/dashboard`, `/users`, `/ratings`, `/payments` and `/settings`. Not-found still
   returns the shared 404 page.
+- `/settings` groups banner cards by page and dialog, with placement diagrams, shared image editing and vertical alignment. Each location can use its default, another library illustration or a validated upload.
+  The signed-out login uses the last banner cached on this device after sign-in.
+  Language and theme remain device preferences in the shell, outside the banner editor.
 - Spanish is the default language; English resources remain available.
 - UI: Mantine and Lucide. The login form uses React Hook Form and Zod.
+- Dashboard, user, rating and payment dialogs share an illustrated header, contextual
+  icons and responsive spacing. Payment registration and rating comparison keep
+  separate scrolling bodies. Delete confirmations share the same action layout.
 - The signed-out login places the landscape above the centered form below 75em
   and beside it in equal columns at 75em and wider. The language toggle shows
   the target language code. Login shares the language and light/dark controls
@@ -29,7 +35,9 @@ guidance.
   80rem with responsive design-system padding). The shell content container is
   viewport-bounded and scrolls internally when its content exceeds the screen.
   The `/users` directory shows a list and a read-only profile side by side on
-  tablets and desktops. Below 48em, selecting a row opens
+  tablets and desktops. The directory paginates filtered results locally in groups
+  of six, with equal-height panels and more room for the profile on wider screens.
+  Below 48em, selecting a row opens
   the profile in a modal. Status filters include totals across all users.
 - Firebase Auth owns the session. The `/users` workspace persists user profiles
   in Firestore through TanStack Query (`features/users/hooks/use-users.ts` and
@@ -41,7 +49,11 @@ guidance.
   Search trims, removes accents and locale-lowercases the query, matches substrings across name,
   email and phone, and combines with the exact status filter; search/filter and
   modal/delete-target state are local to `UsersPage` and are not persisted.
-  Loading uses a list-only skeleton; initial empty, no-results and query-error
+  Create and edit validate on change with reserved inline feedback space. New
+  phone numbers are stored as ten digits and displayed in groups of 3, 3 and 4.
+  Existing foreign numbers can be retained without changing them.
+  Initial module loads use a shared spinner centered inside the content area.
+  Initial empty, no-results and query-error
   retry states remain distinct. Forms use React Hook Form with the existing Zod
   normalization and retain their draft and modal context on validation or
   mutation failure; delete failures retain the target for retry. Create/edit/
@@ -51,19 +63,24 @@ guidance.
   moves focus to the list search control. `uid` mirrors the Firestore document
   ID; profiles are not Firebase Auth accounts and do not create or delete Auth
   users.
-- The `/ratings` workspace opens a directory with the Users search and status filters.
+- The `/ratings` workspace shares the Users directory, status chips, search,
+  filters and six-person pagination. From 48em the first visible user is selected
+  by default and the history appears alongside the directory. Smaller screens
+  switch between the directory and the selected person's history.
   Changing users preserves the search and filter. Selecting a row loads that user's
   `users/{uid}/tests` documents newest first
   through TanStack Query (`features/ratings/hooks/use-ratings.ts` and
   `api/ratings.ts`). It reuses the flat, borderless list treatment with responsive
   rows showing created/updated dates, metric chips, and Complete/Incomplete
-  badges. Selecting a date updates a side summary from 48em and opens the
-  full detail on smaller screens. The summary shows up to six consecutive
+  badges. The user header and measurements precede the history. Selecting a date
+  updates the summary and opens the full detail at every width. The summary shows up to six consecutive
   assessments including the selected one for weight, abdominal girth or FMS.
-  Missing measurements break the line. Comparison keeps the full-width list.
+  Missing measurements break the line. History pages hold three assessments. Comparison
+  preserves both selections across history pages.
   Distinct states cover no users, no selected user, loading, ratings load
   errors with retry, and an empty selected-user list with a create action. The
-  create action appears after user selection; selection and open-modal
+  header create action opens the six-step wizard for the selected user or a
+  paginated user picker when nobody is selected. Selection and open-modal
   state are local to `RatingsPage`, and wizard draft/step state is local to the
   modal and resets on each opening; none of it is persisted.
 - The `/ratings` detail modal is read-only and shows photos, anthropometry,
@@ -81,8 +98,8 @@ guidance.
   FMS scores are integer 0-3 where `0` is labeled pain; pattern-capacity values
   use free numeric inputs because the contract leaves the scale open. The Review
   step lists per-section capture counts, marks incomplete ratings as still
-  savable and can jump back to any step. Invalid steps are flagged in the desktop
-  stepper. A mobile menu links to every step. Inline errors block step navigation, and review submission jumps to the
+  savable and can jump back to any step. Invalid steps are flagged in the
+  stepper. Mobile includes numbered step buttons and a menu of step names. Inline errors block step navigation, and review submission jumps to the
   first invalid step.
 - Rating create/edit/delete use the existing TanStack Query mutations with root
   invalidation and tone-aware toasts; forms retain values and modal context on
@@ -122,17 +139,25 @@ guidance.
   uses the shared blurred overlay, fixed pair/navigation/action chrome with an
   internal scroll area, section-jump navigation, and full-screen mobile layout
   with stacked tables. Its Download menu exports the current Base/Follow-up
-  comparison (respecting swap) as PDF (single-page A4 landscape) or JPG
+  comparison (respecting swap) as PDF (A4 landscape) or JPG
   (1754x1240 report canvas with metrics, tables, pain summary and photos);
   export failures use the existing error toast and reset the action.
 - `/dashboard` shows active users by membership and assessment status.
-  Widgets open searchable modal lists. The seven-day chart includes pending
-  reviews, while membership totals and the 30-day chart include reviewed
-  records. Validity runs through one calendar month after the latest payment.
-  Users without payments are listed separately. Administrator settings and daily reviews persist in Firestore.
+  The weekly card opens a searchable list with an optional day filter.
+  Validity runs through one calendar month after the latest payment.
+  Users without payments are listed separately. Administrator settings persist in Firestore.
   Recent sign-ups use profile creation dates plus payment and assessment presence.
 - The `/payments` workspace opens on the shared searchable users directory.
-  It shows payment counts and COP totals, with newest-first individual history.
+  It shows payment counts and COP totals alongside newest-first individual history
+  from 48em. On mobile, selecting a user opens history in place of the directory.
+  Date range, concept and method filter the summary and four-payment pages.
+  The global transaction list appears only in Transactions, with seven rows on desktop,
+  five on tablets and four on phones. Finances exports the filtered indicators,
+  income trend and category breakdown as PDF or JPG. Individual history
+  keeps date inputs under More filters.
+  Its PDF/JPG download includes all matching records across pages.
+  Long receipts, movements, assessments and comparisons share multi-page PDF
+  and numbered JPG-in-ZIP output. Single-image downloads remain direct JPGs.
   Finances and Transactions share period, user, category, amount, search and
   currency filters. Totals use integer cents within one currency. Periods and
   categories link to matching transactions.
@@ -147,7 +172,7 @@ guidance.
   server timestamps, closes the modal and shows a success toast. The payment
   detail modal is read-only, repeats the QR/Bre-B key panel and links to profile
   history from global transactions. It exports the selected payment locally as a
-  960px-wide JPG or a single 80mm-wide PDF page with variable height, including
+  960px-wide JPG or an 80mm-wide PDF with variable page height, including
   the optional note and payment reference. Delete opens a confirmation modal warning that system
   accounts may no longer match the bank; cancellation returns focus to the detail
   trigger, failure keeps both dialogs retryable, and success closes both, shows a
@@ -159,17 +184,17 @@ guidance.
   metrics, photos, pain callouts and all sections; its photo row measures each
   loaded image and lays out portrait and landscape photos at their natural aspect
   ratio without cropping, scaling the row down to fit when needed. PDF wraps that
-  JPEG as a single-page A4 PDF without external libraries. Downloads are named from the
+  JPEG as an A4 PDF without external libraries. Downloads are named from the
   user, creation date and short rating ID; image previews that cannot load with
   CORS show an unavailable placeholder rather than failing the export. Export
   failures use an error toast and reset the download button for retry.
 - The authenticated shell has Dashboard/Panel, Users/Usuarios,
   Ratings/Valoraciones and Payments/Pagos links, a persistent left navigation from the Mantine `lg`
   breakpoint and a localized Drawer navigation below it. The topbar identifies
-  the current section and provides language and theme controls at all widths.
-  The sidebar and drawer share the AthenePro landscape, active link, account
-  summary and sign-out action. Drawer users can also change their preferences
-  without dismissing it. No Items or Settings routes exist.
+  the current section and provides language and theme controls from 48em.
+  The sidebar and drawer share the AthenePro navigation banner, active link, account
+  summary above the navigation and sign-out action. Below 48em the drawer
+  hosts the preferences instead of the topbar. No Items or Settings routes exist.
 - Feedback: `AppProviders` mounts one `@mantine/notifications` root at top-center
   and `lib/notifications.ts` exposes tone-tinted `showToast` feedback with Nord
   accents and Lucide icons. Login, `/users` CRUD, `/ratings` CRUD and `/payments`
@@ -213,7 +238,7 @@ guidance.
 - PDF and JPG exports rasterize the report canvas, so their text is not
   selectable; remote photo/reference previews require CORS-enabled URLs to be
   embedded and otherwise fall back to placeholders. Comparison reports are
-  single-page A4 landscape; comparison files are generated client-side from the
+  A4 landscape; comparison files are generated client-side from the
   two loaded ratings and have not been exercised against live Firebase data.
 - User profiles are Firestore documents only. Creating or deleting Firebase Auth
   accounts requires an Admin SDK or backend outside this static client.

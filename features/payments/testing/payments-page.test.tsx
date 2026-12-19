@@ -1,7 +1,7 @@
 import { Timestamp } from "firebase/firestore";
 import type { AnchorHTMLAttributes } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import type { Payment, UserDocument } from "@/lib/firebase/schemas";
@@ -151,7 +151,7 @@ async function selectUser(
 }
 
 async function openDetail(user: ReturnType<typeof userEvent.setup>) {
-  const list = await screen.findByRole("list");
+  const list = await screen.findByRole("list", { name: "Historial de pagos" });
   await user.click(within(list).getByRole("button", { name: /Mensualidad/ }));
   return screen.findByRole("dialog", { name: "Detalle del pago" });
 }
@@ -165,19 +165,21 @@ describe("payments workspace", () => {
     expect(
       screen.getByRole("button", { name: "Registrar pago" }),
     ).toBeEnabled();
-    expect(screen.getByText("Seleccioná un usuario")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Usuarios" })).toBeInTheDocument();
 
     await selectUser(user);
 
     expect(
       screen.getByRole("button", { name: "Registrar pago" }),
     ).toBeEnabled();
-    expect(screen.getByText("1 pago")).toBeInTheDocument();
+    expect(screen.queryByText("1 pago")).not.toBeInTheDocument();
     expect(screen.getByText("Total recibido")).toBeInTheDocument();
     expect(document.body.textContent).toContain("95.000");
     expect(screen.getByText("Solo lectura")).toBeInTheDocument();
 
-    const list = await screen.findByRole("list");
+    const list = await screen.findByRole("list", {
+      name: "Historial de pagos",
+    });
     expect(
       within(list).queryByRole("button", { name: /Eliminar|Editar/ }),
     ).not.toBeInTheDocument();
@@ -433,7 +435,7 @@ it("starts with Users active and exposes QR and key before choosing an owner on 
   expect(dialog.getByText("@AthenaPro2026COL")).toBeVisible();
   expect(dialog.getByRole("button", { name: "Registrar pago" })).toBeDisabled();
   await user.click(dialog.getByRole("combobox", { name: /Usuario/ }));
-  await user.click(await screen.findByRole("option", { name: /Ana Pérez/ }));
+  await user.click(await screen.findByRole("option", { name: "Ana Pérez" }));
   expect(dialog.getByText("@AthenaPro2026COL")).toBeVisible();
 });
 it("opens filtered movements and the matching read-only detail from finances", async () => {
@@ -442,6 +444,9 @@ it("opens filtered movements and the matching read-only detail from finances", a
   const user = setup();
   await user.click(screen.getByRole("button", { name: "Finanzas" }));
   expect(screen.getByText("Personas que pagaron")).toBeVisible();
+  expect(
+    screen.queryByRole("heading", { name: /Movimientos/ }),
+  ).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: /100%/ }));
   expect(screen.queryByRole("button", { name: "CSV" })).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: /Ana Pérez/ }));
@@ -467,16 +472,22 @@ it("downloads the selected receipt from history and allows retry after failure",
   const user = setup();
   await selectUser(user);
   const detail = within(await openDetail(user));
-  const pdf = detail.getByRole("button", { name: "Descargar recibo en PDF" });
-  await user.click(pdf);
+  const trigger = detail.getByRole("button", { name: "Descargar recibo" });
+  const download = async (format: string) => {
+    await user.click(trigger);
+    await user.click(
+      await screen.findByRole("menuitem", {
+        name: "Descargar recibo en " + format,
+      }),
+    );
+  };
+  await download("PDF");
   expect(mocks.showToast).toHaveBeenCalledWith(
     expect.objectContaining({ titleKey: "payments.receipt.errorTitle" }),
   );
-  expect(pdf).toBeEnabled();
-  await user.click(pdf);
-  await user.click(
-    detail.getByRole("button", { name: "Descargar recibo en JPG" }),
-  );
+  expect(trigger).toBeEnabled();
+  await download("PDF");
+  await download("JPG");
   for (const format of ["pdf", "jpg"])
     expect(mocks.downloadReceipt).toHaveBeenCalledWith(
       payment,
@@ -486,4 +497,98 @@ it("downloads the selected receipt from history and allows retry after failure",
       "es",
     );
   expect(mocks.downloadReceipt).toHaveBeenCalledTimes(3);
+});
+
+it("combines date, concept and method filters and clears them when changing users", async () => {
+  mocks.usersQuery.data = [ana, carla];
+  mocks.paymentsQuery.data = [
+    payment,
+    {
+      ...payment,
+      paymentId: "second",
+      paymentMethod: "cash",
+      concept: "extras",
+    },
+    {
+      ...payment,
+      paymentId: "third",
+      paymentMethod: "cash",
+      createdAt: Timestamp.fromDate(new Date(2021, 1, 1)),
+    },
+  ];
+  const user = setup();
+  const history = () =>
+    within(
+      screen.getByRole("list", { name: "Historial de pagos" }),
+    ).getAllByRole("button");
+  expect(history()).toHaveLength(3);
+  await user.selectOptions(screen.getByLabelText("Método"), "cash");
+  expect(history()).toHaveLength(2);
+  await user.selectOptions(screen.getByLabelText("Concepto"), "monthly");
+  expect(history()).toHaveLength(1);
+  expect(screen.queryByLabelText("Desde")).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Más filtros" }));
+  fireEvent.change(screen.getByLabelText("Desde"), {
+    target: { value: "2022-01-01" },
+  });
+  expect(screen.getByText("Sin pagos para estos filtros")).toBeVisible();
+  await selectUser(user, /Carla Rodríguez/);
+  expect(history()).toHaveLength(3);
+  expect(screen.queryByLabelText("Desde")).not.toBeInTheDocument();
+});
+
+it("opens a transaction owner's history on the correct directory page", async () => {
+  mocks.usersQuery.data = [
+    ...Array.from({ length: 6 }, (_, i) => ({ ...carla, uid: String(i) })),
+    ana,
+  ];
+  mocks.paymentsQuery.data = [payment];
+  const user = setup();
+  await user.click(screen.getByRole("button", { name: "Movimientos" }));
+  await user.click(screen.getByRole("button", { name: /Ana Pérez/ }));
+  await user.click(
+    within(await screen.findByRole("dialog")).getByRole("button", {
+      name: "Historial de pagos",
+    }),
+  );
+  expect(
+    await screen.findByRole("button", { name: /Ana Pérez/, pressed: true }),
+  ).toBeVisible();
+});
+
+it("limits individual history to four payments per page", async () => {
+  mocks.usersQuery.data = [ana];
+  mocks.paymentsQuery.data = Array.from({ length: 5 }, (_, i) => ({
+    ...payment,
+    paymentId: "row-" + i,
+  }));
+  const user = setup();
+  const list = within(screen.getByRole("list", { name: "Historial de pagos" }));
+  const pager = within(
+    screen.getByRole("group", { name: "Historial de pagos" }),
+  );
+  expect(list.getAllByRole("button")).toHaveLength(4);
+  await user.click(pager.getByRole("button", { name: "Página siguiente" }));
+  expect(list.getAllByRole("button")).toHaveLength(1);
+  expect(list.getByText(/row-4/)).toBeVisible();
+});
+
+it("paginates seven movements and resets the page when filters change", async () => {
+  mocks.usersQuery.data = [ana];
+  mocks.paymentsQuery.data = Array.from({ length: 8 }, (_, i) => ({
+    ...payment,
+    paymentNumber: i + 1,
+    paymentId: "transaction-" + i,
+    note: i === 0 ? "unique" : null,
+  }));
+  const user = setup();
+  await user.click(screen.getByRole("button", { name: "Movimientos" }));
+  expect(screen.getAllByRole("button", { name: /Ana Pérez/ })).toHaveLength(7);
+  await user.click(screen.getByRole("button", { name: "Página siguiente" }));
+  expect(screen.getAllByRole("button", { name: /Ana Pérez/ })).toHaveLength(1);
+  await user.type(screen.getByRole("searchbox"), "unique");
+  expect(screen.getByText("1 de 1")).toBeVisible();
+  const movement = screen.getByRole("button", { name: /Ana Pérez/ });
+  expect(within(movement).getByText("Bre-B")).toBeVisible();
+  expect(movement).not.toHaveTextContent(/#\d+/);
 });

@@ -1,14 +1,12 @@
 .panel {
   min-width: 0;
-  background: var(--surface-default);
+  background: var(--app-panel-background);
   border-radius: var(--mantine-radius-lg);
   overflow: hidden;
 }
 .banner {
-  background-image:
-    var(--app-login-scrim), url("../../../styles/assets/mountains.svg");
-  background-size: cover;
-  background-position: center 62%;
+  position: relative;
+  isolation: isolate;
   background-color: var(--mantine-color-dark-3);
   background-blend-mode: normal, multiply;
   color: var(--app-login-paper);
@@ -16,9 +14,7 @@
   display: grid;
   gap: var(--space-2);
 }
-.status {
-  background: var(--surface-default);
-}
+
 .banner h2,
 .content h3,
 .content p {
@@ -28,11 +24,21 @@
 .banner h2 {
   font-size: var(--type-section);
 }
-.banner > span:first-child,
+.identity,
+.meta,
 .metric > span {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  font-size: var(--type-aux);
+}
+.identity,
+.meta {
+  flex-wrap: wrap;
+}
+
+.email {
+  overflow-wrap: anywhere;
   font-size: var(--type-aux);
 }
 .content {
@@ -50,17 +56,19 @@
 }
 .metric {
   display: grid;
-  align-content: start;
-  gap: var(--space-2);
-  padding: var(--space-3);
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  gap: 0;
+  line-height: var(--app-line-height-1_3);
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--mantine-radius-md);
   overflow-wrap: anywhere;
 }
 .metric:hover {
-  background: var(--surface-hover);
+  background: var(--app-item-hover);
 }
 .metric[aria-pressed="true"] {
-  background: var(--app-accent-surface);
+  background-color: var(--app-selected-bg);
 }
 .metric:focus-visible {
   outline: var(--app-outline-2px) solid var(--mantine-color-accent-filled);
@@ -80,7 +88,7 @@
   height: auto;
   min-width: 0;
   color: var(--mantine-color-accent-text);
-  border-color: var(--mantine-color-default-border);
+  border-color: var(--chart-grid);
 }
 .range {
   display: flex;
@@ -89,7 +97,7 @@
 }
 @media (width < 75em) {
   .metric {
-    padding: var(--space-2);
+    padding: var(--space-2) var(--space-3);
   }
   .metric svg {
     display: none;
@@ -102,4 +110,19 @@
   .banner {
     padding: var(--space-4);
   }
+}
+@media (width < 36em) {
+  .metrics {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .metric {
+    padding-inline: var(--space-2);
+  }
+}
+.banner:has([data-art]:not([data-art="mountains"])) {
+  padding-inline-end: 28%;
+}
+.banner [data-art]:not([data-art="mountains"])::before {
+  background-size: 23% auto;
+  background-position: 97% center;
 }

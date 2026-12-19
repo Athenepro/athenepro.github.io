@@ -603,6 +603,7 @@ export async function renderComparisonReportCanvas(
 
   const ownerLineY = MARGIN + headerHeight + 18;
   drawText(ctx, owner.fullName, MARGIN, ownerLineY, {
+    maxWidth: contentWidth * 0.54,
     size: 12,
     weight: 700,
     color: reportColors.text,
@@ -813,34 +814,4 @@ export async function renderComparisonReportCanvas(
   );
 
   return canvas;
-}
-
-async function canvasToJpegBlob(canvas: HTMLCanvasElement) {
-  return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error("Could not encode the comparison report image."));
-      },
-      "image/jpeg",
-      0.92,
-    );
-  });
-}
-
-export async function createComparisonReportJpeg(
-  base: Test,
-  follow: Test,
-  owner: UserDocument,
-  t: Translate,
-  language: string,
-) {
-  const canvas = await renderComparisonReportCanvas(
-    base,
-    follow,
-    owner,
-    t,
-    language,
-  );
-  return canvasToJpegBlob(canvas);
 }

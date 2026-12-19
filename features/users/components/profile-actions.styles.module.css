@@ -1,0 +1,17 @@
+.root.root {
+  min-height: var(--target-touch);
+  height: auto;
+  padding: var(--space-2);
+}
+.root .section {
+  flex-shrink: 0;
+}
+.root .label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@container (width < 21rem) {
+  .root .section {
+    display: none;
+  }
+}

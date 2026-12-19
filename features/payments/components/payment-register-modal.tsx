@@ -1,4 +1,6 @@
 "use client";
+import { DialogTitle } from "@/components/shared/dialog";
+import dialogClasses from "@/components/shared/dialog.styles.module.css";
 import ui from "./payment-register-modal.styles.module.css";
 
 import {
@@ -31,7 +33,6 @@ import {
 } from "../schemas/payment-form";
 import { PaymentQrPanel } from "./payment-qr-panel";
 
-import registerModalClassNames from "@/components/shared/dialog.styles.module.css";
 import classes from "./payment-register-modal.styles.module.css";
 
 export function PaymentRegisterModal({
@@ -86,14 +87,17 @@ export function PaymentRegisterModal({
     <Modal
       opened={opened}
       onClose={onClose}
-      title={t("payments.register.title")}
+      classNames={dialogClasses}
+      data-dialog-frame=""
+      title={
+        <DialogTitle kind="payment">{t("payments.register.title")}</DialogTitle>
+      }
       centered
       size="xl"
       fullScreen={isMobile}
       returnFocus={returnFocus}
       overlayProps={APP_OVERLAY_PROPS}
       closeButtonProps={{ "aria-label": t("common.close") }}
-      classNames={registerModalClassNames}
     >
       <form onSubmit={submit} noValidate className={classes.formFrame}>
         <div className={classes.formScroll} data-autofocus tabIndex={-1}>
@@ -114,7 +118,7 @@ export function PaymentRegisterModal({
                   value={owner?.uid ?? null}
                   data={users?.map((u) => ({
                     value: u.uid,
-                    label: u.fullName + " · " + u.email,
+                    label: u.fullName,
                   }))}
                   onChange={onOwnerChange}
                   nothingFoundMessage={t("users.noMatches")}
@@ -231,7 +235,7 @@ export function PaymentRegisterModal({
                         : undefined
                     }
                     autosize
-                    minRows={3}
+                    minRows={1}
                     disabled={loading}
                   />
                 )}
@@ -270,7 +274,7 @@ export function PaymentRegisterModal({
           </div>
         </div>
 
-        <div className={classes.footer}>
+        <div data-dialog-actions="" className={classes.footer}>
           <Text size="xs" className={[classes.footerHint, ui.cMuted].join(" ")}>
             {t(
               canSubmit

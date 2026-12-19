@@ -43,6 +43,7 @@ account.
 
 ```text
 settings/app
+appBanners/{location}
 dashboardPreferences/{adminUid}
   days/{YYYY-MM-DD}
 
@@ -64,12 +65,11 @@ users (collection)
   (7, 14 or 30, including today), `interval` (30, 60 or 90) and server
   `updatedAt`. Defaults are 7 and 60. Per-administrator paths organize state
   within the existing all-admin authorization model.
-- The `days/{YYYY-MM-DD}` subcollection uses the local calendar day. Each day
+- The legacy `days/{YYYY-MM-DD}` subcollection uses the local calendar day. Each day
   stores a server `updatedAt` and an atomic `reviewed` string array. Each member
   is a JSON tuple of profile UID, category and the relevant expiration or
   assessment day number (days since 1970-01-01, or null for no payment or assessment).
-  A changed date or a new day yields a new alert. A review never renews a
-  membership or edits a test, payment or profile.
+  The dashboard no longer reads or writes these historical reviews.
 
 ### Why subcollections
 
@@ -98,6 +98,16 @@ export type PaymentMethod = "cash" | "card" | "transfer" | "other";
 /** Firebase Storage object path or download URL. */
 export type PhotoReference = string;
 ```
+
+## `appBanners/{location}`
+
+Each optional document holds one shared banner for a location in `lib/banners.ts`.
+A bundled choice stores only the `art` identifier from the image library.
+Uploads use an `image` field with a base64 JPEG data URL of at most 360,000 characters
+and a `position` of `top`, `center` or `bottom`. Removing a document restores
+the bundled illustration for that location. Only authenticated administrators can read or write
+these documents. The login image is also cached locally for signed-out display
+and must contain no personal data.
 
 ## `settings/app`
 

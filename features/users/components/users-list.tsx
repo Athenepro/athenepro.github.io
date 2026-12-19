@@ -1,3 +1,6 @@
+import { PageControls } from "@/components/shared/page-controls";
+import { DialogTitle } from "@/components/shared/dialog";
+import dialogClasses from "@/components/shared/dialog.styles.module.css";
 import {
   Button,
   Modal,
@@ -8,10 +11,11 @@ import {
   VisuallyHidden,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { ChevronRight, Plus, Search, Users } from "lucide-react";
-import { useRef, useState, type Ref } from "react";
+import { Plus, Search, Users } from "lucide-react";
+import { useRef, useState, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
+import { formatPhone } from "../phone";
 import type { UserDocument } from "@/lib/firebase/schemas";
 import type { UserStatusFilter } from "../types";
 import {
@@ -21,6 +25,8 @@ import {
 } from "./user-directory-profile";
 import classes from "./users-list.styles.module.css";
 import { uiTokens } from "@/styles/theme";
+
+const PAGE_SIZE = 6;
 
 type UsersListProps = {
   users: UserDocument[];
@@ -88,6 +94,100 @@ export function DirectoryControls({
   );
 }
 
+export function useDirectoryPage(users: UserDocument[]) {
+  const [requestedPage, setPage] = useState(1);
+  const pages = Math.max(1, Math.ceil(users.length / PAGE_SIZE));
+  const page = Math.min(requestedPage, pages);
+  const start = (page - 1) * PAGE_SIZE;
+  const rows = users.slice(start, start + PAGE_SIZE);
+  return {
+    rows,
+    page,
+    pages,
+    start,
+    count: users.length,
+    setPage,
+    pageForIndex: (index: number) => Math.floor(index / PAGE_SIZE) + 1,
+  };
+}
+
+export function DirectoryResults({
+  pagination,
+  onPageChange = pagination.setPage,
+  total,
+  selectedId,
+  selectedRow,
+  summary,
+  opensDialog = false,
+  onSelect,
+}: {
+  pagination: ReturnType<typeof useDirectoryPage>;
+  onPageChange?: (page: number) => void;
+  total: number;
+  selectedId?: string;
+  selectedRow?: Ref<HTMLButtonElement>;
+  summary?: (user: UserDocument) => ReactNode;
+  opensDialog?: boolean;
+  onSelect: (user: UserDocument) => void;
+}) {
+  const { t } = useTranslation();
+  const { rows, page, pages, start, count } = pagination;
+  return (
+    <div className={classes.results}>
+      <div className={classes.resultHead}>
+        <Text
+          size="sm"
+          className={classes.count}
+          role="status"
+          aria-label={t("users.title")}
+        >
+          {count
+            ? t("users.visibleCount", {
+                shown:
+                  pages > 1 && rows.length > 1
+                    ? `${start + 1}–${start + rows.length}`
+                    : count,
+                total: pages > 1 ? count : total,
+              })
+            : t("users.noMatches")}
+        </Text>
+        {count > 0 && (
+          <PageControls
+            label={t("users.title")}
+            page={page}
+            pages={pages}
+            onPageChange={onPageChange}
+          />
+        )}
+      </div>
+      <ul className={classes.list} aria-label={t("users.title")}>
+        {rows.map((user) => (
+          <li key={user.uid}>
+            <UnstyledButton
+              ref={user.uid === selectedId ? selectedRow : undefined}
+              className={classes.row}
+              aria-pressed={opensDialog ? undefined : selectedId === user.uid}
+              aria-haspopup={opensDialog ? "dialog" : undefined}
+              onClick={() => onSelect(user)}
+            >
+              <DirectoryAvatar user={user} />
+              <span className={classes.person}>
+                <b>{user.fullName}</b>
+                <span className={classes.muted}>
+                  {formatPhone(user.phoneNumber)}
+                </span>
+                {summary?.(user)}
+                <VisuallyHidden>{user.email}</VisuallyHidden>
+              </span>
+              <DirectoryStatus user={user} />
+            </UnstyledButton>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function UsersList({
   users,
   allUsers,
@@ -105,7 +205,9 @@ export function UsersList({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedRow = useRef<HTMLButtonElement>(null);
   const [showProfile, setShowProfile] = useState(false);
-  const selected = users.find((user) => user.uid === selectedId) ?? users[0];
+  const pagination = useDirectoryPage(users);
+  const { rows, setPage } = pagination;
+  const selected = rows.find((user) => user.uid === selectedId) ?? rows[0];
   const total = allUsers.length;
   function leaveProfile() {
     // Keep the next modal's return target mounted after the mobile profile closes.
@@ -131,9 +233,15 @@ export function UsersList({
       <DirectoryControls
         allUsers={allUsers}
         search={search}
-        onSearchChange={onSearchChange}
+        onSearchChange={(value) => {
+          setPage(1);
+          onSearchChange(value);
+        }}
         statusFilter={statusFilter}
-        onStatusFilterChange={onStatusFilterChange}
+        onStatusFilterChange={(value) => {
+          setPage(1);
+          onStatusFilterChange(value);
+        }}
         searchInputRef={searchInputRef}
       />
       {!total ? (
@@ -154,49 +262,25 @@ export function UsersList({
         </div>
       ) : (
         <div className={classes.columns}>
-          <div className={classes.results}>
-            <Text size="sm" className={classes.count} role="status">
-              {users.length
-                ? t("users.visibleCount", { shown: users.length, total })
-                : t("users.noMatches")}
-            </Text>
-            <ul className={classes.list}>
-              {users.map((user) => (
-                <li key={user.uid}>
-                  <UnstyledButton
-                    ref={user.uid === selected?.uid ? selectedRow : undefined}
-                    className={classes.row}
-                    aria-pressed={
-                      mobile ? undefined : selected?.uid === user.uid
-                    }
-                    aria-haspopup={mobile ? "dialog" : undefined}
-                    onClick={() => {
-                      setSelectedId(user.uid);
-                      setShowProfile(Boolean(mobile));
-                    }}
-                  >
-                    <DirectoryAvatar user={user} />
-                    <span className={classes.person}>
-                      <b>{user.fullName}</b>
-                      <span className={classes.muted}>{user.phoneNumber}</span>
-                      <VisuallyHidden>{user.email}</VisuallyHidden>
-                    </span>
-                    <DirectoryStatus user={user} />
-                    <ChevronRight
-                      className={classes.arrow}
-                      size={uiTokens.icons.action}
-                      aria-hidden="true"
-                    />
-                  </UnstyledButton>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <DirectoryResults
+            pagination={pagination}
+            total={total}
+            selectedId={selected?.uid}
+            selectedRow={selectedRow}
+            opensDialog={Boolean(mobile)}
+            onSelect={(user) => {
+              setSelectedId(user.uid);
+              setShowProfile(Boolean(mobile));
+            }}
+          />
           {mobile ? (
             <Modal
               opened={showProfile && selected?.uid === selectedId}
               onClose={() => setShowProfile(false)}
-              title={t("users.profile")}
+              classNames={dialogClasses}
+              title={
+                <DialogTitle kind="profile">{t("users.profile")}</DialogTitle>
+              }
               centered
               overlayProps={APP_OVERLAY_PROPS}
               closeButtonProps={{ "aria-label": t("common.close") }}

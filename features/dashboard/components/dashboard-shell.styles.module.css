@@ -1,10 +1,7 @@
 .header,
 .rail,
 .drawerBody {
-  background: var(--surface-default);
-}
-.header {
-  border-bottom: var(--border-width) solid var(--border-subtle);
+  background: var(--app-panel-background);
 }
 .bar,
 .section,
@@ -35,21 +32,7 @@
   min-height: var(--target-touch);
   border-radius: var(--mantine-radius-md);
 }
-.bar [role="group"] button,
-.footer [role="group"] button {
-  background: var(--app-content-bg);
-  border-color: transparent;
-  color: var(--text-primary);
-}
-@media (hover: hover) {
-  .bar [role="group"] button:hover,
-  .footer [role="group"] button:hover {
-    background: var(--app-accent-surface);
-    color: var(--mantine-color-accent-text);
-  }
-}
 .rail {
-  border-inline-end: var(--border-width) solid var(--border-subtle);
   overflow-y: auto;
 }
 .drawerBody {
@@ -63,12 +46,9 @@
   gap: var(--space-6);
 }
 .brand {
+  position: relative;
+  isolation: isolate;
   background-color: var(--mantine-color-dark-4);
-  background-image:
-    var(--app-login-scrim), url("../../../styles/assets/mountains.svg");
-  background-size: cover;
-  background-position: center 55%;
-  background-blend-mode: normal, multiply;
   color: var(--app-login-paper);
   font-size: var(--app-login-brand-size);
   letter-spacing: var(--app-letter-spacing--0_02em);
@@ -84,14 +64,15 @@
 }
 .brand .close {
   color: var(--app-login-paper);
-  background: var(--mantine-color-dark-7);
+  background: var(--app-close-fill);
   border-radius: var(--mantine-radius-md);
   margin-inline-start: auto;
   min-width: var(--target-touch);
   min-height: var(--target-touch);
 }
 .brand .close:hover {
-  background: var(--mantine-color-dark-5);
+  background: var(--app-action-fill);
+  color: var(--app-action-ink);
 }
 .brand .close:focus-visible {
   outline-color: var(--app-login-paper);
@@ -126,8 +107,11 @@
   padding-bottom: var(--space-4);
 }
 .account {
-  border-top: var(--border-width) solid var(--border-subtle);
-  padding: var(--space-5) var(--space-2) 0;
+  background: var(--app-accent-surface);
+  border-radius: var(--mantine-radius-md);
+  margin-inline: var(--space-4);
+  padding: var(--space-3);
+  min-width: 0;
   font-size: var(--type-aux);
 }
 .account > div {
@@ -136,22 +120,50 @@
 .account strong,
 .account small {
   display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .account small {
   color: var(--text-secondary);
   font-size: var(--type-caption);
 }
 .main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  box-sizing: border-box;
   height: 100dvh;
   min-height: 0;
   overflow: hidden;
-  background: var(--app-content-bg);
+  background: var(--app-module-background);
 }
 
 .content {
-  height: 100%;
+  position: relative;
+  min-height: 0;
+  overscroll-behavior-y: contain;
   overflow-y: auto;
+}
+
+@media (width < 48em) {
+  .bar [role="group"] {
+    display: none;
+  }
+}
+@media (width >= 48em) {
+  .footer [role="group"] {
+    display: none;
+  }
+}
+.brand [data-art]:not([data-art="mountains"])::before {
+  background-size: var(--space-16) auto;
+  background-position: right var(--space-4) center;
+}
+.brand:has(.close) [data-art]:not([data-art="mountains"])::before {
+  background-position: right
+    calc(var(--space-5) + var(--target-touch) + var(--space-2)) center;
+}
+
+.bar button[aria-controls] {
+  display: grid;
+  place-items: center;
 }

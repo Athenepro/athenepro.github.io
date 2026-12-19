@@ -103,3 +103,11 @@ test("Payments: returns signed-out visitors to login", async ({ page }) => {
   await expect(page.getByText("Panel", { exact: true })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("Settings: returns signed-out visitors to login", async ({ page }) => {
+  await page.goto("/settings");
+  await expect(page).toHaveURL("/");
+  await expect(
+    page.getByRole("heading", { name: "Iniciar sesión", exact: true }),
+  ).toBeVisible();
+});

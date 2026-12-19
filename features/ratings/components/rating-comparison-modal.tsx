@@ -1,4 +1,7 @@
 "use client";
+import theme from "@/styles/theme.styles.module.css";
+import { DialogTitle } from "@/components/shared/dialog";
+import dialogClasses from "@/components/shared/dialog.styles.module.css";
 import ui from "./rating-comparison-modal.styles.module.css";
 
 import {
@@ -7,7 +10,6 @@ import {
   Group,
   Menu,
   Modal,
-  Skeleton,
   Text,
   UnstyledButton,
 } from "@mantine/core";
@@ -57,7 +59,7 @@ import { formatRatingDate, formatRuffierIndex } from "../format";
 import { isRatingComplete } from "../metrics";
 import { uiTokens } from "@/styles/theme";
 import { toneClass } from "./rating-comparison-modal.style";
-import comparisonModalClassNames from "@/components/shared/dialog.styles.module.css";
+import { RatingPreview } from "./rating-preview";
 import classes from "./rating-comparison-modal.styles.module.css";
 
 function ComparisonStatusBadge({ rating }: { rating: Test }) {
@@ -225,7 +227,6 @@ function ComparePhoto({ url, label }: { url: string | null; label: string }) {
   const [orientation, setOrientation] = useState<"portrait" | "landscape">(
     "portrait",
   );
-  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
 
   if (!url) {
     return (
@@ -243,7 +244,6 @@ function ComparePhoto({ url, label }: { url: string | null; label: string }) {
     );
   }
 
-  const loaded = loadedUrl === url;
   return (
     <div
       className={[
@@ -253,28 +253,11 @@ function ComparePhoto({ url, label }: { url: string | null; label: string }) {
           : classes.photoThumbLandscape,
       ].join(" ")}
     >
-      {!loaded ? (
-        <Skeleton className={classes.photoSkeleton} aria-hidden="true" />
-      ) : null}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <RatingPreview
+        key={url}
         src={url}
         alt={label}
-        loading="lazy"
-        decoding="async"
-        className={loaded ? classes.photoLoaded : classes.photoLoading}
-        onLoad={(event) => {
-          const image = event.currentTarget;
-          if (image.naturalWidth && image.naturalHeight) {
-            setOrientation(
-              image.naturalWidth >= image.naturalHeight
-                ? "landscape"
-                : "portrait",
-            );
-          }
-          setLoadedUrl(url);
-        }}
-        onError={() => setLoadedUrl(url)}
+        onOrientation={setOrientation}
       />
     </div>
   );
@@ -405,14 +388,17 @@ export function RatingComparisonModal({
     <Modal
       opened={opened}
       onClose={onClose}
-      title={t("ratings.compare.title")}
+      classNames={dialogClasses}
+      data-dialog-frame=""
+      title={
+        <DialogTitle kind="compare">{t("ratings.compare.title")}</DialogTitle>
+      }
       centered
       size="xl"
       fullScreen={isMobile}
       returnFocus={returnFocus}
       overlayProps={APP_OVERLAY_PROPS}
       closeButtonProps={{ "aria-label": t("common.close") }}
-      classNames={comparisonModalClassNames}
     >
       <div className={classes.compareFrame}>
         <div className={classes.compareTop}>
@@ -454,7 +440,7 @@ export function RatingComparisonModal({
             </div>
             <UnstyledButton
               type="button"
-              className={classes.swapButton}
+              className={[classes.swapButton, theme.outlined].join(" ")}
               onClick={onSwap}
               aria-label={t("ratings.compare.swap")}
               title={t("ratings.compare.swap")}
@@ -882,7 +868,7 @@ export function RatingComparisonModal({
           </section>
         </div>
 
-        <div className={classes.compareFooter}>
+        <div data-dialog-actions="" className={classes.compareFooter}>
           <Button type="button" variant="subtle" size="sm" onClick={onClose}>
             {t("ratings.detail.close")}
           </Button>

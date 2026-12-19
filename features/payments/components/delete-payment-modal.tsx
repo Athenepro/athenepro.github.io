@@ -1,5 +1,7 @@
 "use client";
-import ui from "./delete-payment-modal.styles.module.css";
+import { DialogTitle } from "@/components/shared/dialog";
+import dialogClasses from "@/components/shared/dialog.styles.module.css";
+import ui from "@/components/shared/confirmation.styles.module.css";
 
 import { Alert, Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { AlertTriangle, Trash2 } from "lucide-react";
@@ -36,27 +38,25 @@ export function DeletePaymentModal({
     <Modal
       opened={opened}
       onClose={onClose}
-      title={t("payments.delete.title")}
+      classNames={dialogClasses}
+      title={
+        <DialogTitle kind="removePayment">
+          {t("payments.delete.title")}
+        </DialogTitle>
+      }
       centered
       overlayProps={APP_OVERLAY_PROPS}
       returnFocus={returnFocus}
       closeButtonProps={{ "aria-label": t("common.close") }}
     >
-      <Stack className={ui.gapLg}>
-        <div>
-          {owner ? (
-            <Text size="sm" className={ui.fwSemibold}>
-              {owner.fullName}
-            </Text>
-          ) : null}
-          <Text size="sm" className={ui.cMuted_mtXxs}>
-            {t("payments.delete.description", {
-              amount,
-              concept,
-              name: owner?.fullName ?? "",
-            })}
-          </Text>
-        </div>
+      <Stack className={ui.confirmation}>
+        <Text size="sm">
+          {t("payments.delete.description", {
+            amount,
+            concept,
+            name: owner?.fullName ?? "",
+          })}
+        </Text>
         <Alert
           color="yellow"
           variant="light"
@@ -67,12 +67,13 @@ export function DeletePaymentModal({
         >
           {t("payments.delete.bankWarning")}
         </Alert>
-        <Group justify="flex-end" className={ui.gapSm}>
+        <Group justify="flex-end" className={ui.confirmActions}>
           <Button variant="default" onClick={onClose} disabled={loading}>
             {t("payments.delete.cancel")}
           </Button>
           <Button
-            color="red"
+            color="red.8"
+            data-delete
             loading={loading}
             leftSection={
               <Trash2 size={uiTokens.icons.control} aria-hidden="true" />

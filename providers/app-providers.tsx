@@ -12,6 +12,7 @@ import classes from "./app-providers.styles.module.css";
 import { createQueryClient } from "@/lib/query/client";
 import { usePreferencesStore } from "@/stores/preferences";
 import { theme, uiTokens } from "@/styles/theme";
+import { ProductProviders } from "./product-providers";
 import { LanguageSync } from "./language-sync";
 import { FirebaseProvider } from "./firebase-provider";
 
@@ -63,7 +64,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
           <QueryClientProvider client={queryClient}>
             <FirebaseProvider>
               <LanguageSync />
-              {children}
+              <ProductProviders>{children}</ProductProviders>
             </FirebaseProvider>
           </QueryClientProvider>
         </I18nextProvider>

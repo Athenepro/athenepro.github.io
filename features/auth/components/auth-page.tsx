@@ -1,5 +1,6 @@
 "use client";
 
+import { Banner } from "@/components/shared/banner";
 import { useEffect } from "react";
 import { Alert, Stack, Text, Title } from "@mantine/core";
 import { useRouter } from "next/navigation";
@@ -33,6 +34,7 @@ export function AuthPage({ loginDefaults }: AuthPageProps) {
   return (
     <main className={classes.page}>
       <div className={classes.landscape}>
+        <Banner location="login" />
         <div className={classes.brand}>
           <Activity size={uiTokens.icons.empty} aria-hidden="true" />
           {t("auth.brand")}

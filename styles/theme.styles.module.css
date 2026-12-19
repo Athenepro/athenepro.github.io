@@ -1,0 +1,99 @@
+.dropdown,
+.check {
+  border: 0;
+}
+.field {
+  background-image: none;
+  border: var(--border-width) solid var(--input-border);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .field:hover {
+    border-color: var(--input-border-hover);
+  }
+}
+.field:is(:focus-within, [aria-expanded="true"]) {
+  border-color: var(--input-focus);
+  outline: var(--focus-width) solid var(--input-focus);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+.field:is([data-error], [aria-invalid="true"]) {
+  border-color: var(--input-border-error);
+  outline-color: var(--mantine-color-error);
+}
+.field:is(:disabled, [data-disabled]) {
+  border-color: var(--input-border-disabled);
+}
+.check:not(:checked, :indeterminate) {
+  background: var(--app-selected-bg);
+}
+.dropdown {
+  box-shadow: var(--mantine-shadow-md);
+}
+
+:is(.action, .secondary, .danger, .outlined):not([data-delete]) {
+  position: relative;
+  border-color: transparent;
+}
+:is(.action, .secondary, .danger, .outlined):not([data-delete])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: var(--border-width);
+  background: var(--app-action-edge);
+  mask:
+    var(--app-edge-mask) content-box,
+    var(--app-edge-mask);
+  mask-composite: exclude;
+}
+:is(.action, .secondary, .danger, .outlined):not(
+    :disabled,
+    [data-disabled]
+  ):hover::after {
+  opacity: 0.65;
+}
+.action:where(:not(:disabled, [data-disabled])) {
+  background: var(--app-action-fill);
+  color: var(--app-action-ink);
+}
+.secondary:where(:not(:disabled, [data-disabled])),
+.action:is(
+    [data-variant="default"],
+    [data-variant="subtle"],
+    [data-variant="light"]
+  ):where(:not(:disabled, [data-disabled])) {
+  background: var(--app-secondary-fill);
+  color: var(--text-primary);
+}
+
+.danger:where(:not(:disabled, [data-disabled])) {
+  background: var(--app-danger-confirm);
+  color: var(--mantine-color-red-0);
+}
+.danger:is([data-variant="subtle"], [data-variant="light"]):where(
+    :not(:disabled, [data-disabled])
+  ) {
+  background: var(--app-danger-fill);
+  color: var(--app-danger-ink);
+}
+
+:is(.action, .secondary, .danger):focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-1);
+}
+
+:is(.action, .secondary, .danger):is(:disabled, [data-disabled]):not(
+    [data-loading]
+  ) {
+  background-image: none;
+}
+
+.danger[data-delete] {
+  border: 0;
+}
+.danger[data-delete]:not(:disabled):hover {
+  background: var(--app-danger-confirm);
+  color: var(--mantine-color-red-0);
+}

@@ -30,6 +30,7 @@
   --border-width: 1px;
   --focus-width: 2px;
   --target-touch: 2.75rem;
+  --field-height: var(--target-touch);
   --surface-canvas: var(--mantine-color-body);
   --surface-default: var(--mantine-color-default);
   --surface-elevated: var(--mantine-color-default);
@@ -38,7 +39,12 @@
   --text-secondary: var(--mantine-color-dimmed);
   --text-disabled: var(--mantine-color-disabled-color);
   --text-inverse: var(--mantine-color-white);
-  --border-subtle: var(--mantine-color-default-border);
+  --border-subtle: transparent;
+  --chart-grid: color-mix(
+    in srgb,
+    var(--mantine-color-default-border) 30%,
+    transparent
+  );
   --border-strong: var(--text-secondary);
   --focus-ring: var(--mantine-primary-color-light-color);
   --action-primary: var(--mantine-primary-color-filled);
@@ -59,8 +65,23 @@
   --space-control: var(--space-3);
   --card-background: var(--surface-default);
   --card-border: var(--border-subtle);
-  --input-border: var(--border-strong);
-  --input-focus: var(--focus-ring);
+  --input-border: color-mix(in srgb, var(--border-strong) 22%, transparent);
+  --input-border-hover: color-mix(
+    in srgb,
+    var(--action-primary) 48%,
+    transparent
+  );
+  --input-border-error: color-mix(
+    in srgb,
+    var(--mantine-color-error) 75%,
+    transparent
+  );
+  --input-border-disabled: color-mix(
+    in srgb,
+    var(--border-strong) 12%,
+    transparent
+  );
+  --input-focus: var(--action-primary);
   --button-background: var(--action-primary);
   --button-hover: var(--action-hover);
   --nav-selected: var(--action-secondary);

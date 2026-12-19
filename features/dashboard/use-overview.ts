@@ -5,15 +5,9 @@ import { useFirebase } from "@/providers/firebase-provider";
 import { firebaseQueryKey } from "@/lib/firebase/client";
 import { useUsers } from "@/features/users/public";
 import { useLedger } from "@/features/payments/public";
+import { readActivity, readSettings, saveSettings } from "./api";
 import {
-  readActivity,
-  readSettings,
-  readReviews,
-  saveChange,
-  type Change,
-} from "./api";
-import {
-  dayString,
+  type Preferences,
   eventDay,
   latestPayments,
   type OverviewData,
@@ -38,7 +32,7 @@ export function useOverview() {
       window.removeEventListener("focus", tick);
     };
   }, []);
-  const day = dayString(today);
+
   const enabled = Boolean(status === "authenticated" && db && user);
   const users = useUsers(),
     ledger = useLedger();
@@ -53,33 +47,28 @@ export function useOverview() {
     enabled,
     queryFn: () => readSettings(db!, admin),
   });
-  const reviewed = useQuery({
-    queryKey: [...root, "review", day],
-    enabled,
-    queryFn: () => readReviews(db!, admin, day),
-  });
-  const queries = [users, ledger, latest, prefs, reviewed];
+  const queries = [users, ledger, latest, prefs];
   const queryClient = useQueryClient();
   const save = useMutation({
-    mutationFn: (change: Change) => {
+    mutationFn: (values: Preferences) => {
       if (!enabled || !db) throw new Error("Authentication required");
-      return saveChange(db, admin, day, change);
+      return saveSettings(db, admin, values);
     },
-    onSuccess: (_, change) =>
-      queryClient.invalidateQueries({ queryKey: [...root, change.kind] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: [...root, "settings"] }),
   });
   const lastPayment = useMemo(
     () => latestPayments(ledger.data ?? []),
     [ledger.data],
   );
   const data: OverviewData | null =
-    users.data && ledger.data && latest.data && prefs.data && reviewed.data
+    users.data && ledger.data && latest.data && prefs.data
       ? {
           users: users.data,
           lastPayment,
           latest: latest.data,
           prefs: prefs.data,
-          reviewed: reviewed.data,
+
           today,
         }
       : null;

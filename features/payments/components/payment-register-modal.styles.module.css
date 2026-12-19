@@ -10,24 +10,17 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--app-space-14px);
+  gap: var(--space-4);
   min-height: 0;
-  padding: var(--space-4) var(--app-space-18px) var(--app-space-18px);
+  padding: var(--app-dialog-inset);
   overflow-y: auto;
-}
-
-.fixedGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--app-space-10px) var(--app-space-14px);
 }
 
 .fixedIsland {
   min-width: 0;
-  padding: var(--space-3) var(--app-space-14px);
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--mantine-radius-md);
-  background: var(--mantine-color-default-hover);
+  background: var(--app-panel-background);
 }
 
 .fixedLabel {
@@ -42,18 +35,21 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--app-size-34px);
+  min-height: var(--field-height);
   overflow-wrap: anywhere;
 }
 
+.fixedGrid,
 .formGrid {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(
       var(--app-grid-template-columns-240px),
       0.92fr
     );
-  align-items: start;
   gap: var(--space-4);
+}
+.formGrid {
+  align-items: start;
 }
 
 .formFields {
@@ -65,13 +61,11 @@
 
 .confirmBox {
   padding: var(--app-space-10px) var(--space-3);
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
-  background: var(--mantine-color-default-hover);
+  background: var(--app-panel-background);
 }
 
 .confirmBoxChecked {
-  border-color: var(--mantine-color-green-light-color);
   background: var(--mantine-color-green-light);
 }
 
@@ -82,8 +76,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-3);
-  padding: var(--space-3) var(--app-space-18px);
-  border-top: var(--app-border-1px) solid var(--mantine-color-default-border);
+  padding: var(--space-4) var(--app-dialog-inset);
   background: var(--mantine-color-body);
 }
 
@@ -98,6 +91,7 @@
 }
 
 @media (width < 48em) {
+  .fixedGrid,
   .formGrid {
     grid-template-columns: 1fr;
   }
@@ -105,16 +99,8 @@
     max-height: none;
   }
 
-  .formScroll {
-    padding: var(--app-space-14px) var(--app-space-14px) var(--space-4);
-  }
-
-  .fixedGrid {
-    grid-template-columns: 1fr;
-  }
-
   .footer {
-    padding: var(--app-space-10px) var(--app-space-14px);
+    padding: var(--space-3) var(--app-dialog-inset);
   }
 
   .footerActions {
@@ -136,4 +122,15 @@
 }
 .gapSm {
   gap: var(--mantine-spacing-sm);
+}
+
+@media (height < 36em) {
+  .formFrame {
+    overflow-y: auto;
+  }
+
+  .formScroll {
+    flex: none;
+    overflow: visible;
+  }
 }

@@ -1,3 +1,4 @@
+import { InfoChip } from "@/components/shared/info-chip";
 import { Button, Title } from "@mantine/core";
 import {
   CircleCheck,
@@ -10,10 +11,13 @@ import {
   Trash2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatPhone } from "../phone";
 import type { UserDocument } from "@/lib/firebase/schemas";
 import { uiTokens } from "@/styles/theme";
 import { UserAvatar } from "./user-avatar";
 import classes from "./users-list.styles.module.css";
+
+import actionClasses from "./profile-actions.styles.module.css";
 
 const avatarColors = ["accent", "violet", "green", "orange"];
 
@@ -39,10 +43,10 @@ export function DirectoryStatus({ user }: { user: UserDocument }) {
   const active = user.status === "active";
   const Icon = active ? CircleCheck : CirclePause;
   return (
-    <span className={classes.status} data-active={active}>
+    <InfoChip tone={active ? "success" : "inactive"}>
       <Icon size={uiTokens.icons.detail} aria-hidden="true" />
       {t(active ? "users.form.statusActive" : "users.form.statusInactive")}
-    </span>
+    </InfoChip>
   );
 }
 
@@ -85,29 +89,33 @@ export function UserDirectoryProfile({
         </div>
         <div>
           <Phone size={size} aria-hidden="true" />
-          <span>{user.phoneNumber}</span>
+          <span>{formatPhone(user.phoneNumber)}</span>
         </div>
       </div>
-      <div className={classes.section}>
+      <div className={classes.section} data-emergency="">
         <Title order={3} size="h5">
           <HeartPulse size={size} aria-hidden="true" />
           {t("users.form.emergencySection")}
         </Title>
         <div className={classes.contact}>
           {user.emergencyContactName}
-          <span className={classes.muted}>{user.emergencyContactPhone}</span>
+          <span className={classes.muted}>
+            {formatPhone(user.emergencyContactPhone)}
+          </span>
         </div>
       </div>
       <div className={classes.actions}>
         <Button
-          size="md"
+          classNames={actionClasses}
           leftSection={<Pencil size={size} aria-hidden="true" />}
           onClick={onEdit}
         >
           {t("users.form.editTitle")}
         </Button>
         <Button
+          classNames={actionClasses}
           color="red"
+          data-delete
           variant="subtle"
           leftSection={<Trash2 size={size} aria-hidden="true" />}
           onClick={onDelete}

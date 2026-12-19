@@ -1,14 +1,8 @@
 "use client";
 
-import {
-  Badge,
-  Button,
-  Group,
-  Menu,
-  Modal,
-  Skeleton,
-  Text,
-} from "@mantine/core";
+import { DialogTitle } from "@/components/shared/dialog";
+import dialogClasses from "@/components/shared/dialog.styles.module.css";
+import { Badge, Button, Group, Menu, Modal, Text } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import {
   AlertTriangle,
@@ -43,6 +37,7 @@ import { downloadRatingJpg, downloadRatingPdf } from "../export/rating-export";
 import { fmsPainKeys, fmsTotal, isRatingComplete } from "../metrics";
 import { calcRuffierIndex } from "../schemas/rating-form";
 import { uiTokens } from "@/styles/theme";
+import { RatingPreview } from "./rating-preview";
 import classes from "./rating-detail-modal.styles.module.css";
 
 function DetailField({
@@ -80,9 +75,7 @@ function ReferencePreview({
   url: string | null;
 }) {
   const { t } = useTranslation();
-  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   if (!url) return null;
-  const loaded = loadedUrl === url;
 
   return (
     <div className={classes.reference}>
@@ -90,18 +83,10 @@ function ReferencePreview({
         {title}
       </Text>
       <div className={classes.referenceImage}>
-        {!loaded ? (
-          <Skeleton className={classes.imageSkeleton} aria-hidden="true" />
-        ) : null}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <RatingPreview
+          key={url}
           src={url}
           alt={t("ratings.reference.imageAlt")}
-          loading="lazy"
-          decoding="async"
-          className={loaded ? classes.imageLoaded : classes.imageLoading}
-          onLoad={() => setLoadedUrl(url)}
-          onError={() => setLoadedUrl(url)}
         />
       </div>
     </div>
@@ -113,8 +98,6 @@ function RatingPhoto({ url, label }: { url: string; label: string }) {
   const [orientation, setOrientation] = useState<"portrait" | "landscape">(
     "portrait",
   );
-  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
-  const loaded = loadedUrl === url;
 
   return (
     <div className={[classes.photoTile, classes.photoTileFilled].join(" ")}>
@@ -126,28 +109,11 @@ function RatingPhoto({ url, label }: { url: string; label: string }) {
             : classes.photoThumbLandscape,
         ].join(" ")}
       >
-        {!loaded ? (
-          <Skeleton className={classes.imageSkeleton} aria-hidden="true" />
-        ) : null}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <RatingPreview
+          key={url}
           src={url}
           alt={label}
-          loading="lazy"
-          decoding="async"
-          className={loaded ? classes.imageLoaded : classes.imageLoading}
-          onLoad={(event) => {
-            const image = event.currentTarget;
-            if (image.naturalWidth && image.naturalHeight) {
-              setOrientation(
-                image.naturalWidth >= image.naturalHeight
-                  ? "landscape"
-                  : "portrait",
-              );
-            }
-            setLoadedUrl(url);
-          }}
-          onError={() => setLoadedUrl(url)}
+          onOrientation={setOrientation}
         />
       </div>
       <div className={classes.photoFooter}>
@@ -252,7 +218,10 @@ export function RatingDetailModal({
     <Modal
       opened={opened}
       onClose={onClose}
-      title={t("ratings.detail.title")}
+      classNames={dialogClasses}
+      title={
+        <DialogTitle kind="rating">{t("ratings.detail.title")}</DialogTitle>
+      }
       centered
       size="xl"
       fullScreen={isMobile}
@@ -516,6 +485,7 @@ export function RatingDetailModal({
 
         <Group
           justify="space-between"
+          data-dialog-actions=""
           className={[classes.footer, classes.gapSm].join(" ")}
         >
           <Group className={[classes.footerLeft, classes.gapSm].join(" ")}>

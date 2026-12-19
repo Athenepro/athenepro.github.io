@@ -1,3 +1,4 @@
+import { recordOverflow } from "./report-pages";
 import type { TFunction } from "i18next";
 import type { Test, UserDocument } from "@/lib/firebase/schemas";
 import { nord } from "@/styles/nord";
@@ -69,6 +70,7 @@ function truncateText(
   maxWidth: number,
 ) {
   if (ctx.measureText(text).width <= maxWidth) return text;
+  recordOverflow(ctx.canvas, text);
   let result = text;
   while (result.length > 1 && ctx.measureText(`${result}…`).width > maxWidth) {
     result = result.slice(0, -1);
@@ -94,6 +96,10 @@ export function drawText(
   ctx.fillStyle = color;
   ctx.textAlign = align;
   ctx.textBaseline = "alphabetic";
+  if (maxWidth && ctx.measureText(text).width <= maxWidth * 1.12) {
+    ctx.fillText(text, x, y, maxWidth);
+    return;
+  }
   ctx.fillText(maxWidth ? truncateText(ctx, text, maxWidth) : text, x, y);
 }
 
@@ -894,31 +900,14 @@ export async function renderRatingReportCanvas(
     `${t("ratings.export.metadata.id")}: ${rating.testId}`,
     MARGIN + contentWidth,
     footerLineY + 26,
-    { size: 12, weight: 500, color: colors.muted, align: "right" },
+    {
+      size: 12,
+      weight: 500,
+      color: colors.muted,
+      align: "right",
+      maxWidth: contentWidth * 0.55,
+    },
   );
 
   return canvas;
-}
-
-async function canvasToJpegBlob(canvas: HTMLCanvasElement) {
-  return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error("Could not encode the report image."));
-      },
-      "image/jpeg",
-      0.92,
-    );
-  });
-}
-
-export async function createRatingReportJpeg(
-  rating: Test,
-  owner: UserDocument,
-  t: Translate,
-  language: string,
-) {
-  const canvas = await renderRatingReportCanvas(rating, owner, t, language);
-  return canvasToJpegBlob(canvas);
 }

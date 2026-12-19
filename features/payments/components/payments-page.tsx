@@ -1,7 +1,11 @@
 "use client";
+import { InfoChip } from "@/components/shared/info-chip";
+import { PageBanner } from "@/components/shared/banner";
+import { LoadingState } from "@/components/shared/loading-state";
 
 import {
-  Badge,
+  NativeSelect,
+  TextInput,
   Button,
   Group,
   Loader,
@@ -12,24 +16,39 @@ import {
   ThemeIcon,
   Title,
 } from "@mantine/core";
-import { ChartLine, ReceiptText, Eye, Plus, Users, Wallet } from "lucide-react";
+import {
+  SlidersHorizontal,
+  ChartLine,
+  ReceiptText,
+  Eye,
+  Plus,
+  Users,
+  Wallet,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/shared/error-state";
 import {
   DirectoryControls,
-  DirectoryAvatar,
+  DirectoryResults,
+  useDirectoryPage,
   filterDirectory,
   type UserStatusFilter,
 } from "@/features/users/public";
-import { UserStatusBadge } from "@/features/users/public";
+import { useMediaQuery } from "@mantine/hooks";
 import { useUsers } from "@/features/users/public";
 import { showToast } from "@/lib/notifications";
 import type { Payment } from "@/lib/firebase/schemas";
 import { uiTokens } from "@/styles/theme";
 import { PAYMENT_CURRENCY, PAYMENT_METHOD } from "../constants";
-import { formatPaymentAmount, formatPaymentDate } from "../format";
+import { PageControls } from "@/components/shared/page-controls";
+import { dayKey } from "../finance";
+import {
+  formatPaymentConcept,
+  formatPaymentAmount,
+  formatPaymentDate,
+} from "../format";
 import {
   useCreatePayment,
   useDeletePayment,
@@ -54,8 +73,8 @@ function PageHeader({
   const { t } = useTranslation();
 
   return (
-    <div className={classes.pageHeader}>
-      <div className={classes.pageHeaderText}>
+    <PageBanner location="payments">
+      <div>
         <Title order={1} size="h2">
           {t("payments.title")}
         </Title>
@@ -70,7 +89,7 @@ function PageHeader({
       >
         {t("payments.new")}
       </Button>
-    </div>
+    </PageBanner>
   );
 }
 
@@ -159,20 +178,6 @@ function ListSkeleton({ label }: { label: string }) {
   );
 }
 
-function PageSkeleton({ label }: { label: string }) {
-  return (
-    <div className={classes.skeletonPane}>
-      <LoadingStatus label={label} />
-      <div className={classes.controlsRow}>
-        <div className={classes.userSelect}>
-          <Skeleton height={64} radius="md" />
-        </div>
-      </div>
-      <SkeletonListRows count={4} />
-    </div>
-  );
-}
-
 export function PaymentsPage() {
   const { t, i18n } = useTranslation();
   const usersQuery = useUsers();
@@ -188,15 +193,26 @@ export function PaymentsPage() {
   const focusListAfterDeleteRef = useRef(false);
 
   const users = useMemo(() => usersQuery.data ?? [], [usersQuery.data]);
-  const selectedUser = useMemo(
-    () => users.find((user) => user.uid === selectedUid) ?? null,
-    [selectedUid, users],
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<UserStatusFilter>("all");
+  const searchRef = useRef<HTMLInputElement>(null);
+  const visibleUsers = useMemo(
+    () => filterDirectory(users, search, filter),
+    [users, search, filter],
   );
+  const pagination = useDirectoryPage(visibleUsers);
+  const mobile = useMediaQuery("(width < 48em)");
   const [view, setView] = useState("users");
   const [registerUid, setRegisterUid] = useState<string | null>(null);
+  const selectedUser =
+    view === "users"
+      ? (pagination.rows.find((u) => u.uid === selectedUid) ??
+        (mobile === false ? pagination.rows[0] : null))
+      : users.find((u) => u.uid === selectedUid);
+  const showDirectory = !mobile || !selectedUser;
   const fixedOwner = view === "users" ? selectedUser : null;
   const registerOwner =
-    fixedOwner ?? users.find((person) => person.uid === registerUid) ?? null;
+    users.find((person) => person.uid === registerUid) ?? null;
   const ledger = useLedger();
   const paymentsQuery = usePayments(fixedOwner?.uid ?? null);
   const createPayment = useCreatePayment(registerOwner?.uid ?? null);
@@ -205,22 +221,6 @@ export function PaymentsPage() {
   const payments = useMemo(
     () => paymentsQuery.data ?? [],
     [paymentsQuery.data],
-  );
-  const totalCents = useMemo(
-    () =>
-      payments
-        .filter((p) => p.currency === PAYMENT_CURRENCY)
-        .reduce((sum, payment) => sum + payment.amountCents, 0),
-    [payments],
-  );
-  const latestPayment = payments[0] ?? null;
-
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<UserStatusFilter>("all");
-  const searchRef = useRef<HTMLInputElement>(null);
-  const visibleUsers = useMemo(
-    () => filterDirectory(users, search, filter),
-    [users, search, filter],
   );
   const balances = useMemo(() => {
     const map = new Map<string, { count: number; cents: number }>();
@@ -240,7 +240,7 @@ export function PaymentsPage() {
   }, [deleteTarget]);
 
   const openRegister = () => {
-    setRegisterUid(null);
+    setRegisterUid(fixedOwner?.uid ?? null);
     setRegisterKey((key) => key + 1);
     setRegisterOpen(true);
   };
@@ -251,6 +251,7 @@ export function PaymentsPage() {
   };
 
   const openDetail = (payment: Payment) => {
+    if (fixedOwner) setSelectedUid(fixedOwner.uid);
     setDetailReturnFocus(true);
     setDetailTarget(payment);
   };
@@ -346,12 +347,7 @@ export function PaymentsPage() {
   };
 
   if (usersQuery.isPending) {
-    return (
-      <Stack className={classes.gapLg}>
-        <PageHeader disabled onCreate={openRegister} />
-        <PageSkeleton label={t("payments.loading.users")} />
-      </Stack>
-    );
+    return <LoadingState scope="module" label={t("payments.loading.users")} />;
   }
 
   if (usersQuery.isError) {
@@ -455,238 +451,109 @@ export function PaymentsPage() {
               </Button>
             }
           />
-        ) : !selectedUser ? (
+        ) : (
           <div className={classes.directory}>
-            <DirectoryControls
-              allUsers={users}
-              search={search}
-              onSearchChange={setSearch}
-              statusFilter={filter}
-              onStatusFilterChange={setFilter}
-              searchInputRef={searchRef}
-            />
-            <div className={classes.results}>
-              <Title order={2} size="h4">
-                {t("payments.selectEmptyTitle")}
-              </Title>
-              {ledger.isError && (
-                <Button variant="subtle" onClick={() => void ledger.refetch()}>
-                  {t("payments.errors.load")} {t("common.retry")}
-                </Button>
-              )}
-              {!visibleUsers.length ? (
-                <Text>{t("users.noMatches")}</Text>
-              ) : (
-                <ul className={classes.people}>
-                  {visibleUsers.map((person) => {
+            {showDirectory && (
+              <DirectoryControls
+                allUsers={users}
+                search={search}
+                onSearchChange={(value) => {
+                  setSearch(value);
+                  pagination.setPage(1);
+                  handleUserChange(null);
+                }}
+                statusFilter={filter}
+                onStatusFilterChange={(value) => {
+                  setFilter(value);
+                  pagination.setPage(1);
+                  handleUserChange(null);
+                }}
+                searchInputRef={searchRef}
+              />
+            )}
+            {ledger.isError && showDirectory && (
+              <Button variant="subtle" onClick={() => void ledger.refetch()}>
+                {t("payments.errors.load")} {t("common.retry")}
+              </Button>
+            )}
+            <div className={classes.columns}>
+              {showDirectory && (
+                <DirectoryResults
+                  pagination={pagination}
+                  total={users.length}
+                  selectedId={selectedUser?.uid}
+                  onPageChange={(page) => {
+                    pagination.setPage(page);
+                    handleUserChange(null);
+                  }}
+                  summary={(person) => {
+                    if (!ledger.data || ledger.isError) return null;
                     const balance = balances.get(person.uid);
                     return (
-                      <li key={person.uid}>
-                        <UnstyledButton
-                          className={classes.person}
-                          onClick={() => {
-                            handleUserChange(person.uid);
-                            requestAnimationFrame(() =>
-                              listRegionRef.current?.focus(),
-                            );
-                          }}
-                        >
-                          <DirectoryAvatar user={person} />
-                          <span className={classes.identity}>
-                            <b>{person.fullName}</b>
-                            <span>{person.email}</span>
-                          </span>
-                          <UserStatusBadge status={person.status} />
-                          {ledger.data && !ledger.isError && (
-                            <span className={classes.balance}>
-                              <b>
-                                {formatPaymentAmount(
-                                  balance?.cents ?? 0,
-                                  PAYMENT_CURRENCY,
-                                  i18n.language,
-                                )}
-                              </b>
-                              <span>
-                                {t("payments.count", {
-                                  count: balance?.count ?? 0,
-                                })}
-                              </span>
-                            </span>
-                          )}
-                        </UnstyledButton>
-                      </li>
+                      <span className={classes.balance}>
+                        {formatPaymentAmount(
+                          balance?.cents ?? 0,
+                          PAYMENT_CURRENCY,
+                          i18n.language,
+                        )}{" "}
+                        · {t("payments.count", { count: balance?.count ?? 0 })}
+                      </span>
                     );
-                  })}
-                </ul>
+                  }}
+                  onSelect={(person) => {
+                    handleUserChange(person.uid);
+                    if (mobile)
+                      requestAnimationFrame(() =>
+                        listRegionRef.current?.focus(),
+                      );
+                  }}
+                />
+              )}
+              {selectedUser && (
+                <div className={classes.history}>
+                  {mobile && (
+                    <Group
+                      justify="space-between"
+                      className={classes.mobileUser}
+                    >
+                      <strong>{selectedUser.fullName}</strong>
+                      <Button
+                        variant="subtle"
+                        onClick={() => {
+                          handleUserChange(null);
+                          requestAnimationFrame(() =>
+                            searchRef.current?.focus(),
+                          );
+                        }}
+                      >
+                        {t("payments.finance.change")}
+                      </Button>
+                    </Group>
+                  )}
+                  {paymentsQuery.isPending ? (
+                    <ListSkeleton label={t("payments.loading.payments")} />
+                  ) : paymentsQuery.isError ? (
+                    <ErrorState
+                      title={t("payments.errors.load")}
+                      description={t("payments.errors.loadDescription")}
+                      retryLabel={t("common.retry")}
+                      onRetry={() => void paymentsQuery.refetch()}
+                    />
+                  ) : (
+                    <>
+                      <PaymentHistory
+                        key={selectedUser.uid}
+                        records={payments}
+                        refreshing={paymentsQuery.isFetching}
+                        openRegister={openRegister}
+                        openDetail={openDetail}
+                      />
+                    </>
+                  )}
+                </div>
               )}
             </div>
           </div>
-        ) : (
-          <>
-            <div className={classes.selectedUser}>
-              <DirectoryAvatar user={selectedUser} />
-              <Stack className={classes.gapXxs}>
-                <Group className={classes.gapXs}>
-                  <Text size="sm" className={classes.fwSemibold}>
-                    {selectedUser.fullName}
-                  </Text>
-                  <UserStatusBadge status={selectedUser.status} />
-                </Group>
-                <Text size="xs" className={classes.cMuted}>
-                  {selectedUser.email}
-                </Text>
-              </Stack>
-              <Button
-                variant="light"
-                onClick={() => {
-                  handleUserChange(null);
-                  requestAnimationFrame(() => searchRef.current?.focus());
-                }}
-              >
-                {t("payments.finance.change")}
-              </Button>
-            </div>
-
-            {paymentsQuery.isPending ? (
-              <ListSkeleton label={t("payments.loading.payments")} />
-            ) : paymentsQuery.isError ? (
-              <ErrorState
-                title={t("payments.errors.load")}
-                description={t("payments.errors.loadDescription")}
-                retryLabel={t("common.retry")}
-                onRetry={() => void paymentsQuery.refetch()}
-              />
-            ) : (
-              <>
-                <div className={classes.summaryGrid}>
-                  <div className={classes.summaryCard}>
-                    <Text size="xs" className={classes.cMuted_fwSemibold}>
-                      {t("payments.summary.total")}
-                    </Text>
-                    <span className={classes.summaryValue}>
-                      {formatPaymentAmount(
-                        totalCents,
-                        PAYMENT_CURRENCY,
-                        i18n.language,
-                      )}
-                    </span>
-                    <span className={classes.summaryNote}>
-                      {t("payments.summary.totalNote")} · {PAYMENT_CURRENCY}
-                    </span>
-                  </div>
-                  <div className={classes.summaryCard}>
-                    <Text size="xs" className={classes.cMuted_fwSemibold}>
-                      {t("payments.summary.count")}
-                    </Text>
-                    <span className={classes.summaryValue}>
-                      {payments.length}
-                    </span>
-                    <span className={classes.summaryNote}>
-                      {t("payments.summary.countNote")}
-                    </span>
-                  </div>
-                  <div className={classes.summaryCard}>
-                    <Text size="xs" className={classes.cMuted_fwSemibold}>
-                      {t("payments.summary.latest")}
-                    </Text>
-                    <span className={classes.summaryValue}>
-                      {latestPayment
-                        ? formatPaymentAmount(
-                            latestPayment.amountCents,
-                            latestPayment.currency,
-                            i18n.language,
-                          )
-                        : t("payments.summary.none")}
-                    </span>
-                    <span className={classes.summaryNote}>
-                      {latestPayment
-                        ? formatPaymentDate(
-                            latestPayment.createdAt,
-                            i18n.language,
-                          )
-                        : t("payments.summary.none")}
-                    </span>
-                  </div>
-                </div>
-
-                <div className={classes.resultsMeta}>
-                  <Text
-                    size="xs"
-                    className={[classes.countLine, classes.cMuted].join(" ")}
-                  >
-                    {t("payments.count", { count: payments.length })}
-                  </Text>
-                  {paymentsQuery.isFetching ? (
-                    <div
-                      className={classes.refreshingStatus}
-                      role="status"
-                      aria-live="polite"
-                    >
-                      <Loader
-                        size={uiTokens.icons.detail}
-                        color="accent"
-                        aria-hidden="true"
-                      />
-                      <Text size="xs" className={classes.cMuted}>
-                        {t("payments.loading.refreshing")}
-                      </Text>
-                    </div>
-                  ) : null}
-                </div>
-
-                {payments.length === 0 ? (
-                  <EmptyState
-                    icon={
-                      <Wallet size={uiTokens.icons.empty} aria-hidden="true" />
-                    }
-                    title={t("payments.emptyTitle")}
-                    description={t("payments.emptyDescription")}
-                    action={
-                      <Button
-                        leftSection={
-                          <Plus
-                            size={uiTokens.icons.control}
-                            aria-hidden="true"
-                          />
-                        }
-                        onClick={openRegister}
-                      >
-                        {t("payments.createFirst")}
-                      </Button>
-                    }
-                  />
-                ) : (
-                  <div className={classes.listCard}>
-                    <div className={classes.listHeader}>
-                      <div className={classes.listHeaderText}>
-                        <span className={classes.listTitle}>
-                          {t("payments.list.title")}
-                        </span>
-                        <span className={classes.listDescription}>
-                          {t("payments.list.description")}
-                        </span>
-                      </div>
-                      <Badge
-                        color="gray"
-                        variant="light"
-                        size="xs"
-                        radius="sm"
-                        leftSection={
-                          <Eye
-                            size={uiTokens.icons.detail}
-                            aria-hidden="true"
-                          />
-                        }
-                      >
-                        {t("payments.list.readOnly")}
-                      </Badge>
-                    </div>
-                    <PaymentsList payments={payments} onSelect={openDetail} />
-                  </div>
-                )}
-              </>
-            )}
-          </>
         )}
       </div>
 
@@ -695,7 +562,7 @@ export function PaymentsPage() {
         opened={registerOpen}
         owner={registerOwner}
         users={users}
-        onOwnerChange={fixedOwner ? undefined : setRegisterUid}
+        onOwnerChange={fixedOwner && selectedUid ? undefined : setRegisterUid}
         loading={createPayment.isPending}
         returnFocus
         onClose={closeRegister}
@@ -718,6 +585,13 @@ export function PaymentsPage() {
                 : () => {
                     setDetailReturnFocus(false);
                     closeDetail();
+                    setSearch("");
+                    setFilter("all");
+                    pagination.setPage(
+                      pagination.pageForIndex(
+                        users.findIndex((u) => u.uid === selectedUser.uid),
+                      ),
+                    );
                     setView("users");
                     requestAnimationFrame(() => listRegionRef.current?.focus());
                   }
@@ -739,5 +613,247 @@ export function PaymentsPage() {
         </>
       ) : null}
     </Stack>
+  );
+}
+
+const emptyFilters = { from: "", to: "", concept: "", method: "" };
+function PaymentHistory({
+  records,
+  refreshing,
+  openRegister,
+  openDetail,
+}: {
+  records: Payment[];
+  refreshing: boolean;
+  openRegister: () => void;
+  openDetail: (payment: Payment) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const [datesOpen, setDatesOpen] = useState(false);
+  const [filters, setFilters] = useState(emptyFilters);
+  const datesActive = Boolean(filters.from || filters.to);
+  const [requested, setPage] = useState(1);
+  const update = (patch: Partial<typeof emptyFilters>) => {
+    setFilters({ ...filters, ...patch });
+    setPage(1);
+  };
+  const invalid = Boolean(
+    filters.from && filters.to && filters.from > filters.to,
+  );
+  const payments = useMemo(
+    () =>
+      records.filter((record) => {
+        const day = dayKey(record.createdAt.toDate());
+        return (
+          (!filters.from || day >= filters.from) &&
+          (!filters.to || day <= filters.to) &&
+          (!filters.method || filters.method === record.paymentMethod) &&
+          (!filters.concept || filters.concept === record.concept)
+        );
+      }),
+    [filters, records],
+  );
+  const size = 4;
+  const pages = Math.ceil(payments.length / size);
+  const page = Math.min(requested, pages);
+  const totalCents = useMemo(
+    () =>
+      payments
+        .filter((p) => p.currency === PAYMENT_CURRENCY)
+        .reduce((sum, payment) => sum + payment.amountCents, 0),
+    [payments],
+  );
+  const latestPayment = payments[0] ?? null;
+
+  return (
+    <>
+      <div className={classes.summaryGrid}>
+        <div className={classes.summaryCard}>
+          <Text size="xs" className={classes.cMuted_fwSemibold}>
+            {t("payments.summary.total")}
+          </Text>
+          <span className={classes.summaryValue}>
+            {formatPaymentAmount(totalCents, PAYMENT_CURRENCY, i18n.language)}
+          </span>
+          <span className={classes.summaryNote}>
+            {t("payments.summary.totalNote")} · {PAYMENT_CURRENCY}
+          </span>
+        </div>
+        <div className={classes.summaryCard}>
+          <Text size="xs" className={classes.cMuted_fwSemibold}>
+            {t("payments.summary.count")}
+          </Text>
+          <span className={classes.summaryValue}>{payments.length}</span>
+          <span className={classes.summaryNote}>
+            {t("payments.summary.countNote")}
+          </span>
+        </div>
+        <div className={classes.summaryCard}>
+          <Text size="xs" className={classes.cMuted_fwSemibold}>
+            {t("payments.summary.latest")}
+          </Text>
+          <span className={classes.summaryValue}>
+            {latestPayment
+              ? formatPaymentAmount(
+                  latestPayment.amountCents,
+                  latestPayment.currency,
+                  i18n.language,
+                )
+              : t("payments.summary.none")}
+          </span>
+          <span className={classes.summaryNote}>
+            {latestPayment
+              ? formatPaymentDate(latestPayment.createdAt, i18n.language)
+              : t("payments.summary.none")}
+          </span>
+        </div>
+      </div>
+
+      {records.length > 0 && (
+        <div className={classes.filters}>
+          <div className={classes.primaryFilters}>
+            <NativeSelect
+              label={t("payments.finance.concept")}
+              value={filters.concept}
+              onChange={(e) => update({ concept: e.currentTarget.value })}
+              data={[
+                { value: "", label: t("payments.finance.allOptions") },
+                ...Array.from(
+                  new Set(records.map((p) => p.concept)),
+                  (value) => ({ value, label: formatPaymentConcept(value, t) }),
+                ),
+              ]}
+            />
+            <NativeSelect
+              label={t("payments.detail.method")}
+              value={filters.method}
+              onChange={(e) => update({ method: e.currentTarget.value })}
+              data={[
+                { value: "", label: t("payments.finance.allOptions") },
+                ...Array.from(
+                  new Set(records.map((p) => p.paymentMethod)),
+                  (value) => ({ value, label: t(`payments.methods.${value}`) }),
+                ),
+              ]}
+            />
+            <Button
+              className={classes.more}
+              variant={datesActive ? "light" : "default"}
+              aria-expanded={datesOpen}
+              aria-label={t("payments.finance.more")}
+              data-active={datesActive}
+              onClick={() => setDatesOpen(!datesOpen)}
+            >
+              <SlidersHorizontal size={uiTokens.icons.control} aria-hidden />
+              <span className={classes.moreLabel}>
+                {t("payments.finance.more")}
+              </span>
+            </Button>
+          </div>
+          {datesOpen && (
+            <div className={classes.pair}>
+              <TextInput
+                type="date"
+                label={t("payments.finance.from")}
+                max={filters.to || undefined}
+                value={filters.from}
+                onChange={(e) => update({ from: e.currentTarget.value })}
+              />
+              <TextInput
+                type="date"
+                label={t("payments.finance.to")}
+                min={filters.from || undefined}
+                value={filters.to}
+                onChange={(e) => update({ to: e.currentTarget.value })}
+              />
+            </div>
+          )}
+
+          <Button
+            variant="subtle"
+            size="xs"
+            onClick={() => {
+              update(emptyFilters);
+              setDatesOpen(false);
+            }}
+          >
+            {t("payments.finance.reset")}
+          </Button>
+        </div>
+      )}
+      {refreshing ? (
+        <div
+          className={classes.refreshingStatus}
+          role="status"
+          aria-live="polite"
+        >
+          <Loader
+            size={uiTokens.icons.detail}
+            color="accent"
+            aria-hidden="true"
+          />
+          <Text size="xs" className={classes.cMuted}>
+            {t("payments.loading.refreshing")}
+          </Text>
+        </div>
+      ) : null}
+
+      {records.length === 0 ? (
+        <EmptyState
+          icon={<Wallet size={uiTokens.icons.empty} aria-hidden="true" />}
+          title={t("payments.emptyTitle")}
+          description={t("payments.emptyDescription")}
+          action={
+            <Button
+              leftSection={
+                <Plus size={uiTokens.icons.control} aria-hidden="true" />
+              }
+              onClick={openRegister}
+            >
+              {t("payments.createFirst")}
+            </Button>
+          }
+        />
+      ) : (
+        <div className={classes.listCard}>
+          <div className={classes.listHeader}>
+            <div className={classes.listHeaderText}>
+              <span className={classes.listTitle}>
+                {t("payments.list.title")}
+              </span>
+              <span className={classes.listDescription}>
+                {t("payments.list.description")}
+              </span>
+            </div>
+            <InfoChip>
+              <Eye size={uiTokens.icons.detail} aria-hidden="true" />
+              {t("payments.list.readOnly")}
+            </InfoChip>
+          </div>
+          {!payments.length ? (
+            <Text role="status" className={classes.taCenter}>
+              {invalid
+                ? t("payments.finance.invalid")
+                : t("payments.finance.empty")}
+            </Text>
+          ) : (
+            <PaymentsList
+              payments={payments.slice((page - 1) * size, page * size)}
+              onSelect={openDetail}
+            />
+          )}
+          {pages > 0 && (
+            <div className={classes.pagination}>
+              <PageControls
+                page={page}
+                pages={pages}
+                onPageChange={setPage}
+                label={t("payments.list.title")}
+              />
+            </div>
+          )}
+        </div>
+      )}
+    </>
   );
 }

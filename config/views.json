@@ -43,6 +43,15 @@
     "test": "Payments"
   },
   {
+    "id": "settings",
+    "path": "/settings",
+    "titleKey": "nav.settings",
+    "labelKey": "nav.settings",
+    "icon": "Settings",
+    "journey": "app",
+    "test": "Settings"
+  },
+  {
     "id": "not-found",
     "path": "/missing-e2e-route",
     "titleKey": "notFound.title",

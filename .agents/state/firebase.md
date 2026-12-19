@@ -34,8 +34,9 @@ Read when configuring Firebase, using its client/session or changing authorizati
   profile payment paths and refreshes after creation and deletion. Temporary `/users` CRUD
   verification documents were removed.
 - Dashboard reads the tests collection group, payment ledger, user directory,
-  and `dashboardPreferences/{adminUid}` with daily review documents. Expiration
+  and `dashboardPreferences/{adminUid}` for alert settings. Expiration
   is derived from the latest payment per user and is never written separately.
+- Authenticated administrators share optional JPEG banners in `appBanners/{location}`. Only the login image is cached for signed-out use.
 - Emulators: Auth 9099, Firestore 8080, Storage 9199 and RTDB 9000 for
   `demo-template`.
 - Local `.env.local` and the Pages workflow target project `athenepro-2f600`.

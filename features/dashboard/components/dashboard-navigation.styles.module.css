@@ -17,15 +17,15 @@
   margin-inline-end: var(--space-1);
 }
 .navigationList .navigationLink[data-active] {
-  color: var(--mantine-primary-color-contrast);
-  background: var(--action-primary);
+  color: var(--text-primary);
+  background: var(--app-selected-bg);
 }
 .navigationLink[data-active] span {
   font-weight: var(--weight-semibold);
 }
 @media (hover: hover) {
   .navigationLink:not([data-active]):hover {
-    background: var(--surface-hover);
+    background: var(--app-item-hover);
   }
 }
 .navigationLink:focus-visible {

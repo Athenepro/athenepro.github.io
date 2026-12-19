@@ -1,50 +1,48 @@
-import { triggerBlobDownload } from "@/lib/export/download";
 import type { TFunction } from "i18next";
 import type { Test, UserDocument } from "@/lib/firebase/schemas";
 import { buildRatingDownloadFileName } from "./report-filename";
-import {
-  createRatingReportJpeg,
-  REPORT_HEIGHT,
-  REPORT_WIDTH,
-} from "./rating-canvas";
-import { buildPdfFromJpeg } from "@/lib/export/pdf";
-
+import { renderRatingReportCanvas } from "./rating-canvas";
+import { A4_PORTRAIT } from "@/lib/export/pdf";
+import { downloadPages, pdfDocument } from "@/lib/export/pages";
+import { reportPages } from "./report-pages";
 type Translate = TFunction;
 
+async function createPages(
+  rating: Test,
+  owner: UserDocument,
+  t: Translate,
+  language: string,
+) {
+  const canvas = await renderRatingReportCanvas(rating, owner, t, language);
+  return reportPages(canvas, A4_PORTRAIT, t("ratings.export.reportTitle"), t);
+}
 export async function createRatingReportPdfBlob(
   rating: Test,
   owner: UserDocument,
   t: Translate,
   language: string,
 ) {
-  const jpeg = await createRatingReportJpeg(rating, owner, t, language);
-  const jpegBytes = new Uint8Array(await jpeg.arrayBuffer());
-  const pdfBytes = buildPdfFromJpeg(jpegBytes, REPORT_WIDTH, REPORT_HEIGHT);
-  return new Blob([pdfBytes], { type: "application/pdf" });
+  return pdfDocument(await createPages(rating, owner, t, language));
 }
-
 export async function downloadRatingPdf(
   rating: Test,
   owner: UserDocument,
   t: Translate,
   language: string,
 ) {
-  const blob = await createRatingReportPdfBlob(rating, owner, t, language);
-  triggerBlobDownload(
-    blob,
+  await downloadPages(
+    await createPages(rating, owner, t, language),
     buildRatingDownloadFileName(rating, owner, "pdf", t),
   );
 }
-
 export async function downloadRatingJpg(
   rating: Test,
   owner: UserDocument,
   t: Translate,
   language: string,
 ) {
-  const blob = await createRatingReportJpeg(rating, owner, t, language);
-  triggerBlobDownload(
-    blob,
+  await downloadPages(
+    await createPages(rating, owner, t, language),
     buildRatingDownloadFileName(rating, owner, "jpg", t),
   );
 }

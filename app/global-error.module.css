@@ -13,4 +13,8 @@
   padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
   font: inherit;
   cursor: pointer;
+  background: var(--app-action-fill, ButtonFace);
+  color: var(--app-action-ink, ButtonText);
+  border: thin solid currentColor;
+  border-radius: var(--radius-control, 0.5rem);
 }

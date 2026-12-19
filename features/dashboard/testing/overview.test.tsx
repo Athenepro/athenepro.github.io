@@ -56,11 +56,11 @@ function sample(): OverviewData {
       ["Ana", today - 59],
       ["Bea", today - 60],
     ]),
-    reviewed: [],
+
     prefs: defaults,
   };
 }
-it("keeps inclusive expiry days, unknown dates, review status and assessment windows distinct", () => {
+it("keeps inclusive expiry days, unknown dates, and assessment windows distinct", () => {
   const data = sample();
   const result = overview(data);
   expect(dayString(today + 6)).toBe("2027-01-04");
@@ -74,13 +74,10 @@ it("keeps inclusive expiry days, unknown dates, review status and assessment win
   expect(result.newUsers.map((p) => p.intake)).toEqual(["both", "both"]);
   expect(result.recent).toBe(1);
   expect(result.overlap).toHaveLength(3);
-  expect(result.month).toHaveLength(3);
-  data.reviewed = [result.category("soon")[0].key("soon")];
-  expect(overview(data).week).toHaveLength(1);
-  expect(overview(data).category("soon")).toHaveLength(2);
-  expect(overview(data).reviewed).toHaveLength(1);
-  data.lastPayment.set("Ana", today - 29);
-  expect(overview(data).reviewed).toHaveLength(0);
+  expect(result.week).toHaveLength(2);
+  expect(
+    overview({ ...data, prefs: { days: 30, interval: 60 } }).week,
+  ).toHaveLength(2);
   expect(
     overview({ ...data, prefs: { days: 14, interval: 90 } }).category("soon"),
   ).toHaveLength(3);
@@ -138,26 +135,37 @@ function setup(data = sample()) {
   );
   return { save, user: userEvent.setup() };
 }
-it("opens only the selected people in a modal and preserves the review after a retry", async () => {
+it("opens the whole week from one control and keeps the day filter when returning from a profile", async () => {
+  const { user, save } = setup();
+  expect(screen.queryByText("Vencimientos a 30 días")).toBeNull();
+  expect(screen.queryByText("Revisión de hoy")).toBeNull();
+  const week = screen.getByRole("button", { name: "Próximos 7 días" });
+  expect(within(week.closest("section")!).getAllByRole("button")).toHaveLength(
+    1,
+  );
+  await user.click(week);
+  const dialog = within(await screen.findByRole("dialog"));
+  expect(dialog.getAllByRole("option")).toHaveLength(8);
+  expect(dialog.getByText("Carla Pérez")).toBeVisible();
+  await user.selectOptions(dialog.getByRole("combobox"), String(today));
+  expect(dialog.queryByText("Carla Pérez")).toBeNull();
+  await user.click(dialog.getByText("Ana Pérez"));
+  expect(dialog.queryByText("Marcar como revisado")).toBeNull();
+  await user.click(dialog.getByText("Volver a la lista"));
+  expect(dialog.getByRole("combobox")).toHaveValue(String(today));
+  expect(save).not.toHaveBeenCalled();
+});
+it("retries saving alert settings", async () => {
   const { user, save } = setup();
   save.mockRejectedValueOnce(new Error("offline"));
-  expect(screen.queryByText("Ana Pérez")).not.toBeInTheDocument();
-  await user.click(screen.getAllByRole("button", { name: /^Vencidos/ })[0]);
-  const dialog = within(
-    await screen.findByRole("dialog", { name: "Vencidos" }),
-  );
-  expect(dialog.queryByText("Ana Pérez")).toBeNull();
-  await user.click(dialog.getByText("Bea Pérez"));
-  await user.click(dialog.getByText("Marcar como revisado"));
+  await user.click(screen.getByRole("button", { name: "Configurar avisos" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  await user.selectOptions(dialog.getAllByRole("combobox")[0], "14");
+  await user.click(dialog.getByText("Guardar cambios"));
   expect(await dialog.findByRole("alert")).toBeVisible();
-  await user.click(dialog.getByText("Marcar como revisado"));
+  await user.click(dialog.getByText("Guardar cambios"));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  expect(save).toHaveBeenCalledTimes(2);
-  expect(save.mock.calls[0][0]).toEqual({
-    kind: "review",
-    key: JSON.stringify(["Bea", "expired", today - 1]),
-    remove: false,
-  });
+  expect(save).toHaveBeenLastCalledWith({ days: 14, interval: 60 });
 });
 it("keeps unpaid users separate without manual expiry controls", async () => {
   const data = sample();
@@ -171,10 +179,6 @@ it("keeps unpaid users separate without manual expiry controls", async () => {
   await user.click(dialog.getByText("Ana Pérez"));
   expect(dialog.getByText("Último pago")).toBeVisible();
   expect(document.querySelector('input[type="date"]')).toBeNull();
-  await user.click(dialog.getByText("Marcar como revisado"));
-  expect(save).toHaveBeenCalledWith({
-    kind: "review",
-    key: JSON.stringify(["Ana", "unknown", null]),
-    remove: false,
-  });
+  expect(dialog.queryByText("Marcar como revisado")).toBeNull();
+  expect(save).not.toHaveBeenCalled();
 });

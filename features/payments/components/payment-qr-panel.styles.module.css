@@ -3,12 +3,12 @@
   flex-direction: column;
   gap: var(--app-space-10px);
   padding: var(--space-3);
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
-  background: var(--mantine-color-default-hover);
+  background: var(--app-inset-background);
 }
 
 .qrPanelCompact {
+  justify-content: center;
   padding: var(--app-space-10px);
 }
 
@@ -27,7 +27,6 @@
   display: grid;
   place-items: center;
   padding: var(--app-space-10px);
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
   background: var(--app-qr-paper);
 }
@@ -48,7 +47,6 @@
   flex-direction: column;
   gap: var(--app-space-3px);
   padding: var(--app-space-9px) var(--app-space-10px);
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
   background: var(--mantine-color-body);
 }
@@ -67,7 +65,6 @@
   align-items: flex-start;
   gap: var(--app-space-7px);
   padding: var(--app-space-9px) var(--app-space-10px);
-  border: var(--app-border-1px) solid var(--mantine-color-yellow-light-hover);
   border-radius: var(--mantine-radius-sm);
   background: var(--mantine-color-yellow-light);
   color: var(--mantine-color-warning);

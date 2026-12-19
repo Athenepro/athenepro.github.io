@@ -1,0 +1,204 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--app-banner-layer);
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: var(--mantine-color-nord-9);
+  background-size: cover;
+  background-position: center;
+}
+.layer .image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.7;
+}
+.image[data-position="top"] {
+  object-position: center top;
+}
+.image[data-position="bottom"] {
+  object-position: center bottom;
+}
+.layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--app-login-scrim);
+}
+.layer[data-art] {
+  background-image: linear-gradient(
+    125deg,
+    var(--mantine-color-nord-9),
+    var(--mantine-color-nord-7)
+  );
+}
+.layer[data-art]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-position: 82% center;
+  background-size: contain;
+}
+.layer[data-art="stride"]::before {
+  background-image: url("../../styles/assets/stride.svg");
+  background-position: 92% 80%;
+}
+.layer[data-art="stopwatch"]::before {
+  background-image: url("../../styles/assets/stopwatch.svg");
+  background-position: 62% center;
+}
+.layer[data-art="membership"]::before {
+  background-image: url("../../styles/assets/membership.svg");
+}
+.layer[data-art="compass"]::before {
+  background-image: url("../../styles/assets/compass.svg");
+
+  background-size: auto 70%;
+  background-position: 80% center;
+}
+.layer[data-art="fitness-watch"]::before {
+  background-image: url("../../styles/assets/fitness-watch.svg");
+}
+.layer[data-art="performance"]::before {
+  background-image: url("../../styles/assets/performance.svg");
+
+  background-position: 96% center;
+  background-size: auto 85%;
+}
+.layer[data-art="wallet"]::before {
+  background-image: url("../../styles/assets/wallet.svg");
+}
+.layer[data-art="schedule"]::before {
+  background-image: url("../../styles/assets/schedule.svg");
+}
+.layer[data-art="notifications"]::before {
+  background-image: url("../../styles/assets/notifications.svg");
+}
+.layer[data-art="athlete"]::before {
+  background-image: url("../../styles/assets/athlete.svg");
+}
+.layer[data-art="enroll"]::before {
+  background-image: url("../../styles/assets/enroll.svg");
+}
+.layer[data-art="edit-profile"]::before {
+  background-image: url("../../styles/assets/edit-profile.svg");
+}
+.layer[data-art="remove-profile"]::before {
+  background-image: url("../../styles/assets/remove-profile.svg");
+}
+.layer[data-art="new-test"]::before {
+  background-image: url("../../styles/assets/new-test.svg");
+}
+.layer[data-art="test-results"]::before {
+  background-image: url("../../styles/assets/test-results.svg");
+}
+.layer[data-art="comparison"]::before {
+  background-image: url("../../styles/assets/comparison.svg");
+}
+.layer[data-art="remove-test"]::before {
+  background-image: url("../../styles/assets/remove-test.svg");
+}
+.layer[data-art="receipt"]::before {
+  background-image: url("../../styles/assets/receipt.svg");
+}
+.layer[data-art="remove-receipt"]::before {
+  background-image: url("../../styles/assets/remove-receipt.svg");
+}
+
+@media (width < 48em) {
+  .layer[data-art="stopwatch"]::before {
+    background-size: auto 62%;
+    background-position: 98% 12%;
+  }
+  .layer[data-art="stride"]::before {
+    background-size: auto 72%;
+    background-position: 100% bottom;
+  }
+  .layer[data-art="membership"]::before {
+    background-size: auto 75%;
+    background-position: 76% center;
+  }
+}
+
+.layer[data-art="team"]::before {
+  background-image: url("../../styles/assets/team.svg");
+}
+.layer[data-art="mountains"]::before {
+  background-image: url("../../styles/assets/mountains.svg");
+  background-size: cover;
+  background-position: center;
+}
+
+.page {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24% auto;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-8);
+  border-radius: var(--mantine-radius-lg);
+  color: var(--app-login-paper);
+  background: var(--app-page-banner);
+}
+.page > div:first-of-type {
+  grid-area: 1 / 1;
+  max-width: var(--app-size-30rem);
+  overflow-wrap: anywhere;
+}
+.page > :nth-child(3) {
+  grid-area: 1 / 3;
+}
+.page h1 {
+  font-size: var(--app-login-heading);
+}
+.page p {
+  color: inherit;
+  font-size: var(--type-body);
+}
+.page .layer[data-art]:not([data-art="mountains"]) {
+  grid-area: 1 / 2;
+  position: relative;
+  height: var(--app-size-140px);
+  margin-block: calc(-1 * var(--space-3));
+  background: none;
+}
+.page .layer[data-art]:not([data-art="mountains"])::before {
+  background-position: center;
+  background-size: contain;
+}
+.page .layer[data-art]:not([data-art="mountains"])::after {
+  background: none;
+}
+.page button:not(:disabled) {
+  background: var(--app-banner-action);
+  color: var(--mantine-color-nord-9);
+  min-height: var(--target-touch);
+  min-width: var(--target-touch);
+}
+.page button:not(:disabled):hover {
+  background: var(--app-banner-action);
+}
+@media (width < 48em) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) 26%;
+    padding: var(--space-5);
+    gap: var(--space-3);
+  }
+  .page h1 {
+    font-size: var(--type-section);
+  }
+  .page p {
+    font-size: var(--type-aux);
+  }
+  .page > :nth-child(3) {
+    grid-area: 2 / 1 / auto / -1;
+  }
+  .page .layer[data-art]:not([data-art="mountains"]) {
+    height: var(--app-size-84px);
+    margin-block: 0;
+  }
+}

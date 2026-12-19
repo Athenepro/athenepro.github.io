@@ -151,6 +151,62 @@ describe("users workspace", () => {
     ).toBeInTheDocument();
   });
 
+  it("validates while typing and clears errors without submitting", async () => {
+    const user = setup();
+    await user.click(screen.getByRole("button", { name: "Nuevo usuario" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    const age = dialog.getByLabelText(/^Edad/);
+    await user.type(age, "3x");
+    expect(
+      await dialog.findByText("La edad debe ser un número entero"),
+    ).toBeVisible();
+    await user.keyboard("{Backspace}");
+    await waitFor(() =>
+      expect(age).not.toHaveAttribute("aria-invalid", "true"),
+    );
+    const phone = dialog.getByLabelText(/^Teléfono del contacto/);
+    await user.type(phone, "+5491123456789");
+    expect(
+      await dialog.findByText("Usa 10 dígitos, sin indicativo"),
+    ).toBeVisible();
+    await user.clear(phone);
+    await user.type(phone, "3001234567");
+    await user.tab();
+    expect(phone).toHaveValue("300 123 4567");
+    expect(mocks.createUser.mutateAsync).not.toHaveBeenCalled();
+  });
+
+  it("formats Colombian numbers and searches grouped phone digits", async () => {
+    mocks.usersQuery.data = [
+      {
+        ...ana,
+        phoneNumber: "+573001234567",
+        emergencyContactPhone: "3107654321",
+      },
+      carla,
+    ];
+    const user = setup();
+    await user.type(screen.getByRole("textbox"), "300 123 4567");
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(screen.getAllByText("300 123 4567")).toHaveLength(2);
+    expect(screen.getByText("310 765 4321")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Editar usuario" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(dialog.getByLabelText(/^Teléfono(?! del)/)).toHaveValue(
+      "300 123 4567",
+    );
+    await user.click(dialog.getByRole("button", { name: "Guardar cambios" }));
+    await waitFor(() =>
+      expect(mocks.updateUser.mutateAsync).toHaveBeenCalledWith({
+        uid: ana.uid,
+        profile: expect.objectContaining({
+          phoneNumber: "3001234567",
+          emergencyContactPhone: "3107654321",
+        }),
+      }),
+    );
+  });
+
   it("keeps the user list and filters visible while creating a user", async () => {
     mocks.usersQuery.data = [ana];
     const user = setup();
@@ -498,6 +554,34 @@ describe("users workspace", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
     await waitFor(() => expect(newButton).toHaveFocus());
+  });
+
+  it("pages the directory and resets to the first page when searching or filtering", async () => {
+    mocks.usersQuery.data = Array.from({ length: 13 }, (_, index) => ({
+      ...ana,
+      uid: String(index),
+      fullName: `Persona ${index + 1}`,
+      email: `p${index + 1}@example.com`,
+    }));
+    const user = setup();
+    const next = () => screen.getByRole("button", { name: "Página siguiente" });
+    expect(screen.getAllByRole("listitem")).toHaveLength(6);
+    await user.click(next());
+    expect(screen.getByRole("status")).toHaveTextContent("7–12 de 13 usuarios");
+    expect(screen.getByRole("heading", { name: "Persona 7" })).toBeVisible();
+    await user.click(next());
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(next()).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Página anterior" }));
+    await user.click(screen.getByRole("button", { name: /Activos/ }));
+    expect(screen.getByRole("heading", { name: "Persona 1" })).toBeVisible();
+    await user.click(next());
+    await user.type(screen.getByRole("textbox"), "p13@");
+    expect(screen.getByRole("heading", { name: "Persona 13" })).toBeVisible();
+    expect(next()).toBeDisabled();
+    expect(screen.getByText("1 de 1")).toBeVisible();
+    await user.clear(screen.getByRole("textbox"));
+    expect(screen.getByRole("heading", { name: "Persona 1" })).toBeVisible();
   });
 
   it("filters the list by status and updates the detail pane", async () => {

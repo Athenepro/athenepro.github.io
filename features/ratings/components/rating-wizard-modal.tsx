@@ -1,4 +1,6 @@
 "use client";
+import { DialogTitle } from "@/components/shared/dialog";
+import dialogClasses from "@/components/shared/dialog.styles.module.css";
 import ui from "./rating-wizard-modal.styles.module.css";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,7 +10,6 @@ import {
   Group,
   Menu,
   Modal,
-  Skeleton,
   Text,
   TextInput,
   UnstyledButton,
@@ -68,6 +69,7 @@ import type { RatingImageUploads } from "../api/ratings";
 import { formatRatingDate, formatRatingNumber } from "../format";
 import { uiTokens } from "@/styles/theme";
 
+import { RatingPreview } from "./rating-preview";
 import classes from "./rating-wizard.styles.module.css";
 
 type RatingWizardModalProps = {
@@ -205,8 +207,6 @@ function ImageSlotField({
   compact?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
-  const loaded = value !== null && value !== undefined && loadedUrl === value;
 
   if (value) {
     return (
@@ -220,17 +220,7 @@ function ImageSlotField({
           .join(" ")}
       >
         <div className={classes.imagePreview}>
-          {!loaded ? (
-            <Skeleton className={classes.imageSkeleton} aria-hidden="true" />
-          ) : null}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={value}
-            alt={altText}
-            className={loaded ? classes.imageLoaded : classes.imageLoading}
-            onLoad={() => setLoadedUrl(value)}
-            onError={() => setLoadedUrl(value)}
-          />
+          <RatingPreview key={value} src={value} alt={altText} eager />
         </div>
         <div className={classes.imageFooter}>
           <Text
@@ -245,6 +235,7 @@ function ImageSlotField({
             aria-label={`${removeLabel} · ${label}`}
             variant="subtle"
             color="red"
+            data-delete
             onClick={onRemove}
             disabled={disabled}
           >
@@ -942,12 +933,6 @@ export function RatingWizardModal({
     mode === "create"
       ? t("ratings.wizard.createTitle")
       : t("ratings.wizard.editTitle");
-  const subtitle =
-    mode === "create"
-      ? t("ratings.wizard.subtitleCreate")
-      : t("ratings.wizard.subtitleEdit", {
-          date: rating ? formatRatingDate(rating.createdAt, i18n.language) : "",
-        });
   const isLast = step === RATING_STEPS.length - 1;
   const errorPaths = errorFieldPaths(form.formState.errors);
   const stepHasErrors = (index: number) =>
@@ -959,11 +944,20 @@ export function RatingWizardModal({
     <Modal
       opened={opened}
       onClose={onCancel}
-      title={title}
+      classNames={dialogClasses}
+      title={
+        <DialogTitle kind="evaluation">
+          {title}{" "}
+          {mode === "create" && (
+            <span className={classes.ownerName}>{owner.fullName}</span>
+          )}
+        </DialogTitle>
+      }
       centered
       size="xl"
       fullScreen={isMobile}
       closeOnEscape={!locked}
+      trapFocus={!locked}
       closeOnClickOutside={!locked}
       overlayProps={APP_OVERLAY_PROPS}
       returnFocus={returnFocus}
@@ -977,14 +971,18 @@ export function RatingWizardModal({
         noValidate
         className={classes.form}
       >
-        <div className={classes.metaRow}>
-          <div>
-            <Text size="sm" className={ui.fwSemibold}>
-              {owner.fullName}
-            </Text>
-            <Text size="xs">{subtitle}</Text>
-          </div>
-          {mode === "edit" && rating ? (
+        {mode === "edit" && rating && (
+          <div className={classes.metaRow}>
+            <div>
+              <Text size="sm" className={ui.fwSemibold}>
+                {owner.fullName}
+              </Text>
+              <Text size="xs">
+                {t("ratings.wizard.subtitleEdit", {
+                  date: formatRatingDate(rating.createdAt, i18n.language),
+                })}
+              </Text>
+            </div>
             <Badge
               size="xs"
               variant="light"
@@ -996,8 +994,8 @@ export function RatingWizardModal({
                   : "ratings.incomplete",
               )}
             </Badge>
-          ) : null}
-        </div>
+          </div>
+        )}
 
         <div className={classes.stepperMobile}>
           <div className={classes.stepperMobileTop}>
@@ -1058,6 +1056,9 @@ export function RatingWizardModal({
                   .filter(Boolean)
                   .join(" ")}
                 aria-current={index === step ? "step" : undefined}
+                aria-label={
+                  isMobile ? `${index + 1} ${t(item.shortKey)}` : undefined
+                }
                 onClick={() => goToStep(index)}
                 disabled={loading}
               >
@@ -1081,13 +1082,14 @@ export function RatingWizardModal({
           {renderStep()}
         </div>
 
-        <div className={classes.footer}>
+        <div data-dialog-actions="" className={classes.footer}>
           <Group className={ui.gapSm}>
             {mode === "edit" && onDelete ? (
               <Button
                 type="button"
                 variant="subtle"
                 color="red"
+                data-delete
                 size="sm"
                 leftSection={
                   <Trash2 size={uiTokens.icons.detail} aria-hidden="true" />
@@ -1130,7 +1132,6 @@ export function RatingWizardModal({
               <Button
                 key="save"
                 type="submit"
-                className={classes.primaryAction}
                 size="sm"
                 loading={loading}
                 leftSection={
@@ -1148,7 +1149,6 @@ export function RatingWizardModal({
                 type="button"
                 size="sm"
                 key="next"
-                className={classes.primaryAction}
                 rightSection={
                   <ChevronRight
                     size={uiTokens.icons.detail}

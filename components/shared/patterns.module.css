@@ -35,8 +35,7 @@
 }
 .panel {
   padding: var(--space-card);
-  background: var(--card-background);
-  border: var(--border-width) solid var(--card-border);
+  background: var(--app-panel-background);
   border-radius: var(--radius-card);
 }
 .grid,

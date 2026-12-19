@@ -1,4 +1,5 @@
 .compareFrame {
+  overflow-y: auto;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -12,12 +13,11 @@
 
 .compareTop {
   flex: none;
-  border-bottom: var(--app-border-1px) solid var(--mantine-color-default-border);
 }
 
 .orderNote {
   margin: 0;
-  padding: var(--space-1) var(--app-space-18px) var(--app-space-10px);
+  padding: var(--space-4) var(--app-dialog-inset);
 }
 
 .pairBar {
@@ -25,20 +25,18 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: var(--app-space-14px);
-  padding: 0 var(--app-space-18px) var(--app-space-14px);
+  padding: 0 var(--app-dialog-inset) var(--space-4);
 }
 
 .pairCard {
   min-width: 0;
   padding: var(--space-3) var(--app-space-14px);
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
   background: var(--mantine-color-body);
 }
 
 .pairFollow {
   background: var(--app-accent-surface);
-  border-color: var(--mantine-primary-color-filled);
 }
 
 .pairTop {
@@ -70,14 +68,14 @@
   width: var(--space-12);
   height: var(--space-12);
   padding: 0;
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
+  border: 0;
   border-radius: var(--app-radius-999px);
   background: var(--mantine-color-body);
   color: var(--mantine-color-text);
 }
 
 .swapButton:hover {
-  background: var(--mantine-color-default-hover);
+  background: var(--app-item-hover);
 }
 
 .swapButton:focus-visible {
@@ -88,8 +86,7 @@
 .sectionNav {
   display: flex;
   gap: var(--space-1);
-  padding: var(--space-2) var(--app-space-18px);
-  border-top: var(--app-border-1px) solid var(--mantine-color-default-border);
+  padding: var(--space-2) var(--app-dialog-inset);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -111,12 +108,12 @@
 }
 
 .sectionTab:hover {
-  background: var(--mantine-color-default-hover);
+  background: var(--app-item-hover);
   color: var(--mantine-color-text);
 }
 
 .sectionTabActive {
-  background: var(--mantine-primary-color-filled);
+  background-color: var(--mantine-primary-color-filled);
   color: var(--mantine-primary-color-contrast);
 }
 
@@ -129,8 +126,8 @@
   flex: 1;
   flex-direction: column;
   gap: var(--space-6);
-  min-height: 0;
-  padding: var(--space-5) var(--space-6) var(--app-space-28px);
+  min-height: calc(var(--space-16) * 3);
+  padding: var(--space-6) var(--app-dialog-inset);
   overflow-y: auto;
   scroll-behavior: smooth;
 }
@@ -192,9 +189,8 @@
   gap: var(--app-space-7px);
   min-width: 0;
   padding: var(--app-space-14px) var(--space-4);
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
-  background: var(--mantine-color-default-hover);
+  background: var(--app-inset-background);
 }
 
 .summaryFlow {
@@ -247,7 +243,6 @@
 
 .table {
   overflow: hidden;
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
   background: var(--mantine-color-body);
 }
@@ -264,7 +259,6 @@
   align-items: center;
   gap: var(--app-space-10px);
   padding: var(--space-2) var(--space-3);
-  border-bottom: var(--app-border-1px) solid var(--mantine-color-default-border);
   font-size: var(--mantine-font-size-xs);
 }
 
@@ -283,7 +277,6 @@
 
 .groupRow {
   padding: var(--app-space-6px) var(--space-3);
-  border-bottom: var(--app-border-1px) solid var(--mantine-color-default-border);
   background: var(--mantine-color-default-hover);
   color: var(--mantine-color-dimmed);
   font-size: var(--app-font-size-10px);
@@ -352,9 +345,8 @@
 
 .painCard {
   padding: var(--app-space-10px) var(--space-3);
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
-  background: var(--mantine-color-default-hover);
+  background: var(--app-inset-background);
 }
 
 .photoGrid {
@@ -365,9 +357,8 @@
 
 .photoCard {
   padding: var(--space-3);
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
-  background: var(--mantine-color-default-hover);
+  background: var(--app-inset-background);
 }
 
 .photoHead {
@@ -402,7 +393,6 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
   background: var(--mantine-color-default-hover);
 }
@@ -420,15 +410,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-2);
-  border-style: dashed;
   background: var(--mantine-color-body);
-}
-
-.photoSkeleton {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
 }
 
 .photoThumb img {
@@ -438,15 +420,6 @@
   object-fit: contain;
 }
 
-.photoLoading {
-  opacity: 0;
-}
-
-.photoLoaded {
-  opacity: 1;
-  transition: opacity var(--app-transition-160ms) ease;
-}
-
 .compareFooter {
   display: flex;
   flex: none;
@@ -454,8 +427,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-3);
-  padding: var(--app-space-11px) var(--app-space-18px);
-  border-top: var(--app-border-1px) solid var(--mantine-color-default-border);
+  padding: var(--space-4) var(--app-dialog-inset);
   background: var(--mantine-color-body);
 }
 
@@ -465,13 +437,8 @@
 }
 
 @media (width < 48em) {
-  .orderNote {
-    padding: 0 var(--space-3) var(--app-space-6px);
-  }
-
   .pairBar {
     gap: var(--space-2);
-    padding: 0 var(--space-3) var(--app-space-10px);
   }
 
   .pairCard {
@@ -489,13 +456,8 @@
     height: var(--space-10);
   }
 
-  .sectionNav {
-    padding: var(--app-space-7px) var(--space-3);
-  }
-
   .compareScroll {
     gap: var(--space-5);
-    padding: var(--space-4) var(--space-3) var(--space-6);
   }
 
   .sectionHead {
@@ -563,7 +525,6 @@
 
   .compareFooter {
     justify-content: center;
-    padding: var(--app-space-10px) var(--space-3);
   }
 
   .footerActions {

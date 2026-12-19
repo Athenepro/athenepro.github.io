@@ -1,4 +1,16 @@
-import { createTheme, type DefaultMantineSize } from "@mantine/core";
+import classes from "./theme.styles.module.css";
+import {
+  ActionIcon,
+  Burger,
+  Button,
+  CloseButton,
+  Checkbox,
+  Menu,
+  Select,
+  createTheme,
+  Input,
+  type DefaultMantineSize,
+} from "@mantine/core";
 import { nord, nordColors } from "./nord";
 import {
   activeDesignStyle,
@@ -48,6 +60,10 @@ export const uiTokens = {
 const fontFamily =
   'var(--font-roboto, Roboto), -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
 
+function actionClass(color?: string) {
+  return color?.split(".")[0] === "red" ? classes.danger : classes.action;
+}
+
 // Nord remains the central palette and typography for this project
 // (ADR-APP-0001); the template's profile controls geometry, heading weight and
 // Card defaults without replacing the project's Nord tokens.
@@ -73,6 +89,26 @@ export function createAppTheme(styleId: DesignStyleId = activeDesignStyle) {
       fontWeight: profile.headingWeight,
     },
     components: {
+      Button: Button.extend({
+        classNames: (_, props) => ({ root: actionClass(props.color) }),
+      }),
+      ActionIcon: ActionIcon.extend({
+        classNames: (_, props) => ({ root: actionClass(props.color) }),
+      }),
+      Burger: Burger.extend({ classNames: { root: classes.secondary } }),
+      CloseButton: CloseButton.extend({
+        classNames: { root: classes.secondary },
+      }),
+      Menu: Menu.extend({ classNames: { dropdown: classes.dropdown } }),
+      Select: Select.extend({ classNames: { dropdown: classes.dropdown } }),
+      Checkbox: Checkbox.extend({ classNames: { input: classes.check } }),
+      Table: { defaultProps: { withRowBorders: false } },
+      Input: Input.extend({
+        classNames: { input: classes.field },
+        vars: () => ({
+          wrapper: { "--input-height": "var(--field-height)" },
+        }),
+      }),
       InputWrapper: {
         defaultProps: {
           labelProps: { mb: "xxs", fz: "sm" },
@@ -80,7 +116,7 @@ export function createAppTheme(styleId: DesignStyleId = activeDesignStyle) {
       },
       Card: {
         defaultProps: {
-          withBorder: profile.card.withBorder,
+          withBorder: false,
           ...(profile.card.shadow ? { shadow: profile.card.shadow } : {}),
         },
       },

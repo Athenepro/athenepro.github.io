@@ -1,0 +1,13 @@
+.pager {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--type-aux);
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: auto;
+}
+.pager button {
+  width: var(--target-touch);
+  height: var(--target-touch);
+  border-radius: var(--mantine-radius-md);
+}

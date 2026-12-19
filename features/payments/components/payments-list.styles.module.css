@@ -12,7 +12,7 @@
 .paymentRow {
   overflow-wrap: anywhere;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--space-3);
   width: 100%;
@@ -23,11 +23,10 @@
   background: transparent;
   color: var(--mantine-color-text);
   text-align: start;
-  transition: background-color var(--app-transition-120ms) ease;
 }
 
 .paymentRow:hover {
-  background: var(--app-accent-surface);
+  background: var(--app-item-hover);
 }
 
 .paymentRow:focus-visible {
@@ -48,7 +47,6 @@
   flex: none;
   width: var(--app-size-28px);
   height: var(--app-size-28px);
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
   background: var(--app-accent-surface);
   color: var(--mantine-primary-color-filled);
@@ -97,13 +95,7 @@
   color: var(--mantine-color-dimmed);
 }
 
-@media (width < 62em) {
-  .paymentRow {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto auto;
-  }
-}
-
-@media (width < 48em) {
+@media (width <= 62em) {
   .paymentRow {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;

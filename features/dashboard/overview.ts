@@ -33,14 +33,14 @@ export type OverviewData = {
   users: UserDocument[];
   lastPayment: Map<string, number>;
   latest: Map<string, number>;
-  reviewed: string[];
+
   prefs: Preferences;
   today: number;
 };
 export type Member = ReturnType<typeof members>[number];
 function members(data: OverviewData) {
   const { today, prefs } = data;
-  const reviewed = new Set(data.reviewed);
+
   return data.users
     .filter((u) => u.status === "active")
     .map((user) => {
@@ -55,13 +55,6 @@ function members(data: OverviewData) {
       else if (left < prefs.days) alerts.push("soon");
       if (test === null || today - test >= prefs.interval)
         alerts.push("assessment");
-      const key = (category: Category) =>
-        JSON.stringify([
-          user.uid,
-          category,
-          category === "assessment" ? test : expiry,
-        ]);
-      const pending = alerts.filter((c) => !reviewed.has(key(c)));
       const intake =
         lastPayment === null ? "unpaid" : test === null ? "paidOnly" : "both";
       return {
@@ -72,8 +65,6 @@ function members(data: OverviewData) {
         left,
         tenure,
         alerts,
-        pending,
-        key,
         intake,
       };
     });
@@ -92,32 +83,19 @@ export function overview(data: OverviewData) {
           ? (a.test ?? -Infinity) - (b.test ?? -Infinity)
           : Number(a.left) - Number(b.left),
       );
-  const pending = (c: Category) =>
-    category(c).filter((p) => p.pending.includes(c));
-  const range = (start: number, end: number) =>
-    dated.filter((p) => Number(p.left) >= start && Number(p.left) < end);
-  const week = range(0, 7).filter((p) => p.pending.includes("soon"));
-  const month = range(0, 30);
+  const week = dated.filter(
+    (p) => p.left !== null && p.left >= 0 && p.left < 7,
+  );
   const newUsers = active
     .filter((p) => p.tenure >= 0 && p.tenure < 30)
     .sort((a, b) => a.tenure - b.tenure);
-  const reviewed = active.flatMap((person) =>
-    person.alerts
-      .filter((c) => !person.pending.includes(c))
-      .map((c) => ({ person, category: c })),
-  );
   return {
     active,
     dated,
     category,
-    pending,
-    range,
     week,
-    month,
     newUsers,
-    reviewed,
-    overlap: active.filter((p) => p.pending.length > 1),
-    total: active.reduce((sum, p) => sum + p.alerts.length, 0),
+    overlap: active.filter((p) => p.alerts.length > 1),
     recent: active.length - category("assessment").length,
   };
 }

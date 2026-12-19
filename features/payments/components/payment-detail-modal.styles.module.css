@@ -2,7 +2,7 @@
   overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
-  gap: var(--app-space-14px);
+  gap: var(--space-4);
 }
 
 .hero {
@@ -11,8 +11,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--app-space-10px);
-  padding: var(--space-3) var(--app-space-14px);
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
+  padding: var(--space-4);
   border-radius: var(--mantine-radius-md);
   background: var(--app-accent-surface);
 }
@@ -33,11 +32,19 @@
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--app-grid-template-columns-210px);
-  align-items: start;
-  gap: var(--app-space-14px);
+  align-items: stretch;
+  gap: var(--space-4);
 }
 
+.details {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+}
 .detailGrid {
+  padding: var(--space-4);
+  border-radius: var(--mantine-radius-md);
+  background: var(--app-panel-background);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3) var(--space-4);
@@ -72,7 +79,6 @@
   gap: var(--app-space-7px);
   margin-top: var(--app-space-14px);
   padding: var(--app-space-9px) var(--app-space-10px);
-  border: var(--app-border-1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-sm);
   background: var(--mantine-color-default-hover);
 }
@@ -85,10 +91,9 @@
 
 .footer {
   padding-top: var(--space-3);
-  border-top: var(--app-border-1px) solid var(--mantine-color-default-border);
 }
 
-@media (width < 62em) {
+@media (width < 48em) {
   .layout {
     grid-template-columns: 1fr;
   }
@@ -119,22 +124,18 @@
   gap: var(--mantine-spacing-sm);
 }
 
-.receipt {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
+.actions {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
-  font-size: var(--type-aux);
-  font-weight: var(--weight-semibold);
-}
-.receipt button {
-  min-height: var(--target-touch);
+  margin-inline-start: auto;
 }
 @media (width < 36em) {
-  .receipt {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .footer > button,
+  .actions {
+    width: 100%;
   }
-  .receipt > span {
-    grid-column: 1 / -1;
+  .actions button {
+    flex: auto;
   }
 }

@@ -1,6 +1,4 @@
 import {
-  arrayRemove,
-  arrayUnion,
   collectionGroup,
   doc,
   getDocFromServer,
@@ -20,15 +18,12 @@ export const preferencesSchema = z.object({
   days: z.union([z.literal(7), z.literal(14), z.literal(30)]),
   interval: z.union([z.literal(30), z.literal(60), z.literal(90)]),
 });
-const reviewSchema = z.object({ reviewed: z.array(z.string()) });
 const assessment = z.object({
   testId: documentIdSchema,
   createdAt: firestoreTimestampSchema,
 });
 const settingsRef = (db: Firestore, admin: string) =>
   doc(db, "dashboardPreferences", admin);
-const dayRef = (db: Firestore, admin: string, today: string) =>
-  doc(settingsRef(db, admin), "days", today);
 export async function readActivity(db: Firestore) {
   const snap = await getDocsFromServer(collectionGroup(db, "tests"));
   const latest = new Map<string, number>();
@@ -47,34 +42,15 @@ export async function readSettings(db: Firestore, admin: string) {
   const snap = await getDocFromServer(settingsRef(db, admin));
   return snap.exists() ? preferencesSchema.parse(snap.data()) : defaults;
 }
-export async function readReviews(db: Firestore, admin: string, today: string) {
-  const snap = await getDocFromServer(dayRef(db, admin, today));
-  return snap.exists() ? reviewSchema.parse(snap.data()).reviewed : [];
-}
-export type Change =
-  | { kind: "settings"; prefs: Preferences }
-  | { kind: "review"; key: string; remove: boolean };
-export async function saveChange(
+export async function saveSettings(
   db: Firestore,
   admin: string,
-  today: string,
-  change: Change,
+  prefs: Preferences,
 ) {
-  if (change.kind === "settings")
-    return setDoc(
-      settingsRef(db, admin),
-      {
-        ...preferencesSchema.parse(change.prefs),
-        updatedAt: serverTimestamp(),
-      },
-      { merge: true },
-    );
   return setDoc(
-    dayRef(db, admin, today),
+    settingsRef(db, admin),
     {
-      reviewed: change.remove
-        ? arrayRemove(change.key)
-        : arrayUnion(change.key),
+      ...preferencesSchema.parse(prefs),
       updatedAt: serverTimestamp(),
     },
     { merge: true },

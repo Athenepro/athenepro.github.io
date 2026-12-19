@@ -17,16 +17,18 @@ export function PaymentQrPanel({ compact = false }: { compact?: boolean }) {
         .join(" ")}
       aria-label={t("payments.qr.title")}
     >
-      <div className={classes.qrHead}>
-        <div className={classes.qrHeadText}>
-          <Text size="sm" className={classes.fwBold}>
-            {t("payments.qr.title")}
-          </Text>
+      {!compact && (
+        <div className={classes.qrHead}>
+          <div className={classes.qrHeadText}>
+            <Text size="sm" className={classes.fwBold}>
+              {t("payments.qr.title")}
+            </Text>
+          </div>
+          <Badge color="yellow" variant="light" size="xs" radius="sm">
+            {t("payments.qr.badge")}
+          </Badge>
         </div>
-        <Badge color="yellow" variant="light" size="xs" radius="sm">
-          {t("payments.qr.badge")}
-        </Badge>
-      </div>
+      )}
       <div className={classes.qrFrame}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

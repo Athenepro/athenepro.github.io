@@ -7,20 +7,6 @@
   font-weight: var(--weight-label);
 }
 
-.fields
-  :is(input[type="email"], div:has(> input[autocomplete="current-password"])) {
-  min-height: var(--app-login-control);
-}
-
-.fields
-  :is(
-    input[type="email"],
-    div:has(> input[autocomplete="current-password"])
-  ):focus-within {
-  outline: var(--focus-width) solid var(--action-primary);
-  outline-offset: var(--focus-width);
-}
-
 .submit {
   height: var(--app-login-control);
 }

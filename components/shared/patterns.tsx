@@ -1,4 +1,7 @@
 "use client";
+import { DialogTitle } from "@/components/shared/dialog";
+import dialogClasses from "@/components/shared/dialog.styles.module.css";
+import { APP_OVERLAY_PROPS } from "./overlay-props";
 import type { ReactNode } from "react";
 import { useEffect, useRef } from "react";
 import {
@@ -250,9 +253,12 @@ export function ResponsiveDialog({
   return (
     <Modal
       opened={opened}
-      title={title}
+      classNames={dialogClasses}
+      title={<DialogTitle kind="overview">{title}</DialogTitle>}
       onClose={onClose}
       fullScreen={mobile}
+      centered
+      overlayProps={APP_OVERLAY_PROPS}
       closeButtonProps={{ "aria-label": closeLabel }}
     >
       {children}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
+  <defs>
+    <linearGradient id="jersey" x2=".5" y2="1"><stop stop-color="#d8edf0"/><stop offset="1" stop-color="#88c0d0"/></linearGradient>
+    <g id="member">
+      <circle cy="-38" r="39" fill="#b7dce2"/>
+      <path d="M-77 72Q-72 13-27 10L0 35 27 10Q72 13 77 72Q0 97-77 72" fill="#81a1c1"/>
+    </g>
+  </defs>
+  <circle cx="240" cy="180" r="153" fill="none" stroke="#88c0d0" opacity=".5" stroke-width="7" stroke-dasharray="3 13"/>
+  <use href="#member" x="124" y="187"/><use href="#member" x="356" y="187"/>
+  <g transform="translate(240 180)" stroke="#23425c" stroke-width="10">
+    <circle cy="-65" r="53" fill="#ebcb8b"/>
+    <path d="M-105 105Q-103 19-36 9L0 41 36 9Q103 19 105 105Q0 142-105 105Z" fill="url(#jersey)"/>
+    <path d="M-56 83H-27L-10 58 8 98 26 75H56" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

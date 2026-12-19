@@ -1,9 +1,15 @@
 "use client";
+import { PageBanner } from "@/components/shared/banner";
+import { PageControls } from "@/components/shared/page-controls";
+import { DialogTitle } from "@/components/shared/dialog";
+import dialogClasses from "@/components/shared/dialog.styles.module.css";
+import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
+import { LoadingState } from "@/components/shared/loading-state";
 
 import {
   Button,
   Loader,
-  UnstyledButton,
+  Modal,
   Skeleton,
   Stack,
   Text,
@@ -12,25 +18,31 @@ import {
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import {
-  ArrowLeftRight,
-  ChevronRight,
+  ArrowLeft,
   GitCompareArrows,
   HeartPulse,
   Plus,
   Users,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/shared/error-state";
 import { showToast } from "@/lib/notifications";
 import type { Test, UserDocument } from "@/lib/firebase/schemas";
 import {
-  DirectoryAvatar,
   DirectoryControls,
   filterDirectory,
   type UserStatusFilter,
-  UserStatusBadge,
+  DirectoryResults,
+  useDirectoryPage,
   useUsers,
 } from "@/features/users/public";
 import type { RatingImageUploads } from "../api/ratings";
@@ -53,6 +65,8 @@ import {
 import type { RatingData } from "../schemas/rating-form";
 import classes from "./ratings-page.styles.module.css";
 
+const HISTORY_PAGE_SIZE = 3;
+
 type WizardConfig = {
   key: number;
   mode: "create" | "edit";
@@ -60,30 +74,20 @@ type WizardConfig = {
   rating: Test | null;
 };
 
-function PageHeader({
-  directory,
-  onCreate,
-}: {
-  directory: boolean;
-  onCreate: () => void;
-}) {
+function PageHeader({ onCreate }: { onCreate?: () => void }) {
   const { t } = useTranslation();
 
   return (
-    <div className={classes.pageHeader} data-directory={directory}>
-      <div className={classes.pageHeaderText}>
+    <PageBanner location="ratings">
+      <div>
         <Title order={1} size="h2">
           {t("ratings.title")}
         </Title>
         <Text size="sm" className={classes.cMuted_mtXxs}>
-          {t(
-            directory
-              ? "ratings.selectEmptyDescription"
-              : "ratings.description",
-          )}
+          {t("ratings.selectEmptyDescription")}
         </Text>
       </div>
-      {!directory && (
+      {onCreate && (
         <Button
           leftSection={
             <Plus size={uiTokens.icons.control} aria-hidden="true" />
@@ -93,7 +97,7 @@ function PageHeader({
           {t("ratings.new")}
         </Button>
       )}
-    </div>
+    </PageBanner>
   );
 }
 
@@ -187,20 +191,6 @@ function ListSkeleton({ label }: { label: string }) {
   );
 }
 
-function PageSkeleton({ label }: { label: string }) {
-  return (
-    <div className={classes.skeletonPane}>
-      <LoadingStatus label={label} />
-      <div className={classes.controlsRow}>
-        <div className={classes.userSelect}>
-          <Skeleton height={64} radius="md" />
-        </div>
-      </div>
-      <SkeletonListRows count={4} />
-    </div>
-  );
-}
-
 export function RatingsPage() {
   const { t, i18n } = useTranslation();
   const usersQuery = useUsers();
@@ -230,10 +220,18 @@ export function RatingsPage() {
   const wizardKeyRef = useRef(0);
 
   const users = useMemo(() => usersQuery.data ?? [], [usersQuery.data]);
-  const selectedUser = useMemo(
-    () => users.find((user) => user.uid === selectedUid) ?? null,
-    [selectedUid, users],
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<UserStatusFilter>("all");
+  const visibleUsers = useMemo(
+    () => filterDirectory(users, search, filter),
+    [users, search, filter],
   );
+  const mobile = useMediaQuery("(width < 48em)");
+  const [choosingOwner, setChoosingOwner] = useState(false);
+  const pagination = useDirectoryPage(visibleUsers);
+  const selectedUser =
+    pagination.rows.find((user) => user.uid === selectedUid) ??
+    (mobile === false ? pagination.rows[0] : null);
   const ratingsQuery = useRatings(selectedUser?.uid ?? null);
   const activeOwnerUid = wizard?.owner.uid ?? selectedUser?.uid ?? null;
   const createRating = useCreateRating(activeOwnerUid);
@@ -241,9 +239,19 @@ export function RatingsPage() {
   const deleteRating = useDeleteRating(activeOwnerUid);
 
   const ratings = useMemo(() => ratingsQuery.data ?? [], [ratingsQuery.data]);
-  const mobile = useMediaQuery("(width < 48em)");
+
   const [activeId, setActiveId] = useState<string | null>(null);
-  const current = ratings.find((r) => r.testId === activeId) ?? ratings[0];
+  const currentIndex = Math.max(
+    0,
+    ratings.findIndex((r) => r.testId === activeId),
+  );
+  const current = ratings[currentIndex];
+  const historyPage = Math.floor(currentIndex / HISTORY_PAGE_SIZE) + 1;
+  const historyPages = Math.ceil(ratings.length / HISTORY_PAGE_SIZE);
+  const historyRows = ratings.slice(
+    (historyPage - 1) * HISTORY_PAGE_SIZE,
+    historyPage * HISTORY_PAGE_SIZE,
+  );
   const selectedForCompare = useMemo(() => {
     const selected = new Set(compareSelectedIds);
     return ratings
@@ -267,19 +275,13 @@ export function RatingsPage() {
     compareOpened && compareBase && compareFollow,
   );
 
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<UserStatusFilter>("all");
-  const visibleUsers = useMemo(
-    () => filterDirectory(users, search, filter),
-    [users, search, filter],
-  );
   const searchRef = useRef<HTMLInputElement>(null);
-  const changeRef = useRef<HTMLButtonElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
   const switching = useRef(false);
   useEffect(() => {
     if (!switching.current) return;
     switching.current = false;
-    (selectedUser ? changeRef : searchRef).current?.focus();
+    (selectedUser ? backRef : searchRef).current?.focus();
     listRegionRef.current?.scrollIntoView?.({ block: "nearest" });
   }, [selectedUser]);
   useEffect(() => {
@@ -309,17 +311,22 @@ export function RatingsPage() {
     setDetailTarget(null);
   };
 
-  const openCreate = () => {
-    if (!selectedUser) return;
+  const startWizard = (owner: UserDocument) => {
     wizardKeyRef.current += 1;
-    setWizardReturnFocus(true);
+    setWizardReturnFocus(!choosingOwner);
+    focusListAfterWizardRef.current = choosingOwner;
     setWizard({
       key: wizardKeyRef.current,
       mode: "create",
-      owner: selectedUser,
+      owner,
       rating: null,
     });
     setWizardOpened(true);
+  };
+
+  const openCreate = () => {
+    if (selectedUser) startWizard(selectedUser);
+    else setChoosingOwner(true);
   };
 
   const editRatingFromDetail = () => {
@@ -472,9 +479,9 @@ export function RatingsPage() {
     }
   };
 
-  const handleUserChange = (value: string | null) => {
+  const handleUserChange = (value: string | null, moveFocus = true) => {
     setActiveId(null);
-    switching.current = true;
+    switching.current = Boolean(moveFocus && mobile && !choosingOwner);
     setSelectedUid(value);
     setDetailTarget(null);
     setCompareMode(false);
@@ -485,18 +492,13 @@ export function RatingsPage() {
   };
 
   if (usersQuery.isPending) {
-    return (
-      <Stack className={classes.gapLg}>
-        <PageHeader directory onCreate={openCreate} />
-        <PageSkeleton label={t("ratings.loading.users")} />
-      </Stack>
-    );
+    return <LoadingState scope="module" label={t("ratings.loading.users")} />;
   }
 
   if (usersQuery.isError) {
     return (
       <Stack className={classes.gapLg}>
-        <PageHeader directory onCreate={openCreate} />
+        <PageHeader />
         <ErrorState
           title={t("users.errors.load")}
           description={t("users.errors.loadDescription")}
@@ -510,7 +512,7 @@ export function RatingsPage() {
   if (users.length === 0) {
     return (
       <Stack className={classes.gapLg}>
-        <PageHeader directory onCreate={openCreate} />
+        <PageHeader />
         <EmptyState
           icon={<Users size={uiTokens.icons.empty} aria-hidden="true" />}
           title={t("ratings.noUsersTitle")}
@@ -531,190 +533,196 @@ export function RatingsPage() {
     );
   }
 
+  const changePage = (page: number) => {
+    pagination.setPage(page);
+    handleUserChange(null, false);
+  };
+  const controls = (
+    <DirectoryControls
+      allUsers={users}
+      search={search}
+      onSearchChange={(value) => {
+        changePage(1);
+        setSearch(value);
+      }}
+      statusFilter={filter}
+      onStatusFilterChange={(value) => {
+        changePage(1);
+        setFilter(value);
+      }}
+      searchInputRef={searchRef}
+    />
+  );
+  const resetFilters = () => {
+    changePage(1);
+    setSearch("");
+    setFilter("all");
+    searchRef.current?.focus();
+  };
+  const people = (
+    <>
+      <DirectoryResults
+        pagination={pagination}
+        onPageChange={changePage}
+        total={users.length}
+        selectedId={selectedUser?.uid}
+        opensDialog={choosingOwner}
+        onSelect={(user) => {
+          handleUserChange(user.uid);
+          if (choosingOwner) {
+            setChoosingOwner(false);
+            startWizard(user);
+          }
+        }}
+      />
+      {!visibleUsers.length && (mobile || choosingOwner) && (
+        <Button variant="light" onClick={resetFilters}>
+          {t("ratings.reset")}
+        </Button>
+      )}
+    </>
+  );
+
   return (
     <Stack className={classes.gapLg}>
-      <PageHeader directory={!selectedUser} onCreate={openCreate} />
-
-      <div
-        ref={listRegionRef}
-        tabIndex={-1}
-        className={classes.workspace}
-        role="region"
-        aria-label={t("nav.ratings")}
-        aria-busy={Boolean(
-          selectedUser && (ratingsQuery.isPending || ratingsQuery.isFetching),
-        )}
-      >
-        {!selectedUser ? (
-          <div className={classes.directory}>
-            <DirectoryControls
-              allUsers={users}
-              search={search}
-              onSearchChange={setSearch}
-              statusFilter={filter}
-              onStatusFilterChange={setFilter}
-              searchInputRef={searchRef}
-            />
-            <section className={classes.results}>
-              <div className={classes.historyTitle}>
-                <Title order={2} size="h4">
-                  {t("ratings.selectEmptyTitle")}
-                </Title>
-                <Text role="status" size="sm" className={classes.cMuted}>
-                  {t("users.visibleCount", {
-                    shown: visibleUsers.length,
-                    total: users.length,
-                  })}
-                </Text>
-              </div>
-              {visibleUsers.length ? (
-                <ul className={classes.people}>
-                  {visibleUsers.map((person) => (
-                    <li key={person.uid}>
-                      <UnstyledButton
-                        className={classes.person}
-                        onClick={() => handleUserChange(person.uid)}
-                      >
-                        <DirectoryAvatar user={person} />
-                        <span className={classes.identity}>
-                          <b>{person.fullName}</b>
-                          <span>{person.email}</span>
-                        </span>
-                        <UserStatusBadge status={person.status} />
-                        <ChevronRight
-                          size={uiTokens.icons.action}
-                          aria-hidden="true"
-                        />
-                      </UnstyledButton>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className={classes.noMatches}>
-                  <Text>{t("users.noMatches")}</Text>
-                  <Button
-                    variant="light"
-                    onClick={() => {
-                      setFilter("all");
-                      setSearch("");
-                      searchRef.current?.focus();
-                    }}
-                  >
+      <PageHeader onCreate={openCreate} />
+      {(!mobile || !selectedUser) && !choosingOwner && controls}
+      <div className={classes.layout}>
+        {(!mobile || !selectedUser) && !choosingOwner && people}
+        <div
+          ref={listRegionRef}
+          tabIndex={-1}
+          className={classes.workspace}
+          role="region"
+          aria-label={t("nav.ratings")}
+          aria-busy={Boolean(
+            selectedUser && (ratingsQuery.isPending || ratingsQuery.isFetching),
+          )}
+        >
+          {!selectedUser ? (
+            !mobile &&
+            !choosingOwner && (
+              <EmptyState
+                icon={<Users size={uiTokens.icons.empty} aria-hidden />}
+                title={t("ratings.selectEmptyTitle")}
+                description={t("ratings.selectEmptyDescription")}
+                action={
+                  <Button variant="light" onClick={resetFilters}>
                     {t("ratings.reset")}
                   </Button>
-                </div>
-              )}
-            </section>
-          </div>
-        ) : (
-          <>
-            <div className={classes.selectedUser}>
-              <DirectoryAvatar user={selectedUser} />
-              <div className={classes.identity}>
-                <b>{selectedUser.fullName}</b>
-                <span>{selectedUser.email}</span>
-              </div>
-              <UserStatusBadge status={selectedUser.status} />
-              <Button
-                ref={changeRef}
-                variant="light"
-                leftSection={
-                  <ArrowLeftRight
-                    size={uiTokens.icons.control}
-                    aria-hidden="true"
-                  />
                 }
-                onClick={() => handleUserChange(null)}
-              >
-                {t("ratings.changeUser")}
-              </Button>
-            </div>
-            {ratingsQuery.isPending ? (
-              <ListSkeleton label={t("ratings.loading.ratings")} />
-            ) : ratingsQuery.isError ? (
-              <ErrorState
-                title={t("ratings.errors.load")}
-                description={t("ratings.errors.loadDescription")}
-                retryLabel={t("common.retry")}
-                onRetry={() => void ratingsQuery.refetch()}
               />
-            ) : (
-              <>
-                {ratings.length > 0 ? (
-                  <div className={classes.compareToolbar}>
-                    {compareMode ? (
-                      <>
-                        <Text size="xs" className={classes.compareHint}>
-                          <GitCompareArrows
-                            size={uiTokens.icons.detail}
-                            aria-hidden="true"
-                          />
-                          {t("ratings.compare.modeHint")}
-                        </Text>
-                        <Button
-                          variant="subtle"
-                          size="xs"
-                          onClick={exitCompareMode}
-                        >
-                          {t("ratings.compare.exit")}
-                        </Button>
-                      </>
-                    ) : (
-                      <>
-                        <Text
-                          size="xs"
-                          className={[classes.compareHint, classes.cMuted].join(
-                            " ",
-                          )}
-                        >
-                          {ratings.length < 2
-                            ? t("ratings.compare.needTwo")
-                            : t("ratings.compare.hint")}
-                        </Text>
-                        <Button
-                          variant="default"
-                          size="xs"
-                          leftSection={
+            )
+          ) : (
+            <>
+              {mobile && (
+                <Button
+                  ref={backRef}
+                  variant="subtle"
+                  leftSection={
+                    <ArrowLeft
+                      size={uiTokens.icons.control}
+                      aria-hidden="true"
+                    />
+                  }
+                  onClick={() => handleUserChange(null)}
+                >
+                  {t("ratings.backToUsers")}
+                </Button>
+              )}
+              <RatingSummary
+                key={selectedUser.uid}
+                user={selectedUser}
+                current={current}
+                ratings={ratings}
+                showMeasures={!compareMode && !ratingsQuery.isError}
+              />
+              {ratingsQuery.isPending ? (
+                <ListSkeleton label={t("ratings.loading.ratings")} />
+              ) : ratingsQuery.isError ? (
+                <ErrorState
+                  title={t("ratings.errors.load")}
+                  description={t("ratings.errors.loadDescription")}
+                  retryLabel={t("common.retry")}
+                  onRetry={() => void ratingsQuery.refetch()}
+                />
+              ) : (
+                <>
+                  {ratings.length > 0 ? (
+                    <div className={classes.compareToolbar}>
+                      {compareMode ? (
+                        <>
+                          <Text size="xs" className={classes.compareHint}>
                             <GitCompareArrows
                               size={uiTokens.icons.detail}
                               aria-hidden="true"
                             />
+                            {t("ratings.compare.modeHint")}
+                          </Text>
+                          <Button
+                            variant="subtle"
+                            size="xs"
+                            onClick={exitCompareMode}
+                          >
+                            {t("ratings.compare.exit")}
+                          </Button>
+                        </>
+                      ) : (
+                        <>
+                          <Text
+                            size="xs"
+                            className={[
+                              classes.compareHint,
+                              classes.cMuted,
+                            ].join(" ")}
+                          >
+                            {ratings.length < 2
+                              ? t("ratings.compare.needTwo")
+                              : t("ratings.compare.hint")}
+                          </Text>
+                          <Button
+                            variant="default"
+                            size="xs"
+                            leftSection={
+                              <GitCompareArrows
+                                size={uiTokens.icons.detail}
+                                aria-hidden="true"
+                              />
+                            }
+                            onClick={enterCompareMode}
+                            disabled={ratings.length < 2}
+                          >
+                            {t("ratings.compare.action")}
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  ) : null}
+                  {ratings.length === 0 ? (
+                    <EmptyState
+                      icon={
+                        <HeartPulse
+                          size={uiTokens.icons.empty}
+                          aria-hidden="true"
+                        />
+                      }
+                      title={t("ratings.emptyTitle")}
+                      description={t("ratings.emptyDescription")}
+                      action={
+                        <Button
+                          leftSection={
+                            <Plus
+                              size={uiTokens.icons.control}
+                              aria-hidden="true"
+                            />
                           }
-                          onClick={enterCompareMode}
-                          disabled={ratings.length < 2}
+                          onClick={openCreate}
                         >
-                          {t("ratings.compare.action")}
+                          {t("ratings.createFirst")}
                         </Button>
-                      </>
-                    )}
-                  </div>
-                ) : null}
-                {ratings.length === 0 ? (
-                  <EmptyState
-                    icon={
-                      <HeartPulse
-                        size={uiTokens.icons.empty}
-                        aria-hidden="true"
-                      />
-                    }
-                    title={t("ratings.emptyTitle")}
-                    description={t("ratings.emptyDescription")}
-                    action={
-                      <Button
-                        leftSection={
-                          <Plus
-                            size={uiTokens.icons.control}
-                            aria-hidden="true"
-                          />
-                        }
-                        onClick={openCreate}
-                      >
-                        {t("ratings.createFirst")}
-                      </Button>
-                    }
-                  />
-                ) : (
-                  <div className={classes.columns}>
+                      }
+                    />
+                  ) : (
                     <section className={classes.history}>
                       <div className={classes.historyTitle}>
                         <Title order={2} size="h4">
@@ -746,13 +754,25 @@ export function RatingsPage() {
                             </div>
                           ) : null}
                         </div>
+                        {historyPages > 1 && (
+                          <PageControls
+                            label={t("ratings.summary.history")}
+                            page={historyPage}
+                            pages={historyPages}
+                            onPageChange={(page) =>
+                              setActiveId(
+                                ratings[(page - 1) * HISTORY_PAGE_SIZE].testId,
+                              )
+                            }
+                          />
+                        )}
                       </div>
                       <RatingsList
                         activeId={current?.testId}
-                        ratings={ratings}
+                        ratings={historyRows}
                         onSelect={(rating) => {
                           setActiveId(rating.testId);
-                          if (mobile) openDetail(rating);
+                          openDetail(rating);
                         }}
                         selectable={compareMode}
                         selectedRoleById={selectedRoleById}
@@ -760,88 +780,101 @@ export function RatingsPage() {
                         onToggleSelect={toggleCompareRating}
                       />
                     </section>
-                    {current && !compareMode ? (
-                      <RatingSummary
-                        key={selectedUser.uid}
-                        current={current}
-                        ratings={ratings}
-                        name={selectedUser.fullName}
-                        onOpen={openDetail}
-                      />
-                    ) : null}
-                  </div>
-                )}
-                {compareMode && ratings.length > 0 ? (
-                  <div
-                    className={classes.selectionBar}
-                    role="status"
-                    aria-live="polite"
-                  >
-                    <div className={classes.selectionSummary}>
-                      {selectedForCompare.length === 0 ? (
-                        <Text size="xs">
-                          {t("ratings.compare.selectionEmpty")}
-                        </Text>
-                      ) : (
-                        <>
-                          {selectedForCompare.map((rating, index) => (
-                            <span
-                              key={rating.testId}
-                              className={classes.selectionPill}
-                            >
-                              <b>{index === 0 ? "A" : "B"}</b>
-                              {formatRatingDate(
-                                rating.createdAt,
-                                i18n.language,
-                              )}{" "}
-                              ·{" "}
-                              {t(
-                                isRatingComplete(rating)
-                                  ? "ratings.complete"
-                                  : "ratings.incomplete",
-                              )}
-                            </span>
-                          ))}
-                          <Text size="xs" className={classes.cMuted}>
-                            {t("ratings.compare.selectionLegend")}
+                  )}
+                  {compareMode && ratings.length > 0 ? (
+                    <div
+                      className={classes.selectionBar}
+                      role="status"
+                      aria-live="polite"
+                    >
+                      <div className={classes.selectionSummary}>
+                        {selectedForCompare.length === 0 ? (
+                          <Text size="xs">
+                            {t("ratings.compare.selectionEmpty")}
                           </Text>
-                        </>
-                      )}
-                    </div>
-                    <div className={classes.selectionActions}>
-                      {selectedForCompare.length > 0 ? (
+                        ) : (
+                          <>
+                            {selectedForCompare.map((rating, index) => (
+                              <span
+                                key={rating.testId}
+                                className={classes.selectionPill}
+                              >
+                                <b>{index === 0 ? "A" : "B"}</b>
+                                {formatRatingDate(
+                                  rating.createdAt,
+                                  i18n.language,
+                                )}{" "}
+                                ·{" "}
+                                {t(
+                                  isRatingComplete(rating)
+                                    ? "ratings.complete"
+                                    : "ratings.incomplete",
+                                )}
+                              </span>
+                            ))}
+                            <Text size="xs" className={classes.cMuted}>
+                              {t("ratings.compare.selectionLegend")}
+                            </Text>
+                          </>
+                        )}
+                      </div>
+                      <div className={classes.selectionActions}>
+                        {selectedForCompare.length > 0 ? (
+                          <Button
+                            variant="subtle"
+                            size="xs"
+                            onClick={() => setCompareSelectedIds([])}
+                          >
+                            {t("ratings.compare.clear")}
+                          </Button>
+                        ) : null}
                         <Button
-                          variant="subtle"
                           size="xs"
-                          onClick={() => setCompareSelectedIds([])}
+                          leftSection={
+                            <GitCompareArrows
+                              size={uiTokens.icons.detail}
+                              aria-hidden="true"
+                            />
+                          }
+                          onClick={openCompareFromSelection}
+                          disabled={selectedForCompare.length !== 2}
                         >
-                          {t("ratings.compare.clear")}
+                          {t("ratings.compare.compareSelected", {
+                            count: selectedForCompare.length,
+                          })}
                         </Button>
-                      ) : null}
-                      <Button
-                        size="xs"
-                        leftSection={
-                          <GitCompareArrows
-                            size={uiTokens.icons.detail}
-                            aria-hidden="true"
-                          />
-                        }
-                        onClick={openCompareFromSelection}
-                        disabled={selectedForCompare.length !== 2}
-                      >
-                        {t("ratings.compare.compareSelected", {
-                          count: selectedForCompare.length,
-                        })}
-                      </Button>
+                      </div>
                     </div>
-                  </div>
-                ) : null}
-              </>
-            )}
-          </>
-        )}
+                  ) : null}
+                </>
+              )}
+            </>
+          )}
+        </div>
       </div>
-
+      <Modal
+        opened={choosingOwner}
+        onClose={() => setChoosingOwner(false)}
+        returnFocus={!wizardOpened}
+        centered
+        fullScreen={Boolean(mobile)}
+        size="lg"
+        classNames={dialogClasses}
+        overlayProps={APP_OVERLAY_PROPS}
+        title={
+          <DialogTitle kind="evaluation">
+            {t("ratings.selectEmptyTitle")}
+          </DialogTitle>
+        }
+        closeButtonProps={{ "aria-label": t("common.close") }}
+      >
+        {choosingOwner && (
+          <div className={classes.directory}>
+            {controls}
+            {people}
+          </div>
+        )}
+      </Modal>
       {selectedUser ? (
         <RatingDetailModal
           opened={detailTarget !== null}
@@ -866,34 +899,36 @@ export function RatingsPage() {
       />
 
       {wizard ? (
-        <RatingWizardModal
-          key={wizard.key}
-          opened={wizardOpened}
-          mode={wizard.mode}
-          owner={wizard.owner}
-          rating={wizard.rating}
-          loading={
-            wizard.mode === "create"
-              ? createRating.isPending
-              : updateRating.isPending
-          }
-          locked={deleteTarget !== null}
-          returnFocus={wizardReturnFocus}
-          onCancel={closeWizard}
-          onDelete={wizard.mode === "edit" ? openDelete : undefined}
-          onSubmit={handleWizardSubmit}
-        />
+        <Fragment key={wizard.key}>
+          <RatingWizardModal
+            opened={wizardOpened}
+            mode={wizard.mode}
+            owner={wizard.owner}
+            rating={wizard.rating}
+            loading={
+              wizard.mode === "create"
+                ? createRating.isPending
+                : updateRating.isPending
+            }
+            locked={deleteTarget !== null}
+            returnFocus={wizardReturnFocus}
+            onCancel={closeWizard}
+            onDelete={wizard.mode === "edit" ? openDelete : undefined}
+            onSubmit={handleWizardSubmit}
+          />
+          {wizard.mode === "edit" ? (
+            <DeleteRatingModal
+              rating={deleteTarget}
+              owner={wizard.owner}
+              opened={deleteTarget !== null}
+              loading={deleteRating.isPending}
+              returnFocus={returnFocusToDeleteTrigger}
+              onClose={closeDelete}
+              onConfirm={() => void confirmDelete()}
+            />
+          ) : null}
+        </Fragment>
       ) : null}
-
-      <DeleteRatingModal
-        rating={deleteTarget}
-        owner={wizard?.owner ?? selectedUser}
-        opened={deleteTarget !== null}
-        loading={deleteRating.isPending}
-        returnFocus={returnFocusToDeleteTrigger}
-        onClose={closeDelete}
-        onConfirm={() => void confirmDelete()}
-      />
     </Stack>
   );
 }

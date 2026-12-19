@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+  <defs>
+    <linearGradient id="card" x2=".8" y2="1"><stop stop-color="#b7dce2"/><stop offset="1" stop-color="#6499b1"/></linearGradient>
+  </defs>
+  <g transform="translate(278 199) rotate(-12)">
+    <rect x="-181" y="-98" width="362" height="228" rx="26" fill="#132943" opacity=".65"/>
+    <rect x="-181" y="-114" width="362" height="228" rx="26" fill="url(#card)"/>
+    <path d="M-181-68H181V-27H-181z" fill="#335674"/>
+    <g fill="#294660" transform="translate(-92 37)">
+      <rect x="-62" y="-6" width="124" height="12" rx="5"/>
+      <rect x="-51" y="-32" width="18" height="64" rx="6"/>
+      <rect x="-33" y="-43" width="19" height="86" rx="6" transform="translate(-1)"/>
+      <rect x="33" y="-32" width="18" height="64" rx="6"/>
+      <rect x="14" y="-43" width="19" height="86" rx="6"/>
+    </g>
+    <path d="M-6 23H106M-6 53H56" stroke="#46738a" stroke-width="11" stroke-linecap="round"/>
+  </g>
+  <circle cx="428" cy="263" r="78" fill="#24435a"/>
+  <circle cx="428" cy="263" r="66" fill="#a3be8c"/>
+  <path d="M396 264L419 287 463 239" fill="none" stroke="#183b47" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

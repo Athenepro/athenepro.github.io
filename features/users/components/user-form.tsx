@@ -2,12 +2,20 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Select, Text, TextInput } from "@mantine/core";
-import { Save, Trash2, X } from "lucide-react";
+import {
+  Save,
+  Trash2,
+  X,
+  UserRound,
+  HeartPulse,
+  ShieldCheck,
+} from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { formatPhone } from "../phone";
 import type { UserDocument } from "@/lib/firebase/schemas";
 import {
-  userFormSchema,
+  createUserFormSchema,
   type UserFormInput,
   type UserFormOutput,
 } from "../schemas/user-form";
@@ -31,11 +39,11 @@ function defaultValues(user?: UserDocument | null): UserFormInput {
   return {
     fullName: user.fullName,
     age: String(user.age),
-    phoneNumber: user.phoneNumber,
+    phoneNumber: formatPhone(user.phoneNumber),
     email: user.email,
     gender: user.gender,
     emergencyContactName: user.emergencyContactName,
-    emergencyContactPhone: user.emergencyContactPhone,
+    emergencyContactPhone: formatPhone(user.emergencyContactPhone),
     status: user.status,
   };
 }
@@ -57,7 +65,8 @@ export function UserForm({
 }: UserFormProps) {
   const { t } = useTranslation();
   const form = useForm<UserFormInput, unknown, UserFormOutput>({
-    resolver: zodResolver(userFormSchema),
+    mode: "onChange",
+    resolver: zodResolver(createUserFormSchema(user)),
     defaultValues: defaultValues(user),
   });
 
@@ -74,7 +83,8 @@ export function UserForm({
   return (
     <form onSubmit={submit} noValidate className={classes.form}>
       <div className={classes.formSection}>
-        <Text size="sm" className={classes.fwSemibold}>
+        <Text component="h3" className={classes.fwSemibold}>
+          <UserRound size={uiTokens.icons.action} aria-hidden />
           {t("users.form.personalSection")}
         </Text>
         <div className={classes.formGrid}>
@@ -90,6 +100,8 @@ export function UserForm({
                 ref={field.ref}
                 label={t("users.form.fullName")}
                 placeholder={t("users.form.fullNamePlaceholder")}
+                className={classes.field}
+                errorProps={{ role: "alert" }}
                 error={error(fieldState.error?.message)}
                 disabled={isSubmitting}
                 required
@@ -108,6 +120,8 @@ export function UserForm({
                 ref={field.ref}
                 label={t("users.form.email")}
                 placeholder={t("users.form.emailPlaceholder")}
+                className={classes.field}
+                errorProps={{ role: "alert" }}
                 error={error(fieldState.error?.message)}
                 type="email"
                 autoComplete="email"
@@ -124,13 +138,19 @@ export function UserForm({
                 name={field.name}
                 value={field.value}
                 onChange={field.onChange}
-                onBlur={field.onBlur}
+                onBlur={() => {
+                  if (!fieldState.invalid && field.value)
+                    field.onChange(formatPhone(field.value));
+                  field.onBlur();
+                }}
                 ref={field.ref}
                 label={t("users.form.phoneNumber")}
                 placeholder={t("users.form.phoneNumberPlaceholder")}
+                className={classes.field}
+                errorProps={{ role: "alert" }}
                 error={error(fieldState.error?.message)}
                 type="tel"
-                autoComplete="tel"
+                autoComplete="tel-national"
                 disabled={isSubmitting}
                 required
               />
@@ -148,6 +168,8 @@ export function UserForm({
                 ref={field.ref}
                 label={t("users.form.age")}
                 placeholder={t("users.form.agePlaceholder")}
+                className={classes.field}
+                errorProps={{ role: "alert" }}
                 error={error(fieldState.error?.message)}
                 inputMode="numeric"
                 disabled={isSubmitting}
@@ -167,6 +189,8 @@ export function UserForm({
                 onBlur={field.onBlur}
                 name={field.name}
                 ref={field.ref}
+                className={classes.field}
+                errorProps={{ role: "alert" }}
                 error={error(fieldState.error?.message)}
                 data={[
                   { value: "female", label: t("users.form.genderFemale") },
@@ -182,7 +206,8 @@ export function UserForm({
       </div>
 
       <div className={classes.formSection}>
-        <Text size="sm" className={classes.fwSemibold}>
+        <Text component="h3" className={classes.fwSemibold}>
+          <HeartPulse size={uiTokens.icons.action} aria-hidden />
           {t("users.form.emergencySection")}
         </Text>
         <div className={classes.formGrid}>
@@ -198,6 +223,8 @@ export function UserForm({
                 ref={field.ref}
                 label={t("users.form.emergencyContactName")}
                 placeholder={t("users.form.emergencyContactNamePlaceholder")}
+                className={classes.field}
+                errorProps={{ role: "alert" }}
                 error={error(fieldState.error?.message)}
                 disabled={isSubmitting}
                 required
@@ -212,10 +239,16 @@ export function UserForm({
                 name={field.name}
                 value={field.value}
                 onChange={field.onChange}
-                onBlur={field.onBlur}
+                onBlur={() => {
+                  if (!fieldState.invalid && field.value)
+                    field.onChange(formatPhone(field.value));
+                  field.onBlur();
+                }}
                 ref={field.ref}
                 label={t("users.form.emergencyContactPhone")}
                 placeholder={t("users.form.emergencyContactPhonePlaceholder")}
+                className={classes.field}
+                errorProps={{ role: "alert" }}
                 error={error(fieldState.error?.message)}
                 type="tel"
                 disabled={isSubmitting}
@@ -227,7 +260,8 @@ export function UserForm({
       </div>
 
       <div className={classes.formSection}>
-        <Text size="sm" className={classes.fwSemibold}>
+        <Text component="h3" className={classes.fwSemibold}>
+          <ShieldCheck size={uiTokens.icons.action} aria-hidden />
           {t("users.form.accountSection")}
         </Text>
         <Controller
@@ -241,6 +275,8 @@ export function UserForm({
               onBlur={field.onBlur}
               name={field.name}
               ref={field.ref}
+              className={classes.field}
+              errorProps={{ role: "alert" }}
               error={error(fieldState.error?.message)}
               data={[
                 { value: "active", label: t("users.form.statusActive") },
@@ -254,12 +290,13 @@ export function UserForm({
         />
       </div>
 
-      <div className={classes.formActions}>
+      <div data-dialog-actions="" className={classes.formActions}>
         {onDelete ? (
           <Button
             type="button"
             variant="subtle"
             color="red"
+            data-delete
             leftSection={
               <Trash2 size={uiTokens.icons.control} aria-hidden="true" />
             }

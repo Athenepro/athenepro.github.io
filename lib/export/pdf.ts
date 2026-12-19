@@ -8,6 +8,20 @@ export function buildPdfFromJpeg(
   pageWidth: number = A4_PORTRAIT.width,
   pageHeight: number = A4_PORTRAIT.height,
 ): Uint8Array<ArrayBuffer> {
+  return buildPdfFromPages([
+    { jpegBytes, imageWidth, imageHeight, pageWidth, pageHeight },
+  ]);
+}
+
+export type PdfPage = {
+  jpegBytes: Uint8Array;
+  imageWidth: number;
+  imageHeight: number;
+  pageWidth: number;
+  pageHeight: number;
+};
+export function buildPdfFromPages(pages: PdfPage[]): Uint8Array<ArrayBuffer> {
+  if (!pages.length) throw new Error("Empty PDF");
   const encoder = new TextEncoder();
   const chunks: Uint8Array[] = [];
   let byteLength = 0;
@@ -30,33 +44,38 @@ export function buildPdfFromJpeg(
 
   pushText("%PDF-1.4\n");
   addObject(1, "<< /Type /Catalog /Pages 2 0 R >>");
-  addObject(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
-  addObject(
-    3,
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`,
-  );
+  const kids = pages.map((_, i) => String(3 + i * 3) + " 0 R").join(" ");
+  addObject(2, `<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>`);
+  pages.forEach(
+    ({ jpegBytes, imageWidth, imageHeight, pageWidth, pageHeight }, index) => {
+      const id = 3 + index * 3;
+      addObject(
+        id,
+        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /XObject << /Im0 ${id + 1} 0 R >> >> /Contents ${id + 2} 0 R >>`,
+      );
 
-  offsets[4] = byteLength;
-  pushText(
-    `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imageWidth} /Height ${imageHeight} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`,
-  );
-  pushBytes(jpegBytes);
-  pushText("\nendstream\nendobj\n");
+      offsets[id + 1] = byteLength;
+      pushText(
+        `${id + 1} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imageWidth} /Height ${imageHeight} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`,
+      );
+      pushBytes(jpegBytes);
+      pushText("\nendstream\nendobj\n");
 
-  const content = `q ${pageWidth} 0 0 ${pageHeight} 0 0 cm /Im0 Do Q`;
-  addObject(
-    5,
-    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+      const content = `q ${pageWidth} 0 0 ${pageHeight} 0 0 cm /Im0 Do Q`;
+      addObject(
+        id + 2,
+        `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+      );
+    },
   );
-
   const xrefOffset = byteLength;
-  let xref = "xref\n0 6\n0000000000 65535 f \n";
-  for (let index = 1; index <= 5; index++) {
+  let xref = `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+  for (let index = 1; index < offsets.length; index++) {
     xref += `${String(offsets[index]).padStart(10, "0")} 00000 n \n`;
   }
   pushText(xref);
   pushText(
-    `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`,
+    `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`,
   );
 
   const result = new Uint8Array(byteLength);

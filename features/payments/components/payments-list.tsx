@@ -1,6 +1,7 @@
 "use client";
 
-import { Badge, ScrollArea, Stack, UnstyledButton } from "@mantine/core";
+import { InfoChip } from "@/components/shared/info-chip";
+import { ScrollArea, Stack, UnstyledButton } from "@mantine/core";
 import { CalendarDays, CheckCircle2, Eye } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Payment } from "@/lib/firebase/schemas";
@@ -26,6 +27,7 @@ export function PaymentsList({
     <ScrollArea className={classes.listScroll} type="auto">
       <Stack
         component="ul"
+        aria-label={t("payments.list.title")}
         className={[classes.list, classes.gapXxs].join(" ")}
       >
         {payments.map((payment) => (
@@ -65,20 +67,13 @@ export function PaymentsList({
                 </span>
               </span>
               <span className={classes.rowStatus}>
-                <Badge
-                  color="green"
-                  variant="light"
-                  size="xs"
-                  radius="sm"
-                  leftSection={
-                    <CheckCircle2
-                      size={uiTokens.icons.detail}
-                      aria-hidden="true"
-                    />
-                  }
-                >
+                <InfoChip tone="success">
+                  <CheckCircle2
+                    size={uiTokens.icons.detail}
+                    aria-hidden="true"
+                  />
                   {t("payments.list.received")}
-                </Badge>
+                </InfoChip>
               </span>
               <span className={classes.rowChevron} aria-hidden="true">
                 <Eye size={uiTokens.icons.action} aria-hidden="true" />

@@ -1,5 +1,7 @@
 "use client";
-import ui from "./delete-rating-modal.styles.module.css";
+import { DialogTitle } from "@/components/shared/dialog";
+import dialogClasses from "@/components/shared/dialog.styles.module.css";
+import ui from "@/components/shared/confirmation.styles.module.css";
 
 import { Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { Trash2 } from "lucide-react";
@@ -32,20 +34,21 @@ export function DeleteRatingModal({
     <Modal
       opened={opened}
       onClose={onClose}
-      title={t("ratings.delete.title")}
+      classNames={dialogClasses}
+      title={
+        <DialogTitle kind="removeRating">
+          {t("ratings.delete.title")}
+        </DialogTitle>
+      }
       centered
       overlayProps={APP_OVERLAY_PROPS}
       returnFocus={returnFocus}
       closeButtonProps={{ "aria-label": t("common.close") }}
     >
-      <Stack className={ui.gapLg}>
+      <Stack className={ui.confirmation}>
         <div>
-          {owner ? (
-            <Text size="sm" className={ui.fwSemibold}>
-              {owner.fullName}
-            </Text>
-          ) : null}
-          <Text size="sm" className={ui.cMuted_mtXxs}>
+          {owner ? <strong>{owner.fullName}</strong> : null}
+          <Text size="sm">
             {t("ratings.delete.description", {
               date: rating
                 ? formatRatingDate(rating.createdAt, i18n.language)
@@ -53,12 +56,13 @@ export function DeleteRatingModal({
             })}
           </Text>
         </div>
-        <Group justify="flex-end" className={ui.gapSm}>
+        <Group justify="flex-end" className={ui.confirmActions}>
           <Button variant="default" onClick={onClose} disabled={loading}>
             {t("ratings.wizard.cancel")}
           </Button>
           <Button
-            color="red"
+            color="red.8"
+            data-delete
             loading={loading}
             leftSection={
               <Trash2 size={uiTokens.icons.control} aria-hidden="true" />

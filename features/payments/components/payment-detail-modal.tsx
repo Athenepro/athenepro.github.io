@@ -1,11 +1,21 @@
 "use client";
 
-import { Badge, Button, Group, Modal, Text } from "@mantine/core";
+import { InfoChip } from "@/components/shared/info-chip";
+import { DialogTitle } from "@/components/shared/dialog";
+import dialogClasses from "@/components/shared/dialog.styles.module.css";
+import { Button, Group, Menu, Modal, Text } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { useState } from "react";
 import { showToast } from "@/lib/notifications";
 import { downloadReceipt, type ReceiptFormat } from "../receipt";
-import { CheckCircle2, Lock, Trash2, FileText, FileImage } from "lucide-react";
+import {
+  CheckCircle2,
+  Lock,
+  Download,
+  Trash2,
+  FileText,
+  FileImage,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
 import type { Payment, UserDocument } from "@/lib/firebase/schemas";
@@ -79,7 +89,10 @@ export function PaymentDetailModal({
     <Modal
       opened={opened}
       onClose={onClose}
-      title={t("payments.detail.title")}
+      classNames={dialogClasses}
+      title={
+        <DialogTitle kind="receipt">{t("payments.detail.title")}</DialogTitle>
+      }
       centered
       size="lg"
       fullScreen={mobile}
@@ -109,45 +122,14 @@ export function PaymentDetailModal({
               {formatPaymentConcept(payment.concept, t)}
             </Text>
           </div>
-          <Badge
-            color="green"
-            variant="light"
-            radius="sm"
-            leftSection={
-              <CheckCircle2 size={uiTokens.icons.detail} aria-hidden="true" />
-            }
-          >
+          <InfoChip tone="success">
+            <CheckCircle2 size={uiTokens.icons.detail} aria-hidden="true" />
             {t("payments.detail.received")}
-          </Badge>
-        </div>
-
-        <div
-          className={classes.receipt}
-          role="group"
-          aria-label={t("payments.receipt.download")}
-        >
-          <span>{t("payments.receipt.download")}</span>
-          {(["pdf", "jpg"] as const).map((format) => {
-            const Icon = format === "pdf" ? FileText : FileImage;
-            const label = format.toUpperCase();
-            return (
-              <Button
-                key={format}
-                variant={format === "pdf" ? "filled" : "light"}
-                leftSection={<Icon size={uiTokens.icons.action} aria-hidden />}
-                aria-label={t("payments.receipt.format", { format: label })}
-                loading={downloading === format}
-                disabled={loading || downloading !== null}
-                onClick={() => download(format)}
-              >
-                {label}
-              </Button>
-            );
-          })}
+          </InfoChip>
         </div>
 
         <div className={classes.layout}>
-          <div>
+          <div className={classes.details}>
             <div className={classes.detailGrid}>
               <div className={classes.detailItem}>
                 <span className={classes.detailLabel}>
@@ -218,12 +200,14 @@ export function PaymentDetailModal({
 
         <Group
           justify="space-between"
+          data-dialog-actions=""
           className={[classes.footer, classes.gapSm].join(" ")}
         >
           <Button
             type="button"
             variant="subtle"
             color="red"
+            data-delete
             leftSection={
               <Trash2 size={uiTokens.icons.control} aria-hidden="true" />
             }
@@ -237,14 +221,47 @@ export function PaymentDetailModal({
               {t("payments.list.title")}
             </Button>
           )}
-          <Button
-            type="button"
-            variant="default"
-            onClick={onClose}
-            disabled={loading}
-          >
-            {t("payments.detail.close")}
-          </Button>
+          <div className={classes.actions}>
+            <Menu position="top-end" withinPortal>
+              <Menu.Target>
+                <Button
+                  leftSection={
+                    <Download size={uiTokens.icons.control} aria-hidden />
+                  }
+                  disabled={loading || downloading !== null}
+                  loading={downloading !== null}
+                >
+                  {t("payments.receipt.download")}
+                </Button>
+              </Menu.Target>
+              <Menu.Dropdown>
+                {(["pdf", "jpg"] as const).map((format) => {
+                  const Icon = format === "pdf" ? FileText : FileImage;
+                  return (
+                    <Menu.Item
+                      key={format}
+                      leftSection={
+                        <Icon size={uiTokens.icons.control} aria-hidden />
+                      }
+                      onClick={() => void download(format)}
+                    >
+                      {t("payments.receipt.format", {
+                        format: format.toUpperCase(),
+                      })}
+                    </Menu.Item>
+                  );
+                })}
+              </Menu.Dropdown>
+            </Menu>
+            <Button
+              type="button"
+              variant="default"
+              onClick={onClose}
+              disabled={loading}
+            >
+              {t("payments.detail.close")}
+            </Button>
+          </div>
         </Group>
       </div>
     </Modal>
