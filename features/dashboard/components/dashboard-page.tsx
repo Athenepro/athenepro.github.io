@@ -275,7 +275,14 @@ export function Overview({
       <PageBanner location="dashboard">
         <div>
           <Title order={1}>{t("overview.title")}</Title>
-          <p className={c.date}>{fmt(data.today, { dateStyle: "full" })}</p>
+          <p className={c.date}>
+            {fmt(data.today, {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+            })}{" "}
+            · {t("overview.active", { n: model.active.length })}
+          </p>
         </div>
         <div className={c.actions}>
           <Button
@@ -286,7 +293,7 @@ export function Overview({
             {t("overview.settings")}
           </Button>
           <ActionIcon
-            variant="white"
+            variant="subtle"
             size="lg"
             loading={refreshing}
             aria-label={t("overview.refresh")}

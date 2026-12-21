@@ -11,15 +11,19 @@ guidance.
   session is redirected to `/dashboard`. The shared authenticated shell hosts
   `/dashboard`, `/users`, `/ratings`, `/payments` and `/settings`. Not-found still
   returns the shared 404 page.
-- `/settings` groups banner cards by page and dialog, with placement diagrams, shared image editing and vertical alignment. Each location can use its default, another library illustration or a validated upload.
+- `/settings` shows only banners with a default or saved image, grouped by page and dialog, with placement diagrams, shared image editing and vertical alignment. Each location can use its default, another library illustration or a validated upload.
   The signed-out login uses the last banner cached on this device after sign-in.
   Language and theme remain device preferences in the shell, outside the banner editor.
 - Spanish is the default language; English resources remain available.
 - UI: Mantine and Lucide. The login form uses React Hook Form and Zod.
-- Dashboard, user, rating and payment dialogs share an illustrated header, contextual
+- The dashboard groups four metrics in one panel, with two columns below 75em.
+  Widgets stack below 48em.
+- Authenticated pages and dialogs use flat surfaces by default. Administrators
+  can select illustrations or uploads in Settings. Login retains its default artwork.
+- Dashboard, user, rating and payment dialogs share a header, contextual
   icons and responsive spacing. Payment registration and rating comparison keep
   separate scrolling bodies. Delete confirmations share the same action layout.
-- The signed-out login places the landscape above the centered form below 75em
+- The signed-out login places the banner above the centered form below 75em
   and beside it in equal columns at 75em and wider. The language toggle shows
   the target language code. Login shares the language and light/dark controls
   with the authenticated shell, positioned above the form. The language button
@@ -63,9 +67,12 @@ guidance.
   moves focus to the list search control. `uid` mirrors the Firestore document
   ID; profiles are not Firebase Auth accounts and do not create or delete Auth
   users.
+- The Users header exports all filtered profiles across pages, including contact,
+  emergency, account, ID and timestamp fields. PDF pages or numbered JPGs
+  in a ZIP accommodate long lists. One image downloads directly.
 - The `/ratings` workspace shares the Users directory, status chips, search,
-  filters and six-person pagination. From 48em the first visible user is selected
-  by default and the history appears alongside the directory. Smaller screens
+  filters and six-person pagination. History requires explicit selection and
+  appears alongside the directory from 48em. Smaller screens
   switch between the directory and the selected person's history.
   Changing users preserves the search and filter. Selecting a row loads that user's
   `users/{uid}/tests` documents newest first
@@ -115,8 +122,8 @@ guidance.
   full-screen on mobile, and detail, wizard and delete modals share the same
   blurred, darker overlay as other app modals.
 - The `/ratings` workspace supports comparing two ratings of the selected
-  user. A secondary "Comparar valoraciones" control above the list (disabled with
-  an explicit hint when fewer than two ratings exist) toggles a selection mode
+  user. The header comparison control requires a selected user and at least
+  two ratings. It toggles a selection mode
   with row checkboxes, A/B role badges, selection pills, a sticky selection bar
   and a "Comparar (n/2)" action. The assignment is chronological with older as
   Base A and newer as Follow-up B; selecting a third row is disabled until one
@@ -139,8 +146,8 @@ guidance.
   uses the shared blurred overlay, fixed pair/navigation/action chrome with an
   internal scroll area, section-jump navigation, and full-screen mobile layout
   with stacked tables. Its Download menu exports the current Base/Follow-up
-  comparison (respecting swap) as PDF (A4 landscape) or JPG
-  (1754x1240 report canvas with metrics, tables, pain summary and photos);
+  comparison (respecting swap) as PDF (A4 portrait) or JPG
+  (1240x1754 report canvas with metrics, tables, pain summary and photos);
   export failures use the existing error toast and reset the action.
 - `/dashboard` shows active users by membership and assessment status.
   The weekly card opens a searchable list with an optional day filter.
@@ -155,7 +162,8 @@ guidance.
   five on tablets and four on phones. Finances exports the filtered indicators,
   income trend and category breakdown as PDF or JPG. Individual history
   keeps date inputs under More filters.
-  Its PDF/JPG download includes all matching records across pages.
+  One header download menu exports filtered personal history, finances or
+  transactions according to the active tab, including all matching pages.
   Long receipts, movements, assessments and comparisons share multi-page PDF
   and numbered JPG-in-ZIP output. Single-image downloads remain direct JPGs.
   Finances and Transactions share period, user, category, amount, search and
@@ -179,8 +187,14 @@ guidance.
   toast and focuses the payments workspace. Payments are manual only; the QR and
   Bre-B key are static client constants and no automatic bank confirmation is
   performed.
+- All seven report menus offer print and color PDF and JPG downloads. Print
+  uses white paper and grayscale images. Color uses Nord headers and tinted
+  sections, with ` (color)` before file extensions, including ZIP entries.
+  Directory entries use two columns. Directory, history, finance and movement
+  reports repeat active filters below the header on every page. Payment date
+  ranges appear in the header and totals reflect the filtered records.
 - The rating detail footer exposes a Download menu with PDF and JPG actions.
-  JPG renders a 1240x1754 light Nord-styled report card on Canvas with summary
+  JPG renders a 1240x1754 print report on Canvas with summary
   metrics, photos, pain callouts and all sections; its photo row measures each
   loaded image and lays out portrait and landscape photos at their natural aspect
   ratio without cropping, scaling the row down to fit when needed. PDF wraps that
@@ -188,13 +202,10 @@ guidance.
   user, creation date and short rating ID; image previews that cannot load with
   CORS show an unavailable placeholder rather than failing the export. Export
   failures use an error toast and reset the download button for retry.
-- The authenticated shell has Dashboard/Panel, Users/Usuarios,
-  Ratings/Valoraciones and Payments/Pagos links, a persistent left navigation from the Mantine `lg`
-  breakpoint and a localized Drawer navigation below it. The topbar identifies
-  the current section and provides language and theme controls from 48em.
-  The sidebar and drawer share the AthenePro navigation banner, active link, account
-  summary above the navigation and sign-out action. Below 48em the drawer
-  hosts the preferences instead of the topbar. No Items or Settings routes exist.
+- The authenticated shell links to Dashboard, Users, Ratings, Payments and
+  Settings. At 75em and above it shows a persistent sidebar. Smaller screens
+  show a brand header and a drawer toggle. Both navigation layouts place the
+  account, language, theme and sign-out controls below the links.
 - Feedback: `AppProviders` mounts one `@mantine/notifications` root at top-center
   and `lib/notifications.ts` exposes tone-tinted `showToast` feedback with Nord
   accents and Lucide icons. Login, `/users` CRUD, `/ratings` CRUD and `/payments`
@@ -238,7 +249,7 @@ guidance.
 - PDF and JPG exports rasterize the report canvas, so their text is not
   selectable; remote photo/reference previews require CORS-enabled URLs to be
   embedded and otherwise fall back to placeholders. Comparison reports are
-  A4 landscape; comparison files are generated client-side from the
+  A4 portrait; comparison files are generated client-side from the
   two loaded ratings and have not been exercised against live Firebase data.
 - User profiles are Firestore documents only. Creating or deleting Firebase Auth
   accounts requires an Admin SDK or backend outside this static client.
@@ -273,7 +284,7 @@ guidance.
   confirmation/failure/focus, shared overlays, mobile full-screen modals and
   loading/error/empty states. Comparison tests cover directional/missing delta
   logic, comparable counts, missing labels, summary metrics, photo change states,
-  comparison filenames, landscape PDF page sizing, list selection
+  comparison filenames, portrait PDF page sizing, list selection
   and disabled states, partial comparisons, detail action scope, focus return,
   swap behavior, comparison downloads and error handling. Export
   tests cover localized filenames, plus

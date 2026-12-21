@@ -1,24 +1,14 @@
 "use client";
-import theme from "@/styles/theme.styles.module.css";
+import { useMediaQuery } from "@mantine/hooks";
 import {
-  Avatar,
   Progress,
   VisuallyHidden,
   RingProgress,
   UnstyledButton,
 } from "@mantine/core";
-import {
-  Activity,
-  ArrowRight,
-  CalendarDays,
-  ChevronRight,
-  Layers,
-  UserPlus,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
-import { DirectoryAvatar } from "@/features/users/public";
 import { uiTokens } from "@/styles/theme";
 import { groups, type Category, type Member, type Summary } from "../overview";
 import type { ListView } from "./dashboard-page";
@@ -26,7 +16,6 @@ import c from "./overview.styles.module.css";
 
 const size = uiTokens.icons.action;
 function Card({
-  icon: Icon,
   title,
   hint,
   show,
@@ -34,7 +23,6 @@ function Card({
   onAction,
   children,
 }: {
-  icon: LucideIcon;
   title: string;
   hint?: string;
   show: () => void;
@@ -51,31 +39,26 @@ function Card({
           onClick={show}
         >
           {title}
-          <Icon aria-hidden size={size} />
         </UnstyledButton>
       </h2>
       {hint && <p>{hint}</p>}
       {children}
       {action &&
         (onAction ? (
-          <UnstyledButton
-            className={[c.action, theme.outlined].join(" ")}
-            onClick={onAction}
-          >
+          <UnstyledButton className={c.action} onClick={onAction}>
             {action}
-            <ArrowRight aria-hidden size={size} />
+            <ArrowUpRight aria-hidden size={size} />
           </UnstyledButton>
         ) : (
           <span className={c.action}>
             {action}
-            <ArrowRight aria-hidden size={size} />
+            <ArrowUpRight aria-hidden size={size} />
           </span>
         ))}
     </section>
   );
 }
 
-const colors = ["accent", "green", "violet"] as const;
 export function Widgets({
   model,
   today,
@@ -90,6 +73,7 @@ export function Widgets({
   fmt: (day: number, options?: Intl.DateTimeFormatOptions) => string;
 }) {
   const { t } = useTranslation();
+  const compact = useMediaQuery("(width < 48em)");
   const list = (title: string, people: Member[], category?: Category) =>
     open({ title, entries: people.map((person) => ({ person, category })) });
   const week = Array.from({ length: 7 }, (_, day) =>
@@ -112,7 +96,6 @@ export function Widgets({
     <div className={c.widgets}>
       {!!model.dated.length && (
         <Card
-          icon={CalendarDays}
           title={t("overview.week")}
           hint={t("overview.weekHint")}
           show={() =>
@@ -131,18 +114,23 @@ export function Widgets({
             {week.map((rows, i) => {
               const date = fmt(today + i, { dateStyle: "full" });
               return (
-                <div key={date} className={c.day}>
+                <div key={date} title={date} className={c.day}>
                   <b>{rows.length}</b>
                   <VisuallyHidden>{t("overview.weekHint")}</VisuallyHidden>
                   <div className={c.column}>
-                    <Progress
-                      value={(rows.length / max) * 100}
-                      size="lg"
-                      aria-hidden
-                    />
+                    <Progress.Root size="xl" radius="sm" aria-hidden>
+                      <Progress.Section
+                        value={(100 * rows.length) / max}
+                        color={i === 0 ? "accent" : "var(--app-week-bar)"}
+                        className={c.bar}
+                      />
+                    </Progress.Root>
                   </div>
-                  <small>{fmt(today + i, { weekday: "short" })}</small>
-                  <b>{fmt(today + i, { day: "numeric" })}</b>
+                  <small>
+                    {i === 0
+                      ? t("overview.today")
+                      : fmt(today + i, { weekday: "short" })}
+                  </small>
                 </div>
               );
             })}
@@ -150,15 +138,20 @@ export function Widgets({
         </Card>
       )}
       <Card
-        icon={Activity}
         title={t("overview.coverage")}
+        hint={t("overview.recent", { n: interval })}
         show={coverage}
         onAction={follow}
         action={t("overview.follow")}
       >
         <UnstyledButton className={c.coverage} onClick={coverage}>
           <RingProgress
-            thickness={11}
+            size={
+              compact
+                ? uiTokens.layout.compactRing
+                : uiTokens.layout.overviewRing
+            }
+            thickness={10}
             roundCaps
             sections={[{ value: percent, color: "accent" }]}
             label={<strong className={c.percent}>{percent}%</strong>}
@@ -170,58 +163,36 @@ export function Widgets({
                 total: model.active.length,
               })}
             </b>
-            <small>{t("overview.recent", { n: interval })}</small>
+            <small>{t("overview.recentLabel")}</small>
           </span>
         </UnstyledButton>
       </Card>
       {!!model.overlap.length && (
         <Card
-          icon={Layers}
           title={t("overview.overlap")}
           hint={t("overview.overlapHint")}
           show={overlap}
           action={t("overview.matches")}
         >
           <UnstyledButton className={c.cross} onClick={overlap}>
-            <Avatar.Group aria-hidden>
-              {model.overlap.slice(0, 4).map((p) => (
-                <DirectoryAvatar key={p.user.uid} user={p.user} />
-              ))}
-            </Avatar.Group>
-            <b>
-              {t("overview.fraction", {
-                n: model.overlap.length,
-                total: model.active.length,
-              })}
-            </b>
+            <b>{model.overlap.length}</b>
             <small>{t("overview.overlapInfo")}</small>
           </UnstyledButton>
         </Card>
       )}
       {!!model.newUsers.length && (
         <Card
-          icon={UserPlus}
           title={t("overview.intake")}
           hint={t("overview.intakeHint", { n: model.newUsers.length })}
           show={() => list(t("overview.intake"), model.newUsers)}
         >
           <div className={c.breakdown}>
-            <Progress.Root size="xl" aria-hidden>
-              {intake.map((rows, i) => (
-                <Progress.Section
-                  key={groups[i]}
-                  value={(100 * rows.length) / model.newUsers.length}
-                  color={colors[i]}
-                />
-              ))}
-            </Progress.Root>
             {groups.map((g, i) => (
               <UnstyledButton
                 key={g}
                 className={c.legend}
                 onClick={() => list(t(`overview.${g}`), intake[i])}
               >
-                <span data-color={colors[i]} />
                 {t(`overview.${g}`)}
                 <b>{intake[i].length}</b>
                 <ChevronRight aria-hidden size={size} />
