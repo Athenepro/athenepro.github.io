@@ -14,8 +14,9 @@ Read when configuring Firebase, using its client/session or changing authorizati
   selected, before calling the sign-in API.
 - Services: Auth (email/password and custom token), Firestore, Storage, Functions
   client and optional RTDB.
-- Admin-only model: Firestore grants any signed-in account full read/write access to
-  every path; signed-out requests are denied. Storage and RTDB stay scoped to each
+- Admin-only model: Firestore grants any signed-in account read/write access to
+  app data except the sender-only `_pushDevices` and `_pushTokens` collections.
+  Signed-out requests are denied. Storage and RTDB stay scoped to each
   UID namespace, and Storage uploads are limited to 10 MiB. Accounts are provisioned
   manually; public registration must stay disabled in Firebase Console.
 - The `/users` workspace stores profile documents in the top-level `users`
@@ -45,8 +46,9 @@ Read when configuring Firebase, using its client/session or changing authorizati
   `NODE_ENV=development`; production exports contain no values. Never expose them
   through `NEXT_PUBLIC_*` or commit `.env.local`.
 - The deployed Firestore rule allows any authenticated user to read and write the
-  entire database, without per-user isolation. The repository rule now matches that
-  behavior intentionally; no per-UID isolation or admin claim exists.
+  entire database, without per-user isolation. Deploy and verify the narrower
+  repository rules before connecting a production sender. Web push reuses the
+  authenticated Firebase app. Native push and anonymous registration are off.
 
 ## Verified
 
@@ -65,7 +67,7 @@ Read when configuring Firebase, using its client/session or changing authorizati
 
 - The admin boundary depends on the Firebase Console Email/Password provider staying
   closed to self-registration; no allowlist, custom claim or in-app role check exists.
-  Any account created by another path inherits full Firestore access.
+  Any account created by another path inherits access to application documents.
 - No App Check, Analytics, Messaging, Remote Config, AI, SQL Connect or Function
   implementation.
 - No native permissions were added; OAuth popup/redirect on Tauri origins is not

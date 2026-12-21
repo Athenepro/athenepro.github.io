@@ -15,7 +15,7 @@ or signing.
   regeneration.
 - Builds are debug by default; `--release` uses host signing inputs. No store
   submission or publishing is automated.
-- The manual GitHub workflow builds testing artifacts for selected platforms.
+- The manual GitHub workflow builds web, Windows, Linux and Android test artifacts. Apple builds are excluded.
 
 ## Current verification status
 
