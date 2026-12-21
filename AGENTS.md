@@ -40,8 +40,8 @@ documented claim is true.
 
 Next.js/React/TypeScript + Tauri 2/Rust; Mantine (including notifications), Lucide,
 Motion and i18next for UI; React Hook Form/Zod for forms; Zustand for client state
-and TanStack Query for async data. Log and Opener are installed native plugins. SQLite is opt-in.
-Check `config/capabilities.json` for generated project options.
+and TanStack Query for async data. Log and Opener are installed native plugins. SQLite and push notifications are opt-in.
+Every generated project supports web, desktop, Android and iOS. Platform preferences in `config/capabilities.json` must never restrict builds or remove host files or the Tauri CLI.
 
 UI/UX work starts with the local `design-ui-ux` workflow, which applies
 `how-design` criteria, project patterns in `docs/ui-patterns.md`, content rules
@@ -101,6 +101,11 @@ relevant to the task.
 
 ## Skills Index
 
+In generated projects detailed skill references are stored offline in
+`.agents/skills/references.gz`. For a linked topic absent on disk, run
+`npm run --silent skill:read -- use-git/references/remotes.md` with the matching
+skill and relative topic path. Keep reference indexes and skill definitions on disk.
+
 Start with one owner from the table. Follow its Responsibility and Acceptance sections. Load a companion only when its contract changes.
 Check `config/capabilities.json`, installed scripts and actual source files before following examples for optional modules.
 Only checkouts with `starter/` provide product generation and release tests. Firebase client
@@ -149,6 +154,7 @@ domain knowledge; implementation status and verification evidence stay in
 | --- | --- |
 | [Product documentation scope](docs/README.md) | Adding or locating product or domain knowledge, or deciding whether content belongs in `docs/`. |
 | [Firestore data contract](docs/firestore-data-contract.md) | Designing, implementing, reviewing or changing the Firestore collections, document fields, types or invariants. |
+| [Push notifications](docs/notifications.md) | Enabling device registration, permissions, delivery and the standalone sender. |
 | [Template updates](docs/template-updates.md) | Releasing a template version or syncing a derived project. |
 | [UI patterns](docs/ui-patterns.md) | Designing, implementing or reviewing UI/UX: tokens, shared components, states, forms, feedback, accessibility, approved deviations and verification evidence. |
 | [Content and UX guide](docs/content-and-ux.md) | Designing flows, states or user-facing copy: actors, jobs, per-view state coverage, voice, message patterns and accessibility content rules. |

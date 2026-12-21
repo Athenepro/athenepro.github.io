@@ -1,52 +1,52 @@
 {
   "template": "git@github.com:studio-norian/template.git",
-  "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
+  "version": "v0.4.0-template",
   "schemaVersion": 2,
-  "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5",
+  "commit": "360068ccdd03fe570377e782887ea424b4e09af9",
   "groups": {
     "agents": {
-      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
-      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+      "version": "v0.4.0-template",
+      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
     },
     "ci": {
-      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
-      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+      "version": "v0.4.0-template",
+      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
     },
     "quality": {
-      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
-      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+      "version": "v0.4.0-template",
+      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
     },
     "testing": {
-      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
-      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+      "version": "v0.4.0-template",
+      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
     },
     "firebase": {
-      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
-      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+      "version": "v0.4.0-template",
+      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
     },
     "sqlite": {
-      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
-      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+      "version": "v0.4.0-template",
+      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
     },
     "native": {
-      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
-      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+      "version": "v0.4.0-template",
+      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
     },
     "design": {
-      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
-      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+      "version": "v0.4.0-template",
+      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
     },
     "i18n": {
-      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
-      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+      "version": "v0.4.0-template",
+      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
     },
     "tooling": {
-      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
-      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+      "version": "v0.4.0-template",
+      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
     },
     "core": {
-      "version": "a86387ab18d66d85c1eac620a9434da713ffdec5",
-      "commit": "a86387ab18d66d85c1eac620a9434da713ffdec5"
+      "version": "v0.4.0-template",
+      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
     }
   },
   "profile": {
@@ -74,6 +74,8 @@
     "002-extensions",
     "003-feature-contracts",
     "004-capabilities",
-    "005-norian"
-  ]
+    "005-norian",
+    "006-notifications"
+  ],
+  "lastUpdate": "47b7c51800ba40da971c09e349bd53fb6766b896b00712cecc03a2ea43ada557"
 }

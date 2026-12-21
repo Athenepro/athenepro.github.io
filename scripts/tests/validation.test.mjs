@@ -120,7 +120,23 @@ test("ESLint keeps UI source on design-system tokens and off inline styles", asy
   };
   const uiFile = "components/shared/example.tsx";
 
+  // Conditional class composition must keep both the separator and filter safe.
+  assert.deepEqual(
+    await messages(
+      'import classes from "./example.module.css"; export function Example({active}){return <div className={[classes.root,active ? classes.active : ""].filter(Boolean).join(" ")}/>}',
+      uiFile,
+    ),
+    [],
+  );
   for (const [code, messageId] of [
+    [
+      'import classes from "./example.module.css"; export function Example(){return <div className={[classes.root].join(" raw ")}/>}',
+      "styleOutsideModule",
+    ],
+    [
+      'import classes from "./example.module.css"; export function Example(){return <div className={[classes.root].filter(transform).join(" ")}/>}',
+      "styleOutsideModule",
+    ],
     ['export const tone = "#ff0000";', "rawColor"],
     ["export const tone = `rgb(0 0 0 / 50%)`;", "rawColor"],
     [
@@ -368,9 +384,26 @@ function node(root, file, args = [], extraEnv = {}) {
     timeout: 20_000,
   });
 }
+test("generator flag typos stop before reading or writing product files", (t) => {
+  const root = fixture(t);
+  for (const [file, args] of [
+    ["generate", []],
+    ["brand", ["icons"]],
+  ]) {
+    const result = node(
+      root,
+      path.join(projectRoot, "scripts/project/" + file + ".mjs"),
+      [...args, "--dryrun"],
+    );
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Unknown option.*dryrun/);
+    assert.deepEqual(fs.readdirSync(root), []);
+  }
+});
 test("agent resources ignore browser artifacts but still validate source links", (t) => {
   const root = fixture(t);
   copy(root, ".agents/scripts/check-utils.mjs");
+  copy(root, ".agents/scripts/references.mjs");
   copy(root, ".agents/scripts/markdown-anchors.mjs");
   write(
     root,
@@ -582,6 +615,26 @@ test("Tauri identity permits debug suffix/minor-version differences and catches 
   ])
     copy(root, file);
   assert.deepEqual(tauri(root), []);
+  const configFile = "src-tauri/tauri.conf.json";
+  for (const identifier of [null, "com.example.class"]) {
+    write(root, configFile, { ...json(projectRoot, configFile), identifier });
+    rejects(tauri(root), /invalid Android package identifier/);
+  }
+  copy(root, configFile);
+  copy(root, "config/app.json");
+  write(root, "config/capabilities.json", {
+    platforms: ["web"],
+    firebase: false,
+    sqlite: false,
+  });
+  assert.deepEqual(tauri(root), []);
+  const pkg = json(root, "package.json");
+  delete pkg.devDependencies["@tauri-apps/cli"];
+  delete pkg.scripts["android:build"];
+  write(root, "package.json", pkg);
+  rejects(tauri(root), /Tauri 2 CLI/);
+  rejects(tauri(root), /missing build command android:build/);
+  copy(root, "package.json");
   const strings = "src-tauri/gen/android/app/src/main/res/values/strings.xml";
   write(root, strings, "<resources/>");
   rejects(tauri(root), /align app_name/);
@@ -1408,4 +1461,22 @@ test("spacing audit distinguishes flush lists, clipped labels and painted contro
           f.kind === kind && f.state === "error" && f.severity === "blocker",
       ),
     );
+});
+
+test("plural detection checks option properties instead of matching count in text", (t) => {
+  const root = fixture(t);
+  write(
+    root,
+    "lib/i18n/index.ts",
+    'export const supportedLanguages = ["en", "es"] as const; export const defaultLanguage = "en";',
+  );
+  for (const lang of ["en", "es"])
+    write(root, "lib/i18n/locales/" + lang + "/common.json", {
+      rows_one: "{{count}}",
+      rows_other: "{{count}}",
+    });
+  write(root, "app/page.tsx", 't("rows",{count})');
+  assert.deepEqual(i18n(root), []);
+  write(root, "app/page.tsx", 't("rows",{hint:"count"})');
+  rejects(i18n(root), /missing translation rows/);
 });

@@ -26,30 +26,60 @@ function tokens(value) {
     .sort()
     .join("|");
 }
+// A bare key is valid for a cardinal plural only when the call passes
+// count and the catalog contains the supported one/other pair.
+function pluralCall(node, key, keys) {
+  const options = ts.isCallExpression(node) && node.arguments[1];
+  return (
+    options &&
+    ts.isObjectLiteralExpression(options) &&
+    options.properties.some(
+      (option) =>
+        (ts.isPropertyAssignment(option) ||
+          ts.isShorthandPropertyAssignment(option)) &&
+        option.name.text === "count",
+    ) &&
+    keys.has(key + "_one") &&
+    keys.has(key + "_other")
+  );
+}
+function languageList(node) {
+  return node &&
+    ts.isArrayLiteralExpression(node) &&
+    node.elements.every(ts.isStringLiteral)
+    ? node.elements.map((e) => e.text)
+    : null;
+}
+export function configuredLanguages(text) {
+  const ast = ts.createSourceFile(
+    "languages.ts",
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const list = languageList(variables(ast).get("supportedLanguages"));
+  if (!list?.length)
+    throw Error("Declare supportedLanguages as a nonempty literal array");
+  return list;
+}
 export function validate(root) {
   const errors = [];
   const configured = exists(root, "config/languages.ts");
   const declarations = variables(
     parse(root, configured ? "config/languages.ts" : "lib/i18n/index.ts"),
   );
-  const supported = declarations.get("supportedLanguages");
+  const languages = languageList(declarations.get("supportedLanguages"));
   const declared = declarations.get("defaultLanguage");
   const fallback = configured
     ? json(root, "config/app.json").defaultLanguage
     : declared && ts.isStringLiteral(declared)
       ? declared.text
       : undefined;
-  if (
-    !supported ||
-    !ts.isArrayLiteralExpression(supported) ||
-    !supported.elements.every(ts.isStringLiteral) ||
-    typeof fallback !== "string"
-  ) {
+  if (!languages || typeof fallback !== "string") {
     return [
       "Declare supportedLanguages as a literal array and defaultLanguage as a string in the language configuration",
     ];
   }
-  const languages = supported.elements.map((e) => e.text);
   if (
     !languages.includes(fallback) ||
     new Set(languages).size !== languages.length
@@ -134,16 +164,7 @@ export function validate(root) {
           arg &&
           ts.isStringLiteralLike(arg) &&
           !keys.has(arg.text) &&
-          !(
-            ts.isCallExpression(node) &&
-            keys.has(arg.text + "_one") &&
-            keys.has(arg.text + "_other") &&
-            node.arguments[1] &&
-            ts.isObjectLiteralExpression(node.arguments[1]) &&
-            node.arguments[1].properties.some(
-              (option) => option.name?.text === "count",
-            )
-          )
+          !pluralCall(node, arg.text, keys)
         )
           errors.push(file + ": missing translation " + arg.text);
       });

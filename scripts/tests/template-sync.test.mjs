@@ -1,9 +1,12 @@
+import { newlyVisible, repository } from "../template/git.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { merge } from "../template/merge.mjs";
 import { select } from "../template/groups.mjs";
+import { planRange } from "../template/planner.mjs";
+import { simulate, workspace } from "../template/transaction.mjs";
 import { classify } from "../template/state.mjs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -532,6 +535,220 @@ test("index merges preserve product rows and reject two edits to a shared row", 
   );
   assert.throws(
     () => merge("AGENTS.md", doc(a), doc("| Shared | custom |"), doc(b)),
-    /Conflicting index/,
+    /Conflicting index entry ## Index Shared/,
+  );
+});
+
+test("explicit untagged commits require reviewed plans and stay pinned", (t) => {
+  const template = createTemplate(t),
+    { root } = createProject(t, template);
+  write(template, "shared/tool.txt", "unreleased\n");
+  commit(template, "next");
+  const sha = git(template, "rev-parse", "HEAD");
+  const args = [...range(template).slice(0, -1), sha];
+  const preview = run(root, ["plan", ...args, "--json"]);
+  assert.equal(preview.status, 0, preview.stderr);
+  const { id, to } = JSON.parse(preview.stdout);
+  assert.deepEqual(to, { version: sha, commit: sha });
+  assert.match(run(root, ["apply", ...args]).stderr, /--plan-id/);
+  assert.match(
+    run(root, ["apply", ...args, "--plan-id", "wrong"]).stderr,
+    /Stale plan/,
+  );
+  assert.match(run(root, ["plan", ...args, "--signed"]).stderr, /release tag/);
+  assert.match(
+    run(root, ["plan", ...args.slice(0, -1), sha.slice(0, 8)]).stderr,
+    /release tag/,
+  );
+  assert.match(
+    run(root, ["adopt", "--template", template, "--to", sha]).stderr,
+    /release tag/,
+  );
+  const applied = run(root, ["apply", ...args, "--plan-id", id]);
+  assert.equal(applied.status, 0, applied.stderr);
+  assert.equal(read(root, "shared/tool.txt"), "unreleased\n");
+  assert.equal(JSON.parse(read(root, ".template-sync.json")).commit, sha);
+  commit(root, "update");
+  assert.match(run(root, ["plan"]).stderr, /does not descend/);
+  git(template, "tag", "v0.3.0-template");
+  assert.match(run(root, ["plan"]).stdout, /No changes/);
+});
+test("reviewed product adaptations are exact, protected and reversible", (t) => {
+  const template = createTemplate(t),
+    { root } = createProject(t, template);
+  write(root, ".template/overrides.json", {
+    manual: ["shared/tool.txt"],
+    protect: ["app/brand"],
+  });
+  commit(root, "review");
+  assert.equal(run(root, ["apply", ...range(template)]).status, 1);
+  const { candidate, review } = JSON.parse(run(root, ["status"]).stdout);
+  assert.ok(review.some((r) => r.file === "shared/tool.txt"));
+  const args = ["continue", "--accept-reviewed"];
+  write(candidate, "app/brand/logo.txt", "blocked");
+  git(candidate, "add", "app/brand/logo.txt");
+  assert.match(
+    run(root, [...args, "--adapt", "app/brand/logo.txt"]).stderr,
+    /unprotected/,
+  );
+  git(candidate, "rm", "-q", "-f", "app/brand/logo.txt");
+  write(candidate, "app/local.txt", "adjusted\n");
+  write(candidate, "app/new.ts", "export {};\n");
+  git(candidate, "add", "app");
+  assert.match(run(root, args).stderr, /Unexpected staged/);
+  assert.match(run(root, [...args, "--adapt", "app"]).stderr, /unprotected/);
+  assert.throws(
+    () => parseArgs(["continue", "--adapt", "app/local.txt"]),
+    /Conflicting/,
+  );
+  assert.equal(read(root, "app/local.txt"), "downstream\n");
+  const result = run(root, [
+    ...args,
+    "--adapt",
+    "app/local.txt",
+    "--adapt",
+    "app/new.ts",
+  ]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(run(root, ["history"]).stdout)[0].adaptations, [
+    "app/local.txt",
+    "app/new.ts",
+  ]);
+  commit(root, "migration");
+  const rolled = run(root, ["rollback"]);
+  assert.equal(rolled.status, 0, rolled.stderr);
+  assert.equal(read(root, "app/local.txt"), "downstream\n");
+  assert.ok(!fs.existsSync(path.join(root, "app/new.ts")));
+});
+test("validation cannot silently rewrite a reviewed file", (t) => {
+  const template = createTemplate(t),
+    { root } = createProject(t, template);
+  let error;
+  const code = sync(["apply", ...range(template)], {
+    cwd: root,
+    log: () => {},
+    logError: (m) => (error = m),
+    verifyMigration(dir) {
+      write(dir, "shared/tool.txt", "changed\n");
+      git(dir, "add", "shared/tool.txt");
+    },
+  });
+  assert.equal(code, 1);
+  assert.match(error, /changed reviewed files/);
+  assert.equal(git(root, "status", "--porcelain"), "");
+});
+
+test("ignore drift lists local paths without reading their contents", (t) => {
+  const root = fixture(t),
+    incoming = fixture(t);
+  init(root);
+  init(incoming);
+  write(root, ".gitignore", "cache/\nprivate/\n");
+  write(incoming, ".gitignore", "cache/\n");
+  write(root, "cache/file", "ignored");
+  write(root, "private/notes", "local");
+  assert.deepEqual(newlyVisible(repository(root), repository(incoming)), [
+    "private/",
+  ]);
+});
+
+test("notifications migrate only their local paths and preserve product edits", (t) => {
+  const root = fixture(t);
+  init(root);
+  const page = "features/settings/components/settings-page.tsx";
+  const card = "features/settings/components/push-settings.tsx";
+  const copy = "lib/i18n/locales/es/settings.json";
+  const config = "config/capabilities.json";
+  const gradle = "src-tauri/gen/android/app/build.gradle.kts";
+  const protectedFile = "src-tauri/gen/android/gradle.properties";
+  const custom = "features/settings/custom.ts";
+  const lock = "src-tauri/Cargo.lock";
+  const policy = {
+    ...manifest,
+    local: ["features", "config", "lib/i18n", "src-tauri/gen", lock],
+    regenerate: [lock],
+  };
+  const layout = "header\none\ntwo\nthree\nfour\nfooter\n";
+  write(root, page, layout);
+  write(root, config, { platforms: ["web"], sqlite: false });
+  write(root, copy, { settings: { title: "Settings" } });
+  write(root, gradle, layout);
+  write(root, custom, "old");
+  write(root, protectedFile, "local");
+  write(root, lock, "old");
+  commit(root, "base");
+  const left = git(root, "rev-parse", "HEAD");
+  write(root, page, "push\n" + layout);
+  write(root, card, "new component");
+  write(root, config, {
+    platforms: ["web"],
+    sqlite: false,
+    notifications: false,
+  });
+  write(root, copy, {
+    settings: { title: "Settings", push: { enable: "Activar" } },
+  });
+  write(root, gradle, "plugin\n" + layout);
+  write(root, protectedFile, "new");
+  write(root, lock, "new");
+  write(root, custom, "new");
+  commit(root, "target");
+  const right = git(root, "rev-parse", "HEAD");
+  git(root, "checkout", "-q", "--detach", left);
+  write(root, page, layout + "custom view\n");
+  write(root, gradle, layout + "custom identifier\n");
+  write(root, copy, { settings: { title: "Mis preferencias" } });
+  write(root, config, { platforms: ["web"], sqlite: false, brand: "blue" });
+  commit(root, "product");
+  const range = { left, right, groups: select({}) };
+  const ctx = {
+    current: policy,
+    previous: policy,
+    policy,
+    override: { protect: [protectedFile] },
+    webOnly: true,
+  };
+  const repo = repository(root);
+  assert.deepEqual(planRange(repo, range, ctx), []);
+  const rows = planRange(repo, range, { ...ctx, migrateNotifications: true });
+  const tx = workspace(root);
+  tx.create();
+  try {
+    simulate(repo, tx, range, rows);
+    assert.deepEqual(JSON.parse(read(tx.sandbox, copy)), {
+      settings: { title: "Mis preferencias", push: { enable: "Activar" } },
+    });
+    assert.equal(read(tx.sandbox, page), "push\n" + layout + "custom view\n");
+    assert.equal(
+      read(tx.sandbox, gradle),
+      "plugin\n" + layout + "custom identifier\n",
+    );
+    assert.equal(read(tx.sandbox, custom), "old");
+    assert.equal(read(tx.sandbox, lock), "new");
+    assert.equal(read(tx.sandbox, protectedFile), "local");
+    assert.equal(read(tx.sandbox, card), "new component");
+    assert.deepEqual(JSON.parse(read(tx.sandbox, config)), {
+      platforms: ["web"],
+      sqlite: false,
+      brand: "blue",
+      notifications: false,
+    });
+    assert.equal(git(root, "status", "--porcelain"), "");
+  } finally {
+    tx.clear();
+  }
+  write(root, card, "existing custom component");
+  write(root, lock, "custom");
+  commit(root, "custom collision");
+  assert.ok(
+    !planRange(repo, range, { ...ctx, migrateNotifications: true }).some(
+      (r) => r.file === lock && r.action !== "preserve",
+    ),
+  );
+  assert.equal(
+    planRange(repo, range, { ...ctx, migrateNotifications: true }).find(
+      (r) => r.file === card,
+    ).action,
+    "review",
   );
 });

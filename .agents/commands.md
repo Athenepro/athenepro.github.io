@@ -8,19 +8,24 @@ Maintain this inventory as required by the [core rules](rules/core.md).
 
 | Command | Purpose / requirements |
 | --- | --- |
+| `npm run check` | Alias of `check:all`. Full local gate with Chromium export and active Rust checks. |
+| `npm run test` | Alias of `test:unit`. Run Vitest with installed dependencies. |
+| `npm run doctor` | Same checks as `project:doctor`. Pass -- --target android or another native target for SDK checks. Read-only checks with installed dependencies. |
+| `npm run template:update` | Alias of `template:plan`. Preview only, requires a Git product and accessible release. Review and use template:apply separately. |
+| `npm run skill:read` | Print one offline reference with Node using -- use-git/references/remotes.md. Works with source files and the compact archive. |
 | `npm run example:remove` | Generated Example only. Preview removal, pass -- --write to replace unmodified demo files with Clean. Requires installed dependencies and matching snapshot. --dry-run forces preview. |
-| `npm run project:doctor` | Inspect Git, npm, Node, selected Rust tools, installed Playwright Chromium and identity. Read-only. Requires installed dependencies. |
-| `npm run project:info` | Show local identity, capabilities and origin. Read-only. Requires installed dependencies. |
+| `npm run project:doctor` | Inspect Git, npm, Node, selected Rust tools, installed Playwright Chromium, identity, modules, translation registry, design options, brand, dependency lock and optional --target SDK. Read-only. Requires installed dependencies. |
+| `npm run project:info` | Show daily commands, local identity, validation, capabilities and origin. Read-only. Requires installed dependencies. |
 | `npm run project:rename` | Pass -- --name <name> and/or --identifier <id> to update app and native identity. Requires installed dependencies. Use --dry-run to preview writes. |
 | `npm run project:version` | Pass -- --set 1.2.3 to align application, Apple, npm and Cargo versions. Requires installed dependencies. Use --dry-run to preview writes. |
 | `npm run project:sync-config` | Synchronize identity from config/app.json across manifests and native files. Requires installed dependencies. Use --dry-run to preview writes. |
-| `npm run i18n:generate` | Regenerate navigation and locale indexes from views and messages. Requires installed dependencies. Overwrites generated files. |
+| `npm run i18n:generate` | Regenerate navigation and locale indexes from views and messages. Requires installed dependencies. Overwrites generated files. Pass -- --dry-run to preview. |
 | `npm run i18n:check` | Validate translations, generated indexes, routes and journey coverage with installed dependencies. Read-only. |
 | `npm run feature:add` | Scaffold a static view, locales, public entry, tests and optional form. Requires installed dependencies. Pass -- --name customers [--route clients] [--title-es Clientes] [--title-en Customers] [--navigation] [--form] [--persistence local] [--dry-run]. |
-| `npm run module:add` | Enable -- --name sqlite (native) or --name firebase --source <trusted matching starter>. Use --dry-run for preview. Updates files, installs npm dependencies, validates with applicable toolchains and Chromium. Review changes on failure. |
-| `npm run platform:add` | Activate -- --target android, ios, linux, windows, macos or web. Use --dry-run for preview. Installs CLI, refreshes locks and validates with Rust and Chromium for native projects. |
+| `npm run module:add` | Enable -- --name notifications (requires Rust and npm, includes Firebase messaging and auth SDK), --name sqlite (native) or --name firebase --source <trusted matching starter>. Use --dry-run for preview. Updates files, installs npm dependencies, validates with applicable toolchains and Chromium. A failed check restores sources and locks. Use npm ci to refresh installed dependencies if needed. |
+| `npm run platform:add` | Add a validation target with -- --target android, ios, linux, windows, macos or web. Use --dry-run for preview. Refreshes locks and validates with Chromium and applicable Rust tools. All build targets are available before this command. |
 | `npm run brand:check` | Check local brand settings, logo markup and PNG dimensions with installed dependencies. Read-only. |
-| `npm run brand:icons` | Replace web icon from public/brand/icon.png and generate Tauri icons when the native CLI is installed. Inspect generated assets before packaging. |
+| `npm run brand:icons` | Replace web icon from public/brand/icon.png and generate Tauri icons with the installed native CLI. Pass -- --dry-run to preview. Inspect generated assets before packaging. |
 | `npm ci` | Install locked dependencies; requires Node.js/npm and replaces `node_modules/`. |
 | `npm run hooks:install` | Enable versioned Git hooks for this checkout; changes local Git configuration. |
 | `npm run dev` | Start Next.js development at `127.0.0.1:3000`. |
@@ -84,17 +89,17 @@ conflict procedures.
 
 | Command | Purpose / requirements |
 | --- | --- |
-| `npm run template:sync -- --from <tag> [--to <tag>] [--apply]` | Preview or apply from a clean Git checkout. Use --template URL or TEMPLATE_REPO_URL, --list, --no-fetch for local tags, --state FILE or --set-baseline TAG for initial adoption. Applying trusted releases requires npm, Chromium and Rust for native products. |
-| `npm run template:plan` | Inspect a release without modifying the product. Accepts --json, --only, --exclude and --signed. |
+| `npm run template:sync -- --from <tag> [--to <tag-or-full-commit>] [--apply]` | Preview or apply from a clean Git checkout. Use --template URL or TEMPLATE_REPO_URL, --list, --no-fetch for local tags, --state FILE or --set-baseline TAG for initial adoption. Applying trusted releases requires npm, Chromium and Rust for native products. |
+| `npm run template:plan` | Inspect a release without modifying the product. Review the inferred profile and local ignore changes. Accepts --json, --only, --exclude and --signed (tags only). |
 | `npm run template:diff` | Show the candidate patch and review decisions. |
-| `npm run template:apply` | Rebuild a trusted plan with --to and optional --plan-id, install, verify and stage it. |
-| `npm run template:status` | Show local pins, dirty status and pending operation. |
+| `npm run template:apply` | Rebuild a trusted plan with --to and --plan-id, install, verify and stage it. Full commit targets require the plan ID. |
+| `npm run template:status` | Show local pins, dirty status, candidate location and review entries. |
 | `npm run template:history` | Show tracked update reports. |
-| `npm run template:continue` | Revalidate the isolated candidate. Use --accept-reviewed after staging manual decisions there. |
+| `npm run template:continue` | Revalidate the isolated candidate. Use --accept-reviewed after staging manual decisions there. Repeat --adapt PATH for each additional reviewed product file. |
 | `npm run template:abort` | Discard the pending candidate and its resolutions. |
 | `npm run template:rollback` | Verify and stage the inverse of the latest committed update if its files are unchanged. |
 | `npm run template:adopt` | Use --to TAG to verify and record an initial known baseline without applying changes. |
-| `npm run test:template` | Run offline Node regressions for manifest validation, tag selection, scoped patch application, local-path preservation and conflict recovery. Creates and removes fixtures under ignored `node_modules/.cache/template-sync-fixtures/`; no network or application build. Included in `check:all`. |
+| `npm run test:template` | Run offline Node regressions for manifest validation, tag and full commit selection, scoped patch application, local-path preservation and conflict recovery. Creates and removes fixtures under ignored `node_modules/.cache/template-sync-fixtures/`; no network or application build. Included in `check:all`. |
 
 ## Browser E2E
 
@@ -130,6 +135,10 @@ See [native state](state/native.md) for signing and host prerequisites.
 | `node scripts/native.mjs <action> [target] [args]` | Runner behind `native` and native aliases; same side effects and requirements. |
 | `npm run native:identity -- --name "My App" --identifier com.company.myapp [--write]` | Preview native identity synchronization; `--write` edits config/app.json and Tauri/Android/Apple files and moves MainActivity. No SDK required. |
 | `node scripts/native-identity.mjs --name "My App" --identifier com.company.myapp [--write]` | Direct identity CLI; same effects as the npm command. |
+| `npm run test:notifications` | Test registration, delivery policy, ownership and generators offline with Node and installed root dependencies. No cloud calls. |
+| `npm --prefix push-server ci --ignore-scripts` | Install locked Firebase Admin dependencies separately for the optional sender. Requires npm. Replaces push-server/node_modules. |
+| `npm --prefix push-server start` | Run the optional sender with Firebase Admin credentials, Firestore and allowed origins. Registers devices and delivers authenticated test messages. |
+| `npm --prefix push-server test` | Exercise sender policy and provider payloads offline with Node. No credentials or external writes. |
 | `npm run test:native` | Offline Node tests for host/signing/architecture plans and identity synchronization; no native builds. |
 
 Native development starts the frontend automatically. SDKs and Rust targets must

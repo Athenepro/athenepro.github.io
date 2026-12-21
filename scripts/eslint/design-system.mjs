@@ -158,6 +158,31 @@ export const designSystemRule = {
       return false;
     }
 
+    function methodCall(node, name) {
+      return (
+        node.type === "CallExpression" &&
+        node.callee.type === "MemberExpression" &&
+        !node.callee.computed &&
+        node.callee.property.name === name &&
+        node.arguments.length === 1
+      );
+    }
+    function composedClasses(node) {
+      if (!methodCall(node, "join") || node.arguments[0].value !== " ")
+        return false;
+      let list = node.callee.object;
+      if (methodCall(list, "filter") && list.arguments[0].name === "Boolean")
+        list = list.callee.object;
+      return (
+        list.type === "ArrayExpression" &&
+        list.elements.length > 0 &&
+        list.elements.every((item) =>
+          item?.type === "ConditionalExpression" && item.alternate.value === ""
+            ? allowedStyleExpression(item.consequent)
+            : allowedStyleExpression(item),
+        )
+      );
+    }
     function allowedStyleExpression(expression) {
       if (!expression) return false;
       switch (expression.type) {
@@ -167,31 +192,8 @@ export const designSystemRule = {
             (expression.name === "className" &&
               context.filename.endsWith("/components/shared/container.tsx"))
           );
-        case "CallExpression": {
-          // Class composition may only join CSS module entries, never arbitrary strings.
-          const { callee, arguments: args } = expression;
-          if (
-            callee.type !== "MemberExpression" ||
-            callee.property.name !== "join" ||
-            args.length !== 1 ||
-            args[0].value !== " "
-          )
-            return false;
-          let list = callee.object;
-          if (
-            list.type === "CallExpression" &&
-            list.callee.type === "MemberExpression" &&
-            list.callee.property.name === "filter" &&
-            list.arguments.length === 1 &&
-            list.arguments[0].name === "Boolean"
-          )
-            list = list.callee.object;
-          return (
-            list.type === "ArrayExpression" &&
-            list.elements.length > 0 &&
-            list.elements.every(allowedStyleExpression)
-          );
-        }
+        case "CallExpression":
+          return composedClasses(expression);
         case "MemberExpression":
           return (
             (!expression.computed &&

@@ -1,15 +1,54 @@
-import { native } from "./config.mjs";
-import { sqlitePlan } from "./modules.mjs";
+import { notificationPlan } from "./notifications.mjs";
+import { configuredLanguages } from "../validation/i18n.mjs";
+import {
+  moduleVersions,
+  sqlitePlan,
+  starterOnly,
+  setModule,
+} from "./modules.mjs";
 import { productDocs } from "./product-docs.mjs";
 import { withoutFirebase, withoutFirebaseEnv } from "./transform.mjs";
 export function compose(app, { read, write, available }) {
   const json = (f) => JSON.parse(read(f));
   const edit = (f, fn) => {
-    const result = fn(read(f));
+    const result = fn(read(f).replaceAll("\r\n", "\n"));
     if (!result?.trim()) throw Error("Empty transform for " + f);
     write(f, result);
   };
+  for (const lang of configuredLanguages(read("config/languages.ts"))) {
+    const dir = "lib/i18n/locales/" + lang + "/";
+    const common = json(dir + "common.json");
+    common.app = { name: app.name, shortName: app.name, stackLabel: app.slug };
+    write(dir + "common.json", common);
+    if (app.mode === "clean") {
+      const copy = json(dir + "navigation.json");
+      delete copy.nav.items;
+      copy.home = {
+        title: copy.nav.home,
+        description:
+          lang === "es"
+            ? "Personaliza el idioma y la apariencia de tu espacio."
+            : "Choose the language and appearance of your workspace.",
+      };
+      write(dir + "navigation.json", copy);
+    }
+  }
+  if (app.mode === "clean") {
+    write(
+      "features/home/components/home-view.tsx",
+      read("scripts/project/clean-home.tsx.txt"),
+    );
+    write(
+      "config/views.json",
+      json("config/views.json").filter((v) => v.id !== "items"),
+    );
+  }
   const pkg = json("package.json");
+  const versions = moduleVersions(pkg);
+  // Old generators did not record this override in the product.
+  if (!available("scripts/project/push-firebase.ts.txt"))
+    delete versions.firestore;
+  write("scripts/project/versions.json", versions);
   pkg.name = app.slug;
   pkg.version = app.version;
   edit("src-tauri/Cargo.toml", (s) =>
@@ -23,7 +62,7 @@ export function compose(app, { read, write, available }) {
       ),
     );
     edit(".github/workflows/builds.yml", withoutFirebaseEnv);
-    delete pkg.dependencies.firebase;
+    setModule(pkg, "firebase");
     delete pkg.overrides["@firebase/firestore"];
     if (!Object.keys(pkg.overrides).length) delete pkg.overrides;
     edit("providers/app-providers.tsx", withoutFirebase);
@@ -38,14 +77,15 @@ export function compose(app, { read, write, available }) {
   }
   if (app.sqlite) {
     for (const [f, data] of sqlitePlan(read)) write(f, data);
-  } else delete pkg.dependencies["@tauri-apps/plugin-sql"];
-  if (!native(app)) delete pkg.devDependencies["@tauri-apps/cli"];
-  delete pkg.scripts["project:inventory"];
-  delete pkg.scripts["project:init"];
-  delete pkg.scripts["test:starter"];
-  for (const key of ["catalog", "catalog:build"]) delete pkg.scripts[key];
-  for (const key of ["@storybook/react-vite", "storybook", "vite"])
-    delete pkg.devDependencies[key];
+  } else setModule(pkg, "sqlite");
+  if (app.notifications && available("scripts/project/push-firebase.ts.txt"))
+    notificationPlan(pkg, versions, read, write);
+  for (const [section, keys] of Object.entries(starterOnly))
+    for (const key of keys) delete pkg[section][key];
+  if (available(".github/workflows/ci.yml"))
+    edit(".github/workflows/ci.yml", (text) =>
+      text.replace(/\n  # Starter-only publication\n[\s\S]*$/, ""),
+    );
   productDocs(app, { write, edit });
   write("package.json", pkg);
   const manifest = json("template-sync.json");

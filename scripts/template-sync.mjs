@@ -2,13 +2,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { repository } from "./template/git.mjs";
+import { newlyVisible, repository } from "./template/git.mjs";
 import { readJSON } from "./template/state.mjs";
 import { overrides, validatePolicies, safe } from "./template/ownership.mjs";
 import { releases } from "./template/releases.mjs";
 import { groups, select } from "./template/groups.mjs";
 import { compatibility, render } from "./template/profiles.mjs";
-import { inspect } from "./template/migrations.mjs";
+import {
+  inspect,
+  legacyProfile,
+  notifications,
+} from "./template/migrations.mjs";
 import { planId, planRange } from "./template/planner.mjs";
 import { workspace, simulate, put } from "./template/transaction.mjs";
 import { blocked, finish, rollback } from "./template/history.mjs";
@@ -16,9 +20,9 @@ import { assertResolved, verifyProject } from "./template/validation.mjs";
 
 const manifest = "template-sync.json";
 const help = `template:sync [plan|diff|apply|status|history|continue|abort|rollback|adopt]
---from TAG --to TAG --template URL --no-fetch --signed --list
+--from TAG --to TAG|FULL_COMMIT --template URL --no-fetch --signed --list
 --only GROUPS --exclude GROUPS --json --plan-id HASH --apply --check
---accept-reviewed (continue only) --set-baseline TAG --state FILE
+--accept-reviewed [--adapt PATH ...] (continue only) --set-baseline TAG --state FILE
 Groups: ${groups.join(", ")}. Read docs/template-updates.md before applying trusted releases.`;
 export function parseArgs(argv) {
   const o = {};
@@ -53,12 +57,14 @@ export function parseArgs(argv) {
         "only",
         "exclude",
         "planId",
+        "adapt",
       ].includes(name)
     ) {
       const value = rest.length ? rest.join("=") : args.shift();
       if (!value || value.startsWith("-"))
         throw Error(key + " requires a value");
-      o[name] = value;
+      if (name === "adapt") (o.adapt ??= []).push(value);
+      else o[name] = value;
     } else if (
       !rest.length &&
       key.startsWith("--") &&
@@ -93,6 +99,7 @@ export function parseArgs(argv) {
       o.status,
       o.list,
     ].filter(Boolean).length > 1 ||
+    (o.adapt && !o.acceptReviewed) ||
     (o.acceptReviewed && !o.continue) ||
     (o.json && (o.apply || o.continue || o.rollback || o.setBaseline))
   )
@@ -132,12 +139,22 @@ function execute(root, o, log, check) {
   )
     throw Error("Invalid baseline metadata");
   const show = (data) => log(JSON.stringify(data, null, 2));
-  if (o.status)
+  if (o.status) {
+    const pending = tx.pending();
     return show({
       state: prior,
-      pending: tx.pending()?.id ?? null,
+      pending: pending?.id ?? null,
+      candidate: pending && tx.owned() ? tx.sandbox : null,
+      review:
+        pending?.rows.filter(blocked).map(({ file, kind, action, reason }) => ({
+          file,
+          kind,
+          action,
+          reason,
+        })) ?? [],
       dirty: !!git("status", "--porcelain"),
     });
+  }
   if (o.history)
     return show(
       git("ls-files", "-z", "--", ".template/history")
@@ -157,7 +174,7 @@ function execute(root, o, log, check) {
     if (!p) throw Error("No pending update");
     if (git("rev-parse", "HEAD") !== p.head)
       throw Error("Product changed during update");
-    finish(root, tx, p, o.acceptReviewed, check);
+    finish(root, tx, p, o.acceptReviewed, check, o.adapt);
     return log("Validated and staged");
   }
   if (tx.pending()) throw Error("Pending update. Continue or abort first");
@@ -178,7 +195,24 @@ function execute(root, o, log, check) {
   const { tags, resolve } = releases(git, source, o);
   if (o.list) return log(tags.join("\n"));
   const release = o.setBaseline ?? o.to ?? tags.at(-1);
-  if (!tags.includes(release)) throw Error("Expected a template release tag");
+  if (!tags.includes(release)) {
+    if (
+      !o.to ||
+      o.setBaseline ||
+      o.signed ||
+      !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(release)
+    )
+      throw Error(
+        "Expected a template release tag or an explicit full commit with --to (tags only for adoption or --signed)",
+      );
+    if (o.apply && !o.planId)
+      throw Error("Applying a commit requires --plan-id from a reviewed plan");
+    // Even a locally present object must be obtainable from the selected source.
+    if (!o.noFetch)
+      git("fetch", "--no-tags", "--no-write-fetch-head", "--", source, release);
+    if (git("cat-file", "-t", release) !== "commit")
+      throw Error("Expected a commit object");
+  }
   const to = resolve(release);
   const from = o.from ?? prior.version ?? o.setBaseline;
   if (!from) throw Error("Specify the original release using --from");
@@ -200,15 +234,49 @@ function execute(root, o, log, check) {
     prior.commit ??
       (!prior.modified && prior.version ? prior.sourceCommit : undefined),
   );
+  if (
+    !o.to &&
+    !o.setBaseline &&
+    !o.apply &&
+    !o.signed &&
+    !o.planId &&
+    !o.only &&
+    !o.exclude &&
+    !prior.groups &&
+    initial.commit !== to.commit &&
+    git.invoke(
+      ["merge-base", "--is-ancestor", to.commit, initial.commit],
+      undefined,
+      true,
+    ).status === 0
+  )
+    return o.json
+      ? show({
+          status: "up-to-date",
+          latest: to,
+          baseline: initial,
+          changes: [],
+        })
+      : log(
+          "No newer template release. Latest tag " +
+            to.version +
+            " predates your baseline.",
+        );
   const sourceContract = compatibility(git, initial.commit);
   const bootstrap = !!target && !sourceContract;
   const norian =
     target?.migrations.includes("005-norian") &&
     !sourceContract?.migrations.includes("005-norian");
+  const migrateNotifications =
+    target?.migrations.includes(notifications.id) &&
+    !sourceContract?.migrations.includes(notifications.id);
+  if (migrateNotifications && selected.length !== groups.length)
+    throw Error("Notifications migration requires all groups");
   if (norian && selected.length !== groups.length)
     throw Error("Design migration requires all groups");
   if ((bootstrap || !current) && selected.length !== groups.length)
     throw Error("Initial migration requires all groups");
+  const legacy = bootstrap ? legacyProfile(git) : undefined;
   const profile =
     prior.profile ||
     bootstrap ||
@@ -218,11 +286,10 @@ function execute(root, o, log, check) {
       ? {
           ...prior.profile,
           ...inspect(root),
-          mode:
-            fs.existsSync(path.join(root, "testing/example-audit.mjs")) ||
-            (bootstrap && !prior.profile)
-              ? "example"
-              : "clean",
+          mode: fs.existsSync(path.join(root, "testing/example-audit.mjs"))
+            ? "example"
+            : "clean",
+          ...legacy,
         }
       : undefined;
   if (
@@ -250,7 +317,22 @@ function execute(root, o, log, check) {
     const base = pin ? resolve(pin.version, pin.commit) : initial;
     versions[group] = base;
     if (!selected.includes(group)) continue;
-    git("merge-base", "--is-ancestor", base.commit, to.commit);
+    if (
+      git.invoke(
+        ["merge-base", "--is-ancestor", base.commit, to.commit],
+        undefined,
+        true,
+      ).status !== 0
+    )
+      throw Error(
+        "Target " +
+          to.version +
+          " does not descend from " +
+          group +
+          " baseline " +
+          base.version +
+          ". Select a newer release or an explicit descendant commit with --to.",
+      );
     versions[group] = to;
     if (base.commit === to.commit) continue;
     if (!ranges.has(base.commit))
@@ -275,6 +357,9 @@ function execute(root, o, log, check) {
         current: current ?? policy,
         override,
         norian,
+        migrateNotifications,
+        webOnly:
+          profile?.platforms.length === 1 && profile.platforms[0] === "web",
         bootstrap: bootstrap || (!previous && from === "v0.1.0-template"),
       });
       simulate(git, tx, range, entries);
@@ -295,13 +380,22 @@ function execute(root, o, log, check) {
     }
     const migrations = bootstrap
       ? target.migrations
-      : norian
-        ? ["005-norian"]
-        : [];
+      : [
+          ...(norian ? ["005-norian"] : []),
+          ...(migrateNotifications ? [notifications.id] : []),
+        ];
     const id = planId(
       head,
       rows,
-      { versions, source, file, migrations, selected, signed: !!o.signed },
+      {
+        versions,
+        source,
+        file,
+        migrations,
+        selected,
+        profile,
+        signed: !!o.signed,
+      },
       override,
     );
     const unified = Object.values(versions).every(
@@ -322,9 +416,10 @@ function execute(root, o, log, check) {
       head,
       from,
       to,
+      profile,
       selected,
       migrations,
-      breaking: target?.breaking ?? false,
+      breaking: Boolean(target?.breaking || norian),
       signed: !!o.signed,
       counts: Object.fromEntries(
         ["patch", "seed", "combine", "preserve", "review", "conflict"].map(
@@ -334,7 +429,12 @@ function execute(root, o, log, check) {
       rows,
     };
     if (o.diff) report.patch = scratch("diff", "--binary", "HEAD");
-    if (o.json) show(report);
+    const exposed = rows.some(
+      (r) => r.file === ".gitignore" && r.action === "patch",
+    )
+      ? newlyVisible(git, scratch)
+      : [];
+    if (o.json) show({ ...report, newlyVisible: exposed });
     else {
       log("To: " + to.version + "\nPlan: " + id);
       log(
@@ -343,6 +443,12 @@ function execute(root, o, log, check) {
           "\nActions: " +
           JSON.stringify(report.counts),
       );
+      if (exposed.length)
+        log(
+          "Review locally ignored paths before staging. Candidate rules may expose " +
+            JSON.stringify(exposed),
+        );
+      if (profile) log("Profile: " + JSON.stringify(profile));
       if (report.breaking)
         log("Breaking release. Review migration notes before applying.");
       if (migrations.length) log("Migrations: " + migrations.join(", "));
