@@ -1,0 +1,20 @@
+.mark {
+  box-sizing: content-box;
+  padding: var(--space-2);
+  border-radius: var(--mantine-radius-md);
+  background: var(--app-action-fill);
+  color: var(--app-action-ink);
+}
+.mark[data-login="true"] {
+  background: var(--mantine-color-nord-1);
+  color: var(--mantine-color-dark-8);
+}
+img.upload {
+  width: var(--space-10);
+  height: var(--space-10);
+  object-fit: contain;
+}
+.mark,
+.upload {
+  flex-shrink: 0;
+}

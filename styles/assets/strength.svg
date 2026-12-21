@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="none" stroke="#88c0d0" opacity=".38">
+    <circle cx="300" cy="200" r="184" stroke-width="2"/>
+    <circle cx="300" cy="200" r="163" stroke-width="16" stroke-dasharray="325 75 480 145" transform="rotate(-38 300 200)"/>
+    <circle cx="300" cy="200" r="140" stroke-width="6" stroke-dasharray="1 15"/>
+    <path d="M26 158h115m-76 20h116M28 199h80m352 33h109m-150 21h108" stroke-width="4"/>
+  </g>
+  <g transform="rotate(-26 300 200)">
+  <rect x="76" y="180" width="448" height="40" rx="14" fill="#eceff4"/>
+  <path stroke="#81a1c1" stroke-width="24" stroke-dasharray="4 8" d="M246 200H360"/>
+  <g id="plate"><rect x="104" y="136" width="40" height="128" rx="14" fill="#81a1c1"/>
+  <rect x="148" y="101" width="45" height="198" rx="16" fill="#88c0d0"/>
+  <rect x="197" y="87" width="38" height="226" rx="14" fill="#eceff4"/>
+  <rect x="84" y="179" width="15" height="42" rx="5" fill="#ebcb8b"/></g>
+  <use href="#plate" transform="translate(600 0) scale(-1 1)"/></g>
+</svg>

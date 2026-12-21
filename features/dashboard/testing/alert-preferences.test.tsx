@@ -1,0 +1,68 @@
+import { expect, it, vi } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { I18nextProvider } from "react-i18next";
+import { createTestI18n } from "@/testing/i18n";
+import { render } from "@/testing/render";
+import { AlertPreferences } from "../components/alert-settings";
+import { readSettings, saveSettings } from "../api";
+
+vi.mock("../api", () => ({ readSettings: vi.fn(), saveSettings: vi.fn() }));
+vi.mock("@/providers/firebase-provider", () => ({
+  useFirebase: () => ({
+    client: { app: { options: { projectId: "demo" } }, firestore: {} },
+    user: { uid: "admin" },
+    status: "authenticated",
+  }),
+}));
+vi.mock("@/lib/firebase/client", () => ({
+  firebaseQueryKey: (...parts: string[]) => parts,
+}));
+it("retries personal alerts inline and refreshes the dashboard settings on success", async () => {
+  const user = userEvent.setup();
+  vi.mocked(readSettings)
+    .mockResolvedValueOnce({ days: 7, interval: 60 })
+    .mockResolvedValue({ days: 30, interval: 60 });
+  vi.mocked(saveSettings)
+    .mockRejectedValueOnce(Error("offline"))
+    .mockResolvedValue(undefined);
+  const client = new QueryClient();
+  render(
+    <I18nextProvider i18n={createTestI18n("es")}>
+      <QueryClientProvider client={client}>
+        <AlertPreferences />
+      </QueryClientProvider>
+    </I18nextProvider>,
+  );
+  const field = await screen.findByLabelText("Anticipación del vencimiento");
+  const submit = screen.getByRole("button", { name: "Guardar cambios" });
+  expect(submit).toBeDisabled();
+  await user.selectOptions(field, "30");
+  await user.click(submit);
+  expect(await screen.findByRole("alert")).toBeVisible();
+  expect(field).toHaveValue("30");
+  await user.click(submit);
+  await waitFor(() =>
+    expect(screen.getByRole("status")).toHaveTextContent("Cambios guardados"),
+  );
+  expect(saveSettings).toHaveBeenLastCalledWith(expect.anything(), "admin", {
+    days: 30,
+    interval: 60,
+  });
+  expect(
+    client.getQueryData(["demo", "admin", "dashboard", "settings"]),
+  ).toEqual({ days: 30, interval: 60 });
+  await user.selectOptions(field, "14");
+  expect(screen.queryByRole("status")).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Restaurar" }));
+  expect(field).toHaveValue("7");
+  expect(saveSettings).toHaveBeenCalledTimes(2);
+  await user.click(submit);
+  await waitFor(() =>
+    expect(saveSettings).toHaveBeenLastCalledWith(expect.anything(), "admin", {
+      days: 7,
+      interval: 60,
+    }),
+  );
+});

@@ -24,13 +24,16 @@
 .gallery h2 svg {
   color: var(--mantine-color-accent-text);
 }
-.gallery p,
-.editor p {
+.gallery > div > p,
+.identity p,
+.login > div > p,
+.editor > p,
+.controls p {
   margin: var(--space-1) 0 0;
   color: var(--text-secondary);
   font-size: var(--type-aux);
 }
-.editor .error {
+.login .error {
   color: var(--mantine-color-red-text);
 }
 .controls {
@@ -38,11 +41,6 @@
 }
 .controls p {
   margin: 0;
-}
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
 }
 .preview {
   position: relative;
@@ -57,22 +55,6 @@
   font-size: var(--type-section);
   overflow-wrap: anywhere;
 }
-.footer {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  padding-top: var(--space-4);
-}
-
-@media (width < 48em) {
-  .footer,
-  .footer > div {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 .gallery,
 .group,
 .grid {
@@ -142,8 +124,9 @@
 
 .thumbnail [data-art]:not([data-art="mountains"])::before,
 .preview [data-art]:not([data-art="mountains"])::before {
-  background-position: 98% center;
-  background-size: 38% auto;
+  inset-inline-start: 60%;
+  background-position: center;
+  background-size: contain;
 }
 
 .library {
@@ -205,4 +188,148 @@
 :is(.thumbnail, .preview):not(:has([data-banner])) {
   background: var(--app-panel-background);
   color: var(--text-primary);
+}
+
+.identity,
+.logoSample {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.identity div {
+  flex: 1;
+}
+.logoSample {
+  justify-content: center;
+  min-height: var(--space-12);
+}
+.choice:focus-visible {
+  outline: var(--space-1) solid var(--mantine-color-accent-text);
+}
+.library[data-library="logo"] {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0;
+}
+.library[data-library="logo"] .choice {
+  flex: 1 0 22%;
+  min-width: calc(var(--space-16) + var(--space-3));
+  color: var(--text-primary);
+  background: var(--app-panel-background);
+  padding-block: var(--space-2);
+}
+.library[data-library="logo"] .choice:hover {
+  background: var(--app-item-hover);
+}
+.library[data-library="logo"] .choice[aria-pressed="true"] {
+  background: var(--app-selected-bg);
+}
+.library[data-library="logo"] .choice:focus-visible {
+  outline-offset: calc(-1 * var(--space-1));
+}
+.library[data-library="login"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.library:is([data-library="logo"], [data-library="login"]) {
+  max-height: none;
+}
+:is(.preview, .thumbnail) [data-art]:not([data-art="mountains"])::after {
+  opacity: 0.3;
+}
+@media (width < 36em) {
+  .editor {
+    gap: var(--space-2);
+  }
+
+  .editor .preview {
+    min-height: var(--space-16);
+  }
+  .sample {
+    height: var(--space-12);
+  }
+  .editor .controls {
+    gap: var(--space-2);
+  }
+}
+.login,
+.devices {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.login {
+  gap: var(--space-6);
+}
+.devices {
+  align-content: start;
+}
+.switcher {
+  display: grid;
+  gap: var(--space-1);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.switcher button {
+  padding-inline: var(--space-1);
+}
+.switcher button[aria-pressed="true"] {
+  background: var(--app-selected-bg);
+  color: var(--text-primary);
+}
+.frame {
+  container-type: inline-size;
+  width: 100%;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: var(--mantine-radius-lg);
+}
+.frame[data-view="desktop"] {
+  max-width: var(--app-size-280px);
+}
+.editor[data-inline="true"] {
+  gap: var(--space-6);
+}
+@media (width >= 48em) {
+  .editor[data-inline="true"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: var(--space-8);
+  }
+}
+
+.texts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+.tabs {
+  gap: var(--space-1);
+  margin-bottom: var(--space-8);
+}
+.tabs::before {
+  display: none;
+}
+.tabs button {
+  font-size: var(--type-body);
+  min-height: var(--space-12);
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+  border-bottom-color: transparent;
+  border-radius: var(--mantine-radius-md);
+}
+.tabs button[aria-selected="true"] {
+  color: var(--mantine-color-accent-text);
+  border-bottom-color: currentColor;
+}
+@media (width < 36em) {
+  .tabs {
+    margin-bottom: var(--space-6);
+  }
+  .tabs button {
+    flex: 1;
+    padding-inline: var(--space-1);
+    font-size: var(--type-aux);
+  }
+  .tabs button [data-position="left"] {
+    display: none;
+  }
 }

@@ -12,7 +12,7 @@ import { Container } from "@/components/shared/container";
 import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
 import { DashboardNavigation } from "./dashboard-navigation";
 import { SignOutButton } from "./sign-out-button";
-import { Activity } from "lucide-react";
+import { BrandLogo, ProjectName } from "@/components/shared/brand-logo";
 
 import { useFirebase } from "@/providers/firebase-provider";
 import { uiTokens } from "@/styles/theme";
@@ -28,8 +28,8 @@ function Sidebar({ close }: { close?: () => void }) {
     <div className={ui.sidebar}>
       <div className={ui.brand}>
         <Banner location="sidebar" />
-        <Activity size={uiTokens.icons.feature} aria-hidden />
-        {t("app.brandName")}
+        <BrandLogo />
+        <ProjectName />
         {close && (
           <CloseButton
             size="lg"
@@ -93,8 +93,8 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
         <AppShell.Header hiddenFrom="lg" className={ui.header}>
           <div className={ui.bar}>
             <div className={ui.section}>
-              <Activity size={uiTokens.icons.feature} aria-hidden />
-              {t("app.brandName")}
+              <BrandLogo />
+              <ProjectName />
             </div>
             <Burger
               ref={toggleRef}

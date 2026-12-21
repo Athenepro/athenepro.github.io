@@ -4,7 +4,8 @@ import { Image } from "@mantine/core";
 import {
   defaultArtwork,
   type Banners,
-  type Banner as BannerData,
+  type LoginDevice,
+  type Visual,
   type Location,
 } from "@/lib/banners";
 import c from "./banner.styles.module.css";
@@ -13,9 +14,11 @@ export const BannerContext = createContext<Banners>({});
 export function BannerImage({
   location,
   banner,
+  device,
 }: {
+  device?: LoginDevice;
   location: Location;
-  banner?: BannerData | null;
+  banner?: Visual | null;
 }) {
   const upload = banner && "image" in banner ? banner : null;
   const illustration =
@@ -33,7 +36,11 @@ export function BannerImage({
           alt=""
           src={upload.image}
           className={c.image}
-          data-position={upload.position}
+          data-position={
+            device
+              ? (upload.framing?.[device] ?? upload.position)
+              : upload.position
+          }
         />
       )}
     </span>

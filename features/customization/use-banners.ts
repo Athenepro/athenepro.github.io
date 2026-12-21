@@ -3,10 +3,9 @@ import { useEffect, useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   collection,
-  deleteDoc,
+  writeBatch,
   doc,
   getDocsFromServer,
-  setDoc,
 } from "firebase/firestore";
 import { storageKey } from "@/config/storage";
 import { firebaseQueryKey } from "@/lib/firebase/client";
@@ -14,17 +13,25 @@ import { useFirebase } from "@/providers/firebase-provider";
 import {
   bannerSchema,
   locations,
-  type Banner,
+  logoSchema,
+  identitySchema,
+  type Identity,
+  type Visual,
   type Banners,
-  type Location,
+  type Slot,
 } from "@/lib/banners";
 
-function useSource() {
+function useBannerClient() {
   const { client, user, status } = useFirebase();
   const project = client?.app.options.projectId ?? "unknown";
   const key = firebaseQueryKey(project, user?.uid ?? "anonymous", "banners");
   const db = client?.firestore;
-  const query = useQuery({
+  return { key, db, user, project, status };
+}
+
+export function useBannerQuery() {
+  const { key, db, user, status } = useBannerClient();
+  return useQuery({
     queryKey: key,
     enabled: !!db && !!user && status === "authenticated",
     staleTime: 60000,
@@ -33,6 +40,14 @@ function useSource() {
       const snapshot = await getDocsFromServer(collection(db, "appBanners"));
       const data: Banners = {};
       for (const item of snapshot.docs) {
+        if (item.id === "identity") {
+          data.identity = identitySchema.safeParse(item.data()).data;
+          continue;
+        }
+        if (item.id === "logo") {
+          data.logo = logoSchema.safeParse(item.data()).data;
+          continue;
+        }
         const id = locations.find((value) => value === item.id);
         const banner = bannerSchema.safeParse(item.data());
         if (id && banner.success) data[id] = banner.data;
@@ -40,59 +55,88 @@ function useSource() {
       return data;
     },
   });
-  return { key, query, db, user, project };
 }
 
 export function useEditor() {
-  const { key, query, db, user } = useSource();
+  const { key, db, user } = useBannerClient();
   const cache = useQueryClient();
-  const mutation = useMutation({
+  return useMutation({
     mutationFn: async ({
       id,
       banner,
+      identity,
     }: {
-      id: Location;
-      banner: Banner | null;
+      id: Slot;
+      banner?: Visual | null;
+      identity?: Identity;
     }) => {
       if (!db || !user) throw Error("Authentication required");
-      const ref = doc(db, "appBanners", id);
-      if (banner) await setDoc(ref, bannerSchema.parse(banner));
-      else await deleteDoc(ref);
+      const batch = writeBatch(db);
+      const changes: Banners = {};
+      if (banner !== undefined) {
+        const ref = doc(db, "appBanners", id);
+        const value = banner
+          ? (id === "logo" ? logoSchema : bannerSchema).parse(banner)
+          : undefined;
+        if (value) batch.set(ref, value);
+        else batch.delete(ref);
+        Object.assign(changes, { [id]: value });
+      }
+      if (identity && id === "logo") {
+        const ref = doc(db, "appBanners", "identity");
+        const values = identitySchema.parse(identity);
+        if (values.name || values.tagline) {
+          batch.set(ref, values);
+          changes.identity = values;
+        } else {
+          batch.delete(ref);
+          changes.identity = undefined;
+        }
+      }
+      await batch.commit();
+      return changes;
     },
-    onSuccess: (_, { id, banner }) => {
-      cache.setQueryData<Banners>(key, (old) => ({
-        ...old,
-        [id]: banner ?? undefined,
-      }));
+    onSuccess: (changes) => {
+      cache.setQueryData<Banners>(key, (old) => ({ ...old, ...changes }));
     },
   });
-  return { query, mutation };
 }
 
 export function useBanners() {
-  const {
-    query: { data },
-    project,
-  } = useSource();
-  const key = storageKey("loginBanner." + project);
-  const cached = useMemo(() => {
-    if (data || typeof window === "undefined") return;
-    try {
-      return bannerSchema.safeParse(
-        JSON.parse(localStorage.getItem(key) ?? "null"),
-      ).data;
-    } catch {
-      return undefined;
+  const { project } = useBannerClient();
+  const { data } = useBannerQuery();
+  const cached = useMemo((): Banners => {
+    if (data || typeof window === "undefined") return {};
+    function read(name: string) {
+      try {
+        return JSON.parse(
+          localStorage.getItem(storageKey(name + "." + project)) ?? "null",
+        ) as unknown;
+      } catch {
+        return undefined;
+      }
     }
-  }, [data, key]);
+    return {
+      login: bannerSchema.safeParse(read("loginBanner")).data,
+      identity: identitySchema.safeParse(read("identity")).data,
+      logo: logoSchema.safeParse(read("brandLogo")).data,
+    };
+  }, [data, project]);
   useEffect(() => {
     if (!data) return;
-    try {
-      if (data.login) localStorage.setItem(key, JSON.stringify(data.login));
-      else localStorage.removeItem(key);
-    } catch {
-      /* The default image remains available without device storage. */
+    for (const [name, value] of [
+      ["loginBanner", data.login],
+      ["brandLogo", data.logo],
+      ["identity", data.identity],
+    ] as const) {
+      const key = storageKey(name + "." + project);
+      try {
+        if (value) localStorage.setItem(key, JSON.stringify(value));
+        else localStorage.removeItem(key);
+      } catch {
+        /* Bundled artwork remains available without device storage. */
+      }
     }
-  }, [data, key]);
-  return data ?? { login: cached };
+  }, [data, project]);
+  return data ?? cached;
 }

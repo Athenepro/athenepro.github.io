@@ -34,8 +34,10 @@ account.
   strings as placeholders.
 - Do not store binaries in Firestore. Photo fields hold a Firebase Storage object
   path or a download URL, using one convention consistently.
-- The current authorization model grants every authenticated account full
-  Firestore access. This contract is compatible with that administrator-only
+- The current authorization model grants every authenticated account read/write
+  access to application data. The sender exclusively manages the top-level
+  `_pushDevices` (installation records, registration tokens and expiry) and
+  `_pushTokens` (token ownership) collections. Client reads and writes are denied. This contract is compatible with that administrator-only
   model, but the data includes personal and financial information and must never
   become publicly readable.
 
@@ -104,10 +106,20 @@ export type PhotoReference = string;
 Each optional document holds one shared banner for a location in `lib/banners.ts`.
 A bundled choice stores only the `art` identifier from the image library.
 Uploads use an `image` field with a base64 JPEG data URL of at most 360,000 characters
-and a `position` of `top`, `center` or `bottom`. Removing a document restores
+and a `position` of `top`, `center` or `bottom`. Login uploads may also store a `framing` map
+with optional `mobile`, `tablet` and `desktop` entries. Each uses the same positions
+or `left` and `right`, falling back to `position` when absent. Removing a document restores
 the bundled illustration for that location. Only authenticated administrators can read or write
 these documents. The login image is also cached locally for signed-out display
 and must contain no personal data.
+
+The reserved `appBanners/logo` document uses a logo preset ID in `art` or a
+base64 PNG in `image` (up to 360,000 characters) with `position` set to `center`.
+The same permissions and device caching apply. Deletion restores the pulse logo.
+
+The reserved `appBanners/identity` document stores trimmed `name` (up to 28
+characters) and `tagline` (up to 64 characters) strings. Empty values use
+localized defaults. The same access and signed-out device caching apply.
 
 ## `settings/app`
 

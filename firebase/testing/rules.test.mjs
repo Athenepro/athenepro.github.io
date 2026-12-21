@@ -38,7 +38,7 @@ import {
 } from "firebase/database";
 
 // No Admin context: every assertion uses the actual authenticated/unauthenticated client.
-test("Firebase emulators grant admins full Firestore access and keep files per UID", async (t) => {
+test("Firebase emulators grant admins access to application documents and keep files per UID", async (t) => {
   assert.equal(
     process.env.FIRESTORE_EMULATOR_HOST,
     "127.0.0.1:8080",
@@ -79,7 +79,7 @@ test("Firebase emulators grant admins full Firestore access and keep files per U
     const denied = (operation, code) =>
       assert.rejects(operation, (error) => error.code === code);
     await t.test(
-      "Administrator CRUD/list succeeds on any path; signed-out access fails",
+      "Administrator CRUD/list succeeds on application paths; signed-out access fails",
       async () => {
         const path = `users/${user.uid}/data/example`;
         await setDoc(doc(owner.db, path), { value: "shared" });
@@ -122,6 +122,17 @@ test("Firebase emulators grant admins full Firestore access and keep files per U
         await deleteDoc(doc(owner.db, "public/example"));
       },
     );
+    await t.test("Push registrations belong only to the server", async () => {
+      for (const root of ["_pushDevices", "_pushTokens"]) {
+        for (const { db } of [owner, guest]) {
+          const ref = doc(db, root, "sample");
+          await denied(getDoc(ref), "permission-denied");
+          await denied(getDocs(collection(db, root)), "permission-denied");
+          await denied(setDoc(ref, { uid: user.uid }), "permission-denied");
+          await denied(deleteDoc(ref), "permission-denied");
+        }
+      }
+    });
     await t.test(
       "Storage owner CRUD succeeds; outsider/guest, oversized and undeclared writes fail",
       async () => {

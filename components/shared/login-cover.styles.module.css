@@ -1,0 +1,131 @@
+.landscape {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--mantine-color-nord-9);
+  padding: var(--space-5) var(--space-6);
+  color: var(--app-login-paper);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+  line-height: var(--app-line-height-1_15);
+  font-size: var(--app-login-brand-size);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--app-letter-spacing--0_02em);
+}
+
+.tagline {
+  overflow-wrap: anywhere;
+  margin: var(--space-8) 0 0;
+  max-width: var(--app-login-message-width);
+  font-size: var(--app-login-message);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--app-letter-spacing--0_02em);
+  line-height: var(--app-line-height-1_15);
+}
+
+.landscape [data-art]:not([data-art="mountains"])::after {
+  opacity: 0.3;
+}
+
+.landscape [data-art]:not([data-art="mountains"])::before {
+  background-position: right center;
+  background-size: auto 94%;
+  inset: 0;
+}
+
+.landscape[data-device="mobile"] {
+  min-height: var(--app-preview-mobile-height);
+  font-size: var(--app-preview-mobile);
+  padding: var(--app-preview-mobile-inset);
+}
+.landscape[data-device="tablet"] {
+  min-height: var(--app-preview-tablet-height);
+  font-size: var(--app-preview-tablet);
+  padding: var(--app-preview-tablet-inset);
+}
+.landscape[data-device="desktop"] {
+  aspect-ratio: 640/800;
+  font-size: var(--app-preview-desktop);
+  padding: var(--app-preview-desktop-inset);
+}
+.landscape[data-device] .brand {
+  font-size: var(--app-preview-brand);
+  gap: var(--app-preview-gap);
+}
+.landscape[data-device] .brand :is(svg, img) {
+  width: var(--app-preview-mark);
+  height: var(--app-preview-mark);
+  box-sizing: border-box;
+  border-radius: var(--app-preview-radius);
+}
+.landscape[data-device] .brand svg {
+  padding: var(--app-preview-padding);
+}
+.landscape[data-device] .tagline {
+  font-size: var(--app-preview-message);
+  margin-top: var(--app-preview-offset);
+}
+
+.landscape[data-layout="mobile"]
+  [data-art]:not([data-art="mountains"])::before {
+  background-position: right center;
+  background-size: contain;
+  inset: 0 0 0 53%;
+}
+.landscape[data-layout="tablet"]
+  [data-art]:not([data-art="mountains"])::before {
+  inset: 0 0 0 54%;
+  background-size: contain;
+}
+.landscape[data-layout="desktop"]
+  [data-art]:not([data-art="mountains"])::before {
+  background-position: center 92%;
+  background-size: contain;
+  inset: 42% 0 0;
+}
+.landscape[data-layout="mobile"] .brand {
+  max-width: 79%;
+  font-size: var(--app-cover-preview-name);
+}
+.landscape[data-layout="mobile"] .tagline {
+  max-width: 56%;
+  font-size: var(--app-cover-mobile);
+  margin-top: var(--app-cover-gap);
+}
+.landscape[data-layout="tablet"] .brand {
+  max-width: 62%;
+}
+.landscape[data-layout="tablet"] .tagline {
+  max-width: 54%;
+  font-size: var(--app-cover-tablet);
+  margin-top: var(--app-cover-gap);
+}
+.landscape[data-layout="mobile"][data-long="true"] .tagline,
+.landscape[data-layout="mobile"][data-name-long="true"] .brand {
+  font-size: var(--app-cover-compact);
+}
+.landscape[data-layout="tablet"][data-long="true"] .tagline {
+  font-size: var(--app-cover-tablet-long);
+}
+.landscape[data-layout="desktop"][data-long="true"] .tagline {
+  font-size: var(--app-cover-desktop-long);
+  max-width: 100%;
+}
+.landscape[data-layout="desktop"][data-name-long="true"] .brand {
+  font-size: var(--app-cover-preview-name);
+}
+@media (width >= 48em) {
+  .landscape:not([data-device]) {
+    padding: var(--space-8);
+  }
+}
+@media (width >= 75em) {
+  .landscape:not([data-device]) {
+    padding: var(--app-login-inset);
+  }
+}

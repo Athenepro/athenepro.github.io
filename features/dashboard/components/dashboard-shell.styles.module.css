@@ -59,14 +59,7 @@
   color: var(--text-primary);
   padding-bottom: var(--space-3);
 }
-.section > svg,
-.brand > svg {
-  box-sizing: content-box;
-  padding: var(--space-2);
-  border-radius: var(--mantine-radius-md);
-  background: var(--app-action-fill);
-  color: var(--app-action-ink);
-}
+
 .brand .close {
   color: var(--app-login-paper);
   background: var(--app-close-fill);
@@ -139,4 +132,18 @@
 .bar button[aria-controls] {
   display: grid;
   place-items: center;
+}
+
+.section,
+.brand {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.section > span,
+.brand > span:not([data-banner]) {
+  min-width: 0;
+  line-height: var(--app-line-height-1_15);
+}
+.section:has([data-long]) {
+  font-size: var(--type-aux);
 }

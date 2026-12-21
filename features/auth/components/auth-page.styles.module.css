@@ -2,47 +2,12 @@
   min-height: var(--app-login-height);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: var(--app-login-banner) 1fr;
+  grid-template-rows: minmax(var(--app-login-banner), max-content) 1fr;
   background: var(--app-dialog-background);
 }
 
 :global([data-mantine-color-scheme="light"]) .page {
   background: var(--app-panel-background);
-}
-
-.landscape {
-  position: relative;
-  isolation: isolate;
-  background-color: var(--mantine-color-nord-9);
-  padding: var(--space-5) var(--space-6);
-  color: var(--app-login-paper);
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-size: var(--app-login-brand-size);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--app-letter-spacing--0_02em);
-}
-
-.brand svg {
-  box-sizing: content-box;
-  padding: var(--space-2);
-  background: var(--mantine-color-nord-1);
-  color: var(--mantine-color-dark-8);
-  border-radius: var(--mantine-radius-md);
-}
-
-.tagline {
-  display: none;
-  margin: var(--space-8) 0 0;
-  max-width: var(--app-login-message-width);
-  font-size: var(--app-login-message);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--app-letter-spacing--0_02em);
-  line-height: var(--app-line-height-1_15);
 }
 
 .access {
@@ -86,11 +51,9 @@
 
 @media (width >= 48em) {
   .page {
-    grid-template-rows: var(--app-login-tablet-banner) 1fr;
+    grid-template-rows: minmax(var(--app-login-tablet-banner), max-content) 1fr;
   }
-  .landscape {
-    padding: var(--space-8);
-  }
+
   .access {
     padding: var(--space-6) var(--space-12) var(--space-8);
   }
@@ -106,11 +69,5 @@
   .page {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto;
-  }
-  .landscape {
-    padding: var(--app-login-inset);
-  }
-  .tagline {
-    display: block;
   }
 }

@@ -27,7 +27,7 @@ import {
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Controller, useForm } from "react-hook-form";
+import { AlertSettings } from "./alert-settings";
 import { DirectoryAvatar } from "@/features/users/public";
 import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
 import { ErrorState } from "@/components/shared/error-state";
@@ -53,53 +53,6 @@ export type Entry = { person: Member; category?: Category };
 export type ListView = { title: string; entries: Entry[]; weekly?: boolean };
 type Save = (prefs: Preferences) => Promise<void>;
 
-function AlertSettings({
-  prefs,
-  save,
-  busy,
-}: {
-  prefs: Preferences;
-  save: Save;
-  busy: boolean;
-}) {
-  const { t } = useTranslation();
-  const { control, handleSubmit } = useForm<Preferences>({
-    defaultValues: prefs,
-  });
-  const options = (values: number[]) =>
-    values.map((n) => ({
-      value: String(n),
-      label: t("overview.duration", { n }),
-    }));
-  return (
-    <form className={c.stack} onSubmit={handleSubmit((values) => save(values))}>
-      <p>{t("overview.settingsHint")}</p>
-      <div className={c.settingsFields}>
-        {(["days", "interval"] as const).map((key) => (
-          <Controller
-            key={key}
-            control={control}
-            name={key}
-            render={({ field }) => (
-              <NativeSelect
-                label={t(`overview.${key}`)}
-                data={options(key === "days" ? [7, 14, 30] : [30, 60, 90])}
-                name={field.name}
-                ref={field.ref}
-                value={field.value}
-                onChange={(e) => field.onChange(Number(e.currentTarget.value))}
-                onBlur={field.onBlur}
-              />
-            )}
-          />
-        ))}
-      </div>
-      <Button loading={busy} type="submit">
-        {t("overview.save")}
-      </Button>
-    </form>
-  );
-}
 function MemberDetail({
   entry,
   back,

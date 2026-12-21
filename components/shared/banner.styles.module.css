@@ -248,3 +248,30 @@
     line-height: var(--app-line-height-1_25);
   }
 }
+
+.layer[data-art="runner"]::before {
+  background-image: url("../../styles/assets/runner.svg");
+}
+
+.layer[data-art="strength"]::before {
+  background-image: url("../../styles/assets/strength.svg");
+}
+
+.layer[data-art="cycling"]::before {
+  background-image: url("../../styles/assets/cycling.svg");
+}
+
+.layer[data-art="kettlebell"]::before {
+  background-image: url("../../styles/assets/kettlebell.svg");
+}
+
+.layer[data-art="training"]::before {
+  background-image: url("../../styles/assets/training.svg");
+}
+
+.image[data-position="left"] {
+  object-position: left center;
+}
+.image[data-position="right"] {
+  object-position: right center;
+}

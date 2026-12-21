@@ -11,8 +11,8 @@ guidance.
   session is redirected to `/dashboard`. The shared authenticated shell hosts
   `/dashboard`, `/users`, `/ratings`, `/payments` and `/settings`. Not-found still
   returns the shared 404 page.
-- `/settings` shows only banners with a default or saved image, grouped by page and dialog, with placement diagrams, shared image editing and vertical alignment. Each location can use its default, another library illustration or a validated upload.
-  The signed-out login uses the last banner cached on this device after sign-in.
+- `/settings` separates identity, cover and alerts into tabs that preserve drafts. It shows only banners with a default or saved image, grouped by page and dialog, with placement diagrams, shared image editing and vertical alignment. Each location can use its default, another library illustration or a validated upload.
+  The project name appears in navigation and on the login. The editable call to action appears at every width. The inline login editor previews the actual cover at mobile, tablet and desktop sizes and supports independent photo framing. Settings and the dashboard share personal alert thresholds. A shared logo preset or transparent PNG upload appears on the login and in navigation. The signed-out login uses the last banner and logo cached on this device after sign-in.
   Language and theme remain device preferences in the shell, outside the banner editor.
 - Spanish is the default language; English resources remain available.
 - UI: Mantine and Lucide. The login form uses React Hook Form and Zod.
@@ -46,7 +46,7 @@ guidance.
 - Firebase Auth owns the session. The `/users` workspace persists user profiles
   in Firestore through TanStack Query (`features/users/hooks/use-users.ts` and
   `api/users.ts`): search/status filtering, create and edit in centered Mantine
-  modals, and a delete action in the profile and edit modal footer that opens a
+  modals, and a delete action in the profile that opens a
   confirmation modal. Dismissing delete confirmation cancels only; the explicit
   confirmation button invokes the mutation. Editing a profile opens its prefilled
   form, and the page header or empty state opens the blank create modal.
@@ -154,9 +154,9 @@ guidance.
   Validity runs through one calendar month after the latest payment.
   Users without payments are listed separately. Administrator settings persist in Firestore.
   Recent sign-ups use profile creation dates plus payment and assessment presence.
-- The `/payments` workspace opens on the shared searchable users directory.
-  It shows payment counts and COP totals alongside newest-first individual history
-  from 48em. On mobile, selecting a user opens history in place of the directory.
+- The `/payments` workspace opens on Finances. Both Finances and Transactions
+  place filters before one summary panel. A transaction detail links to individual
+  history. Returning restores the transaction filters and page.
   Date range, concept and method filter the summary and four-payment pages.
   The global transaction list appears only in Transactions, with seven rows on desktop,
   five on tablets and four on phones. Finances exports the filtered indicators,

@@ -1,13 +1,12 @@
 "use client";
 
-import { Banner } from "@/components/shared/banner";
+import { LoginCover } from "@/components/shared/login-cover";
 import { useEffect } from "react";
 import { Alert, Stack, Text, Title } from "@mantine/core";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { AppPreferences } from "@/components/shared/app-preferences";
-import { Activity } from "lucide-react";
-import { uiTokens } from "@/styles/theme";
+
 import { LoadingState } from "@/components/shared/loading-state";
 import { useFirebase } from "@/providers/firebase-provider";
 import classes from "./auth-page.styles.module.css";
@@ -33,14 +32,7 @@ export function AuthPage({ loginDefaults }: AuthPageProps) {
 
   return (
     <main className={classes.page}>
-      <div className={classes.landscape}>
-        <Banner location="login" />
-        <div className={classes.brand}>
-          <Activity size={uiTokens.icons.empty} aria-hidden="true" />
-          {t("auth.brand")}
-        </div>
-        <p className={classes.tagline}>{t("auth.tagline")}</p>
-      </div>
+      <LoginCover />
       <div className={classes.access}>
         <div className={classes.preferences}>
           <AppPreferences showLanguageCode />

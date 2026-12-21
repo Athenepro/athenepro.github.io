@@ -1,13 +1,11 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Admin-only application: every account is a manually provisioned administrator.
-    // Any signed-in account has full read/write access; public and signed-out
-    // requests on any path are denied. Public registration must stay disabled in
-    // Firebase Console so no additional account can be created outside provisioning.
-    // See .agents/state/firebase.md before changing this model.
-    match /{document=**} {
-      allow read, write: if request.auth != null;
+    // Only the trusted sender (Admin SDK) may access registration tokens.
+    // Application accounts remain manually provisioned administrators.
+    match /{root}/{document=**} {
+      allow read, write: if request.auth != null
+        && !(root in ['_pushDevices', '_pushTokens']);
     }
   }
 }

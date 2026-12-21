@@ -190,6 +190,29 @@
   --app-login-inset: clamp(2rem, 5vw, 4.5rem);
   --app-login-scrim: rgba(19, 40, 65, 0.55);
   --app-login-paper: #fff;
+  --app-cover-mobile: 1.25em;
+  --app-cover-tablet: 2em;
+  --app-cover-compact: 0.875em;
+  --app-cover-gap: 0.65em;
+  --app-cover-desktop-long: 1.8em;
+  --app-cover-tablet-long: 1.5em;
+  --app-cover-preview-name: 1.1em;
+  /* Scale the login cover and its contents to the selected preview width. */
+  --app-preview-mobile-height: calc(100cqw * 148 / 390);
+  --app-preview-tablet-height: calc(100cqw * 224 / 768);
+  --app-preview-mobile: 4.10256cqw;
+  --app-preview-mobile-inset: 1.25em 1.5em;
+  --app-preview-tablet: 2.08333cqw;
+  --app-preview-tablet-inset: 2em;
+  --app-preview-desktop: 2.5cqw;
+  --app-preview-desktop-inset: 4em;
+  --app-preview-brand: 1.375em;
+  --app-preview-gap: 0.54545em;
+  --app-preview-mark: 1.81818em;
+  --app-preview-radius: 0.36em;
+  --app-preview-padding: 0.36364em;
+  --app-preview-message: 2.88em;
+  --app-preview-offset: 0.69444em;
 }
 @media (width < 48em) {
   :root {

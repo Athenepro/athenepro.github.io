@@ -396,3 +396,32 @@ button:is(.coverage, .cross, .notice):hover {
 .card:hover .action {
   text-decoration: underline;
 }
+
+.preferences {
+  display: grid;
+  gap: var(--space-3);
+}
+.preferences h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--type-component);
+}
+.preferences h2 svg {
+  color: var(--mantine-color-accent-text);
+}
+.preferences form {
+  gap: var(--space-6);
+  min-width: 0;
+}
+.preferences button {
+  justify-self: end;
+}
+@media (width < 36em) {
+  .preferences .settingsFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .preferences button {
+    justify-self: stretch;
+  }
+}
