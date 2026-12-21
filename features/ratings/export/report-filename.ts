@@ -43,5 +43,5 @@ export function buildComparisonDownloadFileName(
   const followDate = fileDateStamp(follow.createdAt.toDate());
   const baseId = base.testId.slice(-4).toLowerCase() || "base";
   const followId = follow.testId.slice(-4).toLowerCase() || "seguimiento";
-  return `${t("ratings.compare.filePrefix")}-${fileSlug(owner.fullName)}-${baseDate}-vs-${followDate}-${baseId}-${followId}.${extension}`;
+  return `${t("ratings.compare.filePrefix")}-${fileSlug(owner.fullName)}-${baseDate}-vs-${followDate}-${baseId}-${followId} (vertical).${extension}`;
 }

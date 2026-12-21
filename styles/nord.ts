@@ -147,12 +147,36 @@ export const nordColors = {
   violet: auroraViolet,
 } satisfies Record<string, MantineColorsTuple>;
 
-// Fixed canvas colors for exported reports in either color scheme.
-export const reportWhite = "#FFFFFF";
-export const reportWarningSoft = "rgba(235, 203, 139, 0.32)";
-export const reportOverlay = "rgba(46, 52, 64, 0.78)";
+// JPEG pages embedded in PDFs need opaque white to print as unmarked paper.
+export const reportInk = {
+  paper: "#FFFFFF",
+  text: "#242424",
+  muted: "#505050",
+  border: "#B8B8B8",
+  rule: "#D4D4D4",
+} as const;
 export const comparisonSemanticColors = {
   favorable: "#3F6B4A",
   unfavorable: "#A5525D",
   warning: "#7B5C21",
 } as const;
+
+export type ReportEdition = "print" | "color";
+
+export function reportTheme(edition: ReportEdition) {
+  const color = edition === "color";
+  return {
+    ...reportInk,
+    color,
+    text: color ? nord.nord0 : reportInk.text,
+    muted: color ? nord.nord3 : reportInk.muted,
+    accent: color ? frost[9] : reportInk.text,
+    rule: color ? nord.nord4 : reportInk.rule,
+    header: color ? frost[9] : reportInk.paper,
+    heading: color ? reportInk.paper : reportInk.text,
+    caption: color ? nord.nord5 : reportInk.muted,
+    stripe: nord.nord8,
+    panel: color ? frost[1] : reportInk.paper,
+    alternate: color ? frost[0] : reportInk.paper,
+  };
+}

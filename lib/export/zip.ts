@@ -9,7 +9,7 @@ function crc32(bytes: Uint8Array) {
   for (const byte of bytes) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255];
   return (crc ^ 0xffffffff) >>> 0;
 }
-export async function imageArchive(images: Blob[]) {
+export async function imageArchive(images: Blob[], suffix = "") {
   if (images.length > 65535) throw new RangeError("ZIP entry limit");
   const files: BlobPart[] = [],
     directory: BlobPart[] = [];
@@ -17,7 +17,7 @@ export async function imageArchive(images: Blob[]) {
     dirSize = 0;
   for (const [i, image] of images.entries()) {
     const name = new TextEncoder().encode(
-      String(i + 1).padStart(4, "0") + ".jpg",
+      String(i + 1).padStart(4, "0") + suffix + ".jpg",
     );
     const header = new DataView(new ArrayBuffer(30));
     header.setUint32(0, 0x04034b50, true);

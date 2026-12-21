@@ -19,9 +19,14 @@ const mocks = vi.hoisted(() => ({
   updateUser: { mutateAsync: vi.fn(), isPending: false },
   deleteUser: { mutateAsync: vi.fn(), isPending: false },
   showToast: vi.fn(),
+  downloadUsers: vi.fn(),
   isMobile: false,
 }));
 
+vi.mock("../directory-report", () => ({
+  downloadUsers: mocks.downloadUsers,
+  USERS_PER_PAGE: 5,
+}));
 vi.mock("../hooks/use-users", () => ({
   useUsers: () => mocks.usersQuery,
   useCreateUser: () => mocks.createUser,
@@ -640,4 +645,41 @@ describe("users workspace", () => {
 
     expect(mocks.usersQuery.refetch).toHaveBeenCalledTimes(1);
   });
+});
+
+it("downloads all matching profiles across pages and disables export for empty results", async () => {
+  const rows = Array.from({ length: 8 }, (_, i) => ({
+    ...ana,
+    uid: String(i),
+    fullName: "Ana " + i,
+  }));
+  mocks.usersQuery.data = [...rows, carla];
+  const user = setup();
+  await user.click(screen.getByRole("button", { name: /^Activos/ }));
+  await user.type(screen.getByRole("textbox"), "Ana");
+  const download = screen.getByRole("button", { name: "Descargar" });
+  await user.click(download);
+  await user.click(await screen.findByRole("menuitem", { name: "JPG (ZIP)" }));
+  expect(mocks.downloadUsers).toHaveBeenCalledWith(
+    rows,
+    "jpg",
+    expect.any(Function),
+    "es",
+    "print",
+    { status: "active", search: "Ana" },
+  );
+  await user.click(download);
+  await user.click(
+    await screen.findByRole("menuitem", { name: "PDF (color)" }),
+  );
+  expect(mocks.downloadUsers).toHaveBeenLastCalledWith(
+    rows,
+    "pdf",
+    expect.any(Function),
+    "es",
+    "color",
+    { status: "active", search: "Ana" },
+  );
+  await user.type(screen.getByRole("textbox"), "xyz");
+  expect(download).toBeDisabled();
 });

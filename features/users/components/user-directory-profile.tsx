@@ -3,7 +3,6 @@ import { Button, Title } from "@mantine/core";
 import {
   CircleCheck,
   CirclePause,
-  ContactRound,
   HeartPulse,
   Mail,
   Pencil,
@@ -79,10 +78,6 @@ export function UserDirectoryProfile({
         <DirectoryStatus user={user} />
       </div>
       <div className={classes.section}>
-        <Title order={3} size="h5">
-          <ContactRound size={size} aria-hidden="true" />
-          {t("users.contact")}
-        </Title>
         <div>
           <Mail size={size} aria-hidden="true" />
           <span>{user.email}</span>

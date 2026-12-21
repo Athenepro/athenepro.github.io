@@ -1,3 +1,4 @@
+import type { ReportEdition } from "@/styles/nord";
 import { triggerBlobDownload } from "./download";
 import { buildPdfFromPages, type PdfPage } from "./pdf";
 import { imageArchive } from "./zip";
@@ -34,12 +35,21 @@ export async function pdfDocument(pages: Page[]) {
   );
   return new Blob([buildPdfFromPages(data)], { type: "application/pdf" });
 }
-export async function downloadPages(pages: Page[], filename: string) {
+export async function downloadPages(
+  pages: Page[],
+  filename: string,
+  edition: ReportEdition = "print",
+) {
+  const suffix = edition === "color" ? " (color)" : "";
+  filename = filename.replace(/\.(pdf|jpg)$/, suffix + ".$1");
   if (!pages.length) throw new Error("Empty report");
   if (filename.endsWith(".pdf"))
     return triggerBlobDownload(await pdfDocument(pages), filename);
   if (pages.length === 1) return triggerBlobDownload(pages[0].jpeg, filename);
-  const zip = await imageArchive(pages.map((p) => p.jpeg));
+  const zip = await imageArchive(
+    pages.map((p) => p.jpeg),
+    suffix,
+  );
   triggerBlobDownload(zip, filename.replace(/\.jpg$/i, ".zip"));
 }
 

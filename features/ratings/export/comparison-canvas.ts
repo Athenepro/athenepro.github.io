@@ -1,6 +1,8 @@
+import { wrapText } from "@/lib/export/pages";
+import type { ReportEdition } from "@/styles/nord";
+import { paintHeader } from "@/lib/export/report-header";
 import type { TFunction } from "i18next";
 import type { Test, UserDocument } from "@/lib/firebase/schemas";
-import { nord } from "@/styles/nord";
 import {
   COMPARISON_ANTHROPOMETRY_FIELDS,
   COMPARISON_CARDIO_FIELDS,
@@ -19,30 +21,31 @@ import { PHOTO_SLOTS } from "../constants";
 import { formatRatingDate } from "../format";
 import { isRatingComplete } from "../metrics";
 import {
-  drawCard,
   drawText,
-  fillRoundedRect,
   loadImage,
-  reportColors,
+  drawContainedImage,
   roundedPath,
 } from "./rating-canvas";
-import { comparisonSemanticColors } from "./report-palette.style";
+import {
+  reportInk as reportColors,
+  comparisonSemanticColors,
+} from "./report-palette.style";
 
-export const COMPARISON_REPORT_WIDTH = 1754;
-export const COMPARISON_REPORT_HEIGHT = 1240;
+export const COMPARISON_REPORT_WIDTH = 1240;
+export const COMPARISON_REPORT_HEIGHT = 1754;
 
 const MARGIN = 48;
 const CARD_GAP = 12;
 const PAD = 16;
 const TABLE_HEADER_HEIGHT = 22;
-const TABLE_ROW_HEIGHT = 25;
+const TABLE_ROW_HEIGHT = 32;
 const FMS_EXTRA_HEIGHT = 32;
 
 const semantic = {
   favorable: comparisonSemanticColors.favorable,
   unfavorable: comparisonSemanticColors.unfavorable,
-  neutral: nord.nord10,
-  muted: nord.nord3,
+  neutral: reportColors.text,
+  muted: reportColors.muted,
   warning: comparisonSemanticColors.warning,
 };
 
@@ -62,18 +65,8 @@ function drawStatusPill(
   const complete = isRatingComplete(rating);
   const label = t(complete ? "ratings.complete" : "ratings.incomplete");
   const width = 108;
-  const height = 22;
-  fillRoundedRect(
-    ctx,
-    x,
-    y,
-    width,
-    height,
-    11,
-    complete ? reportColors.complete : reportColors.incomplete,
-  );
   drawText(ctx, label.toUpperCase(), x + width / 2, y + 15, {
-    size: 10,
+    size: 11,
     weight: 800,
     color: reportColors.text,
     align: "center",
@@ -86,24 +79,16 @@ function drawPairCard(
   x: number,
   y: number,
   width: number,
-  height: number,
   roleLabel: string,
   rating: Test,
   accent: boolean,
   t: Translate,
   language: string,
 ) {
-  drawCard(ctx, x, y, width, height);
-  if (accent) {
-    roundedPath(ctx, x, y, width, height, 18);
-    ctx.strokeStyle = reportColors.accent;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
   drawText(ctx, roleLabel, x + PAD, y + 23, {
-    size: 11,
+    size: 12.5,
     weight: 800,
-    color: accent ? reportColors.accent : reportColors.muted,
+    color: accent ? reportColors.text : reportColors.muted,
   });
   drawText(ctx, formatRatingDate(rating.createdAt, language), x + PAD, y + 47, {
     size: 18,
@@ -141,9 +126,8 @@ function drawSummaryStrip(
   const height = 84;
   metrics.forEach((metric, index) => {
     const cardX = x + index * (cardWidth + gap);
-    drawCard(ctx, cardX, y, cardWidth, height);
     drawText(ctx, t(metric.labelKey), cardX + 14, y + 21, {
-      size: 11,
+      size: 12.5,
       weight: 600,
       color: reportColors.muted,
       maxWidth: cardWidth - 28,
@@ -196,7 +180,7 @@ function drawSummaryStrip(
       cardX + cardWidth - 14,
       y + 66,
       {
-        size: 10,
+        size: 11,
         weight: 500,
         color: reportColors.muted,
         align: "right",
@@ -213,7 +197,6 @@ function drawTableCard(
     x: number;
     y: number;
     width: number;
-    height: number;
     title: string;
     fields: ComparisonField[];
     base: Test;
@@ -222,11 +205,9 @@ function drawTableCard(
     language: string;
   },
 ) {
-  const { x, y, width, height, title, fields, base, follow, t, language } =
-    options;
-  drawCard(ctx, x, y, width, height);
+  const { x, y, width, title, fields, base, follow, t, language } = options;
   drawText(ctx, title, x + PAD, y + PAD + 16, {
-    size: 17,
+    size: 19,
     weight: 700,
     color: reportColors.text,
     maxWidth: width - PAD * 2,
@@ -253,13 +234,13 @@ function drawTableCard(
   ];
   headers.forEach((header, index) => {
     drawText(ctx, header.toUpperCase(), positions[index], tableTop + 15, {
-      size: 9,
+      size: 11,
       weight: 800,
       color: reportColors.muted,
       maxWidth: widths[index],
     });
   });
-  ctx.strokeStyle = nord.nord5;
+  ctx.strokeStyle = reportColors.border;
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(x + PAD, tableTop + TABLE_HEADER_HEIGHT);
@@ -269,13 +250,13 @@ function drawTableCard(
   fields.forEach((field, index) => {
     const rowTop = tableTop + TABLE_HEADER_HEIGHT + index * TABLE_ROW_HEIGHT;
     if (index > 0) {
-      ctx.strokeStyle = nord.nord6;
+      ctx.strokeStyle = reportColors.rule;
       ctx.beginPath();
       ctx.moveTo(x + PAD, rowTop);
       ctx.lineTo(x + width - PAD, rowTop);
       ctx.stroke();
     }
-    const baseline = rowTop + 17;
+    const baseline = rowTop + 21;
     const baseValue = field.get(base);
     const followValue = field.get(follow);
     const baseText =
@@ -297,20 +278,33 @@ function drawTableCard(
           ? semantic.warning
           : reportColors.text;
 
-    drawText(ctx, t(field.labelKey), positions[0], baseline, {
-      size: 11.5,
-      weight: 500,
-      color: reportColors.text,
-      maxWidth: widths[0],
+    // Two lines fit in a row. Longer labels use the shared continuation pages.
+    const label = t(field.labelKey);
+    ctx.font = "500 12.5px Roboto, sans-serif";
+    const parts = wrapText(ctx, label, widths[0] - 4);
+    const lines = parts.length === 2 ? parts : [label];
+    lines.forEach((line, i) => {
+      drawText(
+        ctx,
+        line,
+        positions[0],
+        lines.length === 2 ? baseline - 7 + i * 13 : baseline,
+        {
+          size: lines.length === 2 ? 12 : 12.5,
+          weight: 500,
+          color: reportColors.text,
+          maxWidth: widths[0],
+        },
+      );
     });
     drawText(ctx, baseText, positions[1], baseline, {
-      size: 11,
+      size: 12.5,
       weight: 500,
       color: baseColor,
       maxWidth: widths[1],
     });
     drawText(ctx, followText, positions[2], baseline, {
-      size: 11,
+      size: 12.5,
       weight: 500,
       color: followColor,
       maxWidth: widths[2],
@@ -337,7 +331,7 @@ function drawTableCard(
       else deltaColor = semantic.neutral;
     }
     drawText(ctx, deltaText, positions[3], baseline, {
-      size: 11,
+      size: 12.5,
       weight: 700,
       color: deltaColor,
       maxWidth: widths[3],
@@ -361,29 +355,6 @@ async function loadPhotoPair(baseUrl: string | null, followUrl: string | null) {
   return { baseImage, followImage };
 }
 
-function drawContainedImage(
-  ctx: CanvasRenderingContext2D,
-  image: HTMLImageElement,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-) {
-  const scale = Math.min(
-    width / image.naturalWidth,
-    height / image.naturalHeight,
-  );
-  const drawWidth = image.naturalWidth * scale;
-  const drawHeight = image.naturalHeight * scale;
-  ctx.drawImage(
-    image,
-    x + (width - drawWidth) / 2,
-    y + (height - drawHeight) / 2,
-    drawWidth,
-    drawHeight,
-  );
-}
-
 function drawPhotoThumb(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -401,17 +372,12 @@ function drawPhotoThumb(
     color: reportColors.muted,
     maxWidth: width,
   });
-  roundedPath(ctx, x, y, width, height, 8);
-  ctx.fillStyle = nord.nord6;
-  ctx.fill();
   ctx.save();
   roundedPath(ctx, x, y, width, height, 8);
   ctx.clip();
   if (url && image) {
     drawContainedImage(ctx, image, x + 4, y + 4, width - 8, height - 8);
   } else {
-    ctx.fillStyle = reportColors.surface;
-    ctx.fillRect(x, y, width, height);
     drawText(
       ctx,
       url
@@ -420,7 +386,7 @@ function drawPhotoThumb(
       x + width / 2,
       y + height / 2 + 4,
       {
-        size: 10,
+        size: 11,
         weight: 500,
         color: url ? reportColors.muted : semantic.warning,
         align: "center",
@@ -429,16 +395,13 @@ function drawPhotoThumb(
     );
   }
   ctx.restore();
+  if (url && image) return;
   roundedPath(ctx, x, y, width, height, 8);
   ctx.strokeStyle = reportColors.border;
   ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
   ctx.stroke();
-  if (!url || !image) {
-    roundedPath(ctx, x, y, width, height, 8);
-    ctx.setLineDash([4, 4]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
+  ctx.setLineDash([]);
 }
 
 function drawPhotosCard(
@@ -454,36 +417,23 @@ function drawPhotosCard(
   }>,
   t: Translate,
 ) {
-  const height = 334;
-  drawCard(ctx, x, y, width, height);
   drawText(ctx, t("ratings.steps.photos.title"), x + PAD, y + PAD + 16, {
-    size: 17,
+    size: 19,
     weight: 700,
     color: reportColors.text,
   });
   const innerWidth = width - PAD * 2;
   const slotGap = 10;
   const slotWidth = (innerWidth - slotGap) / 2;
-  const slotHeight = 132;
+  const slotHeight = 194;
   const gridTop = y + PAD + 24 + 8;
   PHOTO_SLOTS.forEach((slot, index) => {
     const column = index % 2;
     const row = Math.floor(index / 2);
     const slotX = x + PAD + column * (slotWidth + slotGap);
     const slotY = gridTop + row * (slotHeight + slotGap);
-    fillRoundedRect(
-      ctx,
-      slotX,
-      slotY,
-      slotWidth,
-      slotHeight,
-      10,
-      nord.nord6,
-      reportColors.border,
-      1,
-    );
     drawText(ctx, t(slot.labelKey), slotX + 10, slotY + 19, {
-      size: 11.5,
+      size: 13,
       weight: 600,
       color: reportColors.text,
       maxWidth: slotWidth - 20,
@@ -517,7 +467,6 @@ function drawPhotosCard(
       t,
     );
   });
-  return height;
 }
 
 export async function renderComparisonReportCanvas(
@@ -527,6 +476,7 @@ export async function renderComparisonReportCanvas(
   t: Translate,
   language: string,
   generatedAt = new Date(),
+  edition: ReportEdition = "print",
 ): Promise<HTMLCanvasElement> {
   if (typeof document !== "undefined" && document.fonts?.ready) {
     await document.fonts.ready.catch(() => undefined);
@@ -538,56 +488,32 @@ export async function renderComparisonReportCanvas(
   if (!ctx) throw new Error("Canvas 2D context is not available.");
 
   const contentWidth = COMPARISON_REPORT_WIDTH - MARGIN * 2;
-  ctx.fillStyle = reportColors.page;
+  ctx.fillStyle = reportColors.paper;
   ctx.fillRect(0, 0, COMPARISON_REPORT_WIDTH, COMPARISON_REPORT_HEIGHT);
 
-  // Header band.
+  // Report header.
   const headerHeight = 82;
-  fillRoundedRect(
-    ctx,
-    MARGIN,
-    MARGIN,
-    contentWidth,
-    headerHeight,
-    20,
-    reportColors.text,
-  );
-  const markX = MARGIN + 24;
-  const markY = MARGIN + 18;
-  const markGradient = ctx.createLinearGradient(
-    markX,
-    markY,
-    markX + 46,
-    markY + 46,
-  );
-  markGradient.addColorStop(0, reportColors.accent);
-  markGradient.addColorStop(1, reportColors.accentSoft);
-  fillRoundedRect(ctx, markX, markY, 46, 46, 12, markGradient);
-  drawText(ctx, "A", markX + 23, markY + 31, {
-    size: 24,
-    weight: 800,
-    color: reportColors.surface,
-    align: "center",
-  });
-  drawText(ctx, t("app.brandName"), markX + 62, MARGIN + 38, {
+  const ink = paintHeader(ctx, MARGIN + headerHeight - 6, edition);
+  const headerTop = ink.color ? MARGIN / 2 : MARGIN;
+  drawText(ctx, t("app.brandName"), MARGIN, headerTop + 38, {
     size: 20,
     weight: 700,
-    color: reportColors.surface,
+    color: ink.heading,
   });
-  drawText(ctx, t("app.brandSubtitle"), markX + 62, MARGIN + 59, {
+  drawText(ctx, t("app.brandSubtitle"), MARGIN, headerTop + 59, {
     size: 12,
     weight: 400,
-    color: nord.nord4,
+    color: ink.caption,
   });
   drawText(
     ctx,
     t("ratings.compare.exportTitle"),
-    MARGIN + contentWidth - 24,
-    MARGIN + 39,
+    MARGIN + contentWidth,
+    headerTop + 39,
     {
       size: 21,
       weight: 700,
-      color: reportColors.surface,
+      color: ink.heading,
       align: "right",
     },
   );
@@ -596,9 +522,9 @@ export async function renderComparisonReportCanvas(
     t("ratings.export.generated", {
       date: formatRatingDate(generatedAt, language),
     }),
-    MARGIN + contentWidth - 24,
-    MARGIN + 60,
-    { size: 12, weight: 400, color: nord.nord4, align: "right" },
+    MARGIN + contentWidth,
+    headerTop + 60,
+    { size: 12, weight: 400, color: ink.caption, align: "right" },
   );
 
   const ownerLineY = MARGIN + headerHeight + 18;
@@ -614,7 +540,7 @@ export async function renderComparisonReportCanvas(
     MARGIN + contentWidth,
     ownerLineY,
     {
-      size: 11,
+      size: 12.5,
       weight: 500,
       color: reportColors.muted,
       align: "right",
@@ -631,7 +557,6 @@ export async function renderComparisonReportCanvas(
     MARGIN,
     y,
     pairWidth,
-    pairHeight,
     t("ratings.compare.baseRole"),
     base,
     false,
@@ -643,7 +568,6 @@ export async function renderComparisonReportCanvas(
     MARGIN + pairWidth + pairGap,
     y,
     pairWidth,
-    pairHeight,
     t("ratings.compare.followRole"),
     follow,
     true,
@@ -653,11 +577,17 @@ export async function renderComparisonReportCanvas(
   drawText(ctx, "→", MARGIN + pairWidth + pairGap / 2, y + 49, {
     size: 26,
     weight: 700,
-    color: reportColors.accent,
+    color: reportColors.text,
     align: "center",
   });
 
   y += pairHeight + 14;
+  if (ink.color) {
+    ctx.fillStyle = ink.panel;
+    ctx.beginPath();
+    ctx.roundRect(MARGIN, y, contentWidth, 84, 14);
+    ctx.fill();
+  }
   y +=
     drawSummaryStrip(ctx, MARGIN, y, contentWidth, base, follow, t, language) +
     14;
@@ -668,7 +598,7 @@ export async function renderComparisonReportCanvas(
   const columnWidth = (contentWidth - columnGap) / 2;
   const rightX = MARGIN + columnWidth + columnGap;
 
-  // Left: Anthropometry + Photos.
+  // Left column.
   const anthropometryHeight = tableCardHeight(
     COMPARISON_ANTHROPOMETRY_FIELDS.length,
   );
@@ -676,7 +606,6 @@ export async function renderComparisonReportCanvas(
     x: MARGIN,
     y: bodyTop,
     width: columnWidth,
-    height: anthropometryHeight,
     title: t("ratings.steps.anthropometry.title"),
     fields: COMPARISON_ANTHROPOMETRY_FIELDS,
     base,
@@ -684,29 +613,12 @@ export async function renderComparisonReportCanvas(
     t,
     language,
   });
-  const photoPairs = await Promise.all(
-    PHOTO_SLOTS.map((slot) =>
-      loadPhotoPair(base.photos[slot.key], follow.photos[slot.key]),
-    ),
-  );
-  drawPhotosCard(
-    ctx,
-    MARGIN,
-    bodyTop + anthropometryHeight + 14,
-    columnWidth,
-    base,
-    follow,
-    photoPairs,
-    t,
-  );
-
-  // Right: Cardio, FMS and Pattern.
+  // Right column.
   const cardioHeight = tableCardHeight(COMPARISON_CARDIO_FIELDS.length);
   drawTableCard(ctx, {
     x: rightX,
     y: bodyTop,
     width: columnWidth,
-    height: cardioHeight,
     title: t("ratings.steps.cardio.title"),
     fields: COMPARISON_CARDIO_FIELDS,
     base,
@@ -724,7 +636,6 @@ export async function renderComparisonReportCanvas(
     x: rightX,
     y: fmsY,
     width: columnWidth,
-    height: fmsHeight,
     title: t("ratings.steps.fms.title"),
     fields: COMPARISON_FMS_FIELDS,
     base,
@@ -735,7 +646,7 @@ export async function renderComparisonReportCanvas(
   const painBase = painLabels(base, t);
   const painFollow = painLabels(follow, t);
   const painY = fmsY + tableCardHeight(COMPARISON_FMS_FIELDS.length) + 12;
-  const painColumnWidth = (columnWidth - PAD * 2 - 12) / 2;
+  const painColumnWidth = columnWidth - PAD * 2;
   drawText(
     ctx,
     `${t("ratings.compare.painBase")}: ${
@@ -744,7 +655,7 @@ export async function renderComparisonReportCanvas(
     rightX + PAD,
     painY,
     {
-      size: 10,
+      size: 11,
       weight: 600,
       color: painBase.length > 0 ? semantic.warning : reportColors.muted,
       maxWidth: painColumnWidth,
@@ -757,23 +668,23 @@ export async function renderComparisonReportCanvas(
         ? painFollow.join(", ")
         : t("ratings.compare.painNone")
     }`,
-    rightX + PAD + painColumnWidth + 12,
-    painY,
+    rightX + PAD,
+    painY + 17,
     {
-      size: 10,
+      size: 11,
       weight: 600,
       color: painFollow.length > 0 ? semantic.warning : reportColors.muted,
       maxWidth: painColumnWidth,
     },
   );
 
-  const patternY = fmsY + fmsHeight + CARD_GAP;
-  const patternHeight = tableCardHeight(COMPARISON_PATTERN_FIELDS.length);
+  // Pattern capacity and paired photos span the full page width.
+  const patternY =
+    Math.max(bodyTop + anthropometryHeight, fmsY + fmsHeight) + CARD_GAP;
   drawTableCard(ctx, {
-    x: rightX,
+    x: MARGIN,
     y: patternY,
-    width: columnWidth,
-    height: patternHeight,
+    width: contentWidth,
     title: t("ratings.steps.pattern.title"),
     fields: COMPARISON_PATTERN_FIELDS,
     base,
@@ -781,6 +692,22 @@ export async function renderComparisonReportCanvas(
     t,
     language,
   });
+
+  const photoPairs = await Promise.all(
+    PHOTO_SLOTS.map((slot) =>
+      loadPhotoPair(base.photos[slot.key], follow.photos[slot.key]),
+    ),
+  );
+  drawPhotosCard(
+    ctx,
+    MARGIN,
+    patternY + tableCardHeight(COMPARISON_PATTERN_FIELDS.length) + 4,
+    contentWidth,
+    base,
+    follow,
+    photoPairs,
+    t,
+  );
 
   // Footer.
   const footerLineY = COMPARISON_REPORT_HEIGHT - MARGIN - 24;
@@ -797,7 +724,7 @@ export async function renderComparisonReportCanvas(
     })}`,
     MARGIN,
     footerLineY + 24,
-    { size: 11, weight: 500, color: reportColors.muted },
+    { size: 12.5, weight: 500, color: reportColors.muted },
   );
   drawText(
     ctx,
@@ -805,7 +732,7 @@ export async function renderComparisonReportCanvas(
     MARGIN + contentWidth,
     footerLineY + 24,
     {
-      size: 10,
+      size: 11,
       weight: 500,
       color: reportColors.muted,
       align: "right",

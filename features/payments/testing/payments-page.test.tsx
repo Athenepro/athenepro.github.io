@@ -28,6 +28,8 @@ const mocks = vi.hoisted(() => ({
   deletePayment: { mutateAsync: vi.fn(), isPending: false },
   showToast: vi.fn(),
   downloadReceipt: vi.fn(),
+  downloadFinance: vi.fn(),
+  downloadMovements: vi.fn(),
   isMobile: false,
 }));
 
@@ -35,6 +37,14 @@ vi.mock("@/features/users/hooks/use-users", () => ({
   useUsers: () => mocks.usersQuery,
 }));
 
+vi.mock("../finance-report", () => ({
+  downloadFinance: mocks.downloadFinance,
+  conceptsPerSheet: 6,
+}));
+vi.mock("../movement-report", () => ({
+  downloadMovements: mocks.downloadMovements,
+  MOVEMENTS_PER_PAGE: 8,
+}));
 vi.mock("../receipt", () => ({ downloadReceipt: mocks.downloadReceipt }));
 vi.mock("../hooks/use-payments", () => ({
   useLedger: () => ({
@@ -130,6 +140,7 @@ beforeEach(() => {
   mocks.deletePayment.isPending = false;
   mocks.showToast.mockReset();
   mocks.downloadReceipt.mockReset();
+  mocks.downloadMovements.mockReset();
   mocks.isMobile = false;
 });
 
@@ -495,8 +506,10 @@ it("downloads the selected receipt from history and allows retry after failure",
       format,
       expect.any(Function),
       "es",
+      "print",
     );
-  expect(mocks.downloadReceipt).toHaveBeenCalledTimes(3);
+  await download("PDF (color)");
+  expect(mocks.downloadReceipt.mock.calls[3][5]).toBe("color");
 });
 
 it("combines date, concept and method filters and clears them when changing users", async () => {
@@ -528,6 +541,32 @@ it("combines date, concept and method filters and clears them when changing user
   expect(history()).toHaveLength(1);
   expect(screen.queryByLabelText("Desde")).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Más filtros" }));
+  fireEvent.change(screen.getByLabelText("Desde"), {
+    target: { value: "2021-01-01" },
+  });
+  fireEvent.change(screen.getByLabelText("Hasta"), {
+    target: { value: "2022-12-31" },
+  });
+  await user.click(screen.getByRole("button", { name: "Descargar" }));
+  await user.click(
+    await screen.findByRole("menuitem", { name: "PDF (color)" }),
+  );
+  expect(mocks.downloadMovements).toHaveBeenCalledWith(
+    [expect.objectContaining({ paymentId: "third" })],
+    expect.any(Map),
+    "pdf",
+    expect.any(Function),
+    "es",
+    "Historial de pagos",
+    "color",
+    {
+      owner: ana.fullName,
+      from: "2021-01-01",
+      to: "2022-12-31",
+      method: "cash",
+      concept: "monthly",
+    },
+  );
   fireEvent.change(screen.getByLabelText("Desde"), {
     target: { value: "2022-01-01" },
   });
@@ -591,4 +630,44 @@ it("paginates seven movements and resets the page when filters change", async ()
   const movement = screen.getByRole("button", { name: /Ana Pérez/ });
   expect(within(movement).getByText("Bre-B")).toBeVisible();
   expect(movement).not.toHaveTextContent(/#\d+/);
+});
+
+it("uses the single header download for individual history, finances and filtered movements", async () => {
+  mocks.usersQuery.data = [ana];
+  mocks.paymentsQuery.data = [
+    payment,
+    { ...payment, paymentId: "second", paymentNumber: 2, concept: "extra" },
+  ];
+  const user = setup();
+  const download = async () => {
+    await user.click(screen.getByRole("button", { name: "Descargar" }));
+    await user.click(await screen.findByRole("menuitem", { name: "PDF" }));
+  };
+  await download();
+  expect(mocks.downloadMovements).toHaveBeenCalledWith(
+    expect.arrayContaining([expect.objectContaining({ ownerUid: ana.uid })]),
+    expect.any(Map),
+    "pdf",
+    expect.any(Function),
+    "es",
+    "Historial de pagos",
+    "print",
+    { from: "", to: "", concept: "", method: "", owner: ana.fullName },
+  );
+  await user.click(screen.getByRole("button", { name: "Finanzas" }));
+  await download();
+  expect(mocks.downloadFinance).toHaveBeenCalledOnce();
+  expect(mocks.downloadFinance.mock.calls[0][0].filters).toMatchObject({
+    currency: "COP",
+    period: "all",
+    from: "",
+    to: "",
+  });
+  await user.click(screen.getByRole("button", { name: "Movimientos" }));
+  await download();
+  expect(mocks.downloadMovements).toHaveBeenCalledTimes(2);
+  expect(mocks.downloadMovements.mock.calls[1][0]).toHaveLength(2);
+  expect(mocks.downloadMovements.mock.calls[1][7]).toEqual(
+    mocks.downloadFinance.mock.calls[0][0].filters,
+  );
 });

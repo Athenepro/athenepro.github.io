@@ -1,7 +1,8 @@
+import type { ReportEdition } from "@/styles/nord";
+import { paintHeader } from "@/lib/export/report-header";
 import { recordOverflow } from "./report-pages";
 import type { TFunction } from "i18next";
 import type { Test, UserDocument } from "@/lib/firebase/schemas";
-import { nord } from "@/styles/nord";
 import {
   FMS_FIELDS,
   GIRTH_FIELDS,
@@ -19,37 +20,13 @@ import {
 import { fmsPainKeys, fmsTotal, isRatingComplete } from "../metrics";
 import { calcRuffierIndex } from "../schemas/rating-form";
 import { layoutPhotoRow } from "./rating-photo-layout";
-import {
-  reportOverlay,
-  reportWarningSoft,
-  reportWhite,
-} from "./report-palette.style";
-
+import { reportInk as colors } from "./report-palette.style";
 export const REPORT_WIDTH = 1240;
 export const REPORT_HEIGHT = 1754;
 
 const MARGIN = 64;
 const FONT_FAMILY =
   '"Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-const WHITE = reportWhite;
-
-const colors = {
-  page: nord.nord6,
-  surface: WHITE,
-  border: nord.nord4,
-  text: nord.nord0,
-  muted: nord.nord3,
-  accent: nord.nord10,
-  accentSoft: nord.nord8,
-  complete: nord.nord14,
-  incomplete: nord.nord13,
-  warningSoft: reportWarningSoft,
-  overlay: reportOverlay,
-  photoPlaceholder: nord.nord5,
-};
-
-export const reportColors = colors;
-
 type Translate = TFunction;
 
 type TextOptions = {
@@ -121,54 +98,34 @@ export function roundedPath(
   ctx.closePath();
 }
 
-export function fillRoundedRect(
+function strokeRoundedRect(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   width: number,
   height: number,
   radius: number,
-  fill: string | CanvasGradient | CanvasPattern,
-  stroke?: string,
-  lineWidth = 1,
+  stroke: string = colors.border,
+  lineWidth = 1.5,
 ) {
   roundedPath(ctx, x, y, width, height, radius);
-  ctx.fillStyle = fill;
-  ctx.fill();
-  if (stroke) {
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = lineWidth;
-    ctx.stroke();
-  }
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = lineWidth;
+  ctx.stroke();
 }
 
-export function drawCard(
+function drawSectionRule(
   ctx: CanvasRenderingContext2D,
-  x: number,
   y: number,
-  width: number,
-  height: number,
+  ink: ReturnType<typeof paintHeader>,
 ) {
-  fillRoundedRect(
-    ctx,
-    x,
+  const { color } = ink;
+  ctx.fillStyle = color ? ink.stripe : ink.rule;
+  ctx.fillRect(
+    MARGIN,
     y,
-    width,
-    height,
-    18,
-    colors.surface,
-    colors.border,
-    1.5,
-  );
-}
-
-function initials(fullName: string) {
-  const parts = fullName.trim().split(/\s+/).filter(Boolean);
-  return (
-    parts
-      .slice(0, 2)
-      .map((part) => part.charAt(0).toUpperCase())
-      .join("") || "U"
+    color ? 76 : REPORT_WIDTH - 2 * MARGIN,
+    color ? 5 : 1,
   );
 }
 
@@ -197,7 +154,7 @@ export async function loadImage(
   });
 }
 
-function drawCoverImage(
+export function drawContainedImage(
   ctx: CanvasRenderingContext2D,
   image: HTMLImageElement,
   x: number,
@@ -205,21 +162,18 @@ function drawCoverImage(
   width: number,
   height: number,
 ) {
-  const scale = Math.max(width / image.width, height / image.height);
-  const sourceWidth = width / scale;
-  const sourceHeight = height / scale;
-  const sourceX = (image.width - sourceWidth) / 2;
-  const sourceY = (image.height - sourceHeight) / 2;
+  const scale = Math.min(
+    width / image.naturalWidth,
+    height / image.naturalHeight,
+  );
+  const drawWidth = image.naturalWidth * scale;
+  const drawHeight = image.naturalHeight * scale;
   ctx.drawImage(
     image,
-    sourceX,
-    sourceY,
-    sourceWidth,
-    sourceHeight,
-    x,
-    y,
-    width,
-    height,
+    x + (width - drawWidth) / 2,
+    y + (height - drawHeight) / 2,
+    drawWidth,
+    drawHeight,
   );
 }
 
@@ -235,15 +189,6 @@ function drawStatusBadge(
   const width = textWidth + 56;
   const height = 34;
   const x = right - width;
-  fillRoundedRect(
-    ctx,
-    x,
-    top,
-    width,
-    height,
-    17,
-    complete ? colors.complete : colors.incomplete,
-  );
 
   const cx = x + 20;
   const cy = top + height / 2;
@@ -312,6 +257,7 @@ export async function renderRatingReportCanvas(
   t: Translate,
   language: string,
   generatedAt = new Date(),
+  edition: ReportEdition = "print",
 ): Promise<HTMLCanvasElement> {
   if (typeof document !== "undefined" && document.fonts?.ready) {
     await document.fonts.ready.catch(() => undefined);
@@ -344,56 +290,32 @@ export async function renderRatingReportCanvas(
     language,
   );
 
-  ctx.fillStyle = colors.page;
+  ctx.fillStyle = colors.paper;
   ctx.fillRect(0, 0, REPORT_WIDTH, REPORT_HEIGHT);
 
-  // Header band.
+  // Report header.
   const headerHeight = 104;
-  fillRoundedRect(
-    ctx,
-    MARGIN,
-    MARGIN,
-    contentWidth,
-    headerHeight,
-    20,
-    colors.text,
-  );
-  const markX = MARGIN + 26;
-  const markY = MARGIN + 25;
-  const markGradient = ctx.createLinearGradient(
-    markX,
-    markY,
-    markX + 54,
-    markY + 54,
-  );
-  markGradient.addColorStop(0, colors.accent);
-  markGradient.addColorStop(1, colors.accentSoft);
-  fillRoundedRect(ctx, markX, markY, 54, 54, 14, markGradient);
-  drawText(ctx, "A", markX + 27, markY + 37, {
-    size: 28,
-    weight: 800,
-    color: WHITE,
-    align: "center",
-  });
-  drawText(ctx, t("app.brandName"), markX + 72, MARGIN + 47, {
+  const ink = paintHeader(ctx, MARGIN + headerHeight - 6, edition);
+  const headerTop = ink.color ? MARGIN / 2 : MARGIN;
+  drawText(ctx, t("app.brandName"), MARGIN, headerTop + 47, {
     size: 24,
     weight: 700,
-    color: WHITE,
+    color: ink.heading,
   });
-  drawText(ctx, t("app.brandSubtitle"), markX + 72, MARGIN + 73, {
+  drawText(ctx, t("app.brandSubtitle"), MARGIN, headerTop + 73, {
     size: 14,
     weight: 400,
-    color: nord.nord4,
+    color: ink.caption,
   });
   drawText(
     ctx,
     t("ratings.export.reportTitle"),
-    MARGIN + contentWidth - 26,
-    MARGIN + 47,
+    MARGIN + contentWidth,
+    headerTop + 47,
     {
       size: 22,
       weight: 700,
-      color: WHITE,
+      color: ink.heading,
       align: "right",
     },
   );
@@ -402,35 +324,20 @@ export async function renderRatingReportCanvas(
     t("ratings.export.generated", {
       date: formatRatingDate(generatedAt, language),
     }),
-    MARGIN + contentWidth - 26,
-    MARGIN + 73,
-    { size: 13, weight: 400, color: nord.nord4, align: "right" },
+    MARGIN + contentWidth,
+    headerTop + 73,
+    { size: 13, weight: 400, color: ink.caption, align: "right" },
   );
 
   // User summary row.
   let y = MARGIN + headerHeight + 22;
-  const avatarX = MARGIN + 28;
-  const avatarY = y + 28;
-  ctx.beginPath();
-  ctx.arc(avatarX, avatarY, 28, 0, Math.PI * 2);
-  ctx.fillStyle = colors.surface;
-  ctx.fill();
-  ctx.strokeStyle = colors.accentSoft;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  drawText(ctx, initials(owner.fullName), avatarX, avatarY + 6, {
-    size: 18,
-    weight: 700,
-    color: colors.text,
-    align: "center",
-  });
-  drawText(ctx, owner.fullName, MARGIN + 72, y + 24, {
+  drawText(ctx, owner.fullName, MARGIN, y + 24, {
     size: 22,
     weight: 700,
     color: colors.text,
     maxWidth: contentWidth - 320,
   });
-  drawText(ctx, owner.email, MARGIN + 72, y + 48, {
+  drawText(ctx, owner.email, MARGIN, y + 48, {
     size: 14,
     weight: 400,
     color: colors.muted,
@@ -488,17 +395,12 @@ export async function renderRatingReportCanvas(
   ];
   summaryItems.forEach((item, index) => {
     const cardX = MARGIN + index * (summaryWidth + summaryGap);
-    fillRoundedRect(
-      ctx,
-      cardX,
-      y,
-      summaryWidth,
-      summaryHeight,
-      16,
-      colors.surface,
-      colors.border,
-      1.5,
-    );
+    if (ink.color) {
+      ctx.fillStyle = ink.panel;
+      ctx.beginPath();
+      ctx.roundRect(cardX, y, summaryWidth, summaryHeight, 14);
+      ctx.fill();
+    }
     drawText(ctx, item.label, cardX + 18, y + 30, {
       size: 13,
       weight: 500,
@@ -516,7 +418,7 @@ export async function renderRatingReportCanvas(
       drawText(ctx, item.value, cardX + 18, y + 66, {
         size: 25,
         weight: 700,
-        color: index >= 2 ? colors.accent : colors.text,
+        color: colors.text,
         maxWidth: summaryWidth - 36,
       });
     }
@@ -545,7 +447,7 @@ export async function renderRatingReportCanvas(
   );
   const photoTileHeight = photoLayout.height;
   const photosCardHeight = cardPadding * 2 + 24 + 12 + photoTileHeight;
-  drawCard(ctx, MARGIN, y, contentWidth, photosCardHeight);
+  drawSectionRule(ctx, y, ink);
   drawText(
     ctx,
     t("ratings.steps.photos.title"),
@@ -573,15 +475,18 @@ export async function renderRatingReportCanvas(
     roundedPath(ctx, tileX, tileY, tileWidth, photoTileHeight, 14);
     ctx.clip();
     if (url && image) {
-      ctx.fillStyle = colors.photoPlaceholder;
-      ctx.fillRect(tileX, tileY, tileWidth, photoTileHeight);
-      drawCoverImage(ctx, image, tileX, tileY, tileWidth, photoTileHeight);
-      ctx.fillStyle = colors.overlay;
-      ctx.fillRect(tileX, tileY + photoTileHeight - 36, tileWidth, 36);
+      drawContainedImage(
+        ctx,
+        image,
+        tileX,
+        tileY,
+        tileWidth,
+        photoTileHeight - 36,
+      );
       drawText(ctx, label, tileX + 14, tileY + photoTileHeight - 13, {
         size: 14,
         weight: 700,
-        color: WHITE,
+        color: colors.text,
         maxWidth: tileWidth - (showCaptured ? 120 : 28),
       });
       if (showCaptured) {
@@ -590,12 +495,10 @@ export async function renderRatingReportCanvas(
           t("ratings.detail.captured"),
           tileX + tileWidth - 14,
           tileY + photoTileHeight - 13,
-          { size: 12, weight: 500, color: nord.nord4, align: "right" },
+          { size: 12, weight: 500, color: colors.muted, align: "right" },
         );
       }
     } else {
-      ctx.fillStyle = colors.photoPlaceholder;
-      ctx.fillRect(tileX, tileY, tileWidth, photoTileHeight);
       drawText(
         ctx,
         label,
@@ -640,7 +543,7 @@ export async function renderRatingReportCanvas(
 
   // Anthropometry card.
   const anthropometryCardHeight = cardPadding * 2 + 24 + 14 + 5 * 34;
-  drawCard(ctx, MARGIN, y, contentWidth, anthropometryCardHeight);
+  drawSectionRule(ctx, y, ink);
   drawText(
     ctx,
     t("ratings.steps.anthropometry.title"),
@@ -693,7 +596,7 @@ export async function renderRatingReportCanvas(
 
   // Cardiovascular Ruffier card.
   const cardioCardHeight = cardPadding * 2 + 48 + 14 + 38;
-  drawCard(ctx, MARGIN, y, contentWidth, cardioCardHeight);
+  drawSectionRule(ctx, y, ink);
   drawText(
     ctx,
     t("ratings.steps.cardio.title"),
@@ -703,17 +606,6 @@ export async function renderRatingReportCanvas(
   );
   const computedWidth = 252;
   const computedX = MARGIN + contentWidth - cardPadding - computedWidth;
-  fillRoundedRect(
-    ctx,
-    computedX,
-    y + cardPadding,
-    computedWidth,
-    48,
-    12,
-    colors.page,
-    colors.border,
-    1,
-  );
   drawText(
     ctx,
     t("ratings.detail.ruffierIndex"),
@@ -733,7 +625,7 @@ export async function renderRatingReportCanvas(
     {
       size: ruffier === null ? 13 : 21,
       weight: ruffier === null ? 500 : 700,
-      color: ruffier === null ? colors.muted : colors.accent,
+      color: ruffier === null ? colors.muted : colors.text,
       align: "right",
     },
   );
@@ -756,7 +648,7 @@ export async function renderRatingReportCanvas(
   // FMS card.
   const hasPain = painKeys.length > 0;
   const fmsCardHeight = cardPadding * 2 + 24 + 12 + (hasPain ? 46 : 0) + 4 * 30;
-  drawCard(ctx, MARGIN, y, contentWidth, fmsCardHeight);
+  drawSectionRule(ctx, y, ink);
   drawText(
     ctx,
     t("ratings.steps.fms.title"),
@@ -779,14 +671,14 @@ export async function renderRatingReportCanvas(
   );
   let fmsCursor = y + cardPadding + 24 + 12;
   if (hasPain) {
-    fillRoundedRect(
+    strokeRoundedRect(
       ctx,
       MARGIN + cardPadding,
       fmsCursor,
       contentWidth - cardPadding * 2,
       36,
       10,
-      colors.warningSoft,
+      colors.muted,
     );
     drawText(
       ctx,
@@ -836,20 +728,14 @@ export async function renderRatingReportCanvas(
     drawText(ctx, valueText, cellX + fmsColumnWidth, rowTop + 19, {
       size: score === null ? 12.5 : 13.5,
       weight: score === null ? 500 : 700,
-      color:
-        score === 0
-          ? colors.accent
-          : score === null
-            ? colors.muted
-            : colors.text,
+      color: score === null ? colors.muted : colors.text,
       align: "right",
     });
   });
   y += fmsCardHeight + cardGap;
 
   // Pattern capacity card.
-  const patternCardHeight = cardPadding * 2 + 24 + 14 + 2 * 36;
-  drawCard(ctx, MARGIN, y, contentWidth, patternCardHeight);
+  drawSectionRule(ctx, y, ink);
   drawText(
     ctx,
     t("ratings.steps.pattern.title"),

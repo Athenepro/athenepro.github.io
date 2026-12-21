@@ -1,6 +1,1 @@
-export {
-  reportWhite,
-  reportWarningSoft,
-  reportOverlay,
-  comparisonSemanticColors,
-} from "@/styles/nord";
+export { reportInk, comparisonSemanticColors } from "@/styles/nord";

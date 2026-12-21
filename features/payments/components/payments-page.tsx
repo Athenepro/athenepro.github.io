@@ -1,6 +1,9 @@
 "use client";
+import { ReportDownload } from "@/components/shared/report-download";
+import { createPortal } from "react-dom";
+import { downloadMovements, MOVEMENTS_PER_PAGE } from "../movement-report";
 import { InfoChip } from "@/components/shared/info-chip";
-import { PageBanner } from "@/components/shared/banner";
+import { PageBanner, PageActions } from "@/components/shared/banner";
 import { LoadingState } from "@/components/shared/loading-state";
 
 import {
@@ -64,9 +67,11 @@ import { PaymentsList } from "./payments-list";
 import classes from "./payments-page.styles.module.css";
 
 function PageHeader({
+  downloadRef,
   disabled,
   onCreate,
 }: {
+  downloadRef?: (element: HTMLSpanElement | null) => void;
   disabled: boolean;
   onCreate: () => void;
 }) {
@@ -82,13 +87,18 @@ function PageHeader({
           {t("payments.description")}
         </Text>
       </div>
-      <Button
-        leftSection={<Plus size={uiTokens.icons.control} aria-hidden="true" />}
-        onClick={onCreate}
-        disabled={disabled}
-      >
-        {t("payments.new")}
-      </Button>
+      <PageActions>
+        {downloadRef ? <span ref={downloadRef} /> : <ReportDownload />}
+        <Button
+          leftSection={
+            <Plus size={uiTokens.icons.control} aria-hidden="true" />
+          }
+          onClick={onCreate}
+          disabled={disabled}
+        >
+          {t("payments.new")}
+        </Button>
+      </PageActions>
     </PageBanner>
   );
 }
@@ -213,6 +223,9 @@ export function PaymentsPage() {
   const fixedOwner = view === "users" ? selectedUser : null;
   const registerOwner =
     users.find((person) => person.uid === registerUid) ?? null;
+  const [downloadTarget, setDownloadTarget] = useState<HTMLSpanElement | null>(
+    null,
+  );
   const ledger = useLedger();
   const paymentsQuery = usePayments(fixedOwner?.uid ?? null);
   const createPayment = useCreatePayment(registerOwner?.uid ?? null);
@@ -366,7 +379,19 @@ export function PaymentsPage() {
 
   return (
     <Stack className={classes.gapLg}>
-      <PageHeader disabled={!users.length} onCreate={openRegister} />
+      <PageHeader
+        downloadRef={
+          (
+            view === "users"
+              ? fixedOwner && !paymentsQuery.isPending && !paymentsQuery.isError
+              : !ledger.isPending && !ledger.isError
+          )
+            ? setDownloadTarget
+            : undefined
+        }
+        disabled={!users.length}
+        onCreate={openRegister}
+      />
       <div
         className={classes.tabs}
         role="group"
@@ -420,6 +445,7 @@ export function PaymentsPage() {
             />
           ) : (
             <FinancePanel
+              downloadTarget={downloadTarget}
               records={ledger.data}
               users={users}
               overview={view === "overview"}
@@ -542,6 +568,8 @@ export function PaymentsPage() {
                   ) : (
                     <>
                       <PaymentHistory
+                        downloadTarget={downloadTarget}
+                        owner={selectedUser}
                         key={selectedUser.uid}
                         records={payments}
                         refreshing={paymentsQuery.isFetching}
@@ -618,11 +646,15 @@ export function PaymentsPage() {
 
 const emptyFilters = { from: "", to: "", concept: "", method: "" };
 function PaymentHistory({
+  downloadTarget,
+  owner,
   records,
   refreshing,
   openRegister,
   openDetail,
 }: {
+  downloadTarget: HTMLSpanElement | null;
+  owner: { uid: string; fullName: string };
   records: Payment[];
   refreshing: boolean;
   openRegister: () => void;
@@ -667,6 +699,29 @@ function PaymentHistory({
 
   return (
     <>
+      {downloadTarget &&
+        createPortal(
+          <ReportDownload
+            errorKey="payments.finance.exportError"
+            multiple={payments.length > MOVEMENTS_PER_PAGE}
+            onDownload={
+              !invalid && payments.length
+                ? (format, edition) =>
+                    downloadMovements(
+                      payments.map((p) => ({ ...p, ownerUid: owner.uid })),
+                      new Map([[owner.uid, owner.fullName]]),
+                      format,
+                      t,
+                      i18n.language,
+                      t("payments.historyReport"),
+                      edition,
+                      { ...filters, owner: owner.fullName },
+                    )
+                : undefined
+            }
+          />,
+          downloadTarget,
+        )}
       <div className={classes.summaryGrid}>
         <div className={classes.summaryCard}>
           <Text size="xs" className={classes.cMuted_fwSemibold}>

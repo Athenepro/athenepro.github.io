@@ -1,7 +1,7 @@
 "use client";
+import type { ReportEdition } from "@/styles/nord";
 import {
   Button,
-  Menu,
   Progress,
   ColorSwatch,
   NativeSelect,
@@ -15,9 +15,6 @@ import { downloadFinance, conceptsPerSheet } from "../finance-report";
 import { UserAvatar } from "@/features/users/public";
 import {
   Wallet,
-  Download,
-  FileText,
-  FileImage,
   ReceiptText,
   Users,
   TrendingUp,
@@ -32,6 +29,7 @@ import type { UserDocument } from "@/lib/firebase/schemas";
 import { uiTokens } from "@/styles/theme";
 import type { LedgerPayment } from "../api/payments";
 import {
+  bounds,
   filterPayments,
   initialFilters,
   timeline,
@@ -45,7 +43,8 @@ import {
 } from "../format";
 import { PAYMENT_CONCEPTS, PAYMENT_CURRENCY } from "../constants";
 import { PageControls } from "@/components/shared/page-controls";
-import { showToast } from "@/lib/notifications";
+import { createPortal } from "react-dom";
+import { ReportDownload } from "@/components/shared/report-download";
 import { downloadMovements, MOVEMENTS_PER_PAGE } from "../movement-report";
 import c from "./finance-panel.styles.module.css";
 
@@ -173,12 +172,14 @@ function Trend({
 }
 
 export function FinancePanel({
+  downloadTarget,
   records,
   users,
   overview,
   onMovements,
   onSelect,
 }: {
+  downloadTarget: HTMLSpanElement | null;
   records: LedgerPayment[];
   users: UserDocument[];
   overview: boolean;
@@ -189,7 +190,7 @@ export function FinancePanel({
   const [filters, setFilters] = useState<Filters>(initialFilters);
   const [advanced, setAdvanced] = useState(false);
   const [requested, setPage] = useState(1);
-  const [exporting, setExporting] = useState(false);
+
   const names = useMemo(
     () => new Map(users.map((u) => [u.uid, u.fullName])),
     [users],
@@ -217,44 +218,40 @@ export function FinancePanel({
   const pageSize = mobile ? 4 : tablet ? 5 : 7;
   const pages = Math.ceil(rows.length / pageSize);
   const page = Math.min(requested, pages);
-  const download = async (format: "pdf" | "jpg") => {
-    if (exporting) return;
-    setExporting(true);
-    try {
-      if (overview) {
-        const scope = [
-          filters.owner && name(filters.owner),
-          filters.concept && concept(filters.concept),
-          filters.term,
-          filters.min &&
-            t("payments.finance.min") +
-              " " +
-              money(Math.round(Number(filters.min) * 100)),
-          filters.max &&
-            t("payments.finance.max") +
-              " " +
-              money(Math.round(Number(filters.max) * 100)),
-        ]
-          .filter(Boolean)
-          .join(" · ");
-        await downloadFinance(
-          { stats, segments, points, currency: filters.currency, total, scope },
-          format,
-          t,
-          i18n.language,
-        );
-      } else await downloadMovements(rows, names, format, t, i18n.language);
-    } catch {
-      showToast({
-        tone: "error",
-        titleKey: overview
-          ? "payments.finance.summaryError"
-          : "payments.finance.exportError",
-        messageKey: "payments.finance.retryExport",
-      });
-    } finally {
-      setExporting(false);
-    }
+  const download = async (format: "pdf" | "jpg", edition: ReportEdition) => {
+    const [from, to] = bounds(filters, now);
+    const reportFilters = {
+      ...filters,
+      from,
+      to,
+      owner: filters.owner && name(filters.owner),
+    };
+    if (overview) {
+      await downloadFinance(
+        {
+          stats,
+          segments,
+          points,
+          currency: filters.currency,
+          total,
+          filters: reportFilters,
+        },
+        format,
+        t,
+        i18n.language,
+        edition,
+      );
+    } else
+      await downloadMovements(
+        rows,
+        names,
+        format,
+        t,
+        i18n.language,
+        undefined,
+        edition,
+        reportFilters,
+      );
   };
   const total = rows.reduce((n, p) => n + p.amountCents, 0);
   const breakdown = totals(
@@ -281,47 +278,25 @@ export function FinancePanel({
     ],
   ];
   const points = overview && !invalid ? timeline(rows, filters, now) : [];
-  const downloadMenu = (
-    <Menu withinPortal position="bottom-end">
-      <Menu.Target>
-        <Button
-          loading={exporting}
-          className={c.download}
-          leftSection={<Download size={uiTokens.icons.control} aria-hidden />}
-        >
-          {t(
-            overview
-              ? "payments.finance.downloadSummary"
-              : "payments.finance.download",
-          )}
-        </Button>
-      </Menu.Target>
-      <Menu.Dropdown>
-        <Menu.Item
-          leftSection={<FileText size={uiTokens.icons.control} aria-hidden />}
-          onClick={() => void download("pdf")}
-        >
-          {t("payments.finance.pdf")}
-        </Menu.Item>
-        <Menu.Item
-          leftSection={<FileImage size={uiTokens.icons.control} aria-hidden />}
-          onClick={() => void download("jpg")}
-        >
-          {t(
-            (
+  return (
+    <div className={c.panel}>
+      {downloadTarget &&
+        createPortal(
+          <ReportDownload
+            errorKey={
+              overview
+                ? "payments.finance.summaryError"
+                : "payments.finance.exportError"
+            }
+            multiple={
               overview
                 ? segments.length > conceptsPerSheet
                 : rows.length > MOVEMENTS_PER_PAGE
-            )
-              ? "payments.finance.zip"
-              : "payments.finance.jpg",
-          )}
-        </Menu.Item>
-      </Menu.Dropdown>
-    </Menu>
-  );
-  return (
-    <div className={c.panel}>
+            }
+            onDownload={!invalid && rows.length ? download : undefined}
+          />,
+          downloadTarget,
+        )}
       <div className={c.filters}>
         <NativeSelect
           aria-label={t("payments.finance.period")}
@@ -448,7 +423,6 @@ export function FinancePanel({
         >
           {t("payments.finance.reset")}
         </Button>
-        {overview && !invalid && rows.length > 0 && downloadMenu}
       </div>
       {invalid ? (
         <section className={c.card} role="alert">
@@ -549,7 +523,6 @@ export function FinancePanel({
                 <h2>
                   {t("payments.finance.movements")} · {rows.length}
                 </h2>
-                {downloadMenu}
               </div>
               {rows.slice((page - 1) * pageSize, page * pageSize).map((p) => (
                 <UnstyledButton

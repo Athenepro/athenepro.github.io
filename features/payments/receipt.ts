@@ -1,3 +1,4 @@
+import { paintHeader } from "@/lib/export/report-header";
 import type { TFunction } from "i18next";
 import {
   downloadPages,
@@ -6,7 +7,7 @@ import {
   type Page,
 } from "@/lib/export/pages";
 import type { Payment } from "@/lib/firebase/schemas";
-import { nord, reportWhite } from "@/styles/nord";
+import { reportTheme, type ReportEdition } from "@/styles/nord";
 import { formatPaymentConcept, formatPaymentDate } from "./format";
 
 export type ReceiptFormat = "pdf" | "jpg";
@@ -21,7 +22,9 @@ async function receiptPages(
   name: string,
   t: TFunction,
   language: string,
+  edition: ReportEdition = "print",
 ) {
+  const reportInk = reportTheme(edition);
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas unavailable");
@@ -73,14 +76,14 @@ async function receiptPages(
     const last = index === sections.length - 1;
     canvas.width = width;
     canvas.height = part.height + (last ? footerHeight : 80);
-    ctx.fillStyle = reportWhite;
+    ctx.fillStyle = reportInk.paper;
     ctx.fillRect(0, 0, width, canvas.height);
     const text = (
       value: string,
       y: number,
       size: number,
       weight = 400,
-      color: string = nord.nord0,
+      color: string = reportInk.text,
       align: CanvasTextAlign = "left",
     ) => {
       ctx.fillStyle = color;
@@ -97,41 +100,36 @@ async function receiptPages(
         innerWidth,
       );
     };
-    const rule = (y: number) => {
-      ctx.strokeStyle = nord.nord4;
-      ctx.lineWidth = 3;
-      ctx.setLineDash([13, 10]);
-      ctx.beginPath();
-      ctx.moveTo(margin, y);
-      ctx.lineTo(width - margin, y);
-      ctx.stroke();
-    };
-    ctx.fillStyle = nord.nord8;
-    ctx.fillRect(0, 0, width, 14);
-    text(t("app.brandName"), 116, 62, 700, nord.nord0, "center");
-    text(t("payments.receipt.title"), 214, 42, 700);
-    text("#" + payment.paymentNumber, 214, 40, 600, nord.nord3, "right");
-    rule(257);
+    paintHeader(ctx, 248, edition);
+    text(t("app.brandName"), 116, 62, 700, reportInk.heading, "center");
+    text(t("payments.receipt.title"), 214, 42, 700, reportInk.heading);
+    text("#" + payment.paymentNumber, 214, 40, 600, reportInk.caption, "right");
     if (sections.length > 1)
       text(
         t("common.page", { page: index + 1, pages: sections.length }),
         canvas.height - 25,
         26,
         400,
-        nord.nord3,
+        reportInk.muted,
         "center",
       );
     let y = 286;
     for (const row of part.rows) {
-      text(row.label, y + 32, 32, 400, nord.nord3);
+      text(row.label, y + 32, 32, 400, reportInk.muted);
       for (const line of row.lines) {
         y += 48;
         text(line, y + 32, 38, 600);
       }
       y += 72;
     }
-    rule(y);
     if (last) {
+      ctx.fillStyle = reportInk.color ? reportInk.panel : reportInk.border;
+      ctx.fillRect(
+        reportInk.color ? 0 : margin,
+        y,
+        reportInk.color ? width : innerWidth,
+        reportInk.color ? 216 : 2,
+      );
       const amount = new Intl.NumberFormat(
         language === "es" ? "es-CO" : language,
         {
@@ -142,19 +140,25 @@ async function receiptPages(
           maximumFractionDigits: 2,
         },
       ).format(payment.amountCents / 100);
-      text(t("payments.receipt.total"), y + 76, 34, 600, nord.nord3, "center");
-      text(amount, y + 164, 68, 700, nord.nord0, "center");
-      rule(y + 215);
+      text(
+        t("payments.receipt.total"),
+        y + 76,
+        34,
+        600,
+        reportInk.muted,
+        "center",
+      );
+      text(amount, y + 164, 68, 700, reportInk.accent, "center");
       text(
         t("payments.detail.paymentId"),
         y + 284,
         30,
         400,
-        nord.nord3,
+        reportInk.muted,
         "center",
       );
       reference.forEach((line, index) =>
-        text(line, y + 330 + index * 42, 32, 400, nord.nord0, "center"),
+        text(line, y + 330 + index * 42, 32, 400, reportInk.text, "center"),
       );
     }
     pages.push(
@@ -173,11 +177,13 @@ export async function downloadReceipt(
   format: ReceiptFormat,
   t: TFunction,
   language: string,
+  edition: ReportEdition = "print",
 ) {
-  const pages = await receiptPages(payment, name, t, language);
+  const pages = await receiptPages(payment, name, t, language, edition);
   const id = payment.paymentId.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64);
   await downloadPages(
     pages,
     `AthenePro-${language === "es" ? "recibo" : "receipt"}-${payment.paymentNumber}-${id}.${format}`,
+    edition,
   );
 }

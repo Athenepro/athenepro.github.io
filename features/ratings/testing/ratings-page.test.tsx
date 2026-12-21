@@ -251,6 +251,7 @@ describe("ratings workspace", () => {
       base,
     ];
     const user = setup();
+    await selectUser(user);
     await user.click(
       screen.getByRole("button", { name: "Comparar valoraciones" }),
     );
@@ -264,7 +265,7 @@ describe("ratings workspace", () => {
     ).toBeVisible();
   });
 
-  it("shows the first user and their ratings with metrics and completeness", async () => {
+  it("requires a selection before comparing and shows metrics and completeness", async () => {
     mocks.usersQuery.data = [ana];
     const complete = makeRating("rating-1", completeRatingData);
     const older = makeRating("rating-2", emptyRatingData, {
@@ -278,6 +279,12 @@ describe("ratings workspace", () => {
       screen.getByRole("button", { name: "Nueva valoración" }),
     ).toBeEnabled();
     expect(screen.getByRole("list", { name: "Usuarios" })).toBeVisible();
+    const compare = screen.getByRole("button", {
+      name: "Comparar valoraciones",
+    });
+    expect(compare).toBeDisabled();
+    await selectUser(user);
+    expect(compare).toBeEnabled();
     expect(screen.getByRole("list", { name: "Historial" })).toBeVisible();
     expect(
       screen.getByText(
@@ -287,6 +294,7 @@ describe("ratings workspace", () => {
 
     const input = screen.getByRole("textbox", { name: /Buscar por nombre/ });
     await user.type(input, "perez");
+    expect(compare).toBeDisabled();
     await user.click(screen.getByRole("button", { name: /Inactivos/ }));
     expect(
       screen.getByText("Ningún usuario coincide con la búsqueda."),
@@ -720,7 +728,7 @@ describe("ratings workspace", () => {
     expect(within(reopened).getByLabelText("Peso (kg)")).toHaveValue(72.5);
   });
 
-  it("offers only PDF and JPG downloads from the rating detail", async () => {
+  it("offers print and color PDF and JPG downloads from the rating detail", async () => {
     mocks.usersQuery.data = [ana];
     mocks.ratingsQuery.data = [makeRating("rating-1", completeRatingData)];
     const user = setup();
@@ -732,7 +740,7 @@ describe("ratings workspace", () => {
         within(detail).getByRole("button", { name: "Descargar" }),
       );
       const item = await screen.findByRole("menuitem", { name: format });
-      expect(screen.getAllByRole("menuitem")).toHaveLength(2);
+      expect(screen.getAllByRole("menuitem")).toHaveLength(4);
       await user.click(item);
     };
 
@@ -741,9 +749,12 @@ describe("ratings workspace", () => {
     expect(mocks.downloadPdf.mock.calls[0][0].testId).toBe("rating-1");
     expect(mocks.downloadPdf.mock.calls[0][1].uid).toBe("user-1");
     expect(mocks.downloadPdf.mock.calls[0][3]).toBe("es");
+    expect(mocks.downloadPdf.mock.calls[0][4]).toBe("print");
+    await download("JPG (color)");
+    expect(mocks.downloadJpg.mock.calls[0][4]).toBe("color");
 
     await download("JPG");
-    await waitFor(() => expect(mocks.downloadJpg).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(mocks.downloadJpg).toHaveBeenCalledTimes(2));
   });
 
   it("shows an error toast when a rating download fails", async () => {
@@ -804,7 +815,7 @@ describe("ratings workspace", () => {
         within(dialog).getByRole("button", { name: "Descargar" }),
       );
       const item = await screen.findByRole("menuitem", { name: format });
-      expect(screen.getAllByRole("menuitem")).toHaveLength(2);
+      expect(screen.getAllByRole("menuitem")).toHaveLength(4);
       await user.click(item);
     };
 
@@ -820,6 +831,8 @@ describe("ratings workspace", () => {
     );
     expect(mocks.downloadComparisonPdf.mock.calls[0][2].uid).toBe("user-1");
     expect(mocks.downloadComparisonPdf.mock.calls[0][4]).toBe("es");
+    await download("PDF (color)");
+    expect(mocks.downloadComparisonPdf.mock.calls[1][5]).toBe("color");
     await waitFor(() =>
       expect(
         within(dialog).getByRole("button", { name: "Descargar" }),

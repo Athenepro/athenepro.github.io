@@ -5,8 +5,16 @@ import {
   wrapText,
   type Page,
 } from "@/lib/export/pages";
+import {
+  paymentReportFilters,
+  type PaymentReportFilters,
+} from "./report-filters";
+import {
+  drawReportFilters,
+  drawReportHeader,
+} from "@/lib/export/report-header";
 import { A4_PORTRAIT } from "@/lib/export/pdf";
-import { nord, reportWhite } from "@/styles/nord";
+import { reportTheme, type ReportEdition } from "@/styles/nord";
 import { dayKey, type timeline } from "./finance";
 import { formatPaymentAmount, formatPaymentConcept } from "./format";
 
@@ -16,17 +24,19 @@ type Summary = {
   points: ReturnType<typeof timeline>;
   currency: string;
   total: number;
-  scope: string;
+  filters?: PaymentReportFilters;
 };
 
 export const conceptsPerSheet = 6;
 
 export async function downloadFinance(
-  { stats, segments, points, currency, total, scope }: Summary,
+  { stats, segments, points, currency, total, filters }: Summary,
   format: "jpg" | "pdf",
   t: TFunction,
   language: string,
+  edition: ReportEdition = "print",
 ) {
+  const reportInk = reportTheme(edition);
   const canvas = document.createElement("canvas");
   canvas.width = 1240;
   canvas.height = 1754;
@@ -34,18 +44,23 @@ export async function downloadFinance(
   if (!ctx) throw new Error("Canvas unavailable");
   const money = (value: number) =>
     formatPaymentAmount(value, currency, language);
+  const { range, details } = paymentReportFilters(
+    filters,
+    points[0].from,
+    points[points.length - 1].to,
+    t,
+    language,
+  );
   const date = (day: string) =>
     new Date(day + "T12:00:00").toLocaleDateString(language, {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
+      dateStyle: "medium",
     });
   const text = (
     value: string | number,
     x: number,
     y: number,
     size: number,
-    color: string = nord.nord0,
+    color: string = reportInk.text,
     width = 1080,
     align: CanvasTextAlign = "left",
     bold = false,
@@ -59,58 +74,36 @@ export async function downloadFinance(
     ctx.fillStyle = color;
     ctx.fillRect(x, y, w, h);
   };
-  const colors = [
-    nord.nord10,
-    nord.nord14,
-    nord.nord15,
-    nord.nord12,
-    nord.nord13,
-  ];
   const pages: Page[] = [];
   const count = Math.ceil(segments.length / conceptsPerSheet);
   const peak = Math.max(1, ...points.map((p) => p.cents));
   for (let page = 0; page < count; page++) {
-    box(0, 0, 1240, 1754, reportWhite);
-    box(0, 0, 1240, 216, nord.nord0);
-    text(t("app.brandName"), 72, 64, 28, nord.nord8, 500, "left", true);
-    text(
-      t("payments.finance.overview"),
-      72,
-      132,
-      52,
-      reportWhite,
-      500,
-      "left",
-      true,
-    );
-    text(
-      date(points[0].from) + " – " + date(points[points.length - 1].to),
-      1168,
-      126,
-      26,
-      nord.nord6,
-      580,
-      "right",
-    );
-    text(scope, 72, 184, 22, nord.nord5);
+    box(0, 0, 1240, 1754, reportInk.paper);
+    drawReportHeader(ctx, t, t("payments.finance.overview"), range, edition);
+    drawReportFilters(ctx, t, edition, details);
     stats.forEach(([label, value], i) => {
       const x = 72 + (i % 2) * 558,
         y = 256 + Math.floor(i / 2) * 140;
-      box(x, y, 538, 122, i === 0 ? nord.nord8 : nord.nord6);
-      text(label, x + 24, y + 39, 23, nord.nord2, 490);
-      text(value, x + 24, y + 90, 36, nord.nord0, 490, "left", true);
+      if (reportInk.color) {
+        ctx.fillStyle = i === 0 ? reportInk.panel : reportInk.alternate;
+        ctx.beginPath();
+        ctx.roundRect(x - 18, y, 546, 120, 16);
+        ctx.fill();
+      }
+      text(label, x, y + 39, 23, reportInk.muted, 530);
+      text(value, x, y + 90, 36, reportInk.accent, 530, "left", true);
     });
     text(
       t("payments.finance.trend") + " · " + currency,
       72,
       598,
       32,
-      nord.nord0,
+      reportInk.text,
       1080,
       "left",
       true,
     );
-    for (let i = 0; i < 4; i++) box(72, 690 + i * 78, 1096, 2, nord.nord4);
+    for (let i = 0; i < 4; i++) box(72, 690 + i * 78, 1096, 1, reportInk.rule);
     const spacing = 1096 / points.length;
     const coords = points.map((point, i) => ({
       x: 72 + spacing * (i + 0.5),
@@ -119,25 +112,44 @@ export async function downloadFinance(
     }));
     ctx.beginPath();
     coords.forEach(({ x, y }) => ctx.lineTo(x, y));
-    ctx.strokeStyle = nord.nord10;
-    ctx.lineWidth = 5;
+    if (reportInk.color) {
+      ctx.save();
+      ctx.lineTo(coords[coords.length - 1].x, 924);
+      ctx.lineTo(coords[0].x, 924);
+      ctx.fillStyle = reportInk.panel;
+      ctx.fill();
+      ctx.restore();
+      ctx.beginPath();
+      coords.forEach(({ x, y }) => ctx.lineTo(x, y));
+    }
+    ctx.strokeStyle = reportInk.accent;
+    ctx.lineWidth = 3;
     ctx.stroke();
     for (const { x, y, cents, from, to } of coords) {
-      ctx.fillStyle = nord.nord10;
+      ctx.fillStyle = reportInk.accent;
       ctx.beginPath();
-      ctx.arc(x, y, 9, 0, 2 * Math.PI);
+      ctx.arc(x, y, 6, 0, 2 * Math.PI);
       ctx.fill();
-      text(money(cents), x, 964, 22, nord.nord0, spacing - 12, "center", true);
-      text(date(from), x, 996, 20, nord.nord3, spacing - 10, "center");
+      text(
+        money(cents),
+        x,
+        964,
+        22,
+        reportInk.text,
+        spacing - 12,
+        "center",
+        true,
+      );
+      text(date(from), x, 996, 20, reportInk.muted, spacing - 10, "center");
       if (from !== to)
-        text(date(to), x, 1024, 20, nord.nord3, spacing - 10, "center");
+        text(date(to), x, 1024, 20, reportInk.muted, spacing - 10, "center");
     }
     text(
       t("payments.finance.byConcept"),
       72,
       1080,
       32,
-      nord.nord0,
+      reportInk.text,
       1080,
       "left",
       true,
@@ -156,30 +168,35 @@ export async function downloadFinance(
             72,
             y + (j - (lines.length - 1) / 2) * 19,
             19,
-            nord.nord0,
+            reportInk.text,
             680,
           ),
         );
-        text(money(value), 1040, y, 23, nord.nord0, 266, "right", true);
+        text(money(value), 1040, y, 23, reportInk.text, 266, "right", true);
         text(
           Math.round(share * 100) + "%",
           1168,
           y,
           22,
-          nord.nord3,
+          reportInk.muted,
           112,
           "right",
         );
-        box(72, y + 35, 1096, 10, nord.nord6);
-        box(72, y + 35, 1096 * share, 10, colors[(i + start) % colors.length]);
+        box(72, y + 35, 1096, 1, reportInk.rule);
+        box(
+          72,
+          y + 34,
+          1096 * share,
+          reportInk.color ? 7 : 3,
+          reportInk.color ? reportInk.accent : reportInk.muted,
+        );
       });
-    box(72, 1662, 1096, 3, nord.nord4);
     text(
       t("common.page", { page: page + 1, pages: count }),
       1168,
       1710,
       22,
-      nord.nord3,
+      reportInk.muted,
       500,
       "right",
     );
@@ -188,5 +205,6 @@ export async function downloadFinance(
   await downloadPages(
     pages,
     `AthenePro-${t("payments.finance.overview")}-${dayKey(new Date())}.${format}`,
+    edition,
   );
 }

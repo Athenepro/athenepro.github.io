@@ -39,3 +39,14 @@ it("stores independent numbered JPEG files with standard ZIP checksums", async (
     "0002.jpg",
   );
 });
+
+it("marks every numbered JPG in a color archive", async () => {
+  vi.stubGlobal("Blob", NodeBlob);
+  const zip = await imageArchive(
+    [new Blob(["one"]), new Blob(["two"])],
+    " (color)",
+  );
+  const data = Buffer.from(await zip.arrayBuffer()).toString("ascii");
+  expect(data).toContain("0001 (color).jpg");
+  expect(data).toContain("0002 (color).jpg");
+});

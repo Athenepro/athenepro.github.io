@@ -1,5 +1,7 @@
 "use client";
 
+import { ReportOptions } from "@/components/shared/report-download";
+import type { ReportEdition } from "@/styles/nord";
 import { InfoChip } from "@/components/shared/info-chip";
 import { DialogTitle } from "@/components/shared/dialog";
 import dialogClasses from "@/components/shared/dialog.styles.module.css";
@@ -8,14 +10,7 @@ import { useMediaQuery } from "@mantine/hooks";
 import { useState } from "react";
 import { showToast } from "@/lib/notifications";
 import { downloadReceipt, type ReceiptFormat } from "../receipt";
-import {
-  CheckCircle2,
-  Lock,
-  Download,
-  Trash2,
-  FileText,
-  FileImage,
-} from "lucide-react";
+import { CheckCircle2, Lock, Download, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
 import type { Payment, UserDocument } from "@/lib/firebase/schemas";
@@ -69,11 +64,18 @@ export function PaymentDetailModal({
   }
 
   const language = i18n.language;
-  const download = async (format: ReceiptFormat) => {
+  const download = async (format: ReceiptFormat, edition: ReportEdition) => {
     if (downloading || loading) return;
     setDownloading(format);
     try {
-      await downloadReceipt(payment, owner.fullName, format, t, language);
+      await downloadReceipt(
+        payment,
+        owner.fullName,
+        format,
+        t,
+        language,
+        edition,
+      );
     } catch {
       showToast({
         tone: "error",
@@ -234,24 +236,7 @@ export function PaymentDetailModal({
                   {t("payments.receipt.download")}
                 </Button>
               </Menu.Target>
-              <Menu.Dropdown>
-                {(["pdf", "jpg"] as const).map((format) => {
-                  const Icon = format === "pdf" ? FileText : FileImage;
-                  return (
-                    <Menu.Item
-                      key={format}
-                      leftSection={
-                        <Icon size={uiTokens.icons.control} aria-hidden />
-                      }
-                      onClick={() => void download(format)}
-                    >
-                      {t("payments.receipt.format", {
-                        format: format.toUpperCase(),
-                      })}
-                    </Menu.Item>
-                  );
-                })}
-              </Menu.Dropdown>
+              <ReportOptions onSelect={download} receipt />
             </Menu>
             <Button
               type="button"

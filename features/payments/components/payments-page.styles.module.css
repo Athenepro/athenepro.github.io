@@ -115,13 +115,6 @@
   background: var(--app-panel-background);
   min-width: 0;
 }
-.summaryCard:first-child {
-  background: var(--app-brand-gradient);
-  color: var(--mantine-primary-color-contrast);
-}
-.summaryCard:first-child > * {
-  color: inherit;
-}
 .summaryValue {
   margin-top: var(--space-2);
   display: block;

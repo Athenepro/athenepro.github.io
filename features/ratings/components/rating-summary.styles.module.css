@@ -126,3 +126,7 @@
   background-size: 23% auto;
   background-position: 97% center;
 }
+.banner:not(:has([data-banner])) {
+  background: var(--app-panel-background);
+  color: var(--text-primary);
+}

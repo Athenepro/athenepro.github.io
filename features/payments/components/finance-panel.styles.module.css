@@ -71,13 +71,6 @@
   margin-top: var(--space-2);
   letter-spacing: var(--app-letter-spacing--0_02em);
 }
-.stats > div:first-child {
-  background: var(--app-brand-gradient);
-  color: var(--mantine-primary-color-contrast);
-}
-.stats > div:first-child span {
-  color: inherit;
-}
 .charts {
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
 }
@@ -187,14 +180,5 @@
   }
   .filters label {
     font-size: var(--type-caption);
-  }
-}
-
-.tools .download {
-  height: var(--field-height);
-}
-@media (width < 48em) {
-  .tools .download {
-    width: 100%;
   }
 }

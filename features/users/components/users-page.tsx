@@ -1,5 +1,6 @@
 "use client";
-import { PageBanner } from "@/components/shared/banner";
+import { ReportDownload } from "@/components/shared/report-download";
+import { PageBanner, PageActions } from "@/components/shared/banner";
 import { LoadingState } from "@/components/shared/loading-state";
 
 import { DialogTitle } from "@/components/shared/dialog";
@@ -28,10 +29,19 @@ import { UsersList } from "./users-list";
 import classes from "./users-page.styles.module.css";
 import { uiTokens } from "@/styles/theme";
 
+import { downloadUsers, USERS_PER_PAGE } from "../directory-report";
 type FormMode = "create" | "edit";
 
-function PageHeader({ onCreate }: { onCreate: () => void }) {
-  const { t } = useTranslation();
+function PageHeader({
+  onCreate,
+  users = [],
+  filters,
+}: {
+  onCreate: () => void;
+  users?: UserDocument[];
+  filters?: { search: string; status: UserStatusFilter };
+}) {
+  const { t, i18n } = useTranslation();
 
   return (
     <PageBanner location="users">
@@ -41,14 +51,33 @@ function PageHeader({ onCreate }: { onCreate: () => void }) {
         </Title>
         <Text className={classes.cMuted_mtXxs}>{t("users.description")}</Text>
       </div>
-      <Button
-        leftSection={
-          <UserPlus size={uiTokens.icons.control} aria-hidden="true" />
-        }
-        onClick={onCreate}
-      >
-        {t("users.new")}
-      </Button>
+      <PageActions>
+        <ReportDownload
+          multiple={users.length > USERS_PER_PAGE}
+          errorKey="users.exportError"
+          onDownload={
+            users.length
+              ? (format, edition) =>
+                  downloadUsers(
+                    users,
+                    format,
+                    t,
+                    i18n.language,
+                    edition,
+                    filters,
+                  )
+              : undefined
+          }
+        />
+        <Button
+          leftSection={
+            <UserPlus size={uiTokens.icons.control} aria-hidden="true" />
+          }
+          onClick={onCreate}
+        >
+          {t("users.new")}
+        </Button>
+      </PageActions>
     </PageBanner>
   );
 }
@@ -193,7 +222,11 @@ export function UsersPage() {
 
   return (
     <Stack className={classes.gapLg}>
-      <PageHeader onCreate={openCreate} />
+      <PageHeader
+        onCreate={openCreate}
+        users={filteredUsers}
+        filters={{ search, status: statusFilter }}
+      />
 
       <UsersList
         users={filteredUsers}

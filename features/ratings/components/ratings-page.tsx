@@ -1,5 +1,5 @@
 "use client";
-import { PageBanner } from "@/components/shared/banner";
+import { PageBanner, PageActions } from "@/components/shared/banner";
 import { PageControls } from "@/components/shared/page-controls";
 import { DialogTitle } from "@/components/shared/dialog";
 import dialogClasses from "@/components/shared/dialog.styles.module.css";
@@ -74,7 +74,15 @@ type WizardConfig = {
   rating: Test | null;
 };
 
-function PageHeader({ onCreate }: { onCreate?: () => void }) {
+function PageHeader({
+  onCreate,
+  onCompare,
+  comparing,
+}: {
+  onCreate?: () => void;
+  onCompare?: () => void;
+  comparing?: boolean;
+}) {
   const { t } = useTranslation();
 
   return (
@@ -87,16 +95,33 @@ function PageHeader({ onCreate }: { onCreate?: () => void }) {
           {t("ratings.selectEmptyDescription")}
         </Text>
       </div>
-      {onCreate && (
+      <PageActions>
         <Button
+          variant="default"
+          disabled={!onCompare}
+          onClick={onCompare}
           leftSection={
-            <Plus size={uiTokens.icons.control} aria-hidden="true" />
+            <GitCompareArrows size={uiTokens.icons.control} aria-hidden />
           }
-          onClick={onCreate}
         >
-          {t("ratings.new")}
+          <span className={classes.compareLabels}>
+            <span aria-hidden={Boolean(comparing)}>
+              {t("ratings.compare.action")}
+            </span>
+            <span aria-hidden={!comparing}>{t("ratings.compare.exit")}</span>
+          </span>
         </Button>
-      )}
+        {onCreate && (
+          <Button
+            leftSection={
+              <Plus size={uiTokens.icons.control} aria-hidden="true" />
+            }
+            onClick={onCreate}
+          >
+            {t("ratings.new")}
+          </Button>
+        )}
+      </PageActions>
     </PageBanner>
   );
 }
@@ -230,8 +255,7 @@ export function RatingsPage() {
   const [choosingOwner, setChoosingOwner] = useState(false);
   const pagination = useDirectoryPage(visibleUsers);
   const selectedUser =
-    pagination.rows.find((user) => user.uid === selectedUid) ??
-    (mobile === false ? pagination.rows[0] : null);
+    pagination.rows.find((user) => user.uid === selectedUid) ?? null;
   const ratingsQuery = useRatings(selectedUser?.uid ?? null);
   const activeOwnerUid = wizard?.owner.uid ?? selectedUser?.uid ?? null;
   const createRating = useCreateRating(activeOwnerUid);
@@ -364,6 +388,7 @@ export function RatingsPage() {
   const enterCompareMode = () => {
     setCompareMode(true);
     setCompareSelectedIds([]);
+    listRegionRef.current?.focus();
   };
 
   const exitCompareMode = () => {
@@ -585,7 +610,20 @@ export function RatingsPage() {
 
   return (
     <Stack className={classes.gapLg}>
-      <PageHeader onCreate={openCreate} />
+      <PageHeader
+        onCreate={openCreate}
+        comparing={compareMode}
+        onCompare={
+          compareMode
+            ? exitCompareMode
+            : selectedUser &&
+                !ratingsQuery.isPending &&
+                !ratingsQuery.isError &&
+                ratings.length >= 2
+              ? enterCompareMode
+              : undefined
+        }
+      />
       {(!mobile || !selectedUser) && !choosingOwner && controls}
       <div className={classes.layout}>
         {(!mobile || !selectedUser) && !choosingOwner && people}
@@ -607,9 +645,11 @@ export function RatingsPage() {
                 title={t("ratings.selectEmptyTitle")}
                 description={t("ratings.selectEmptyDescription")}
                 action={
-                  <Button variant="light" onClick={resetFilters}>
-                    {t("ratings.reset")}
-                  </Button>
+                  !visibleUsers.length && (
+                    <Button variant="light" onClick={resetFilters}>
+                      {t("ratings.reset")}
+                    </Button>
+                  )
                 }
               />
             )
@@ -649,54 +689,28 @@ export function RatingsPage() {
               ) : (
                 <>
                   {ratings.length > 0 ? (
-                    <div className={classes.compareToolbar}>
-                      {compareMode ? (
-                        <>
-                          <Text size="xs" className={classes.compareHint}>
-                            <GitCompareArrows
-                              size={uiTokens.icons.detail}
-                              aria-hidden="true"
-                            />
-                            {t("ratings.compare.modeHint")}
-                          </Text>
-                          <Button
-                            variant="subtle"
-                            size="xs"
-                            onClick={exitCompareMode}
-                          >
-                            {t("ratings.compare.exit")}
-                          </Button>
-                        </>
-                      ) : (
-                        <>
-                          <Text
-                            size="xs"
-                            className={[
-                              classes.compareHint,
-                              classes.cMuted,
-                            ].join(" ")}
-                          >
-                            {ratings.length < 2
-                              ? t("ratings.compare.needTwo")
-                              : t("ratings.compare.hint")}
-                          </Text>
-                          <Button
-                            variant="default"
-                            size="xs"
-                            leftSection={
-                              <GitCompareArrows
-                                size={uiTokens.icons.detail}
-                                aria-hidden="true"
-                              />
-                            }
-                            onClick={enterCompareMode}
-                            disabled={ratings.length < 2}
-                          >
-                            {t("ratings.compare.action")}
-                          </Button>
-                        </>
+                    <Text
+                      size="xs"
+                      className={
+                        compareMode
+                          ? classes.compareHint
+                          : [classes.compareHint, classes.cMuted].join(" ")
+                      }
+                    >
+                      {compareMode && (
+                        <GitCompareArrows
+                          size={uiTokens.icons.detail}
+                          aria-hidden
+                        />
                       )}
-                    </div>
+                      {t(
+                        compareMode
+                          ? "ratings.compare.modeHint"
+                          : ratings.length < 2
+                            ? "ratings.compare.needTwo"
+                            : "ratings.compare.hint",
+                      )}
+                    </Text>
                   ) : null}
                   {ratings.length === 0 ? (
                     <EmptyState

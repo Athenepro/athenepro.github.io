@@ -1,4 +1,6 @@
 "use client";
+import { ReportOptions } from "@/components/shared/report-download";
+import type { ReportEdition } from "@/styles/nord";
 import theme from "@/styles/theme.styles.module.css";
 import { DialogTitle } from "@/components/shared/dialog";
 import dialogClasses from "@/components/shared/dialog.styles.module.css";
@@ -19,9 +21,7 @@ import {
   ArrowUpDown,
   CheckCircle2,
   Download,
-  FileText,
   GitCompareArrows,
-  Image as ImageIcon,
 } from "lucide-react";
 import { Fragment, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -352,7 +352,10 @@ export function RatingComparisonModal({
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const handleDownload = async (format: ReportFormat) => {
+  const handleDownload = async (
+    format: ReportFormat,
+    edition: ReportEdition,
+  ) => {
     if (downloading) return;
     setDownloading(format);
     try {
@@ -363,6 +366,7 @@ export function RatingComparisonModal({
           owner,
           t,
           language,
+          edition,
         );
       } else {
         await downloadComparisonJpg(
@@ -371,6 +375,7 @@ export function RatingComparisonModal({
           owner,
           t,
           language,
+          edition,
         );
       }
     } catch {
@@ -890,27 +895,7 @@ export function RatingComparisonModal({
                     : t("ratings.export.download")}
                 </Button>
               </Menu.Target>
-              <Menu.Dropdown>
-                <Menu.Item
-                  leftSection={
-                    <FileText size={uiTokens.icons.detail} aria-hidden="true" />
-                  }
-                  onClick={() => void handleDownload("pdf")}
-                >
-                  {t("ratings.export.pdf")}
-                </Menu.Item>
-                <Menu.Item
-                  leftSection={
-                    <ImageIcon
-                      size={uiTokens.icons.detail}
-                      aria-hidden="true"
-                    />
-                  }
-                  onClick={() => void handleDownload("jpg")}
-                >
-                  {t("ratings.export.jpg")}
-                </Menu.Item>
-              </Menu.Dropdown>
+              <ReportOptions onSelect={handleDownload} />
             </Menu>
             <Button
               type="button"
