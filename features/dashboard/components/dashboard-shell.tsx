@@ -13,7 +13,7 @@ import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
 import { DashboardNavigation } from "./dashboard-navigation";
 import { SignOutButton } from "./sign-out-button";
 import { Activity } from "lucide-react";
-import { navigation } from "@/config/navigation";
+
 import { useFirebase } from "@/providers/firebase-provider";
 import { uiTokens } from "@/styles/theme";
 
@@ -28,7 +28,7 @@ function Sidebar({ close }: { close?: () => void }) {
     <div className={ui.sidebar}>
       <div className={ui.brand}>
         <Banner location="sidebar" />
-        <Activity size={uiTokens.icons.empty} aria-hidden />
+        <Activity size={uiTokens.icons.feature} aria-hidden />
         {t("app.brandName")}
         {close && (
           <CloseButton
@@ -39,21 +39,20 @@ function Sidebar({ close }: { close?: () => void }) {
           />
         )}
       </div>
-      <div className={ui.account}>
-        <Avatar color="accent" radius="xl" aria-hidden>
-          {identity.slice(0, 1).toUpperCase()}
-        </Avatar>
-        <div>
-          <strong title={identity}>{identity}</strong>
-          <small>{t("app.brandSubtitle")}</small>
-        </div>
-      </div>
       <div className={ui.links}>
-        <p>{t("nav.primary")}</p>
         <DashboardNavigation onNavigate={close} />
       </div>
       <div className={ui.footer}>
-        {close && <AppPreferences justify="center" />}
+        <div className={ui.account}>
+          <Avatar color="accent" radius="xl" aria-hidden>
+            {identity.slice(0, 1).toUpperCase()}
+          </Avatar>
+          <div>
+            <strong title={identity}>{identity}</strong>
+            <small>{t("app.brandSubtitle")}</small>
+          </div>
+        </div>
+        <AppPreferences justify="center" />
         <SignOutButton />
       </div>
     </div>
@@ -63,9 +62,6 @@ function Sidebar({ close }: { close?: () => void }) {
 export function DashboardShell({ children }: { children?: ReactNode }) {
   const { t } = useTranslation();
   const pathname = usePathname();
-  const current =
-    navigation.find((item) => item.href === pathname.replace(/\/+$/, "")) ??
-    navigation[0];
   const [opened, { open, close }] = useDisclosure(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const previousPathname = useRef(pathname);
@@ -86,7 +82,7 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
     <>
       <AppShell
         layout="alt"
-        header={{ height: 68 }}
+        header={{ height: { base: 68, lg: 0 } }}
         navbar={{
           width: uiTokens.layout.navbarWidth,
           breakpoint: "lg",
@@ -94,8 +90,12 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
         }}
         withBorder={false}
       >
-        <AppShell.Header className={ui.header}>
+        <AppShell.Header hiddenFrom="lg" className={ui.header}>
           <div className={ui.bar}>
+            <div className={ui.section}>
+              <Activity size={uiTokens.icons.feature} aria-hidden />
+              {t("app.brandName")}
+            </div>
             <Burger
               ref={toggleRef}
               hiddenFrom="lg"
@@ -107,11 +107,6 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
               aria-expanded={opened}
               aria-controls={MOBILE_NAVIGATION_ID}
             />
-            <div className={ui.section}>
-              <current.icon size={uiTokens.icons.feature} aria-hidden />
-              {t(current.labelKey)}
-            </div>
-            <AppPreferences />
           </div>
         </AppShell.Header>
         <AppShell.Navbar

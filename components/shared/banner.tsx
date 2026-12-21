@@ -2,7 +2,7 @@
 import { createContext, useContext } from "react";
 import { Image } from "@mantine/core";
 import {
-  artwork,
+  defaultArtwork,
   type Banners,
   type Banner as BannerData,
   type Location,
@@ -19,12 +19,14 @@ export function BannerImage({
 }) {
   const upload = banner && "image" in banner ? banner : null;
   const illustration =
-    banner && "art" in banner ? banner.art : artwork[location];
+    banner && "art" in banner ? banner.art : defaultArtwork(location);
+  if (!upload && !illustration) return null;
   return (
     <span
       aria-hidden
       className={c.layer}
-      data-art={upload ? undefined : illustration}
+      data-banner
+      data-art={upload ? undefined : (illustration ?? undefined)}
     >
       {upload && (
         <Image
@@ -55,4 +57,8 @@ export function PageBanner({
       {children}
     </div>
   );
+}
+
+export function PageActions({ children }: { children: React.ReactNode }) {
+  return <div className={c.actions}>{children}</div>;
 }

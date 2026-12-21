@@ -6,6 +6,15 @@
   gap: var(--space-5);
 }
 
+.page h1 {
+  font-size: var(--type-title);
+  letter-spacing: var(--app-letter-spacing--0_02em);
+}
+@media (width < 48em) {
+  .page h1 {
+    font-size: var(--app-compact-title);
+  }
+}
 .gallery h2 {
   display: flex;
   align-items: center;
@@ -80,7 +89,7 @@
 }
 .grid {
   grid-template-columns: repeat(
-    auto-fit,
+    auto-fill,
     minmax(min(100%, var(--app-size-280px)), 1fr)
   );
 }
@@ -192,4 +201,8 @@
     padding: var(--space-4);
     font-size: var(--type-component);
   }
+}
+:is(.thumbnail, .preview):not(:has([data-banner])) {
+  background: var(--app-panel-background);
+  color: var(--text-primary);
 }

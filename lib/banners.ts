@@ -49,6 +49,10 @@ export const artwork = {
   removePayment: "remove-receipt",
 } as const satisfies Record<Location, string>;
 
+export function defaultArtwork(location: Location) {
+  return location === "login" ? artwork.login : null;
+}
+
 export const library = [...Object.values(artwork), "mountains"] as const;
 export const positions = ["top", "center", "bottom"] as const;
 export const uploadSchema = z.object({

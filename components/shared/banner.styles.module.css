@@ -27,13 +27,6 @@
   inset: 0;
   background: var(--app-login-scrim);
 }
-.layer[data-art] {
-  background-image: linear-gradient(
-    125deg,
-    var(--mantine-color-nord-9),
-    var(--mantine-color-nord-7)
-  );
-}
 .layer[data-art]::before {
   content: "";
   position: absolute;
@@ -142,7 +135,20 @@
   padding: var(--space-8);
   border-radius: var(--mantine-radius-lg);
   color: var(--app-login-paper);
-  background: var(--app-page-banner);
+  background: var(--mantine-color-nord-9);
+}
+.page:not(:has(.layer)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 0;
+  color: var(--text-primary);
+  background: transparent;
+}
+.page:not(:has(.layer)) p {
+  color: var(--text-secondary);
+}
+.page:not(:has(.layer)) h1 {
+  font-size: var(--type-title);
+  letter-spacing: var(--app-letter-spacing--0_02em);
 }
 .page > div:first-of-type {
   grid-area: 1 / 1;
@@ -173,13 +179,13 @@
 .page .layer[data-art]:not([data-art="mountains"])::after {
   background: none;
 }
-.page button:not(:disabled) {
+.page:has(.layer) button:not(:disabled) {
   background: var(--app-banner-action);
   color: var(--mantine-color-nord-9);
   min-height: var(--target-touch);
   min-width: var(--target-touch);
 }
-.page button:not(:disabled):hover {
+.page:has(.layer) button:not(:disabled):hover {
   background: var(--app-banner-action);
 }
 @media (width < 48em) {
@@ -194,11 +200,51 @@
   .page p {
     font-size: var(--type-aux);
   }
+  .page:not(:has(.layer)) h1 {
+    font-size: var(--app-compact-title);
+  }
+  .page:not(:has(.layer)) > :nth-child(2),
   .page > :nth-child(3) {
     grid-area: 2 / 1 / auto / -1;
   }
   .page .layer[data-art]:not([data-art="mountains"]) {
     height: var(--app-size-84px);
     margin-block: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+.actions > span {
+  display: contents;
+}
+.actions button {
+  min-height: var(--target-touch);
+  max-width: 100%;
+}
+@media (width < 48em) {
+  .actions {
+    justify-content: flex-start;
+  }
+  .actions button {
+    flex: 1 0 auto;
+    padding-inline: var(--space-3);
+  }
+}
+@media (width < 36em) {
+  .actions button {
+    flex: 1 1 0;
+    height: auto;
+    padding: var(--space-2);
+  }
+  .actions button span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: var(--app-line-height-1_25);
   }
 }

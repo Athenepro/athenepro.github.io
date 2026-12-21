@@ -1,8 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
-  <defs>
-    <linearGradient id="paper" x2=".6" y2="1"><stop stop-color="#e5f1f4"/><stop offset="1" stop-color="#9bbfce"/></linearGradient>
-    <linearGradient id="blue" x2=".6" y2="1"><stop stop-color="#8fbcbb"/><stop offset="1" stop-color="#4c7596"/></linearGradient>
-  </defs>
   <g fill="none" stroke="#88c0d0" opacity=".32">
     <circle cx="240" cy="180" r="163" stroke-width="2"/>
     <circle cx="240" cy="180" r="145" stroke-width="8" stroke-dasharray="3 15"/>
@@ -10,8 +6,8 @@
   <g transform="rotate(-10 240 180)">
     <rect x="78" y="90" width="295" height="200" rx="29" fill="#1c3852"/>
     <rect x="106" y="59" width="240" height="145" rx="15" fill="#a3be8c"/>
-    <rect x="138" y="76" width="228" height="147" rx="14" fill="url(#paper)"/>
-    <rect x="78" y="115" width="311" height="184" rx="27" fill="url(#blue)"/>
+    <rect x="138" y="76" width="228" height="147" rx="14" fill="#9bbfce"/>
+    <rect x="78" y="115" width="311" height="184" rx="27" fill="#4c7596"/>
     <rect x="274" y="165" width="134" height="80" rx="21" fill="#1c3852"/>
     <circle cx="311" cy="205" r="13" fill="#ebcb8b"/>
   </g>

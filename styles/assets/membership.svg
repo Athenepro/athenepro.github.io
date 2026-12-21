@@ -1,10 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
-  <defs>
-    <linearGradient id="card" x2=".8" y2="1"><stop stop-color="#b7dce2"/><stop offset="1" stop-color="#6499b1"/></linearGradient>
-  </defs>
   <g transform="translate(278 199) rotate(-12)">
     <rect x="-181" y="-98" width="362" height="228" rx="26" fill="#132943" opacity=".65"/>
-    <rect x="-181" y="-114" width="362" height="228" rx="26" fill="url(#card)"/>
+    <rect x="-181" y="-114" width="362" height="228" rx="26" fill="#6499b1"/>
     <path d="M-181-68H181V-27H-181z" fill="#335674"/>
     <g fill="#294660" transform="translate(-92 37)">
       <rect x="-62" y="-6" width="124" height="12" rx="5"/>

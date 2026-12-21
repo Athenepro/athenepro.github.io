@@ -35,25 +35,6 @@
   position: relative;
   border-color: transparent;
 }
-:is(.action, .secondary, .danger, .outlined):not([data-delete])::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  padding: var(--border-width);
-  background: var(--app-action-edge);
-  mask:
-    var(--app-edge-mask) content-box,
-    var(--app-edge-mask);
-  mask-composite: exclude;
-}
-:is(.action, .secondary, .danger, .outlined):not(
-    :disabled,
-    [data-disabled]
-  ):hover::after {
-  opacity: 0.65;
-}
 .action:where(:not(:disabled, [data-disabled])) {
   background: var(--app-action-fill);
   color: var(--app-action-ink);

@@ -1,16 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
-  <defs>
-    <linearGradient id="paper" x2=".6" y2="1"><stop stop-color="#e5f1f4"/><stop offset="1" stop-color="#9bbfce"/></linearGradient>
-    <linearGradient id="blue" x2=".6" y2="1"><stop stop-color="#8fbcbb"/><stop offset="1" stop-color="#4c7596"/></linearGradient>
-  </defs>
   <g fill="none" stroke="#88c0d0" opacity=".32">
     <circle cx="240" cy="180" r="163" stroke-width="2"/>
     <circle cx="240" cy="180" r="145" stroke-width="8" stroke-dasharray="3 15"/>
   </g>
   <g transform="rotate(-8 230 180)">
     <rect x="114" y="45" width="231" height="269" rx="23" fill="#1c3852"/>
-    <rect x="125" y="53" width="209" height="247" rx="16" fill="url(#paper)"/>
-    <rect x="177" y="30" width="106" height="48" rx="13" fill="url(#blue)"/>
+    <rect x="125" y="53" width="209" height="247" rx="16" fill="#9bbfce"/>
+    <rect x="177" y="30" width="106" height="48" rx="13" fill="#4c7596"/>
     <rect x="200" y="41" width="60" height="12" rx="6" fill="#1c3852"/>
     <g transform="translate(0 0)">
     <path d="M155 122l10 10 21-24M209 122h75" fill="none" stroke="#436980" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>

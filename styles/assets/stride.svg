@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 400">
   <defs>
-    <linearGradient id="upper" x2=".82" y2="1"><stop stop-color="#d8e7ec"/><stop offset=".6" stop-color="#88c0d0"/><stop offset="1" stop-color="#548bac"/></linearGradient>
     <pattern id="mesh" width="10" height="9" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.7" fill="#335b79"/></pattern>
   </defs>
   <g fill="none" stroke="#88c0d0" opacity=".34">
@@ -10,7 +9,7 @@
   </g>
   <g transform="rotate(12 300 210)">
     <path d="M103 144Q80 98 109 102L127 155" stroke="#ebcb8b" stroke-width="11" fill="none"/>
-    <path d="M84 251Q76 198 102 137Q113 104 137 121C180 156 215 155 251 95Q264 77 283 99Q353 174 432 193C492 207 552 184 568 237C567 283 505 307 386 302L109 283Z" fill="url(#upper)"/>
+    <path d="M84 251Q76 198 102 137Q113 104 137 121C180 156 215 155 251 95Q264 77 283 99Q353 174 432 193C492 207 552 184 568 237C567 283 505 307 386 302L109 283Z" fill="#88c0d0"/>
     <path d="M222 178L277 121Q371 203 443 213L539 224L522 256 335 279Z" fill="url(#mesh)" opacity=".65"/>
     <path d="M87 207L164 201Q199 198 220 173L260 126 290 146 192 254 81 251Z" fill="#43678a"/>
     <path d="M102 142L154 173 90 185Z" fill="#ebcb8b"/>

@@ -6,7 +6,7 @@ import { I18nextProvider } from "react-i18next";
 import { createTestI18n } from "@/testing/i18n";
 import { render } from "@/testing/render";
 import { bannerSchema } from "@/lib/banners";
-import { Banner } from "@/components/shared/banner";
+import { Banner, BannerImage } from "@/components/shared/banner";
 import { ProductProviders } from "@/providers/product-providers";
 import { SettingsPage } from "../components/settings-page";
 
@@ -47,6 +47,21 @@ function mount() {
     </I18nextProvider>,
   );
 }
+it("replaces the default login illustration when a photo is configured", () => {
+  const { container, rerender } = render(<BannerImage location="login" />);
+  expect(container.querySelector("[data-banner]")).toHaveAttribute(
+    "data-art",
+    "stride",
+  );
+  rerender(
+    <BannerImage location="login" banner={{ image, position: "center" }} />,
+  );
+  expect(container.querySelector("[data-banner]")).not.toHaveAttribute(
+    "data-art",
+  );
+  expect(container.querySelector("img")).toHaveAttribute("src", image);
+});
+
 it("rejects external URLs and unsupported image types", () => {
   for (const source of [
     "https://example.org/x.jpg",
@@ -77,7 +92,7 @@ it("keeps the previous banner on failure, retries, reloads and restores the defa
   expect(screen.queryByLabelText("Ubicación")).toBeNull();
   expect(
     screen.getAllByRole("button", { name: /^Editar · /, hidden: true }),
-  ).toHaveLength(20);
+  ).toHaveLength(2);
   await open();
   await user.selectOptions(
     await screen.findByLabelText("Encuadre vertical"),
@@ -100,13 +115,29 @@ it("keeps the previous banner on failure, retries, reloads and restores the defa
   await user.click(screen.getByText("Restaurar original"));
   await user.click(screen.getByText("Guardar banner"));
   await waitFor(() => expect(target()).toBeNull());
+  expect(screen.getByTestId("target")).toBeEmptyDOMElement();
+  expect(screen.queryByRole("button", { name: "Editar · Resumen" })).toBeNull();
   expect(db.remove).toHaveBeenCalledWith("appBanners/dashboard");
 });
 
-it("saves a library illustration for Users and selects it again after reload", async () => {
+it("shows only the login banner without custom images", async () => {
+  db.read.mockResolvedValue({ docs: [] });
+  mount();
+  expect(
+    await screen.findByRole("button", { name: "Editar · Inicio de sesión" }),
+  ).toBeVisible();
+  expect(screen.getAllByRole("button", { name: /^Editar · / })).toHaveLength(1);
+  expect(
+    screen.queryByRole("heading", { name: "Ventanas modales" }),
+  ).toBeNull();
+});
+
+it("saves a library illustration for an active Users banner and selects it again after reload", async () => {
   expect(bannerSchema.safeParse({ art: "unknown" }).success).toBe(false);
   const user = userEvent.setup();
-  db.read.mockResolvedValue({ docs: [] });
+  db.read.mockResolvedValue({
+    docs: [{ id: "users", data: () => ({ art: "team" }) }],
+  });
   db.save.mockReset().mockResolvedValue(undefined);
   const open = async () =>
     user.click(
@@ -114,7 +145,10 @@ it("saves a library illustration for Users and selects it again after reload", a
     );
   const view = mount();
   await open();
-  await user.click(await screen.findByRole("button", { name: "Cronómetro" }));
+  expect(
+    await screen.findByRole("button", { name: "Cronómetro" }),
+  ).toHaveAttribute("aria-pressed", "false");
+  await user.click(screen.getByRole("button", { name: "Cronómetro" }));
   await user.click(screen.getByText("Guardar banner"));
   await waitFor(() =>
     expect(db.save).toHaveBeenCalledWith("appBanners/users", {

@@ -10,8 +10,9 @@
   --mantine-color-error: var(--mantine-color-red-6);
   --mantine-color-success: var(--mantine-color-green-8);
   --mantine-color-warning: var(--mantine-color-yellow-9);
-  --app-content-bg: var(--mantine-color-gray-2);
-  --app-selected-bg: var(--mantine-color-nord-3);
+  --app-content-bg: #f3f6fa;
+  --app-panel-background: var(--app-login-paper);
+  --app-selected-bg: var(--mantine-color-nord-1);
   --app-item-hover: var(--mantine-color-nord-2);
   --app-selected-dimmed: var(--mantine-color-gray-8);
   --app-caption-color: color-mix(
@@ -51,7 +52,8 @@
   --mantine-color-error: var(--mantine-color-red-4);
   --mantine-color-success: var(--mantine-color-green-4);
   --mantine-color-warning: var(--mantine-color-yellow-4);
-  --app-content-bg: var(--mantine-color-dark-8);
+  --app-content-bg: var(--mantine-color-dark-9);
+  --app-panel-background: var(--mantine-color-dark-7);
   --app-selected-bg: var(--mantine-color-nord-8);
   --app-item-hover: var(--mantine-color-dark-4);
   --app-selected-dimmed: var(--mantine-color-nord-0);
@@ -59,46 +61,22 @@
 }
 
 :root {
-  --app-edge-mask: linear-gradient(currentColor 0 0);
-  --app-action-edge: linear-gradient(
-    135deg,
-    color-mix(in srgb, currentColor 50%, transparent),
-    color-mix(in srgb, currentColor 14%, transparent) 65%,
-    color-mix(in srgb, currentColor 30%, transparent)
+  --app-week-bar: color-mix(
+    in srgb,
+    var(--mantine-color-nord-8) 50%,
+    var(--mantine-color-nord-3)
   );
-  --app-panel-tint: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--mantine-color-nord-5) 13%, transparent),
-    transparent 60%,
-    color-mix(in srgb, var(--mantine-color-nord-8) 6%, transparent)
-  );
-  --app-panel-background: var(--app-panel-tint), var(--surface-default);
-  --app-inset-background: var(--app-panel-tint), var(--surface-hover);
+  --app-inset-background: var(--surface-hover);
   --app-dialog-inset: clamp(var(--space-5), 4vw, var(--space-8));
-  --app-dialog-background: var(--app-panel-tint), var(--surface-canvas);
-  --app-page-banner:
-    var(--app-login-scrim),
-    linear-gradient(
-      125deg,
-      var(--mantine-color-nord-9),
-      var(--mantine-color-nord-7)
-    );
+  --app-dialog-background: var(--app-panel-background);
   --app-close-fill: var(--mantine-color-dark-7);
   --app-danger-confirm: var(--mantine-color-red-7);
   --app-banner-action: var(--mantine-color-nord-1);
-  --app-module-background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--mantine-color-nord-5) 12%, var(--app-content-bg)),
-    var(--app-content-bg) 55%,
-    color-mix(in srgb, var(--mantine-color-violet-5) 7%, var(--app-content-bg))
-  );
+  --app-chart-height: 6rem;
+  --app-compact-title: 1.75rem;
+  --app-stat-value: 2.125rem;
   --app-leading-tight: 1.1;
   --app-qr-paper: #ffffff;
-  --app-brand-gradient: linear-gradient(
-    135deg,
-    var(--mantine-primary-color-filled),
-    var(--mantine-primary-color-filled-hover)
-  );
   --app-accent-surface: var(
     --mantine-color-accent-light,
     var(--mantine-color-default-hover)
@@ -210,11 +188,11 @@
   --app-login-message: clamp(1.5rem, 3.6vw, 3rem);
   --app-login-message-width: 14ch;
   --app-login-inset: clamp(2rem, 5vw, 4.5rem);
-  --app-login-scrim: linear-gradient(
-    110deg,
-    rgba(19, 40, 65, 0.86),
-    rgba(19, 40, 65, 0.48) 44%,
-    transparent 74%
-  );
+  --app-login-scrim: rgba(19, 40, 65, 0.55);
   --app-login-paper: #fff;
+}
+@media (width < 48em) {
+  :root {
+    --app-chart-height: 5rem;
+  }
 }

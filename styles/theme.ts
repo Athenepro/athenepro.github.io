@@ -46,7 +46,9 @@ export const uiTokens = {
   },
   layout: {
     headerHeight: 60,
-    navbarWidth: 260,
+    navbarWidth: 224,
+    overviewRing: 112,
+    compactRing: 90,
     emptyStateMaxWidth: 420,
     listMaxHeight: 420,
     selectMaxWidth: 280,

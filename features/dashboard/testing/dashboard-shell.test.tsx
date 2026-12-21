@@ -112,7 +112,7 @@ describe("localized navigation", () => {
         screen.getByRole("link", { name: label }),
       );
 
-      expect(screen.getByRole("banner")).toHaveTextContent(labels[1]);
+      expect(screen.getByRole("banner")).toHaveTextContent("AthenePro");
       expect(links[0]).toHaveAttribute("href", "/dashboard");
       expect(links[1]).toHaveAttribute("href", "/users");
       expect(links[2]).toHaveAttribute("href", "/ratings");

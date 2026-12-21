@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 850" preserveAspectRatio="xMidYMax slice">
-<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#243a58"/><stop offset=".48" stop-color="#6093ae"/><stop offset=".72" stop-color="#f2c9a1"/></linearGradient><pattern id="grain" width="110" height="110" patternUnits="userSpaceOnUse"><filter id="n"><feTurbulence baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/></filter><rect width="110" height="110" filter="url(#n)" opacity=".12"/></pattern></defs>
-<path fill="url(#sky)" d="M0 0H800V850H0z"/>
+<defs><pattern id="grain" width="110" height="110" patternUnits="userSpaceOnUse"><filter id="n"><feTurbulence baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/></filter><rect width="110" height="110" filter="url(#n)" opacity=".12"/></pattern></defs>
+<path fill="#6093ae" d="M0 0H800V850H0z"/>
 <g fill="#fff9e8"><circle cx="500" cy="434" r="87" fill="#ffdfaa"/><circle cx="500" cy="434" r="112" opacity=".12"/><circle cx="500" cy="434" r="146" opacity=".07"/><circle cx="308" cy="318" r="2"/><circle cx="674" cy="208" r="2"/><circle cx="639" cy="345" r="1.5"/><circle cx="187" cy="370" r="2"/><circle cx="503" cy="193" r="1.5"/></g>
 <path fill="#91adba" d="M0 565L120 390 279 511 350 452 410 510 530 459 570 495 702 394 800 490V850H0Z"/>
 <path fill="#577f99" d="M0 520L88 462 110 469 264 332 341 423 380 432 492 560 530 551 800 385V850H0Z"/>

@@ -110,3 +110,14 @@
     padding-inline-end: var(--space-12);
   }
 }
+.content .header:not(:has([data-banner])) {
+  background: var(--app-panel-background);
+  color: var(--text-primary);
+}
+.header:not(:has([data-banner])) .close {
+  background: var(--app-inset-background);
+  color: var(--text-primary);
+}
+.header:not(:has([data-banner])) .close:focus-visible {
+  outline-color: var(--app-action-fill);
+}

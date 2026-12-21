@@ -7,7 +7,7 @@ import { LoadingState } from "@/components/shared/loading-state";
 import { uiTokens } from "@/styles/theme";
 import { useEditor } from "../use-banners";
 import {
-  artwork,
+  defaultArtwork,
   library,
   dialogs,
   pages,
@@ -35,7 +35,11 @@ function BannerGallery() {
   const banner = draft === undefined ? current : draft;
   const upload = banner && "image" in banner ? banner : null;
   const selected =
-    upload || !id ? null : banner && "art" in banner ? banner.art : artwork[id];
+    upload || !id
+      ? null
+      : banner && "art" in banner
+        ? banner.art
+        : defaultArtwork(id);
   const busy = reading || mutation.isPending;
   const dirty = draft !== undefined;
   const label = (value: Location) => t(`customization.${value}`);
@@ -69,6 +73,13 @@ function BannerGallery() {
       );
     return <LoadingState scope="module" label={t("customization.loading")} />;
   }
+  const active = (location: Location) =>
+    Boolean(query.data?.[location] || defaultArtwork(location));
+  const groups = [
+    ["pages", pages.filter(active)],
+    ["dialogs", dialogs.filter(active)],
+  ] as const;
+
   function close() {
     if (busy) return;
     setDraft(undefined);
@@ -80,42 +91,43 @@ function BannerGallery() {
       {mutation.isSuccess && !id && (
         <p role="status">{t("customization.saved")}</p>
       )}
-      {(
-        [
-          ["pages", pages],
-          ["dialogs", dialogs],
-        ] as const
-      ).map(([group, items]) => (
-        <section key={group} className={c.group}>
-          <Title order={3}>{t(`customization.${group}`)}</Title>
-          <div className={c.grid}>
-            {items.map((value) => (
-              <section className={c.card} key={value} aria-label={label(value)}>
-                <div className={c.thumbnail}>
-                  <BannerImage location={value} banner={query.data[value]} />
-                  <Title order={4}>{label(value)}</Title>
-                </div>
-                <div className={c.actions}>
-                  <Placement location={value} />
-                  <Button
-                    variant="subtle"
-                    aria-label={
-                      t("customization.change") + " · " + label(value)
-                    }
-                    leftSection={<Pencil aria-hidden size={size} />}
-                    onClick={() => {
-                      update(undefined);
-                      setId(value);
-                    }}
-                  >
-                    {t("customization.change")}
-                  </Button>
-                </div>
-              </section>
-            ))}
-          </div>
-        </section>
-      ))}
+      {groups
+        .filter(([, items]) => items.length > 0)
+        .map(([group, items]) => (
+          <section key={group} className={c.group}>
+            <Title order={3}>{t(`customization.${group}`)}</Title>
+            <div className={c.grid}>
+              {items.map((value) => (
+                <section
+                  className={c.card}
+                  key={value}
+                  aria-label={label(value)}
+                >
+                  <div className={c.thumbnail}>
+                    <BannerImage location={value} banner={query.data[value]} />
+                    <Title order={4}>{label(value)}</Title>
+                  </div>
+                  <div className={c.actions}>
+                    <Placement location={value} />
+                    <Button
+                      variant="subtle"
+                      aria-label={
+                        t("customization.change") + " · " + label(value)
+                      }
+                      leftSection={<Pencil aria-hidden size={size} />}
+                      onClick={() => {
+                        update(undefined);
+                        setId(value);
+                      }}
+                    >
+                      {t("customization.change")}
+                    </Button>
+                  </div>
+                </section>
+              ))}
+            </div>
+          </section>
+        ))}
       <Modal
         classNames={dialogClasses}
         opened={!!id}
@@ -147,7 +159,7 @@ function BannerGallery() {
                     aria-pressed={selected === art}
                     disabled={busy}
                     onClick={() => {
-                      if (art === artwork[id])
+                      if (art === defaultArtwork(id))
                         update(current ? null : undefined);
                       else
                         update(
