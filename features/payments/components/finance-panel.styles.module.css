@@ -12,7 +12,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .card,
-.stats > div {
+.stats {
   background: var(--app-panel-background);
   border-radius: var(--mantine-radius-lg);
   padding: var(--space-5);
@@ -143,7 +143,7 @@
   .stats b {
     font-size: var(--type-component);
   }
-  .stats > div,
+  .stats,
   .card {
     padding: var(--space-4);
   }
@@ -179,6 +179,16 @@
     grid-column: 1/-1;
   }
   .filters label {
+    font-size: var(--type-caption);
+  }
+}
+.row:hover small {
+  color: var(--app-selected-dimmed);
+}
+@media (width < 36em) {
+  .filters select {
+    padding-inline-start: var(--space-2);
+    padding-inline-end: var(--space-6);
     font-size: var(--type-caption);
   }
 }

@@ -13,16 +13,6 @@
   outline: none;
 }
 
-.directory {
-  display: grid;
-  gap: var(--space-5);
-  grid-template-columns: minmax(0, 1fr);
-}
-.columns {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: var(--space-6);
-}
 .history {
   min-width: 0;
   display: flex;
@@ -92,27 +82,15 @@
 .pair > div {
   min-width: 0;
 }
-@media (width <= 62em) {
-  .columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4);
-  }
-}
-@media (width < 48em) {
-  .columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 .summaryGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
-}
-
-.summaryCard {
-  padding: var(--space-3);
-  border-radius: var(--mantine-radius-lg);
+  gap: var(--space-4);
+  padding: var(--space-5);
   background: var(--app-panel-background);
+  border-radius: var(--mantine-radius-lg);
+}
+.summaryCard {
   min-width: 0;
 }
 .summaryValue {
@@ -228,10 +206,7 @@
     max-height: none;
   }
 }
-@media (width <= 62em) {
-  .summaryCard {
-    padding: var(--space-3);
-  }
+@media (width < 48em) {
   .summaryValue {
     font-size: var(--type-component);
   }
@@ -297,10 +272,6 @@
 .tabs button[aria-pressed="true"] {
   border-bottom-color: currentColor;
   color: var(--mantine-color-accent-text);
-}
-.balance {
-  font-size: var(--type-caption);
-  font-variant-numeric: tabular-nums;
 }
 .mobileUser,
 .summaryCard {

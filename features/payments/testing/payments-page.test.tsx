@@ -154,11 +154,15 @@ function setup() {
   return user;
 }
 
-async function selectUser(
-  user: ReturnType<typeof userEvent.setup>,
-  optionName = /Ana Pérez/,
-) {
-  await user.click(await screen.findByRole("button", { name: optionName }));
+async function openHistory(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: "Movimientos" }));
+  await user.click(screen.getAllByRole("button", { name: /Ana Pérez/ })[0]);
+  await user.click(
+    within(await screen.findByRole("dialog")).getByRole("button", {
+      name: "Historial de pagos",
+    }),
+  );
+  await screen.findByRole("list", { name: "Historial de pagos" });
 }
 
 async function openDetail(user: ReturnType<typeof userEvent.setup>) {
@@ -168,7 +172,7 @@ async function openDetail(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("payments workspace", () => {
-  it("uses the shared user directory, shows summary cards and opens read-only payment details with QR and Bre-B key", async () => {
+  it("opens individual history from movements, shows the summary and opens read-only payment details with QR and Bre-B key", async () => {
     mocks.usersQuery.data = [ana];
     mocks.paymentsQuery.data = [payment];
     const user = setup();
@@ -176,9 +180,11 @@ describe("payments workspace", () => {
     expect(
       screen.getByRole("button", { name: "Registrar pago" }),
     ).toBeEnabled();
-    expect(screen.getByRole("list", { name: "Usuarios" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Usuarios" }),
+    ).not.toBeInTheDocument();
 
-    await selectUser(user);
+    await openHistory(user);
 
     expect(
       screen.getByRole("button", { name: "Registrar pago" }),
@@ -223,31 +229,16 @@ describe("payments workspace", () => {
     ).toBeGreaterThan(0);
   });
 
-  it("shows the empty state for a selected user without payments", async () => {
-    mocks.usersQuery.data = [carla];
-    const user = setup();
-
-    await selectUser(user, /Carla Rodríguez/);
-
-    expect(
-      await screen.findByText("Este usuario todavía no tiene pagos"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Registrar primer pago" }),
-    ).toBeInTheDocument();
-  });
-
   it("registers a payment only after manual confirmation and shows the QR and Bre-B key", async () => {
     mocks.usersQuery.data = [ana];
     const user = setup();
-
-    await selectUser(user);
     await user.click(screen.getByRole("button", { name: "Registrar pago" }));
     const dialog = await screen.findByRole("dialog", {
       name: "Registrar pago",
     });
 
-    expect(within(dialog).getByText("Ana Pérez")).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("combobox", { name: /Usuario/ }));
+    await user.click(await screen.findByRole("option", { name: "Ana Pérez" }));
     expect(within(dialog).getByText("Fecha de registro")).toBeInTheDocument();
     expect(
       within(dialog).queryByText("Datos fijos · no editables"),
@@ -321,7 +312,7 @@ describe("payments workspace", () => {
     mocks.paymentsQuery.data = [payment];
     const user = setup();
 
-    await selectUser(user);
+    await openHistory(user);
     const detail = await openDetail(user);
     await user.click(
       within(detail).getByRole("button", { name: "Eliminar pago" }),
@@ -407,8 +398,11 @@ describe("payments workspace", () => {
     mocks.deletePayment.isPending = true;
     const user = setup();
 
-    await selectUser(user);
-    const detail = await openDetail(user);
+    await user.click(screen.getByRole("button", { name: "Movimientos" }));
+    await user.click(screen.getByRole("button", { name: /Ana Pérez/ }));
+    const detail = await screen.findByRole("dialog", {
+      name: "Detalle del pago",
+    });
     expect(
       within(detail).getByRole("button", { name: "Eliminar pago" }),
     ).toBeDisabled();
@@ -433,12 +427,12 @@ describe("payment detail modal component", () => {
   });
 });
 
-it("starts with Users active and exposes QR and key before choosing an owner on mobile", async () => {
+it("starts with finances active and exposes QR and key before choosing an owner on mobile", async () => {
   mocks.usersQuery.data = [ana];
   mocks.isMobile = true;
   const user = setup();
   expect(
-    screen.getByRole("button", { name: "Usuarios", pressed: true }),
+    screen.getByRole("button", { name: "Finanzas", pressed: true }),
   ).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Registrar pago" }));
   const dialog = within(await screen.findByRole("dialog"));
@@ -481,7 +475,7 @@ it("downloads the selected receipt from history and allows retry after failure",
   mocks.paymentsQuery.data = [payment];
   mocks.downloadReceipt.mockRejectedValueOnce(new Error("Canvas unavailable"));
   const user = setup();
-  await selectUser(user);
+  await openHistory(user);
   const detail = within(await openDetail(user));
   const trigger = detail.getByRole("button", { name: "Descargar recibo" });
   const download = async (format: string) => {
@@ -512,7 +506,7 @@ it("downloads the selected receipt from history and allows retry after failure",
   expect(mocks.downloadReceipt.mock.calls[3][5]).toBe("color");
 });
 
-it("combines date, concept and method filters and clears them when changing users", async () => {
+it("combines date, concept and method filters and returns to movements", async () => {
   mocks.usersQuery.data = [ana, carla];
   mocks.paymentsQuery.data = [
     payment,
@@ -530,6 +524,7 @@ it("combines date, concept and method filters and clears them when changing user
     },
   ];
   const user = setup();
+  await openHistory(user);
   const history = () =>
     within(
       screen.getByRole("list", { name: "Historial de pagos" }),
@@ -537,7 +532,10 @@ it("combines date, concept and method filters and clears them when changing user
   expect(history()).toHaveLength(3);
   await user.selectOptions(screen.getByLabelText("Método"), "cash");
   expect(history()).toHaveLength(2);
-  await user.selectOptions(screen.getByLabelText("Concepto"), "monthly");
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Concepto" }),
+    "monthly",
+  );
   expect(history()).toHaveLength(1);
   expect(screen.queryByLabelText("Desde")).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Más filtros" }));
@@ -571,12 +569,14 @@ it("combines date, concept and method filters and clears them when changing user
     target: { value: "2022-01-01" },
   });
   expect(screen.getByText("Sin pagos para estos filtros")).toBeVisible();
-  await selectUser(user, /Carla Rodríguez/);
-  expect(history()).toHaveLength(3);
-  expect(screen.queryByLabelText("Desde")).not.toBeInTheDocument();
+  await user.click(
+    screen.getByRole("button", { name: "Volver a movimientos" }),
+  );
+  expect(screen.queryByRole("list", { name: "Historial de pagos" })).toBeNull();
+  expect(screen.getByRole("heading", { name: /Movimientos/ })).toBeVisible();
 });
 
-it("opens a transaction owner's history on the correct directory page", async () => {
+it("opens a transaction owner's history without a directory tab", async () => {
   mocks.usersQuery.data = [
     ...Array.from({ length: 6 }, (_, i) => ({ ...carla, uid: String(i) })),
     ana,
@@ -591,7 +591,7 @@ it("opens a transaction owner's history on the correct directory page", async ()
     }),
   );
   expect(
-    await screen.findByRole("button", { name: /Ana Pérez/, pressed: true }),
+    await screen.findByRole("list", { name: "Historial de pagos" }),
   ).toBeVisible();
 });
 
@@ -602,6 +602,7 @@ it("limits individual history to four payments per page", async () => {
     paymentId: "row-" + i,
   }));
   const user = setup();
+  await openHistory(user);
   const list = within(screen.getByRole("list", { name: "Historial de pagos" }));
   const pager = within(
     screen.getByRole("group", { name: "Historial de pagos" }),
@@ -643,6 +644,7 @@ it("uses the single header download for individual history, finances and filtere
     await user.click(screen.getByRole("button", { name: "Descargar" }));
     await user.click(await screen.findByRole("menuitem", { name: "PDF" }));
   };
+  await openHistory(user);
   await download();
   expect(mocks.downloadMovements).toHaveBeenCalledWith(
     expect.arrayContaining([expect.objectContaining({ ownerUid: ana.uid })]),

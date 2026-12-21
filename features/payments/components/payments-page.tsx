@@ -32,14 +32,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/shared/error-state";
-import {
-  DirectoryControls,
-  DirectoryResults,
-  useDirectoryPage,
-  filterDirectory,
-  type UserStatusFilter,
-} from "@/features/users/public";
-import { useMediaQuery } from "@mantine/hooks";
 import { useUsers } from "@/features/users/public";
 import { showToast } from "@/lib/notifications";
 import type { Payment } from "@/lib/firebase/schemas";
@@ -203,24 +195,11 @@ export function PaymentsPage() {
   const focusListAfterDeleteRef = useRef(false);
 
   const users = useMemo(() => usersQuery.data ?? [], [usersQuery.data]);
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<UserStatusFilter>("all");
-  const searchRef = useRef<HTMLInputElement>(null);
-  const visibleUsers = useMemo(
-    () => filterDirectory(users, search, filter),
-    [users, search, filter],
-  );
-  const pagination = useDirectoryPage(visibleUsers);
-  const mobile = useMediaQuery("(width < 48em)");
-  const [view, setView] = useState("users");
+  const [view, setView] = useState<"overview" | "movements">("overview");
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [registerUid, setRegisterUid] = useState<string | null>(null);
-  const selectedUser =
-    view === "users"
-      ? (pagination.rows.find((u) => u.uid === selectedUid) ??
-        (mobile === false ? pagination.rows[0] : null))
-      : users.find((u) => u.uid === selectedUid);
-  const showDirectory = !mobile || !selectedUser;
-  const fixedOwner = view === "users" ? selectedUser : null;
+  const selectedUser = users.find((u) => u.uid === selectedUid);
+  const fixedOwner = historyOpen ? selectedUser : null;
   const registerOwner =
     users.find((person) => person.uid === registerUid) ?? null;
   const [downloadTarget, setDownloadTarget] = useState<HTMLSpanElement | null>(
@@ -235,17 +214,6 @@ export function PaymentsPage() {
     () => paymentsQuery.data ?? [],
     [paymentsQuery.data],
   );
-  const balances = useMemo(() => {
-    const map = new Map<string, { count: number; cents: number }>();
-    for (const p of ledger.data ?? []) {
-      const entry = map.get(p.ownerUid) ?? { count: 0, cents: 0 };
-      entry.count++;
-      if (p.currency === PAYMENT_CURRENCY) entry.cents += p.amountCents;
-      map.set(p.ownerUid, entry);
-    }
-    return map;
-  }, [ledger.data]);
-
   useEffect(() => {
     if (deleteTarget !== null || !focusListAfterDeleteRef.current) return;
     focusListAfterDeleteRef.current = false;
@@ -279,13 +247,6 @@ export function PaymentsPage() {
   };
 
   const closeDelete = () => {
-    setDeleteTarget(null);
-  };
-
-  const handleUserChange = (value: string | null) => {
-    setSelectedUid(value);
-    setRegisterOpen(false);
-    setDetailTarget(null);
     setDeleteTarget(null);
   };
 
@@ -382,8 +343,8 @@ export function PaymentsPage() {
       <PageHeader
         downloadRef={
           (
-            view === "users"
-              ? fixedOwner && !paymentsQuery.isPending && !paymentsQuery.isError
+            fixedOwner
+              ? !paymentsQuery.isPending && !paymentsQuery.isError
               : !ledger.isPending && !ledger.isError
           )
             ? setDownloadTarget
@@ -399,7 +360,6 @@ export function PaymentsPage() {
       >
         {(
           [
-            { key: "users", Icon: Users },
             { key: "overview", Icon: ChartLine },
             { key: "movements", Icon: ReceiptText },
           ] as const
@@ -408,10 +368,8 @@ export function PaymentsPage() {
             key={key}
             aria-pressed={view === key}
             onClick={() => {
-              if (view !== key) {
-                handleUserChange(null);
-                setView(key);
-              }
+              setHistoryOpen(false);
+              setView(key);
             }}
           >
             <Icon aria-hidden="true" size={uiTokens.icons.control} />
@@ -426,15 +384,10 @@ export function PaymentsPage() {
         className={classes.workspace}
         role="region"
         aria-label={t("nav.payments")}
-        aria-busy={Boolean(
-          view !== "users"
-            ? ledger.isFetching
-            : selectedUser &&
-                (paymentsQuery.isPending || paymentsQuery.isFetching),
-        )}
+        aria-busy={fixedOwner ? paymentsQuery.isFetching : ledger.isFetching}
       >
-        {view !== "users" ? (
-          ledger.isPending ? (
+        <div hidden={!!fixedOwner}>
+          {ledger.isPending ? (
             <ListSkeleton label={t("payments.loading.payments")} />
           ) : ledger.isError ? (
             <ErrorState
@@ -445,7 +398,7 @@ export function PaymentsPage() {
             />
           ) : (
             <FinancePanel
-              downloadTarget={downloadTarget}
+              downloadTarget={fixedOwner ? null : downloadTarget}
               records={ledger.data}
               users={users}
               overview={view === "overview"}
@@ -459,128 +412,63 @@ export function PaymentsPage() {
                 openDetail(payment);
               }}
             />
-          )
-        ) : !users.length ? (
-          <EmptyState
-            icon={<Users size={uiTokens.icons.empty} aria-hidden="true" />}
-            title={t("payments.noUsersTitle")}
-            description={t("payments.noUsersDescription")}
-            action={
+          )}
+        </div>
+        {!users.length &&
+          !ledger.isPending &&
+          !ledger.isError &&
+          !ledger.data?.length && (
+            <EmptyState
+              icon={<Users size={uiTokens.icons.empty} aria-hidden="true" />}
+              title={t("payments.noUsersTitle")}
+              description={t("payments.noUsersDescription")}
+              action={
+                <Button
+                  component={Link}
+                  href="/users"
+                  leftSection={
+                    <Users size={uiTokens.icons.control} aria-hidden="true" />
+                  }
+                >
+                  {t("payments.goToUsers")}
+                </Button>
+              }
+            />
+          )}
+        {fixedOwner && (
+          <div className={classes.history}>
+            <Group justify="space-between" className={classes.mobileUser}>
+              <strong>{fixedOwner.fullName}</strong>
               <Button
-                component={Link}
-                href="/users"
-                leftSection={
-                  <Users size={uiTokens.icons.control} aria-hidden="true" />
-                }
+                variant="subtle"
+                onClick={() => {
+                  setHistoryOpen(false);
+                  listRegionRef.current?.focus();
+                }}
               >
-                {t("payments.goToUsers")}
+                {t("payments.finance.back")}
               </Button>
-            }
-          />
-        ) : (
-          <div className={classes.directory}>
-            {showDirectory && (
-              <DirectoryControls
-                allUsers={users}
-                search={search}
-                onSearchChange={(value) => {
-                  setSearch(value);
-                  pagination.setPage(1);
-                  handleUserChange(null);
-                }}
-                statusFilter={filter}
-                onStatusFilterChange={(value) => {
-                  setFilter(value);
-                  pagination.setPage(1);
-                  handleUserChange(null);
-                }}
-                searchInputRef={searchRef}
+            </Group>
+            {paymentsQuery.isPending ? (
+              <ListSkeleton label={t("payments.loading.payments")} />
+            ) : paymentsQuery.isError ? (
+              <ErrorState
+                title={t("payments.errors.load")}
+                description={t("payments.errors.loadDescription")}
+                retryLabel={t("common.retry")}
+                onRetry={() => void paymentsQuery.refetch()}
+              />
+            ) : (
+              <PaymentHistory
+                downloadTarget={downloadTarget}
+                owner={fixedOwner}
+                key={fixedOwner.uid}
+                records={payments}
+                refreshing={paymentsQuery.isFetching}
+                openRegister={openRegister}
+                openDetail={openDetail}
               />
             )}
-            {ledger.isError && showDirectory && (
-              <Button variant="subtle" onClick={() => void ledger.refetch()}>
-                {t("payments.errors.load")} {t("common.retry")}
-              </Button>
-            )}
-            <div className={classes.columns}>
-              {showDirectory && (
-                <DirectoryResults
-                  pagination={pagination}
-                  total={users.length}
-                  selectedId={selectedUser?.uid}
-                  onPageChange={(page) => {
-                    pagination.setPage(page);
-                    handleUserChange(null);
-                  }}
-                  summary={(person) => {
-                    if (!ledger.data || ledger.isError) return null;
-                    const balance = balances.get(person.uid);
-                    return (
-                      <span className={classes.balance}>
-                        {formatPaymentAmount(
-                          balance?.cents ?? 0,
-                          PAYMENT_CURRENCY,
-                          i18n.language,
-                        )}{" "}
-                        · {t("payments.count", { count: balance?.count ?? 0 })}
-                      </span>
-                    );
-                  }}
-                  onSelect={(person) => {
-                    handleUserChange(person.uid);
-                    if (mobile)
-                      requestAnimationFrame(() =>
-                        listRegionRef.current?.focus(),
-                      );
-                  }}
-                />
-              )}
-              {selectedUser && (
-                <div className={classes.history}>
-                  {mobile && (
-                    <Group
-                      justify="space-between"
-                      className={classes.mobileUser}
-                    >
-                      <strong>{selectedUser.fullName}</strong>
-                      <Button
-                        variant="subtle"
-                        onClick={() => {
-                          handleUserChange(null);
-                          requestAnimationFrame(() =>
-                            searchRef.current?.focus(),
-                          );
-                        }}
-                      >
-                        {t("payments.finance.change")}
-                      </Button>
-                    </Group>
-                  )}
-                  {paymentsQuery.isPending ? (
-                    <ListSkeleton label={t("payments.loading.payments")} />
-                  ) : paymentsQuery.isError ? (
-                    <ErrorState
-                      title={t("payments.errors.load")}
-                      description={t("payments.errors.loadDescription")}
-                      retryLabel={t("common.retry")}
-                      onRetry={() => void paymentsQuery.refetch()}
-                    />
-                  ) : (
-                    <>
-                      <PaymentHistory
-                        downloadTarget={downloadTarget}
-                        owner={selectedUser}
-                        key={selectedUser.uid}
-                        records={payments}
-                        refreshing={paymentsQuery.isFetching}
-                        openRegister={openRegister}
-                        openDetail={openDetail}
-                      />
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
           </div>
         )}
       </div>
@@ -608,19 +496,12 @@ export function PaymentsPage() {
             closeOnEscape={deleteTarget === null}
             closeOnClickOutside={deleteTarget === null}
             onHistory={
-              view === "users"
+              fixedOwner
                 ? undefined
                 : () => {
                     setDetailReturnFocus(false);
                     closeDetail();
-                    setSearch("");
-                    setFilter("all");
-                    pagination.setPage(
-                      pagination.pageForIndex(
-                        users.findIndex((u) => u.uid === selectedUser.uid),
-                      ),
-                    );
-                    setView("users");
+                    setHistoryOpen(true);
                     requestAnimationFrame(() => listRegionRef.current?.focus());
                   }
             }
@@ -722,48 +603,6 @@ function PaymentHistory({
           />,
           downloadTarget,
         )}
-      <div className={classes.summaryGrid}>
-        <div className={classes.summaryCard}>
-          <Text size="xs" className={classes.cMuted_fwSemibold}>
-            {t("payments.summary.total")}
-          </Text>
-          <span className={classes.summaryValue}>
-            {formatPaymentAmount(totalCents, PAYMENT_CURRENCY, i18n.language)}
-          </span>
-          <span className={classes.summaryNote}>
-            {t("payments.summary.totalNote")} · {PAYMENT_CURRENCY}
-          </span>
-        </div>
-        <div className={classes.summaryCard}>
-          <Text size="xs" className={classes.cMuted_fwSemibold}>
-            {t("payments.summary.count")}
-          </Text>
-          <span className={classes.summaryValue}>{payments.length}</span>
-          <span className={classes.summaryNote}>
-            {t("payments.summary.countNote")}
-          </span>
-        </div>
-        <div className={classes.summaryCard}>
-          <Text size="xs" className={classes.cMuted_fwSemibold}>
-            {t("payments.summary.latest")}
-          </Text>
-          <span className={classes.summaryValue}>
-            {latestPayment
-              ? formatPaymentAmount(
-                  latestPayment.amountCents,
-                  latestPayment.currency,
-                  i18n.language,
-                )
-              : t("payments.summary.none")}
-          </span>
-          <span className={classes.summaryNote}>
-            {latestPayment
-              ? formatPaymentDate(latestPayment.createdAt, i18n.language)
-              : t("payments.summary.none")}
-          </span>
-        </div>
-      </div>
-
       {records.length > 0 && (
         <div className={classes.filters}>
           <div className={classes.primaryFilters}>
@@ -836,6 +675,48 @@ function PaymentHistory({
           </Button>
         </div>
       )}
+      <div className={classes.summaryGrid}>
+        <div className={classes.summaryCard}>
+          <Text size="xs" className={classes.cMuted_fwSemibold}>
+            {t("payments.summary.total")}
+          </Text>
+          <span className={classes.summaryValue}>
+            {formatPaymentAmount(totalCents, PAYMENT_CURRENCY, i18n.language)}
+          </span>
+          <span className={classes.summaryNote}>
+            {t("payments.summary.totalNote")} · {PAYMENT_CURRENCY}
+          </span>
+        </div>
+        <div className={classes.summaryCard}>
+          <Text size="xs" className={classes.cMuted_fwSemibold}>
+            {t("payments.summary.count")}
+          </Text>
+          <span className={classes.summaryValue}>{payments.length}</span>
+          <span className={classes.summaryNote}>
+            {t("payments.summary.countNote")}
+          </span>
+        </div>
+        <div className={classes.summaryCard}>
+          <Text size="xs" className={classes.cMuted_fwSemibold}>
+            {t("payments.summary.latest")}
+          </Text>
+          <span className={classes.summaryValue}>
+            {latestPayment
+              ? formatPaymentAmount(
+                  latestPayment.amountCents,
+                  latestPayment.currency,
+                  i18n.language,
+                )
+              : t("payments.summary.none")}
+          </span>
+          <span className={classes.summaryNote}>
+            {latestPayment
+              ? formatPaymentDate(latestPayment.createdAt, i18n.language)
+              : t("payments.summary.none")}
+          </span>
+        </div>
+      </div>
+
       {refreshing ? (
         <div
           className={classes.refreshingStatus}

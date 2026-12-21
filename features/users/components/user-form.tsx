@@ -2,14 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Select, Text, TextInput } from "@mantine/core";
-import {
-  Save,
-  Trash2,
-  X,
-  UserRound,
-  HeartPulse,
-  ShieldCheck,
-} from "lucide-react";
+import { Save, X, UserRound, HeartPulse, ShieldCheck } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { formatPhone } from "../phone";
@@ -53,7 +46,6 @@ type UserFormProps = {
   isSubmitting?: boolean;
   onSubmit: (values: UserFormOutput) => Promise<void> | void;
   onCancel: () => void;
-  onDelete?: () => void;
 };
 
 export function UserForm({
@@ -61,7 +53,6 @@ export function UserForm({
   isSubmitting = false,
   onSubmit,
   onCancel,
-  onDelete,
 }: UserFormProps) {
   const { t } = useTranslation();
   const form = useForm<UserFormInput, unknown, UserFormOutput>({
@@ -291,45 +282,28 @@ export function UserForm({
       </div>
 
       <div data-dialog-actions="" className={classes.formActions}>
-        {onDelete ? (
-          <Button
-            type="button"
-            variant="subtle"
-            color="red"
-            data-delete
-            leftSection={
-              <Trash2 size={uiTokens.icons.control} aria-hidden="true" />
-            }
-            onClick={onDelete}
-            disabled={isSubmitting}
-          >
-            {t("users.form.delete")}
-          </Button>
-        ) : null}
-        <div className={classes.formActionButtons}>
-          <Button
-            type="button"
-            variant="default"
-            leftSection={<X size={uiTokens.icons.control} aria-hidden="true" />}
-            onClick={onCancel}
-            disabled={isSubmitting}
-          >
-            {t("users.form.cancel")}
-          </Button>
-          <Button
-            type="submit"
-            leftSection={
-              <Save size={uiTokens.icons.control} aria-hidden="true" />
-            }
-            loading={isSubmitting}
-          >
-            {isSubmitting
-              ? t("users.form.saving")
-              : user
-                ? t("users.form.save")
-                : t("users.form.create")}
-          </Button>
-        </div>
+        <Button
+          type="button"
+          variant="default"
+          leftSection={<X size={uiTokens.icons.control} aria-hidden="true" />}
+          onClick={onCancel}
+          disabled={isSubmitting}
+        >
+          {t("users.form.cancel")}
+        </Button>
+        <Button
+          type="submit"
+          leftSection={
+            <Save size={uiTokens.icons.control} aria-hidden="true" />
+          }
+          loading={isSubmitting}
+        >
+          {isSubmitting
+            ? t("users.form.saving")
+            : user
+              ? t("users.form.save")
+              : t("users.form.create")}
+        </Button>
       </div>
     </form>
   );

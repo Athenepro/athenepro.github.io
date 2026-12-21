@@ -119,3 +119,6 @@
 .gapXxs {
   gap: var(--mantine-spacing-xxs);
 }
+.paymentRow:hover :is(.rowSecondary, .rowAmountSub, .rowChevron) {
+  color: var(--app-selected-dimmed);
+}

@@ -183,9 +183,6 @@ export function UsersPage() {
       await deleteUser.mutateAsync(deleteTarget.uid);
       focusListAfterDeleteRef.current = true;
       setReturnFocusToDeleteTrigger(false);
-      if (formMode === "edit" && editTarget?.uid === deleteTarget.uid) {
-        closeForm();
-      }
       setDeleteTarget(null);
       showToast({
         tone: "success",
@@ -255,8 +252,6 @@ export function UsersPage() {
         centered
         size="lg"
         fullScreen={mobile}
-        closeOnEscape={deleteTarget === null}
-        closeOnClickOutside={deleteTarget === null}
         overlayProps={APP_OVERLAY_PROPS}
         closeButtonProps={{ "aria-label": t("common.close") }}
       >
@@ -274,7 +269,6 @@ export function UsersPage() {
             isSubmitting={updateUser.isPending}
             onSubmit={handleSubmit}
             onCancel={closeForm}
-            onDelete={() => openDelete(editTarget)}
           />
         ) : null}
       </Modal>

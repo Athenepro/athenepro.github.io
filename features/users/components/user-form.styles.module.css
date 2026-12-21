@@ -43,17 +43,8 @@
   padding-top: var(--space-4);
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.formActionButtons {
-  display: flex;
-  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-2);
-  margin-inline-start: auto;
 }
 
 @media (width < 48em) {
@@ -71,7 +62,7 @@
   color: var(--mantine-color-accent-text);
 }
 @media (width < 36em) {
-  .formActionButtons {
+  .formActions {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     width: 100%;
