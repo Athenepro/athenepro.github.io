@@ -112,9 +112,7 @@ git diff --cached
 
 If the original release was never recorded, supply the verified `--from` tag and `--template` URL throughout. See the legacy procedure above. Review conflicts in the candidate with the same external updater. After a successful migration, use the product's own updater again.
 
-Migration 006 adds optional notifications. It merges the Settings integration, English and Spanish translations, capabilities and Android Gradle and manifest changes. Push stays off by default. The updater retains the app identity, brand, custom routes and local edits. Protected paths stay local. Conflicting changes require review. If your product replaced Settings or added languages, review the integration and translate the new keys. Web-only validation keeps native sources and can refresh an unchanged template Cargo lock without Rust. Native profiles regenerate locks with Cargo. No data migration or credentials are required.
-
-To opt in afterward, follow the [notifications guide](notifications.md).
+Migration 006 is part of the recorded baseline. Preserve product-specific removals when reviewing future updates.
 
 ## Release notes: v0.2.0-template
 

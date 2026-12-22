@@ -1,6 +1,5 @@
 {
   "platforms": ["web", "macos", "windows", "linux", "android", "ios"],
   "firebase": true,
-  "notifications": false,
   "sqlite": true
 }

@@ -51,7 +51,7 @@ Use `useFirebase()` for session state and `getFirebaseClient()` for SDK services
 Enable Email/Password Auth and create the desired databases/bucket in Firebase first.
 Public environment variables identify the project; **permissions come from deployed
 Security Rules**, not env flags. This app is administrator-only: Firestore grants any
-signed-in account read/write access to app data. The [web push sender](docs/notifications.md) owns two private collections. Storage and RTDB remain scoped to each
+signed-in account read/write access to app data. Storage and RTDB remain scoped to each
 UID namespace. Keep public registration disabled in Firebase Console and create
 administrator accounts manually. Deploy the rules explicitly after reviewing existing
 remote rules.

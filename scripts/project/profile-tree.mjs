@@ -93,14 +93,10 @@ if (supplied) {
         "storagePrefix",
       ],
     ],
-    [
-      "config/capabilities.json",
-      ["platforms", "firebase", "sqlite", "notifications"],
-    ],
+    ["config/capabilities.json", ["platforms", "firebase", "sqlite"]],
   ]) {
     const defaults = JSON.parse(read(file));
     for (const key of keys) {
-      if (key === "notifications" && !Object.hasOwn(defaults, key)) continue;
       if (app[key] !== undefined) defaults[key] = app[key];
     }
     changes.set(file, encode(defaults));

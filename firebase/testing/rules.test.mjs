@@ -122,7 +122,7 @@ test("Firebase emulators grant admins access to application documents and keep f
         await deleteDoc(doc(owner.db, "public/example"));
       },
     );
-    await t.test("Push registrations belong only to the server", async () => {
+    await t.test("Retired registration paths remain inaccessible", async () => {
       for (const root of ["_pushDevices", "_pushTokens"]) {
         for (const { db } of [owner, guest]) {
           const ref = doc(db, root, "sample");

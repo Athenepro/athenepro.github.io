@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
-import { checkPush } from "./push-doctor.mjs";
 import { nativePlan } from "./native-plan.mjs";
 import { identity, capabilities, prerequisites } from "./config.mjs";
 import { json, encode, apply, read } from "./files.mjs";
@@ -61,8 +60,6 @@ else if (action === "doctor") {
   check("Modules", () =>
     checkModules(caps, json("package.json"), existsSync, read),
   );
-  if (caps.notifications || (caps.firebase && !v.target))
-    check("Push notifications", () => checkPush(v.target, app.identifier));
   check("Views and translations", () => locales(process.cwd()));
   check("Design", () => {
     designSchema.parse(json("config/design.json"));

@@ -35,9 +35,7 @@ account.
 - Do not store binaries in Firestore. Photo fields hold a Firebase Storage object
   path or a download URL, using one convention consistently.
 - The current authorization model grants every authenticated account read/write
-  access to application data. The sender exclusively manages the top-level
-  `_pushDevices` (installation records, registration tokens and expiry) and
-  `_pushTokens` (token ownership) collections. Client reads and writes are denied. This contract is compatible with that administrator-only
+  access to application data. This contract is compatible with that administrator-only
   model, but the data includes personal and financial information and must never
   become publicly readable.
 

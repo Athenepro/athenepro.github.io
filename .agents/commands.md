@@ -22,7 +22,7 @@ Maintain this inventory as required by the [core rules](rules/core.md).
 | `npm run i18n:generate` | Regenerate navigation and locale indexes from views and messages. Requires installed dependencies. Overwrites generated files. Pass -- --dry-run to preview. |
 | `npm run i18n:check` | Validate translations, generated indexes, routes and journey coverage with installed dependencies. Read-only. |
 | `npm run feature:add` | Scaffold a static view, locales, public entry, tests and optional form. Requires installed dependencies. Pass -- --name customers [--route clients] [--title-es Clientes] [--title-en Customers] [--navigation] [--form] [--persistence local] [--dry-run]. |
-| `npm run module:add` | Enable -- --name notifications (requires Rust and npm, includes Firebase messaging and auth SDK), --name sqlite (native) or --name firebase --source <trusted matching starter>. Use --dry-run for preview. Updates files, installs npm dependencies, validates with applicable toolchains and Chromium. A failed check restores sources and locks. Use npm ci to refresh installed dependencies if needed. |
+| `npm run module:add` | Enable -- --name sqlite (native) or --name firebase --source <trusted matching starter>. Use --dry-run for preview. Updates files, installs npm dependencies, validates with applicable toolchains and Chromium. A failed check restores sources and locks. Use npm ci to refresh installed dependencies if needed. |
 | `npm run platform:add` | Add a validation target with -- --target android, ios, linux, windows, macos or web. Use --dry-run for preview. Refreshes locks and validates with Chromium and applicable Rust tools. All build targets are available before this command. |
 | `npm run brand:check` | Check local brand settings, logo markup and PNG dimensions with installed dependencies. Read-only. |
 | `npm run brand:icons` | Replace web icon from public/brand/icon.png and generate Tauri icons with the installed native CLI. Pass -- --dry-run to preview. Inspect generated assets before packaging. |
@@ -135,10 +135,6 @@ See [native state](state/native.md) for signing and host prerequisites.
 | `node scripts/native.mjs <action> [target] [args]` | Runner behind `native` and native aliases; same side effects and requirements. |
 | `npm run native:identity -- --name "My App" --identifier com.company.myapp [--write]` | Preview native identity synchronization; `--write` edits config/app.json and Tauri/Android/Apple files and moves MainActivity. No SDK required. |
 | `node scripts/native-identity.mjs --name "My App" --identifier com.company.myapp [--write]` | Direct identity CLI; same effects as the npm command. |
-| `npm run test:notifications` | Test registration, delivery policy, ownership and generators offline with Node and installed root dependencies. No cloud calls. |
-| `npm --prefix push-server ci --ignore-scripts` | Install locked Firebase Admin dependencies separately for the optional sender. Requires npm. Replaces push-server/node_modules. |
-| `npm --prefix push-server start` | Run the optional sender with Firebase Admin credentials, Firestore and allowed origins. Registers devices and delivers authenticated test messages. |
-| `npm --prefix push-server test` | Exercise sender policy and provider payloads offline with Node. No credentials or external writes. |
 | `npm run test:native` | Offline Node tests for host/signing/architecture plans and identity synchronization; no native builds. |
 
 Native development starts the frontend automatically. SDKs and Rust targets must

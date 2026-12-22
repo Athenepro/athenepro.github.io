@@ -7,7 +7,6 @@ export interface FirebaseEnvironment {
   projectId?: string;
   appId?: string;
   storageBucket?: string;
-  messagingSenderId?: string;
   databaseURL?: string;
   functionsRegion?: string;
   useEmulators?: string;
@@ -82,9 +81,6 @@ export function parseFirebaseConfig(
       projectId,
       appId: env.appId!.trim(),
       storageBucket: env.storageBucket!.trim(),
-      ...(env.messagingSenderId?.trim()
-        ? { messagingSenderId: env.messagingSenderId.trim() }
-        : {}),
       ...(env.databaseURL?.trim()
         ? { databaseURL: env.databaseURL.trim() }
         : {}),
@@ -103,7 +99,6 @@ export function readFirebaseConfig() {
     projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
     appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
     storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-    messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
     databaseURL: process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL,
     functionsRegion: process.env.NEXT_PUBLIC_FIREBASE_FUNCTIONS_REGION,
     useEmulators: process.env.NEXT_PUBLIC_FIREBASE_USE_EMULATORS,

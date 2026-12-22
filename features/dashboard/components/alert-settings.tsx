@@ -99,7 +99,7 @@ export function AlertSettings({
   );
 }
 
-export function AlertPreferences({ children }: { children?: ReactNode }) {
+export function AlertPreferences() {
   const { t } = useTranslation();
   const { prefs, save } = useAlertPreferences();
   return (
@@ -116,7 +116,6 @@ export function AlertPreferences({ children }: { children?: ReactNode }) {
           save={save.mutateAsync}
           busy={save.isPending}
         >
-          {children}
           {save.isError && (
             <p role="alert" className={c.failure}>
               {t("overview.failed")}
@@ -134,7 +133,6 @@ export function AlertPreferences({ children }: { children?: ReactNode }) {
       ) : (
         <p role="status">{t("customization.loading")}</p>
       )}
-      {!prefs.data && children}
     </section>
   );
 }

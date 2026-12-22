@@ -7,7 +7,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { setPushIdentity } from "@/lib/push/client";
 import type { User } from "firebase/auth";
 import { useQueryClient } from "@tanstack/react-query";
 import { readFirebaseConfig } from "@/lib/firebase/config";
@@ -58,7 +57,6 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
           client.auth,
           (user) => {
             if (!active) return;
-            setPushIdentity(user);
             const nextIdentity = user?.uid ?? null;
             if (identity !== nextIdentity) clearPrivateQueries();
             identity = nextIdentity;
@@ -72,7 +70,6 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
           (error) => {
             if (!active) return;
             clearPrivateQueries();
-            setPushIdentity(null);
             setSession({ ...initialSession, status: "error", error });
           },
         );

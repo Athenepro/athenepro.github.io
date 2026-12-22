@@ -30,10 +30,6 @@ export const modules = {
     tests: ["test:firebase:rules"],
     env: "NEXT_PUBLIC_FIREBASE_",
   },
-  notifications: {
-    paths: ["lib/push", "push-server"],
-    tests: ["test:notifications"],
-  },
   sqlite: {
     paths: [],
     dependency: "@tauri-apps/plugin-sql",
