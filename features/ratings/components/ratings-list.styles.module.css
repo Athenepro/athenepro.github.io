@@ -20,7 +20,8 @@
   text-align: start;
 }
 
-.ratingRow:hover {
+.ratingRow:where(:not(:disabled)):hover {
+  box-shadow: var(--app-hover-border);
   background: var(--app-item-hover);
 }
 
@@ -32,10 +33,6 @@
 .ratingRow:disabled {
   cursor: not-allowed;
   opacity: 0.48;
-}
-
-.ratingRow:disabled:hover {
-  background: transparent;
 }
 
 .ratingRowSelection {

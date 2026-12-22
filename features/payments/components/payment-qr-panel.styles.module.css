@@ -1,15 +1,14 @@
 .qrPanel {
   display: flex;
   flex-direction: column;
-  gap: var(--app-space-10px);
-  padding: var(--space-3);
+  gap: var(--space-3);
+  padding: var(--space-4);
   border-radius: var(--mantine-radius-md);
   background: var(--app-inset-background);
 }
 
 .qrPanelCompact {
   justify-content: center;
-  padding: var(--app-space-10px);
 }
 
 .qrHead {
@@ -63,8 +62,8 @@
 .qrWarning {
   display: flex;
   align-items: flex-start;
-  gap: var(--app-space-7px);
-  padding: var(--app-space-9px) var(--app-space-10px);
+  gap: var(--space-2);
+  padding: var(--space-3);
   border-radius: var(--mantine-radius-sm);
   background: var(--mantine-color-yellow-light);
   color: var(--mantine-color-warning);

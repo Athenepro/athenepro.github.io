@@ -18,7 +18,7 @@
 
 .fixedIsland {
   min-width: 0;
-  padding: var(--space-3) var(--space-4);
+  padding-block: var(--space-2);
   border-radius: var(--mantine-radius-md);
   background: var(--app-panel-background);
 }
@@ -55,12 +55,12 @@
 .formFields {
   display: flex;
   flex-direction: column;
-  gap: var(--app-space-13px);
+  gap: var(--space-4);
   min-width: 0;
 }
 
 .confirmBox {
-  padding: var(--app-space-10px) var(--space-3);
+  padding: var(--space-3);
   border-radius: var(--mantine-radius-md);
   background: var(--app-panel-background);
 }

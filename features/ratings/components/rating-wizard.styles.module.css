@@ -81,7 +81,7 @@
   align-items: center;
   gap: var(--app-space-7px);
   width: 100%;
-  padding: var(--app-space-7px) var(--app-space-9px);
+  padding: var(--space-2) var(--space-3);
   border: 0;
   border-radius: var(--mantine-radius-sm);
   background: transparent;
@@ -92,6 +92,10 @@
 }
 
 .stepButton:hover {
+  box-shadow: var(--app-hover-border);
+}
+.stepButton:where(:not(.stepButtonCurrent)):hover {
+  background: var(--app-item-hover);
   color: var(--mantine-color-text);
 }
 
@@ -223,6 +227,8 @@
 }
 
 .imagePickerButton:hover {
+  border-radius: var(--mantine-radius-md);
+  box-shadow: var(--app-hover-border);
   background: var(--app-item-hover);
 }
 
@@ -368,6 +374,8 @@
 }
 
 .fmsButton:hover {
+  border-radius: var(--mantine-radius-sm);
+  box-shadow: var(--app-hover-border);
   color: var(--mantine-color-text);
 }
 

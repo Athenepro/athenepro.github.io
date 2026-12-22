@@ -78,3 +78,24 @@
   background: var(--app-danger-confirm);
   color: var(--mantine-color-red-0);
 }
+
+.dropdown :is([role="menuitem"], [role="option"]) {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--mantine-radius-md);
+}
+.dropdown
+  :is([role="menuitem"], [role="option"]):is(
+    :hover,
+    [data-combobox-selected],
+    [data-menu-active]
+  ):not([data-disabled], :disabled) {
+  background: var(--app-item-hover);
+  box-shadow: var(--app-hover-border);
+}
+:is(.action, .secondary, .danger):hover:not(
+    :disabled,
+    [data-disabled],
+    [data-loading]
+  ) {
+  box-shadow: var(--app-hover-border);
+}

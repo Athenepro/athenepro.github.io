@@ -143,6 +143,9 @@
   color: var(--text-primary);
   background: transparent;
 }
+.page > div:only-child {
+  grid-column: 1 / -1;
+}
 .page:not(:has(.layer)) p {
   color: var(--text-secondary);
 }
@@ -203,8 +206,7 @@
   .page:not(:has(.layer)) h1 {
     font-size: var(--app-compact-title);
   }
-  .page:not(:has(.layer)) > :nth-child(2),
-  .page > :nth-child(3) {
+  .page > .actions {
     grid-area: 2 / 1 / auto / -1;
   }
   .page .layer[data-art]:not([data-art="mountains"]) {
@@ -240,7 +242,10 @@
   .actions button {
     flex: 1 1 0;
     height: auto;
-    padding: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+  }
+  .actions button [data-position="left"] {
+    margin-inline-end: var(--space-1);
   }
   .actions button span {
     white-space: normal;

@@ -88,6 +88,7 @@
 }
 .account {
   min-width: 0;
+  padding-inline: var(--space-1);
   font-size: var(--type-aux);
 }
 .account > div {

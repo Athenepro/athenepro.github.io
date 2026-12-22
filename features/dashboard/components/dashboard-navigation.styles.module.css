@@ -25,6 +25,7 @@
 }
 @media (hover: hover) {
   .navigationLink:not([data-active]):hover {
+    box-shadow: var(--app-hover-border);
     background: var(--app-item-hover);
   }
 }

@@ -66,6 +66,10 @@
     var(--mantine-color-nord-8) 50%,
     var(--mantine-color-nord-3)
   );
+  --app-stat-inset: var(--space-2);
+  --app-hover-border: inset 0 0 0 var(--border-width) var(--input-border-hover);
+  --app-directory-columns: minmax(var(--app-size-360px), 2fr) minmax(0, 3fr);
+  --app-panel-gap: min(var(--space-page), var(--space-6));
   --app-inset-background: var(--surface-hover);
   --app-dialog-inset: clamp(var(--space-5), 4vw, var(--space-8));
   --app-dialog-background: var(--app-panel-background);
@@ -217,5 +221,17 @@
 @media (width < 48em) {
   :root {
     --app-chart-height: 5rem;
+  }
+}
+
+@media (width <= 62em) {
+  :root {
+    --app-directory-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width < 75em) {
+  :root {
+    --app-stat-inset: var(--space-1);
   }
 }

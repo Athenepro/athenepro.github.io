@@ -75,6 +75,7 @@
 }
 
 .swapButton:hover {
+  box-shadow: var(--app-hover-border);
   background: var(--app-item-hover);
 }
 

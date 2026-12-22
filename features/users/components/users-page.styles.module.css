@@ -2,5 +2,5 @@
   margin-top: var(--mantine-spacing-xxs);
 }
 .gapLg {
-  gap: var(--mantine-spacing-lg);
+  gap: var(--app-panel-gap);
 }
