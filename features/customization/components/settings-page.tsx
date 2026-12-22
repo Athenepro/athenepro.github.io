@@ -343,6 +343,30 @@ function ImageEditor({
         </div>
       )}
       <div className={c.editor} data-inline={cover || logo}>
+        {texts && defaults && (
+          <div className={c.texts}>
+            {(["name", "tagline"] as const).map((key) => (
+              <Controller
+                key={key}
+                control={texts.control}
+                name={key}
+                render={({ field }) => (
+                  <TextInput
+                    ref={field.ref}
+                    name={field.name}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    label={t(`customization.${key}`)}
+                    maxLength={key === "name" ? 28 : 64}
+                    disabled={mutation.isPending}
+                    placeholder={defaults[key]}
+                  />
+                )}
+              />
+            ))}
+          </div>
+        )}
         {cover ? (
           <CoverPreview
             identity={identity}
@@ -456,30 +480,6 @@ function ImageEditor({
             {t(logo ? "customization.logoFormat" : "customization.format")}
           </p>
         </div>
-        {texts && defaults && (
-          <div className={c.texts}>
-            {(["name", "tagline"] as const).map((key) => (
-              <Controller
-                key={key}
-                control={texts.control}
-                name={key}
-                render={({ field }) => (
-                  <TextInput
-                    ref={field.ref}
-                    name={field.name}
-                    value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    label={t(`customization.${key}`)}
-                    maxLength={key === "name" ? 28 : 64}
-                    disabled={mutation.isPending}
-                    placeholder={defaults[key]}
-                  />
-                )}
-              />
-            ))}
-          </div>
-        )}
       </div>
       {(cover || logo) && mutation.isSuccess && (
         <p role="status">{t("overview.success")}</p>
