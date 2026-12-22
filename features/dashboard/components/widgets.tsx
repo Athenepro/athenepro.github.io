@@ -6,11 +6,11 @@ import {
   RingProgress,
   UnstyledButton,
 } from "@mantine/core";
-import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 import { uiTokens } from "@/styles/theme";
-import { groups, type Category, type Member, type Summary } from "../overview";
+import { groups, type Member, type Summary } from "../overview";
 import type { ListView } from "./dashboard-page";
 import c from "./overview.styles.module.css";
 
@@ -20,14 +20,12 @@ function Card({
   hint,
   show,
   action,
-  onAction,
   children,
 }: {
   title: string;
   hint?: string;
   show: () => void;
-  action?: string;
-  onAction?: () => void;
+  action: string;
   children: ReactNode;
 }) {
   return (
@@ -43,18 +41,10 @@ function Card({
       </h2>
       {hint && <p>{hint}</p>}
       {children}
-      {action &&
-        (onAction ? (
-          <UnstyledButton className={c.action} onClick={onAction}>
-            {action}
-            <ArrowUpRight aria-hidden size={size} />
-          </UnstyledButton>
-        ) : (
-          <span className={c.action}>
-            {action}
-            <ArrowUpRight aria-hidden size={size} />
-          </span>
-        ))}
+      <span className={c.action}>
+        {action}
+        <ArrowUpRight aria-hidden size={size} />
+      </span>
     </section>
   );
 }
@@ -74,40 +64,23 @@ export function Widgets({
 }) {
   const { t } = useTranslation();
   const compact = useMediaQuery("(width < 48em)");
-  const list = (title: string, people: Member[], category?: Category) =>
-    open({ title, entries: people.map((person) => ({ person, category })) });
+  const list = (title: string, people: Member[], filter: ListView["filter"]) =>
+    open({ title, entries: people.map((person) => ({ person })), filter });
   const week = Array.from({ length: 7 }, (_, day) =>
     model.week.filter((p) => p.left === day),
   );
   const max = Math.max(1, ...week.map((day) => day.length));
   const percent = Math.round((100 * model.recent) / model.active.length);
-  const coverage = () =>
-    list(
-      t("overview.coverage"),
-      model.active.filter((person) => !person.alerts.includes("assessment")),
-    );
-  const follow = () =>
-    list(t("overview.assessment"), model.category("assessment"), "assessment");
   const intake = groups.map((g) =>
     model.newUsers.filter((p) => p.intake === g),
   );
-  const overlap = () => list(t("overview.overlap"), model.overlap);
   return (
     <div className={c.widgets}>
       {!!model.dated.length && (
         <Card
           title={t("overview.week")}
           hint={t("overview.weekHint")}
-          show={() =>
-            open({
-              title: t("overview.week"),
-              weekly: true,
-              entries: model.week.map((person) => ({
-                person,
-                category: "soon",
-              })),
-            })
-          }
+          show={() => list(t("overview.week"), model.week, "week")}
           action={t("overview.viewWeek")}
         >
           <div className={c.plot}>
@@ -140,11 +113,10 @@ export function Widgets({
       <Card
         title={t("overview.coverage")}
         hint={t("overview.recent", { n: interval })}
-        show={coverage}
-        onAction={follow}
-        action={t("overview.follow")}
+        show={() => list(t("overview.coverage"), model.active, "coverage")}
+        action={t("overview.viewUsers")}
       >
-        <UnstyledButton className={c.coverage} onClick={coverage}>
+        <div className={c.coverage}>
           <RingProgress
             size={
               compact
@@ -165,38 +137,34 @@ export function Widgets({
             </b>
             <small>{t("overview.recentLabel")}</small>
           </span>
-        </UnstyledButton>
+        </div>
       </Card>
       {!!model.overlap.length && (
         <Card
           title={t("overview.overlap")}
           hint={t("overview.overlapHint")}
-          show={overlap}
+          show={() => list(t("overview.overlap"), model.overlap, "overlap")}
           action={t("overview.matches")}
         >
-          <UnstyledButton className={c.cross} onClick={overlap}>
+          <div className={c.cross}>
             <b>{model.overlap.length}</b>
             <small>{t("overview.overlapInfo")}</small>
-          </UnstyledButton>
+          </div>
         </Card>
       )}
       {!!model.newUsers.length && (
         <Card
           title={t("overview.intake")}
           hint={t("overview.intakeHint", { n: model.newUsers.length })}
-          show={() => list(t("overview.intake"), model.newUsers)}
+          show={() => list(t("overview.intake"), model.newUsers, "intake")}
+          action={t("overview.viewUsers")}
         >
           <div className={c.breakdown}>
             {groups.map((g, i) => (
-              <UnstyledButton
-                key={g}
-                className={c.legend}
-                onClick={() => list(t(`overview.${g}`), intake[i])}
-              >
+              <div key={g} className={c.legend}>
                 {t(`overview.${g}`)}
                 <b>{intake[i].length}</b>
-                <ChevronRight aria-hidden size={size} />
-              </UnstyledButton>
+              </div>
             ))}
           </div>
         </Card>

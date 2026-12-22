@@ -150,7 +150,7 @@ guidance.
   (1240x1754 report canvas with metrics, tables, pain summary and photos);
   export failures use the existing error toast and reset the action.
 - `/dashboard` shows active users by membership and assessment status.
-  The weekly card opens a searchable list with an optional day filter.
+  Each widget opens one searchable dialog. Filters for day, assessment, overlapping alerts or onboarding status live inside the dialog.
   Validity runs through one calendar month after the latest payment.
   Users without payments are listed separately. Administrator settings persist in Firestore.
   Recent sign-ups use profile creation dates plus payment and assessment presence.
@@ -167,8 +167,7 @@ guidance.
   Long receipts, movements, assessments and comparisons share multi-page PDF
   and numbered JPG-in-ZIP output. Single-image downloads remain direct JPGs.
   Finances and Transactions share period, user, category, amount, search and
-  currency filters. Totals use integer cents within one currency. Periods and
-  categories link to matching transactions.
+  currency filters. Totals use integer cents within one currency. The trend is informational. Categories link to matching transactions.
   Registration is available from each view with a user selector or a fixed
   profile in individual history. The Bre-B QR and key appear together before
   the fields on mobile and beside them on larger screens. Registration collects

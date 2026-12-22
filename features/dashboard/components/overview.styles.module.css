@@ -16,7 +16,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .page {
-  gap: var(--space-5);
+  gap: var(--app-panel-gap);
   font-variant-numeric: tabular-nums;
 }
 .page h2,
@@ -34,7 +34,6 @@
   font-size: var(--type-aux);
   color: var(--text-secondary);
 }
-.actions,
 .heading,
 .action,
 .profile,
@@ -61,23 +60,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: end;
-  gap: var(--space-3);
-}
-.actions {
-  flex-wrap: wrap;
-}
-
-.page :where(:not(:has([data-banner]))) > .actions button {
-  min-height: var(--target-touch);
-  min-width: var(--target-touch);
-  color: var(--mantine-color-accent-text);
-  background: transparent;
-}
-.page :where(:not(:has([data-banner]))) > .actions button:first-child {
-  background: var(--app-panel-background);
-}
-.page :where(:not(:has([data-banner]))) > .actions button:hover {
-  background: var(--app-item-hover);
+  gap: var(--space-6);
 }
 .stats,
 .card {
@@ -86,12 +69,13 @@
 }
 .stats {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-1) 0;
-  padding: var(--space-2);
+  /* The midpoint matches the gutter between the two cards below. */
+  gap: var(--space-1) calc(var(--app-panel-gap) + 2 * var(--app-stat-inset));
+  padding: var(--app-stat-inset);
 }
 .widgets {
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: var(--space-5);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--app-panel-gap);
 }
 .card,
 .stat {
@@ -127,9 +111,6 @@
 .stat:nth-child(2) b {
   color: var(--mantine-color-red-text);
 }
-.stat:hover {
-  background: var(--app-item-hover);
-}
 .card h2 {
   font-size: var(--type-component);
   letter-spacing: var(--app-letter-spacing--0_02em);
@@ -155,11 +136,8 @@
 .action {
   color: var(--mantine-color-accent-text);
 }
-.row:hover {
-  background: var(--app-item-hover);
-}
 .action {
-  border-radius: 0;
+  padding: var(--space-2) var(--space-3);
   margin-top: auto;
   font-size: var(--type-aux);
   font-weight: var(--weight-semibold);
@@ -181,6 +159,8 @@
   display: block;
   text-align: center;
   font-size: var(--type-section);
+  line-height: var(--app-line-height-1_15);
+  white-space: nowrap;
 }
 .coverage span,
 .row span,
@@ -195,9 +175,13 @@
   margin-top: var(--space-1);
 }
 .coverage {
+  justify-content: center;
+  text-align: center;
   gap: var(--space-5);
 }
 .cross {
+  padding: var(--space-3);
+  border-radius: var(--mantine-radius-md);
   gap: var(--space-1);
 }
 .plot {
@@ -240,10 +224,7 @@
 }
 .legend {
   font-size: var(--app-font-size-15px);
-}
-.legend + .legend {
-  border-top: var(--border-width) solid var(--chart-grid);
-  border-radius: 0;
+  padding: var(--space-2) var(--space-3);
 }
 .breakdown {
   gap: var(--space-1);
@@ -285,7 +266,9 @@
   background: var(--app-accent-surface);
   border-radius: var(--mantine-radius-md);
 }
-.legend:hover {
+.widgets > .card:hover,
+button:is(.stat, .row, .notice):is(:hover, :focus-visible) {
+  box-shadow: var(--app-hover-border);
   background: var(--app-item-hover);
 }
 .row span {
@@ -306,16 +289,10 @@
 @media (width < 75em) {
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: var(--space-1);
-  }
-  .widgets {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: var(--space-4);
   }
   .coverage {
     flex-direction: column;
-    align-items: start;
-    justify-content: center;
+    align-items: center;
     gap: var(--space-2);
   }
   .card {
@@ -323,11 +300,11 @@
   }
 }
 @media (width < 48em) {
-  .page {
-    gap: var(--space-4);
-  }
   .widgets {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .stats {
+    column-gap: 0;
   }
   .stat {
     padding: var(--space-3);
@@ -347,13 +324,6 @@
     padding: var(--space-3);
     gap: var(--space-2);
   }
-  .actions {
-    justify-content: space-between;
-  }
-  .page :where(:not(:has([data-banner]))) > .actions button:first-child {
-    padding-inline: 0;
-    background: transparent;
-  }
   .card {
     padding: var(--space-4);
   }
@@ -361,25 +331,22 @@
   .coverage {
     flex-direction: row;
     align-items: center;
-    justify-content: start;
     gap: var(--space-4);
   }
-  .coverage span {
-    flex: 1;
+  .percent {
+    font-size: var(--type-component);
   }
   .legend {
     font-size: var(--type-aux);
   }
 }
 .heading::after {
+  z-index: var(--app-z-index-4);
   cursor: pointer;
   content: "";
   position: absolute;
   inset: 0;
   border-radius: var(--mantine-radius-lg);
-}
-.card button:not(.heading) {
-  position: relative;
 }
 .stack button {
   white-space: normal;
@@ -389,12 +356,12 @@
   overflow-wrap: anywhere;
 }
 
-button:is(.coverage, .cross, .notice):hover {
-  background: var(--app-item-hover);
+.widgets .heading:focus-visible {
+  outline: none;
 }
-
-.card:hover .action {
-  text-decoration: underline;
+.widgets .heading:focus-visible::after {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--space-1);
 }
 
 .preferences {
@@ -411,7 +378,7 @@ button:is(.coverage, .cross, .notice):hover {
   color: var(--mantine-color-accent-text);
 }
 .preferences form {
-  gap: var(--space-6);
+  gap: var(--space-section);
   min-width: 0;
 }
 .preferences button {

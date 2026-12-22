@@ -1,6 +1,6 @@
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import { Timestamp } from "firebase/firestore";
-import { screen, within, waitFor } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { createTestI18n } from "@/testing/i18n";
@@ -122,21 +122,15 @@ it("validates supported alert periods", () => {
   );
 });
 function setup(data = sample()) {
-  const save = vi.fn().mockResolvedValue(undefined);
   render(
     <I18nextProvider i18n={createTestI18n("es")}>
-      <Overview
-        data={data}
-        saveChange={save}
-        refreshing={false}
-        refresh={vi.fn()}
-      />
+      <Overview data={data} />
     </I18nextProvider>,
   );
-  return { save, user: userEvent.setup() };
+  return { user: userEvent.setup() };
 }
 it("opens the whole week from one control and keeps the day filter when returning from a profile", async () => {
-  const { user, save } = setup();
+  const { user } = setup();
   expect(screen.queryByText("Vencimientos a 30 días")).toBeNull();
   expect(screen.queryByText("Revisión de hoy")).toBeNull();
   const week = screen.getByRole("button", { name: "Próximos 7 días" });
@@ -153,24 +147,18 @@ it("opens the whole week from one control and keeps the day filter when returnin
   expect(dialog.queryByText("Marcar como revisado")).toBeNull();
   await user.click(dialog.getByText("Volver a la lista"));
   expect(dialog.getByRole("combobox")).toHaveValue(String(today));
-  expect(save).not.toHaveBeenCalled();
 });
-it("retries saving alert settings", async () => {
-  const { user, save } = setup();
-  save.mockRejectedValueOnce(new Error("offline"));
-  await user.click(screen.getByRole("button", { name: "Configurar avisos" }));
-  const dialog = within(await screen.findByRole("dialog"));
-  await user.selectOptions(dialog.getAllByRole("combobox")[0], "14");
-  await user.click(dialog.getByText("Guardar cambios"));
-  expect(await dialog.findByRole("alert")).toBeVisible();
-  await user.click(dialog.getByText("Guardar cambios"));
-  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  expect(save).toHaveBeenLastCalledWith({ days: 14, interval: 60 });
+it("keeps the dashboard header free of manual controls", () => {
+  setup();
+  expect(
+    screen.queryByRole("button", { name: "Configurar avisos" }),
+  ).toBeNull();
+  expect(screen.queryByRole("button", { name: "Actualizar datos" })).toBeNull();
 });
 it("keeps unpaid users separate without manual expiry controls", async () => {
   const data = sample();
   data.lastPayment.clear();
-  const { user, save } = setup(data);
+  const { user } = setup(data);
   expect(screen.queryByText("Vencimientos a 30 días")).toBeNull();
   await user.click(screen.getAllByRole("button", { name: /^Sin pagos/ })[0]);
   const dialog = within(await screen.findByRole("dialog"));
@@ -180,5 +168,29 @@ it("keeps unpaid users separate without manual expiry controls", async () => {
   expect(dialog.getByText("Último pago")).toBeVisible();
   expect(document.querySelector('input[type="date"]')).toBeNull();
   expect(dialog.queryByText("Marcar como revisado")).toBeNull();
-  expect(save).not.toHaveBeenCalled();
 });
+it.each([
+  ["Seguimiento", "assessment", "Bea Pérez", "Ana Pérez"],
+  ["Primeros 30 días", "paidOnly", "Bea Pérez", "Ana Pérez"],
+  ["Alertas cruzadas", "expired", "Bea Pérez", "Carla Pérez"],
+])(
+  "opens %s as one action and filters inside the dialog",
+  async (title, filter, shown, hidden) => {
+    const data = sample();
+    if (filter === "paidOnly") data.latest.delete("Bea");
+    const { user } = setup(data);
+    const button = screen.getByRole("button", { name: title });
+    expect(
+      within(button.closest("section")!).getAllByRole("button"),
+    ).toHaveLength(1);
+    await user.click(button);
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(dialog.getByText(hidden)).toBeVisible();
+    await user.selectOptions(dialog.getByRole("combobox"), filter);
+    expect(dialog.getByText(shown)).toBeVisible();
+    expect(dialog.queryByText(hidden)).toBeNull();
+    await user.click(dialog.getByText(shown));
+    await user.click(dialog.getByText("Volver a la lista"));
+    expect(dialog.getByRole("combobox")).toHaveValue(filter);
+  },
+);

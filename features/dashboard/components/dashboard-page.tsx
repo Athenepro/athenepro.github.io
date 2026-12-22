@@ -4,7 +4,6 @@ import { LoadingState } from "@/components/shared/loading-state";
 import { DialogTitle } from "@/components/shared/dialog";
 import dialogClasses from "@/components/shared/dialog.styles.module.css";
 import {
-  ActionIcon,
   VisuallyHidden,
   Button,
   NativeSelect,
@@ -19,15 +18,12 @@ import {
   CalendarX2,
   CalendarDays,
   ClipboardList,
-  SlidersHorizontal,
-  RefreshCw,
   ChevronRight,
   ArrowLeft,
 } from "lucide-react";
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertSettings } from "./alert-settings";
 import { DirectoryAvatar } from "@/features/users/public";
 import { APP_OVERLAY_PROPS } from "@/components/shared/overlay-props";
 import { ErrorState } from "@/components/shared/error-state";
@@ -35,12 +31,12 @@ import { uiTokens } from "@/styles/theme";
 
 import {
   categories,
+  groups,
   dayMs,
   eventDay,
   overview,
   type Category,
   type Member,
-  type Preferences,
   type OverviewData,
 } from "../overview";
 import { useOverview } from "../use-overview";
@@ -50,8 +46,11 @@ import c from "./overview.styles.module.css";
 const size = uiTokens.icons.action;
 const icons = [CalendarClock, CalendarX2, CalendarDays, ClipboardList];
 export type Entry = { person: Member; category?: Category };
-export type ListView = { title: string; entries: Entry[]; weekly?: boolean };
-type Save = (prefs: Preferences) => Promise<void>;
+export type ListView = {
+  title: string;
+  entries: Entry[];
+  filter?: "week" | "coverage" | "intake" | "overlap";
+};
 
 function MemberDetail({
   entry,
@@ -111,39 +110,17 @@ export function DashboardPage() {
     );
   if (!source.data)
     return <LoadingState scope="module" label={t("overview.loading")} />;
-  return (
-    <Overview
-      key={source.data.today}
-      data={source.data}
-      saveChange={source.save.mutateAsync}
-      refreshing={source.fetching}
-      refresh={() => void source.refresh()}
-    />
-  );
+  return <Overview key={source.data.today} data={source.data} />;
 }
 
-export function Overview({
-  data,
-  saveChange,
-  refresh,
-  refreshing,
-}: {
-  data: OverviewData;
-  saveChange: Save;
-  refresh: () => void;
-  refreshing: boolean;
-}) {
+export function Overview({ data }: { data: OverviewData }) {
   const { t, i18n } = useTranslation();
   const mobile = useMediaQuery("(width < 48em)");
   const model = overview(data);
-  const [day, setDay] = useState("");
+  const [filter, setFilter] = useState("");
   const [search, setSearch] = useState("");
-  const [view, setView] = useState<"settings" | ListView | null>(null);
+  const [view, setView] = useState<ListView | null>(null);
   const [selected, select] = useState<Entry | null>(null);
-  const [status, setStatus] = useState<"idle" | "busy" | "success" | "failed">(
-    "idle",
-  );
-  const busy = status === "busy";
   const backRef = useRef<string>("");
   const listRef = useRef<HTMLHeadingElement>(null);
   const fmt = (
@@ -154,11 +131,10 @@ export function Overview({
       ...options,
       timeZone: "UTC",
     });
-  const open = (next: ListView | "settings" | null) => {
-    setStatus("idle");
+  const open = (next: ListView | null) => {
     select(null);
     setSearch("");
-    setDay("");
+    setFilter("");
     setView(next);
   };
   const categoryList = (category: Category) =>
@@ -166,20 +142,8 @@ export function Overview({
       title: t(`overview.${category}`),
       entries: model.category(category).map((person) => ({ person, category })),
     });
-  const save: Save = async (change) => {
-    setStatus("busy");
-    try {
-      await saveChange(change);
-      select(null);
-      setView(null);
-      setStatus("success");
-    } catch {
-      setStatus("failed");
-    }
-  };
   const back = () => {
     select(null);
-    setStatus("idle");
     requestAnimationFrame(() =>
       document.getElementById(backRef.current)?.focus(),
     );
@@ -189,21 +153,64 @@ export function Overview({
   }, [selected]);
   const normalize = (value: string) =>
     value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+  const options = (() => {
+    switch (view?.filter) {
+      case "week":
+        return Array.from({ length: 7 }, (_, i) => {
+          const date = data.today + i;
+          return {
+            value: String(date),
+            label: fmt(date, {
+              weekday: "long",
+              day: "numeric",
+              month: "short",
+            }),
+            matches: (p: Member) => p.expiry === date,
+          };
+        });
+      case "intake":
+        return groups.map((value) => ({
+          value,
+          label: t(`overview.${value}`),
+          matches: (p: Member) => p.intake === value,
+        }));
+      case "coverage":
+        return [
+          {
+            value: "recent",
+            label: t("overview.recentAssessments"),
+            matches: (p: Member) => !p.alerts.includes("assessment"),
+          },
+          {
+            value: "assessment",
+            label: t("overview.assessment"),
+            matches: (p: Member) => p.alerts.includes("assessment"),
+          },
+        ];
+      case "overlap":
+        return categories
+          .filter((value) => value !== "assessment")
+          .map((value) => ({
+            value,
+            label: t(`overview.${value}`),
+            matches: (p: Member) => p.alerts.includes(value),
+          }));
+      default:
+        return [];
+    }
+  })();
+  const activeFilter = options.find((option) => option.value === filter);
+  const query = normalize(search);
   const visible =
-    view && view !== "settings"
-      ? view.entries.filter(
-          ({ person }) =>
-            (!day || person.expiry === Number(day)) &&
-            normalize(person.user.fullName + " " + person.user.email).includes(
-              normalize(search),
-            ),
-        )
-      : [];
+    view?.entries.filter(
+      ({ person }) =>
+        (!activeFilter || activeFilter.matches(person)) &&
+        normalize(person.user.fullName + " " + person.user.email).includes(
+          query,
+        ),
+    ) ?? [];
   function note({ person: p, category }: Entry) {
-    if (
-      category === "assessment" ||
-      (view && view !== "settings" && view.title === t("overview.coverage"))
-    )
+    if (category === "assessment" || view?.filter === "coverage")
       return p.test === null
         ? t("overview.none")
         : t("overview.last") + " · " + fmt(p.test);
@@ -237,30 +244,7 @@ export function Overview({
             · {t("overview.active", { n: model.active.length })}
           </p>
         </div>
-        <div className={c.actions}>
-          <Button
-            variant="white"
-            onClick={() => open("settings")}
-            leftSection={<SlidersHorizontal size={size} aria-hidden />}
-          >
-            {t("overview.settings")}
-          </Button>
-          <ActionIcon
-            variant="subtle"
-            size="lg"
-            loading={refreshing}
-            aria-label={t("overview.refresh")}
-            onClick={refresh}
-          >
-            <RefreshCw size={size} aria-hidden />
-          </ActionIcon>
-        </div>
       </PageBanner>
-      {status === "success" && (
-        <p role="status" className={c.notice}>
-          {t("overview.success")}
-        </p>
-      )}
       <div className={c.stats}>
         {categories.map((cat, i) => {
           const Icon = icons[i];
@@ -318,20 +302,12 @@ export function Overview({
         size="lg"
         centered
         overlayProps={APP_OVERLAY_PROPS}
-        onClose={() => {
-          if (!busy) open(null);
-        }}
-        closeButtonProps={{ "aria-label": t("common.close"), disabled: busy }}
+        onClose={() => open(null)}
+        closeButtonProps={{ "aria-label": t("common.close") }}
         classNames={dialogClasses}
-        title={
-          <DialogTitle kind={view === "settings" ? "settings" : "overview"}>
-            {view === "settings" ? t("overview.settings") : view?.title}
-          </DialogTitle>
-        }
+        title={<DialogTitle kind="overview">{view?.title}</DialogTitle>}
       >
-        {view === "settings" ? (
-          <AlertSettings prefs={data.prefs} save={save} busy={busy} />
-        ) : selected ? (
+        {selected ? (
           <>
             <VisuallyHidden component="h3" tabIndex={-1} ref={listRef}>
               {selected.category
@@ -344,31 +320,32 @@ export function Overview({
           view && (
             <div className={c.stack}>
               <div className={c.filters}>
-                {view.weekly && (
+                {view.filter && (
                   <NativeSelect
-                    label={t("overview.expiryDay")}
-                    value={day}
-                    onChange={(event) => setDay(event.currentTarget.value)}
+                    label={
+                      view.filter === "week"
+                        ? t("overview.expiryDay")
+                        : t("overview.filter")
+                    }
+                    value={filter}
+                    onChange={(event) => setFilter(event.currentTarget.value)}
                     data={[
-                      { value: "", label: t("overview.allWeek") },
-                      ...Array.from({ length: 7 }, (_, i) => {
-                        const date = data.today + i;
-                        const count = view.entries.filter(
-                          ({ person }) => person.expiry === date,
-                        ).length;
-                        return {
-                          value: String(date),
-                          label:
-                            fmt(date, {
-                              weekday: "long",
-                              day: "numeric",
-                              month: "short",
-                            }) +
-                            " (" +
-                            count +
-                            ")",
-                        };
-                      }),
+                      {
+                        value: "",
+                        label:
+                          view.filter === "week"
+                            ? t("overview.allWeek")
+                            : t("overview.allUsers"),
+                      },
+                      ...options.map(({ value, label, matches }) => ({
+                        value,
+                        label:
+                          label +
+                          " (" +
+                          view.entries.filter(({ person }) => matches(person))
+                            .length +
+                          ")",
+                      })),
                     ]}
                   />
                 )}
@@ -409,7 +386,7 @@ export function Overview({
                       <span>
                         <b>{p.user.fullName}</b>
                         <small>{note(entry)}</small>
-                        {!category && (
+                        {!category && view.filter !== "week" && (
                           <small>
                             {p.alerts.length
                               ? p.alerts
@@ -426,11 +403,6 @@ export function Overview({
               )}
             </div>
           )
-        )}
-        {status === "failed" && (
-          <p role="alert" className={c.failure}>
-            {t("overview.failed")}
-          </p>
         )}
       </Modal>
     </div>

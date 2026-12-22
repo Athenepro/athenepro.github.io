@@ -9,7 +9,7 @@ import { readActivity } from "./api";
 import { eventDay, latestPayments, type OverviewData } from "./overview";
 
 export function useOverview() {
-  const { root, db, enabled, prefs, save } = useAlertPreferences();
+  const { root, db, enabled, prefs } = useAlertPreferences();
   const [today, setToday] = useState(() => eventDay(new Date()));
   useEffect(() => {
     const tick = () => setToday(eventDay(new Date()));
@@ -49,7 +49,5 @@ export function useOverview() {
     data,
     error: queries.some((q) => q.isError),
     refresh: () => Promise.all(queries.map((q) => q.refetch())),
-    fetching: queries.some((q) => q.isFetching),
-    save,
   };
 }
