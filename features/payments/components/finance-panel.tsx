@@ -51,11 +51,9 @@ import c from "./finance-panel.styles.module.css";
 function Trend({
   points,
   currency,
-  onRange,
 }: {
   points: ReturnType<typeof timeline>;
   currency: string;
-  onRange: (from: string, to: string) => void;
 }) {
   const { t, i18n } = useTranslation();
   const scheme = useComputedColorScheme();
@@ -76,7 +74,6 @@ function Trend({
     label(point.to) +
     " · " +
     formatPaymentAmount(point.cents, currency, lang);
-  const hasPayments = points.some((point) => point.cents > 0);
   function draw(canvas: HTMLCanvasElement | null) {
     if (!canvas || typeof CanvasRenderingContext2D === "undefined") return;
     const ctx = canvas.getContext("2d");
@@ -126,7 +123,7 @@ function Trend({
       <p>
         {label(points[0].from)} – {label(points[points.length - 1].to)}
       </p>
-      <div className={c.interactivePlot}>
+      <div className={c.plot}>
         <canvas
           aria-hidden="true"
           key={scheme}
@@ -145,13 +142,7 @@ function Trend({
             const month = (d: Date) =>
               d.toLocaleDateString(lang, { month: "short" }).replace(".", "");
             return (
-              <UnstyledButton
-                key={point.from}
-                disabled={!hasPayments}
-                title={description(point)}
-                aria-label={description(point)}
-                onClick={() => onRange(point.from, point.to)}
-              >
+              <span key={point.from} role="img" aria-label={description(point)}>
                 {byDay
                   ? date.getDate() +
                     (date.getDate() === end.getDate()
@@ -161,12 +152,11 @@ function Trend({
                     (point.from.slice(0, 7) !== point.to.slice(0, 7)
                       ? "–" + month(end)
                       : "")}
-              </UnstyledButton>
+              </span>
             );
           })}
         </div>
       </div>
-      {hasPayments && <p>{t("payments.finance.drill")}</p>}
     </section>
   );
 }
@@ -446,14 +436,7 @@ export function FinancePanel({
           </div>
           {overview && (
             <div className={c.charts}>
-              <Trend
-                points={points}
-                currency={filters.currency}
-                onRange={(from, to) => {
-                  update({ period: "custom", from, to });
-                  onMovements();
-                }}
-              />
+              <Trend points={points} currency={filters.currency} />
               <section className={c.card}>
                 <h2>{t("payments.finance.byConcept")}</h2>
                 {!segments.length && <p>{t("payments.finance.noBreakdown")}</p>}

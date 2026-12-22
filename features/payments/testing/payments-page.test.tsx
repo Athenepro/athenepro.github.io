@@ -449,6 +449,13 @@ it("opens filtered movements and the matching read-only detail from finances", a
   const user = setup();
   await user.click(screen.getByRole("button", { name: "Finanzas" }));
   expect(screen.getByText("Personas que pagaron")).toBeVisible();
+  const trend = within(
+    screen
+      .getByRole("heading", { name: /Ingresos recibidos/ })
+      .closest("section")!,
+  );
+  expect(trend.queryByRole("button")).toBeNull();
+  expect(trend.getAllByRole("img", { name: /COP/ }).length).toBeGreaterThan(0);
   expect(
     screen.queryByRole("heading", { name: /Movimientos/ }),
   ).not.toBeInTheDocument();
