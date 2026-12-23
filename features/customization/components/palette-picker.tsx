@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { usePaletteMutation } from "../use-banners";
 import {
   ColorSwatch,
   NativeSelect,
@@ -87,19 +87,12 @@ function Example() {
 
 export function PalettePicker() {
   const { t } = useTranslation();
-  const selected = usePreferencesStore((s) => s.palette);
-  const setPalette = usePreferencesStore((s) => s.setPalette);
-  const [failed, setFailed] = useState(false);
+  const save = usePaletteMutation();
+  const currentPalette = usePreferencesStore((s) => s.palette);
+  const selected = save.isPending ? save.variables : currentPalette;
   const dark = useComputedColorScheme() === "dark";
   const current = paletteOptions.find((o) => o.name === selected)!.colors;
-  const choose = (name: PaletteName) => {
-    try {
-      setPalette(name);
-      setFailed(false);
-    } catch {
-      setFailed(true);
-    }
-  };
+  const choose = (name: PaletteName) => save.mutate(name);
   const label = t("customization.colorTheme");
   const swatches = [
     dark ? current.dark[9] : current.gray[0],
@@ -114,7 +107,7 @@ export function PalettePicker() {
       <section className={c.selector}>
         <Title order={2}>{label}</Title>
         <p>{t("customization.paletteHint")}</p>
-        {failed && <p role="alert">{t("customization.paletteError")}</p>}
+        {save.isError && <p role="alert">{t("customization.paletteError")}</p>}
         <div className={c.options} role="radiogroup" aria-label={label}>
           {paletteOptions.map(({ name, colors }) => (
             <label key={name} className={c.row}>

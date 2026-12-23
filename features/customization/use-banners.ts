@@ -1,12 +1,16 @@
 "use client";
-import { useEffect, useMemo } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createContext, useEffect, useMemo } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   collection,
   writeBatch,
   doc,
-  getDocsFromServer,
+  onSnapshot,
+  type Firestore,
 } from "firebase/firestore";
+import { useLiveQuery } from "@/lib/query/use-live-query";
+import { usePreferencesStore } from "@/stores/preferences";
+import { isPalette, type PaletteName } from "@/styles/palettes";
 import { storageKey } from "@/config/storage";
 import { firebaseQueryKey } from "@/lib/firebase/client";
 import { useFirebase } from "@/providers/firebase-provider";
@@ -24,22 +28,33 @@ import {
 function useBannerClient() {
   const { client, user, status } = useFirebase();
   const project = client?.app.options.projectId ?? "unknown";
-  const key = firebaseQueryKey(project, user?.uid ?? "anonymous", "banners");
+  const uid = user?.uid ?? "anonymous";
+  const key = useMemo(
+    () => firebaseQueryKey(project, uid, "banners"),
+    [project, uid],
+  );
   const db = client?.firestore;
   return { key, db, user, project, status };
 }
 
-export function useBannerQuery() {
-  const { key, db, user, status } = useBannerClient();
-  return useQuery({
-    queryKey: key,
-    enabled: !!db && !!user && status === "authenticated",
-    staleTime: 60000,
-    queryFn: async () => {
-      if (!db || !user) throw Error("Authentication required");
-      const snapshot = await getDocsFromServer(collection(db, "appBanners"));
+function watchBanners(
+  db: Firestore,
+  next: (data: Banners) => void,
+  fail: () => void,
+) {
+  return onSnapshot(
+    collection(db, "appBanners"),
+    { includeMetadataChanges: true },
+    (snapshot) => {
+      if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites)
+        return;
       const data: Banners = {};
       for (const item of snapshot.docs) {
+        if (item.id === "palette") {
+          const name: unknown = item.data().name;
+          if (isPalette(name)) data.palette = name;
+          continue;
+        }
         if (item.id === "identity") {
           data.identity = identitySchema.safeParse(item.data()).data;
           continue;
@@ -52,7 +67,30 @@ export function useBannerQuery() {
         const banner = bannerSchema.safeParse(item.data());
         if (id && banner.success) data[id] = banner.data;
       }
-      return data;
+      next(data);
+    },
+    fail,
+  );
+}
+
+export const BannerQueryContext = createContext<ReturnType<
+  typeof useLiveQuery<Banners>
+> | null>(null);
+
+export function usePaletteMutation() {
+  const { key, db, user, status } = useBannerClient();
+  const cache = useQueryClient();
+  return useMutation({
+    scope: { id: JSON.stringify([...key, "palette"]) },
+    mutationFn: async (name: PaletteName) => {
+      if (!db || !user || status !== "authenticated")
+        throw Error("Authentication required");
+      const batch = writeBatch(db);
+      batch.set(doc(db, "appBanners", "palette"), { name });
+      await batch.commit();
+    },
+    onSuccess: (_, palette) => {
+      cache.setQueryData<Banners>(key, (old) => ({ ...old, palette }));
     },
   });
 }
@@ -104,8 +142,21 @@ export function useEditor(slot: Slot) {
 }
 
 export function useBanners() {
-  const { project } = useBannerClient();
-  const { data } = useBannerQuery();
+  const { project, db, key, user, status } = useBannerClient();
+  const query = useLiveQuery(
+    key,
+    user && status === "authenticated" ? db : undefined,
+    watchBanners,
+  );
+  const { data } = query;
+  useEffect(() => {
+    if (!data) return;
+    try {
+      usePreferencesStore.getState().setPalette(data.palette ?? "Nord");
+    } catch {
+      // Zustand updates the in-memory theme even when device storage is blocked.
+    }
+  }, [data]);
   const cached = useMemo((): Banners => {
     if (data || typeof window === "undefined") return {};
     function read(name: string) {
@@ -139,5 +190,5 @@ export function useBanners() {
       }
     }
   }, [data, project]);
-  return data ?? cached;
+  return { banners: data ?? cached, query };
 }

@@ -113,6 +113,7 @@ export const identitySchema = z.object({
 });
 export type Identity = z.infer<typeof identitySchema>;
 export type Banners = Partial<Record<Location, Banner>> & {
+  palette?: import("@/styles/palettes").PaletteName;
   logo?: Logo;
   identity?: Identity;
 };

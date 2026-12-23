@@ -1,8 +1,9 @@
 import { MantineProvider } from "@mantine/core";
-import { fireEvent, renderHook } from "@testing-library/react";
+import { usePreferencesStore } from "@/stores/preferences";
+import { act, fireEvent, renderHook } from "@testing-library/react";
 import { queryScope } from "@/testing/query";
 import { PalettePicker } from "../components/palette-picker";
-import { useBanners, useBannerQuery, useEditor } from "../use-banners";
+import { useBanners, usePaletteMutation, useEditor } from "../use-banners";
 import * as images from "../banners";
 import { expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -18,13 +19,27 @@ import { SettingsPage } from "../components/settings-page";
 
 const db = vi.hoisted(() => ({
   anonymous: false,
+  firestore: {},
+  unsubscribe: vi.fn(),
+  listen: vi.fn(),
   save: vi.fn(),
   remove: vi.fn(),
   read: vi.fn(),
   commit: vi.fn(),
 }));
 vi.mock("firebase/firestore", () => ({
-  getDocsFromServer: db.read,
+  onSnapshot: (
+    _: unknown,
+    __: unknown,
+    next: (snapshot: unknown) => void,
+    fail: () => void,
+  ) => {
+    db.listen(next);
+    void db
+      .read()
+      .then((snapshot: object) => next({ metadata: {}, ...snapshot }), fail);
+    return db.unsubscribe;
+  },
   writeBatch: () => {
     const writes: Array<() => Promise<void>> = [];
     return {
@@ -45,7 +60,10 @@ vi.mock("@/providers/firebase-provider", () => ({
     db.anonymous
       ? {}
       : {
-          client: { app: { options: { projectId: "test" } }, firestore: {} },
+          client: {
+            app: { options: { projectId: "test" } },
+            firestore: db.firestore,
+          },
           user: { uid: "admin" },
           status: "authenticated",
         },
@@ -377,7 +395,7 @@ it("autosaves identity on blur, recovers from a failed name write and restores d
   );
 });
 
-it("changes the device palette with the keyboard independently of project branding", async () => {
+it("saves keyboard palette changes for the project", async () => {
   db.read.mockResolvedValue({ docs: [] });
   const user = userEvent.setup();
   mount();
@@ -386,12 +404,25 @@ it("changes the device palette with the keyboard independently of project brandi
   expect(within(options).getAllByRole("radio")).toHaveLength(13);
   const first = within(options).getByRole("radio", { name: /Nord/ });
   expect(first).toBeChecked();
+  const pending = Promise.withResolvers<void>();
+  db.commit.mockReturnValueOnce(pending.promise);
   first.focus();
   await user.keyboard("{ArrowDown}");
   expect(
     within(options).getByRole("radio", { name: "Catppuccin" }),
   ).toBeChecked();
+  pending.resolve();
+  await waitFor(() =>
+    expect(db.save).toHaveBeenCalledWith("appBanners/palette", {
+      name: "Catppuccin",
+    }),
+  );
   await user.click(first);
+  await waitFor(() =>
+    expect(db.save).toHaveBeenLastCalledWith("appBanners/palette", {
+      name: "Nord",
+    }),
+  );
   expect(first).toBeChecked();
 });
 
@@ -465,15 +496,15 @@ it("rejects anonymous customization requests and skips damaged cached images", a
     vi.spyOn(Storage.prototype, "getItem").mockReturnValue("{");
     const { result } = renderHook(
       () => ({
-        query: useBannerQuery(),
+        palette: usePaletteMutation(),
         editor: useEditor("login"),
-        banners: useBanners(),
+        banners: useBanners().banners,
       }),
       queryScope(),
     );
     expect(result.current.banners.logo).toBeUndefined();
-    expect((await result.current.query.refetch()).error?.message).toMatch(
-      /Authentication/,
+    await expect(result.current.palette.mutateAsync("Ayu")).rejects.toThrow(
+      "Authentication",
     );
     await expect(
       result.current.editor.mutateAsync({ id: "login" }),
@@ -482,11 +513,13 @@ it("rejects anonymous customization requests and skips damaged cached images", a
     db.anonymous = false;
   }
 });
-it("handles blocked device storage and unsupported palette selections in dark mode", async () => {
+it("reports failed palette writes and ignores unsupported selections in dark mode", async () => {
   const view = render(
     <MantineProvider env="test" forceColorScheme="dark">
       <I18nextProvider i18n={createTestI18n("es")}>
-        <PalettePicker />
+        <QueryClientProvider client={new QueryClient()}>
+          <PalettePicker />
+        </QueryClientProvider>
       </I18nextProvider>
     </MantineProvider>,
   );
@@ -494,16 +527,11 @@ it("handles blocked device storage and unsupported palette selections in dark mo
   const change = (value: string) =>
     fireEvent.change(select, { target: { value } });
   change("invalid");
-  const storage = vi
-    .spyOn(Storage.prototype, "setItem")
-    .mockImplementation(() => {
-      throw Error("denied");
-    });
+  db.commit.mockRejectedValueOnce(Error("offline"));
   change("Dracula");
-  expect(screen.getByRole("alert")).toBeVisible();
-  storage.mockRestore();
-  change("Nord");
-  expect(screen.queryByRole("alert")).toBeNull();
+  expect(await screen.findByRole("alert")).toBeVisible();
+  change("Ayu");
+  await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
 });
 it("ignores unknown crops and keeps the banner open until a pending save finishes", async () => {
   const barrier = Promise.withResolvers<void>();
@@ -569,6 +597,87 @@ it("flushes text when leaving the settings route", async () => {
   await waitFor(() =>
     expect(db.save).toHaveBeenCalledWith("appBanners/identity", {
       name: "Club",
+      tagline: "",
+    }),
+  );
+});
+
+it("reads the project palette on sign-in and follows remote branding changes without writing defaults", async () => {
+  usePreferencesStore.getState().setPalette("Ayu");
+  db.read.mockResolvedValue({
+    docs: [{ id: "palette", data: () => ({ name: "Dracula" }) }],
+  });
+  const view = renderHook(useBanners, queryScope());
+  await waitFor(() =>
+    expect(usePreferencesStore.getState().palette).toBe("Dracula"),
+  );
+  const notify = db.listen.mock.lastCall![0];
+  const docs = [
+    { id: "palette", data: () => ({ name: "Everforest" }) },
+    { id: "logo", data: () => ({ art: "pulse" }) },
+    { id: "login", data: () => ({ image, position: "top" }) },
+    { id: "identity", data: () => ({ name: "Club", tagline: "Training" }) },
+  ];
+  act(() => {
+    notify({ metadata: { fromCache: true }, docs });
+    notify({ metadata: { hasPendingWrites: true }, docs });
+  });
+  expect(view.result.current.banners.logo).toBeUndefined();
+  act(() => notify({ metadata: {}, docs }));
+  await waitFor(() =>
+    expect(usePreferencesStore.getState().palette).toBe("Everforest"),
+  );
+  expect(view.result.current.banners).toMatchObject({
+    logo: { art: "pulse" },
+    login: { image },
+    identity: { name: "Club" },
+  });
+  const storage = vi
+    .spyOn(Storage.prototype, "setItem")
+    .mockImplementation(() => {
+      throw Error("blocked");
+    });
+  act(() =>
+    notify({
+      metadata: {},
+      docs: [{ id: "palette", data: () => ({ name: "unknown" }) }],
+    }),
+  );
+  await waitFor(() =>
+    expect(usePreferencesStore.getState().palette).toBe("Nord"),
+  );
+  storage.mockRestore();
+  expect(view.result.current.banners.logo).toBeUndefined();
+  expect(db.commit).not.toHaveBeenCalled();
+  view.unmount();
+  expect(db.unsubscribe).toHaveBeenCalledOnce();
+});
+
+it("accepts remote identity edits after saving but preserves an unsaved draft", async () => {
+  db.read.mockResolvedValue({ docs: [] });
+  mount();
+  const field = await screen.findByLabelText("Nombre del proyecto");
+  const notify = db.listen.mock.lastCall![0];
+  const remote = (name: string) =>
+    act(() =>
+      notify({
+        metadata: {},
+        docs: [{ id: "identity", data: () => ({ name, tagline: "" }) }],
+      }),
+    );
+  fireEvent.change(field, { target: { value: "Studio" } });
+  fireEvent.blur(field);
+  await screen.findByText("Cambios guardados.");
+  remote("Club");
+  await waitFor(() => expect(field).toHaveValue("Club"));
+  fireEvent.change(field, { target: { value: "Draft" } });
+  remote("Other");
+  await screen.findByText("Guardando…");
+  expect(field).toHaveValue("Draft");
+  fireEvent.blur(field);
+  await waitFor(() =>
+    expect(db.save).toHaveBeenLastCalledWith("appBanners/identity", {
+      name: "Draft",
       tagline: "",
     }),
   );

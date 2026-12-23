@@ -6,7 +6,7 @@ import {
   type UseFormReturn,
 } from "react-hook-form";
 import { useDebouncedCallback } from "@mantine/hooks";
-import { useState, useRef, type ReactNode } from "react";
+import { useContext, useState, useRef, type ReactNode } from "react";
 import { SettingsActions } from "@/components/shared/settings-actions";
 import { LoginCover } from "@/components/shared/login-cover";
 import {
@@ -30,7 +30,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { LoadingState } from "@/components/shared/loading-state";
 import { uiTokens } from "@/styles/theme";
-import { useEditor, useBannerQuery } from "../use-banners";
+import { useEditor, BannerQueryContext } from "../use-banners";
 import {
   defaultArtwork,
   library,
@@ -57,7 +57,7 @@ import c from "./settings-page.styles.module.css";
 const size = uiTokens.icons.action;
 function BannerGallery({ area }: { area: string | null }) {
   const { t } = useTranslation();
-  const query = useBannerQuery();
+  const query = useContext(BannerQueryContext)!;
   const [id, setId] = useState<Slot | null>(null);
   const [saved, setSaved] = useState<Slot | null>(null);
   const label = (value: Slot) => t(`customization.${value}`);
@@ -102,7 +102,7 @@ function BannerGallery({ area }: { area: string | null }) {
                     <div className={c.thumbnail}>
                       <BannerImage
                         location={value}
-                        banner={query.data[value]}
+                        banner={query.data?.[value]}
                       />
                       <Title order={4}>{label(value)}</Title>
                     </div>
@@ -282,12 +282,6 @@ function ImageEditor({
       ? texts.getValues("name") !== defaults.name ||
         texts.getValues("tagline") !== defaults.tagline
       : false);
-  function persist(changes: { banner?: Visual | null; identity?: Identity }) {
-    mutation.mutate(
-      { id, ...pending, ...changes },
-      { onSuccess: () => onClose?.(true) },
-    );
-  }
   const saveText = useDebouncedCallback(
     (identity: Identity) => {
       setTyping(false);
@@ -295,6 +289,20 @@ function ImageEditor({
     },
     { delay: 500, flushOnUnmount: true },
   );
+  function persist(changes: { banner?: Visual | null; identity?: Identity }) {
+    mutation.mutate(
+      { id, ...pending, ...changes },
+      {
+        onSuccess: (_, saved) => {
+          // Acknowledged fields must accept the next edit from another account.
+          if (texts && saved.identity && !saveText.isPending()) {
+            texts.reset(texts.getValues(), { keepDirtyValues: false });
+          }
+          onClose?.(true);
+        },
+      },
+    );
+  }
 
   function restore() {
     saveText.cancel();
