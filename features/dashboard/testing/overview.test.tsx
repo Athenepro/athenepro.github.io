@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { Timestamp } from "firebase/firestore";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -17,6 +17,12 @@ import {
 } from "../overview";
 import { Overview } from "../components/dashboard-page";
 import { preferencesSchema } from "../api";
+
+const media = vi.hoisted(() => vi.fn(() => false));
+vi.mock("@mantine/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@mantine/hooks")>()),
+  useMediaQuery: media,
+}));
 const today = eventDay(new Date(2026, 11, 29, 23, 59));
 function profile(uid: string, age: number): UserDocument {
   const timestamp = Timestamp.fromDate(new Date(2026, 11, 29 - age, 12));
@@ -194,3 +200,36 @@ it.each([
     expect(dialog.getByRole("combobox")).toHaveValue(filter);
   },
 );
+it("routes an empty expiry list to users with no payments", async () => {
+  media.mockReturnValueOnce(true).mockReturnValueOnce(true);
+  const data = sample();
+  data.lastPayment.clear();
+  const { user } = setup(data);
+  await user.click(screen.getByRole("button", { name: /^Por vencer/ }));
+  const dialog = within(await screen.findByRole("dialog"));
+  await user.click(dialog.getByText("Sin pagos"));
+  expect(dialog.getByText("Ana Pérez")).toBeVisible();
+  await user.type(dialog.getByRole("searchbox"), "zzz");
+  expect(dialog.queryByText("Ana Pérez")).toBeNull();
+  await user.keyboard("{Escape}");
+  await user.click(
+    screen.getByText(createTestI18n("es").t("overview.noDates")),
+  );
+  expect(await screen.findByText("Bea Pérez")).toBeVisible();
+});
+it.each([
+  [/^Por vencer/, "Ana Pérez"],
+  [/^Vencidos/, "Bea Pérez"],
+  [/^Seguimiento/, "Diana@example.com"],
+] as const)("shows the relevant date or email for %s", async (name, label) => {
+  const data = sample();
+  data.lastPayment.set("Ana", today - 29);
+  data.lastPayment.set("Bea", today - 33);
+  data.lastPayment.set("Diana", today);
+  data.latest.set("Diana", today);
+  const { user } = setup(data);
+  await user.click(screen.getByRole("button", { name }));
+  expect(
+    within(await screen.findByRole("dialog")).getByText(label),
+  ).toBeVisible();
+});

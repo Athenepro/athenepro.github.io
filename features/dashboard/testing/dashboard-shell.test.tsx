@@ -11,6 +11,7 @@ import { DashboardShell } from "../components/dashboard-shell";
 import { usePreferencesStore } from "@/stores/preferences";
 
 const mocks = vi.hoisted(() => ({
+  anonymous: false,
   pathname: "/dashboard/",
   signOutFirebase: vi.fn(),
 }));
@@ -26,10 +27,12 @@ vi.mock("@/lib/firebase/auth", () => ({
 vi.mock("@/providers/firebase-provider", () => ({
   useFirebase: () => ({
     status: "authenticated",
-    user: {
-      email: "lucia@athenapro.com",
-      displayName: "Lucía Gómez",
-    },
+    user: mocks.anonymous
+      ? null
+      : {
+          email: "lucia@athenapro.com",
+          displayName: "Lucía Gómez",
+        },
     client: null,
     error: null,
   }),
@@ -310,4 +313,23 @@ describe("narrow navigation controls", () => {
       within(dialog).getByRole("button", { name: "Switch to Spanish" }),
     ).toBeInTheDocument();
   });
+});
+it("closes compact navigation on route changes without account details", async () => {
+  mocks.pathname = "/";
+  mocks.anonymous = true;
+  const { user, rerender } = setup();
+  const panel = () => (
+    <I18nextProvider i18n={createTestI18n("es")}>
+      <LanguageSync />
+      <DashboardShell />
+    </I18nextProvider>
+  );
+  mocks.pathname = "/dashboard/";
+  rerender(panel());
+  await user.click(getNarrowNavigationToggle("Abrir navegación"));
+  expect(await screen.findByRole("dialog")).toBeVisible();
+  mocks.pathname = "/settings/";
+  rerender(panel());
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  mocks.anonymous = false;
 });
