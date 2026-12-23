@@ -6,12 +6,13 @@ import { I18nextProvider } from "react-i18next";
 import { createTestI18n } from "@/testing/i18n";
 import { render } from "@/testing/render";
 import { AlertPreferences } from "../components/alert-settings";
-import { readSettings, saveSettings } from "../api";
+import { watchSettings, saveSettings } from "../api";
 
-vi.mock("../api", () => ({ readSettings: vi.fn(), saveSettings: vi.fn() }));
+vi.mock("../api", () => ({ watchSettings: vi.fn(), saveSettings: vi.fn() }));
+const firestore = vi.hoisted(() => ({}));
 vi.mock("@/providers/firebase-provider", () => ({
   useFirebase: () => ({
-    client: { app: { options: { projectId: "demo" } }, firestore: {} },
+    client: { app: { options: { projectId: "demo" } }, firestore },
     user: { uid: "admin" },
     status: "authenticated",
   }),
@@ -19,11 +20,12 @@ vi.mock("@/providers/firebase-provider", () => ({
 vi.mock("@/lib/firebase/client", () => ({
   firebaseQueryKey: (...parts: string[]) => parts,
 }));
-it("retries personal alerts inline and refreshes the dashboard settings on success", async () => {
+it("retries global alerts inline and refreshes the dashboard settings on success", async () => {
   const user = userEvent.setup();
-  vi.mocked(readSettings)
-    .mockResolvedValueOnce({ days: 7, interval: 60 })
-    .mockResolvedValue({ days: 30, interval: 60 });
+  vi.mocked(watchSettings).mockImplementation((_, next) => {
+    next({ days: 7, interval: 60 });
+    return vi.fn();
+  });
   vi.mocked(saveSettings)
     .mockRejectedValueOnce(Error("offline"))
     .mockResolvedValue(undefined);
@@ -49,7 +51,7 @@ it("retries personal alerts inline and refreshes the dashboard settings on succe
   await waitFor(() =>
     expect(screen.getByRole("status")).toHaveTextContent("Cambios guardados"),
   );
-  expect(saveSettings).toHaveBeenLastCalledWith(expect.anything(), "admin", {
+  expect(saveSettings).toHaveBeenLastCalledWith(expect.anything(), {
     days: 30,
     interval: 60,
   });
@@ -58,7 +60,7 @@ it("retries personal alerts inline and refreshes the dashboard settings on succe
   ).toEqual({ days: 30, interval: 60 });
   await user.selectOptions(field, "14");
   await user.selectOptions(screen.getAllByRole("combobox")[1], "90");
-  expect(saveSettings).toHaveBeenLastCalledWith(expect.anything(), "admin", {
+  expect(saveSettings).toHaveBeenLastCalledWith(expect.anything(), {
     days: 14,
     interval: 90,
   });
@@ -66,7 +68,7 @@ it("retries personal alerts inline and refreshes the dashboard settings on succe
   expect(field).toHaveValue("7");
 
   await waitFor(() =>
-    expect(saveSettings).toHaveBeenLastCalledWith(expect.anything(), "admin", {
+    expect(saveSettings).toHaveBeenLastCalledWith(expect.anything(), {
       days: 7,
       interval: 60,
     }),

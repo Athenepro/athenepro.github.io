@@ -1,7 +1,7 @@
 import {
   collectionGroup,
   doc,
-  getDocFromServer,
+  onSnapshot,
   getDocsFromServer,
   serverTimestamp,
   setDoc,
@@ -22,8 +22,7 @@ const assessment = z.object({
   testId: documentIdSchema,
   createdAt: firestoreTimestampSchema,
 });
-const settingsRef = (db: Firestore, admin: string) =>
-  doc(db, "dashboardPreferences", admin);
+const settingsRef = (db: Firestore) => doc(db, "settings", "dashboard");
 export async function readActivity(db: Firestore) {
   const snap = await getDocsFromServer(collectionGroup(db, "tests"));
   const latest = new Map<string, number>();
@@ -38,17 +37,28 @@ export async function readActivity(db: Firestore) {
   }
   return latest;
 }
-export async function readSettings(db: Firestore, admin: string) {
-  const snap = await getDocFromServer(settingsRef(db, admin));
-  return snap.exists() ? preferencesSchema.parse(snap.data()) : defaults;
-}
-export async function saveSettings(
+export function watchSettings(
   db: Firestore,
-  admin: string,
-  prefs: Preferences,
+  next: (prefs: Preferences) => void,
+  fail: () => void,
 ) {
+  return onSnapshot(
+    settingsRef(db),
+    { includeMetadataChanges: true },
+    (snap) => {
+      if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+      const parsed = preferencesSchema.safeParse(
+        snap.exists() ? snap.data() : defaults,
+      );
+      if (parsed.success) next(parsed.data);
+      else fail();
+    },
+    fail,
+  );
+}
+export async function saveSettings(db: Firestore, prefs: Preferences) {
   return setDoc(
-    settingsRef(db, admin),
+    settingsRef(db),
     {
       ...preferencesSchema.parse(prefs),
       updatedAt: serverTimestamp(),

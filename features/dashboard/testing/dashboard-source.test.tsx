@@ -21,7 +21,9 @@ vi.mock("@/providers/firebase-provider", () => ({
 }));
 vi.mock("../api", () => ({
   readActivity: state.activity,
-  readSettings: state.settings,
+  watchSettings: (_: unknown, next: () => void, fail: () => void) => {
+    void state.settings().then(next, fail);
+  },
   saveSettings: vi.fn(),
 }));
 vi.mock("@/features/users/public", () => ({

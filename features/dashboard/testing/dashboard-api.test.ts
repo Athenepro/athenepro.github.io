@@ -1,11 +1,11 @@
 import { Timestamp, type Firestore } from "firebase/firestore";
 import { expect, it, vi } from "vitest";
-import { readActivity, readSettings, saveSettings } from "../api";
+import { readActivity, watchSettings, saveSettings } from "../api";
 import { defaults, eventDay } from "../overview";
 
 const sdk = vi.hoisted(() => ({
   getDocsFromServer: vi.fn(),
-  getDocFromServer: vi.fn(),
+  onSnapshot: vi.fn(),
   setDoc: vi.fn(),
 }));
 vi.mock("firebase/firestore", async (importOriginal) => ({
@@ -50,27 +50,34 @@ it("rejects mismatched assessment IDs instead of counting corrupt data", async (
   });
   await expect(readActivity(db)).rejects.toThrow("Assessment ID mismatch");
 });
-it("uses defaults only for missing preferences and merges changes under the staff identity", async () => {
-  sdk.getDocFromServer
-    .mockResolvedValueOnce({ exists: () => false })
-    .mockResolvedValueOnce({
-      exists: () => true,
-      data: () => ({ days: 14, interval: 90 }),
-    })
-    .mockRejectedValueOnce(Error("offline"));
-  expect(await readSettings(db, "staff")).toEqual(defaults);
-  expect(await readSettings(db, "staff")).toEqual({ days: 14, interval: 90 });
-  await expect(readSettings(db, "staff")).rejects.toThrow("offline");
-  await saveSettings(db, "staff", { days: 30, interval: 60 });
+it("watches the shared reminder periods, validating remote values before applying them", async () => {
+  const next = vi.fn(),
+    fail = vi.fn();
+  watchSettings(db, next, fail);
+  const [path, , emit, error] = sdk.onSnapshot.mock.calls[0];
+  expect(path).toBe("settings/dashboard");
+  emit({ metadata: { fromCache: true } });
+  emit({ metadata: { hasPendingWrites: true } });
+  expect(next).not.toHaveBeenCalled();
+  emit({ metadata: {}, exists: () => false });
+  expect(next).toHaveBeenLastCalledWith(defaults);
+  emit({
+    metadata: {},
+    exists: () => true,
+    data: () => ({ days: 14, interval: 90 }),
+  });
+  expect(next).toHaveBeenLastCalledWith({ days: 14, interval: 90 });
+  emit({ metadata: {}, exists: () => true, data: () => ({ days: 0 }) });
+  error();
+  expect(fail).toHaveBeenCalledTimes(2);
+  await saveSettings(db, { days: 30, interval: 60 });
   expect(sdk.setDoc).toHaveBeenCalledWith(
-    "dashboardPreferences/staff",
+    "settings/dashboard",
     { days: 30, interval: 60, updatedAt: "SERVER_TIME" },
     { merge: true },
   );
 });
 it("blocks unsupported reminder periods before writing", async () => {
-  await expect(
-    saveSettings(db, "staff", { days: 0, interval: 42 }),
-  ).rejects.toThrow();
+  await expect(saveSettings(db, { days: 0, interval: 42 })).rejects.toThrow();
   expect(sdk.setDoc).not.toHaveBeenCalled();
 });
