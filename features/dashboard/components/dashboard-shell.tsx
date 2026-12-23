@@ -43,6 +43,7 @@ function Sidebar({ close }: { close?: () => void }) {
         <DashboardNavigation onNavigate={close} />
       </div>
       <div className={ui.footer}>
+        <AppPreferences justify="center" />
         <div className={ui.account}>
           <Avatar color="accent" radius="xl" aria-hidden>
             {identity.slice(0, 1).toUpperCase()}
@@ -52,7 +53,6 @@ function Sidebar({ close }: { close?: () => void }) {
             <small>{t("app.brandSubtitle")}</small>
           </div>
         </div>
-        <AppPreferences justify="center" />
         <SignOutButton />
       </div>
     </div>

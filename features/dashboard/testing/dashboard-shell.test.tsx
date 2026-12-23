@@ -150,7 +150,19 @@ describe("shell identity controls", () => {
     expect(
       screen.getByRole("button", { name: "Cambiar a modo oscuro" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Lucía Gómez")).toBeVisible();
+    const account = screen.getByText("Lucía Gómez");
+    expect(account).toBeVisible();
+    for (const name of ["Cambiar a inglés", "Cambiar a modo oscuro"]) {
+      expect(
+        screen.getByRole("button", { name }).compareDocumentPosition(account) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+    expect(
+      account.compareDocumentPosition(
+        screen.getByRole("button", { name: "Cerrar sesión" }),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     expect(screen.queryByRole("menuitem")).not.toBeInTheDocument();
   });
