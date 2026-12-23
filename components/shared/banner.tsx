@@ -29,7 +29,7 @@ export function BannerImage({
       aria-hidden
       className={c.layer}
       data-banner
-      data-art={upload ? undefined : (illustration ?? undefined)}
+      data-art={upload ? undefined : illustration}
     >
       {upload && (
         <Image

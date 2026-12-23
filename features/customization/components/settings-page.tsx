@@ -156,7 +156,10 @@ function ProjectSettings({
       tagline: data.identity?.tagline || defaults.tagline,
     },
   });
-  const draft = useWatch({ control: texts.control });
+  const [name, tagline] = useWatch({
+    control: texts.control,
+    name: ["name", "tagline"],
+  });
   return (
     <>
       <Tabs.Panel value="identity">
@@ -183,8 +186,8 @@ function ProjectSettings({
               id="login"
               current={data.login}
               identity={{
-                name: draft.name ?? defaults.name,
-                tagline: draft.tagline ?? defaults.tagline,
+                name,
+                tagline,
               }}
             />
           </section>

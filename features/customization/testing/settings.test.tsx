@@ -1,3 +1,9 @@
+import { MantineProvider } from "@mantine/core";
+import { fireEvent, renderHook } from "@testing-library/react";
+import { queryScope } from "@/testing/query";
+import { PalettePicker } from "../components/palette-picker";
+import { useBanners, useBannerQuery, useEditor } from "../use-banners";
+import * as images from "../banners";
 import { expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { screen, waitFor, within } from "@testing-library/react";
@@ -11,6 +17,7 @@ import { ProductProviders } from "@/providers/product-providers";
 import { SettingsPage } from "../components/settings-page";
 
 const db = vi.hoisted(() => ({
+  anonymous: false,
   save: vi.fn(),
   remove: vi.fn(),
   read: vi.fn(),
@@ -34,11 +41,14 @@ vi.mock("firebase/firestore", () => ({
   doc: (_: unknown, path: string, id: string) => path + "/" + id,
 }));
 vi.mock("@/providers/firebase-provider", () => ({
-  useFirebase: () => ({
-    client: { app: { options: { projectId: "test" } }, firestore: {} },
-    user: { uid: "admin" },
-    status: "authenticated",
-  }),
+  useFirebase: () =>
+    db.anonymous
+      ? {}
+      : {
+          client: { app: { options: { projectId: "test" } }, firestore: {} },
+          user: { uid: "admin" },
+          status: "authenticated",
+        },
 }));
 vi.mock("@/lib/firebase/client", () => ({
   firebaseQueryKey: (...parts: string[]) => parts,
@@ -47,7 +57,11 @@ const image = "data:image/jpeg;base64,/9j/AAAA";
 function mount() {
   return render(
     <I18nextProvider i18n={createTestI18n("es")}>
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
         <ProductProviders>
           <div data-testid="target">
             <Banner location="dashboard" />
@@ -391,4 +405,142 @@ it("changes the device palette with the keyboard independently of project brandi
   ).toBeChecked();
   await user.click(first);
   expect(first).toBeChecked();
+});
+
+it("retries loading identity, ignores unknown banners and cancels appearance edits", async () => {
+  db.read.mockRejectedValueOnce(Error("offline")).mockResolvedValue({
+    docs: [
+      { id: "identity", data: () => ({ name: "Club", tagline: "Training" }) },
+      { id: "logo", data: () => ({ art: "heart" }) },
+      ...["sidebar", "profile", "other"].map((id) => ({
+        id,
+        data: () => ({ art: "team" }),
+      })),
+    ],
+  });
+  const user = userEvent.setup();
+  mount();
+  await user.click(
+    within(await screen.findByRole("alert")).getByRole("button"),
+  );
+  const name = await screen.findByDisplayValue("Club");
+  await user.click(screen.getByText("Corazón"));
+  await user.click(screen.getByText("Pulso"));
+  await user.click(screen.getByText("Corazón"));
+  await user.clear(name);
+  await user.clear(screen.getByDisplayValue("Training"));
+  await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+  await waitFor(() =>
+    expect(db.remove).toHaveBeenCalledWith("appBanners/identity"),
+  );
+  await user.click(screen.getByRole("tab", { name: "Portada" }));
+  const buttons = screen.getAllByRole("button", { name: /^Editar ·/ });
+  expect(buttons).toHaveLength(2);
+  await user.click(buttons[0]);
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+it("allows retrying failed uploads and restoring the original logo", async () => {
+  db.read.mockResolvedValue({ docs: [] });
+  const png = "data:image/png;base64,iVBORw0KGgoAAAA";
+  const prepare = vi
+    .spyOn(images, "prepareImage")
+    .mockRejectedValueOnce(new images.UploadError("fileType"))
+    .mockRejectedValueOnce(Error("read"))
+    .mockResolvedValue({ image: png, position: "center" });
+  mount();
+  const form = (await screen.findByText("Pulso")).closest("form")!;
+  const input = form.querySelector("input[type=file]")!;
+  const pick = (files: File[]) =>
+    fireEvent.change(input, { target: { files } });
+  pick([]);
+  expect(prepare).not.toHaveBeenCalled();
+  fireEvent.submit(form);
+  fireEvent.click(screen.getByText("Pulso"));
+  for (const reason of ["fileType", "invalid"]) {
+    pick([new File(["x"], "logo.png")]);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      createTestI18n("es").t("customization." + reason),
+    );
+  }
+  pick([new File(["ok"], "logo.png")]);
+  await waitFor(() =>
+    expect(form.querySelector("img")).toHaveAttribute("src", png),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Restaurar" }));
+  expect(form.querySelector("img")).toBeNull();
+});
+it("rejects anonymous customization requests and skips damaged cached images", async () => {
+  db.anonymous = true;
+  try {
+    vi.spyOn(Storage.prototype, "getItem").mockReturnValue("{");
+    const { result } = renderHook(
+      () => ({
+        query: useBannerQuery(),
+        editor: useEditor(),
+        banners: useBanners(),
+      }),
+      queryScope(),
+    );
+    expect(result.current.banners.logo).toBeUndefined();
+    expect((await result.current.query.refetch()).error?.message).toMatch(
+      /Authentication/,
+    );
+    await expect(
+      result.current.editor.mutateAsync({ id: "login" }),
+    ).rejects.toThrow("Authentication");
+  } finally {
+    db.anonymous = false;
+  }
+});
+it("handles blocked device storage and unsupported palette selections in dark mode", async () => {
+  const view = render(
+    <MantineProvider env="test" forceColorScheme="dark">
+      <I18nextProvider i18n={createTestI18n("es")}>
+        <PalettePicker />
+      </I18nextProvider>
+    </MantineProvider>,
+  );
+  const select = view.container.querySelector("select")!;
+  const change = (value: string) =>
+    fireEvent.change(select, { target: { value } });
+  change("invalid");
+  const storage = vi
+    .spyOn(Storage.prototype, "setItem")
+    .mockImplementation(() => {
+      throw Error("denied");
+    });
+  change("Dracula");
+  expect(screen.getByRole("alert")).toBeVisible();
+  storage.mockRestore();
+  change("Nord");
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+it("ignores unknown crops and keeps the banner open until a pending save finishes", async () => {
+  const barrier = Promise.withResolvers<void>();
+  db.read.mockResolvedValue({
+    docs: ["login", "dashboard"].map((id) => ({
+      id,
+      data: () => ({ image, position: "center" }),
+    })),
+  });
+  db.commit.mockReturnValueOnce(barrier.promise);
+  const user = userEvent.setup();
+  mount();
+  await user.click(screen.getByRole("tab", { name: "Portada" }));
+  const open = await screen.findByRole("button", { name: "Editar · Resumen" });
+  const invalid = (el: HTMLElement) =>
+    fireEvent.change(el, { target: { value: "invalid" } });
+  invalid(screen.getByRole("combobox"));
+  await user.click(open);
+  const dialog = within(await screen.findByRole("dialog"));
+  const crop = dialog.getByRole("combobox");
+  invalid(crop);
+  expect(dialog.getByText("Guardar cambios").closest("button")).toBeDisabled();
+  await user.selectOptions(crop, "top");
+  await user.click(dialog.getByText("Guardar cambios"));
+  await user.keyboard("{Escape}");
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  barrier.resolve();
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
