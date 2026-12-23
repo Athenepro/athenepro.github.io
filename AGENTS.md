@@ -40,7 +40,7 @@ documented claim is true.
 
 Next.js/React/TypeScript + Tauri 2/Rust; Mantine (including notifications), Lucide,
 Motion and i18next for UI; React Hook Form/Zod for forms; Zustand for client state
-and TanStack Query for async data. Log and Opener are installed native plugins. SQLite is opt-in.
+and TanStack Query for async data. Log, Opener and SQLite are enabled. Product records use Firestore.
 Every generated project supports web, desktop, Android and iOS. Platform preferences in `config/capabilities.json` must never restrict builds or remove host files or the Tauri CLI.
 
 UI/UX work starts with the local `design-ui-ux` workflow, which applies
@@ -55,19 +55,11 @@ provider boundaries. Manifests/lockfiles own versions; consult
 
 ## Current State
 
-- Login, protected dashboard, users, ratings and manual payments use Firebase.
-  The application defaults to Spanish and also supports English. Use the Nord theme
-  with the design-ui-ux workflow, Mantine and CSS Modules.
-- All five Tauri platforms have build targets, native environment configuration and
-  signing inputs; manual artifact CI is configured.
-- Local validation and receipt-based CI (ADR-0002, ADR-0003) cover project checks
-  and unit tests. The local gate also runs critical Chromium journeys for each view.
-  Multi-browser runs are manual. Scoped template sync is configured.
-- Web, macOS universal, Android and iOS simulator builds have local evidence; native
-  flow coverage, other hosts, signing and hosted builds remain limited/unverified.
-
-Current state is split by system in the State Index below. Read only the system
-relevant to the task.
+- Firebase Auth accounts share Firestore access. Client profiles in Users are separate from staff logins.
+- Dashboard, Users, Ratings, Payments and Settings run in Spanish and English. Payments require manual confirmation.
+- Reminders appear in the dashboard. Mantine handles in-app feedback. Push delivery is retired.
+- Local checks include critical signed-out Chromium journeys. Verify authenticated interactions separately.
+- GitHub Pages serves the static export. Native runtime and signing coverage remain limited.
 
 ## Navigation Map
 
@@ -79,7 +71,8 @@ relevant to the task.
 | `components/` | Shared UI and navigation shell. |
 | `lib/` | i18n resources, Query setup and utilities; `platform/` holds native/web adapters. |
 | `providers/`, `stores/`, `styles/` | App bootstrap/providers, global preferences and Mantine theme. |
-| `src-tauri/` | Rust shell, capabilities, icons and platform configuration overlays. |
+| `firebase/` | Security rules and emulator tests. See [Firebase administration](firebase/README.md) for setup, access and backups. |
+| `src-tauri/` | Rust shell and platform configuration. See [desktop and mobile apps](src-tauri/README.md) for development and packaging. |
 | `src-tauri/gen/android/`, `src-tauri/gen/apple/` | Included native project sources; generated outputs are ignored separately. |
 | `starter/` (source checkout only) | Generator, distribution inventory, scaffolds and product creation tests. |
 | `scripts/`, `.githooks/` | Project tooling, template sync, web preview, local validation and commit receipts. |
@@ -108,8 +101,8 @@ skill and relative topic path. Keep reference indexes and skill definitions on d
 
 Start with one owner from the table. Follow its Responsibility and Acceptance sections. Load a companion only when its contract changes.
 Check `config/capabilities.json`, installed scripts and actual source files before following examples for optional modules.
-Only checkouts with `starter/` provide product generation and release tests. Firebase client
-wiring is opt-in; read its project guide before changing services or authorization.
+Only checkouts with `starter/` provide product generation and release tests. AthenePro enables Firebase.
+Read [Firebase administration](firebase/README.md) before changing services or authorization.
 Specta guidance does not install or configure that integration.
 
 | Skill | Path | Load when |
@@ -152,13 +145,13 @@ domain knowledge; implementation status and verification evidence stay in
 
 | Document | Read when |
 | --- | --- |
-| [Product documentation scope](docs/README.md) | Adding or locating product or domain knowledge, or deciding whether content belongs in `docs/`. |
+| [AthenePro guide](docs/README.md) | Understanding the client workflow or locating product and design references. |
 | [Firestore data contract](docs/firestore-data-contract.md) | Designing, implementing, reviewing or changing the Firestore collections, document fields, types or invariants. |
 | [Template updates](docs/template-updates.md) | Releasing a template version or syncing a derived project. |
 | [UI patterns](docs/ui-patterns.md) | Designing, implementing or reviewing UI/UX: tokens, shared components, states, forms, feedback, accessibility, approved deviations and verification evidence. |
 | [Content and UX guide](docs/content-and-ux.md) | Designing flows, states or user-facing copy: actors, jobs, per-view state coverage, voice, message patterns and accessibility content rules. |
 | [Norian design system](docs/norian-design.md) | Designing a product, selecting patterns or evaluating UI acceptance. |
-| [Design style profiles](docs/design-style.md) | Choosing, switching or adding a visual style preset (default, Material-inspired, Fluent-inspired, minimal editorial) and profile-controlled theme values. |
+| [Design style profiles](docs/design-style.md) | Changing the design profile or resolving theme overrides. |
 
 ## State Index
 
@@ -169,7 +162,7 @@ preload the directory.
 | --- | --- | --- |
 | App | [Application](.agents/state/app.md) | Changing routes, UI, client state, persistence, design guidance or library ownership. |
 | Native | [Native](.agents/state/native.md) | Changing Tauri configuration, plugins, platform support, builds or signing. |
-| Firebase | [Firebase](.agents/state/firebase.md) | Configuring Firebase, its client/session or authorization. |
+| Firebase | [Firebase](.agents/state/firebase.md) | Checking Firebase access, profile IDs, Storage paths or backup status. |
 | Quality | [Quality](.agents/state/quality.md) | Changing commands, tests, validators, CI or toolchain constraints. |
 | Template | [Template](.agents/state/template.md) | Releasing the template, syncing a derived project or changing template ownership. |
 

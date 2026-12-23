@@ -33,7 +33,7 @@ Reconstruction uses the installed generator, release distribution and current id
 
 ## Norian migration
 
-Migration 005 seeds config/design.json, adds shared tokens and upgrades matching original layouts. Existing identity, custom layouts and local components remain product-owned. Reconcile preserved JSX with the CSS Modules policy before upgrading when the new validators flag existing code. Keep generated Storybook files outside distribution. The previous release notes below describe historical conventions.
+Migration 005 seeds config/design.json, adds shared tokens and upgrades matching original layouts. Existing identity, custom layouts and local components remain product-owned. Reconcile preserved JSX with the CSS Modules policy before upgrading when the new validators flag existing code. Keep generated Storybook files outside distribution.
 
 ## Ownership
 
@@ -114,32 +114,10 @@ If the original release was never recorded, supply the verified `--from` tag and
 
 Migration 006 is part of the recorded baseline. Preserve product-specific removals when reviewing future updates.
 
-## Release notes: v0.2.0-template
+## Reviewing older release notes
 
-- **Added sync paths:** `docs/ui-patterns.md`, `docs/content-and-ux.md`,
-  `docs/design-style.md`, `styles/theme.ts`, `styles/style-profiles.ts`,
-  `app/global-error.tsx`, `app/global-error.style.ts` and the previously
-  unpublished sync manifests/tooling (`template-sync.json`,
-  `scripts/template-sync.mjs`).
-- **Reclassified ownership:** `app/` and `styles/` remain project-owned by
-  default; only the shared UI foundation files listed above move with the
-  template. The local path examples were narrowed to avoid overlap.
-- **Dependencies/lockfile:** `@axe-core/playwright` is added as a dev dependency
-  for `ui:audit` and critical E2E accessibility checks. `package-lock.json` is
-  regenerated locally, not patched.
-- **New commands:** `npm run ui:audit` (48-capture axe/overflow/screenshot
-  report in ignored `.ui-audit/`) and `npm run score:design-review` (design
-  review calibration scorer). `npm run template:sync` becomes available after
-  the sync applies `package.json`.
-- **Migration requirement:** the synced `eslint.config.mjs` and
-  `scripts/eslint/design-system.mjs` enforce no inline styles and require custom
-  component styles in imported `*.style` modules (plus token/copy/icon/motion
-  guards). Existing project UI files with inline styles, raw colors/spacing,
-  fixed literal dimensions or hardcoded copy may report lint errors after sync;
-  move their style values into `*.style.ts` modules and use Mantine tokens/copy
-  keys. `app/global-error.tsx` is synced with its `.style.ts` companion so the
-  root fallback stays compliant.
-- **Known conflicts:** projects that customized `styles/theme.ts`,
-  `app/global-error.tsx`, `package.json`, `AGENTS.md` or `README.md` should
-  review the 3-way merge; style profiles can be selected with
-  `activeDesignStyle` in `styles/style-profiles.ts`.
+Early releases used TypeScript style files. Follow the
+[CSS Modules decision](../.agents/adr/app-0002-component-style-files.md)
+when resolving conflicts. Preserve AthenePro's Nord theme, navigation, Firebase
+access model and storage namespace. Review optional integrations before accepting
+migrations, especially those that add notification services or native permissions.

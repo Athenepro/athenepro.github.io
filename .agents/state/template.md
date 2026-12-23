@@ -5,22 +5,20 @@ ownership.
 
 ## Current
 
-- In the original starter only, `project:init` creates a separate Git checkout with Clean (default) or Example, optional modules and a source baseline. The initializer validates temporary output before publishing it. Quick skips local Rust checks and full includes them. Module versions come from the starter package manifest. Local edits leave the baseline version unset until verified.
-- Migration 006 merges the notification controls, locales and Android support into earlier products. Older updaters need the trusted external CLI for this migration. The source repository tags validated pushes to main by highest commit impact. Products omit that job.
-- Skill entry points and indexes remain on disk. Generated products bundle detailed references for offline lookup and validation. Every product retains all native sources and build commands regardless of its validation profile.
-- Product profiles use active capabilities and local composition tools to compare equivalent shared trees. Brand overrides including optional styles/brand.css, product providers and Rust handlers stay local.
-- `template-sync.json` owns the shared, regenerated and project-local path lists.
-- Schema 2 supports product overrides, release pins per group, isolated Git candidates, structured merges, validation, tracked history and rollback. Keep existing schema 1 manifests during initial migration.
-- Explicit full commit targets require a reviewed plan ID at apply. Signed workflows and adoption use tags. Legacy planning infers the Items profile and literal en/es defaults. Candidate continuation supports reviewed per-file product adaptations and records them for rollback.
-- Local planning uses trusted generator code. Apply runs target checks with host access. Inspect code before accepting a release.
-- The `v0.2.0-template` release introduced the sync
-  tooling, UI/UX agent guidance, runtime audit/calibration tooling and shared UI
-  foundation (`docs/ui-patterns.md`, `docs/content-and-ux.md`,
-  `docs/design-style.md`, `styles/theme.ts`, `styles/style-profiles.ts`,
-  `app/global-error.tsx`, `app/global-error.style.ts`).
-- Projects upgrading from `v0.1.0-template` need the one-time external bootstrap
-  documented in [template updates](../../docs/template-updates.md#upgrading-from-v010-template).
-- The workflow is documented in [template updates](../../docs/template-updates.md).
+- AthenePro is a derived checkout. [Recorded baseline](../../.template-sync.json)
+  is `v0.4.0-template`. Check group pins before planning an update.
+  [Ownership](../../template-sync.json) distinguishes shared, regenerated and
+  product-local paths. Keep product adaptations when merging shared guides.
+- The generator and release tagging job belong to the source template.
+  Native sources and build commands remain available across validation profiles.
+- Skill entry points and indexes stay on disk. Detailed references are bundled
+  for offline lookup with `skill:read`.
+- Schema 2 supports reviewed plans, isolated candidates, structured merges,
+  local overrides and rollback. Apply runs trusted release code with host access.
+  Review changes to Firebase, native permissions and disabled integrations.
+  Keep push delivery retired when reviewing upstream notification migrations.
+- See [template updates](../../docs/template-updates.md) for planning, migration
+  from older releases and rollback.
 
 ## Limits
 
