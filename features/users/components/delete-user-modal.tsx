@@ -51,7 +51,7 @@ export function DeleteUserModal({
             {t("users.form.cancel")}
           </Button>
           <Button
-            color="red.8"
+            color={uiTokens.colors.destructive}
             data-delete
             loading={loading}
             leftSection={

@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext } from "react";
+import { createContext, use } from "react";
 import { Image } from "@mantine/core";
 import {
   defaultArtwork,
@@ -47,7 +47,7 @@ export function BannerImage({
   );
 }
 export function Banner({ location }: { location: Location }) {
-  const banner = useContext(BannerContext)[location];
+  const banner = use(BannerContext)[location];
   return <BannerImage location={location} banner={banner} />;
 }
 

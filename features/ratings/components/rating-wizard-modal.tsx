@@ -231,7 +231,7 @@ function ImageSlotField({
             size="xs"
             aria-label={`${removeLabel} · ${label}`}
             variant="subtle"
-            color="red"
+            color={uiTokens.colors.danger}
             data-delete
             onClick={onRemove}
             disabled={disabled}
@@ -319,7 +319,11 @@ function ReferenceSection({
         <Text size="xs" className={ui.fwSemibold_cMuted}>
           {t("ratings.reference.summary")}
         </Text>
-        <Badge size="xs" variant="light" color={value ? "accent" : "gray"}>
+        <Badge
+          size="xs"
+          variant="light"
+          color={value ? uiTokens.colors.primary : uiTokens.colors.neutral}
+        >
           {value
             ? t("ratings.reference.attached")
             : t("ratings.reference.optional")}
@@ -468,12 +472,12 @@ export function RatingWizardModal({
 
   const stepTitle = (index: number) => t(RATING_STEPS[index].titleKey as never);
 
-  const stepHeading = useRef<HTMLHeadingElement>(null);
-  const previousStep = useRef(step);
+  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const previousStepRef = useRef(step);
   useEffect(() => {
-    if (previousStep.current !== step) {
-      previousStep.current = step;
-      stepHeading.current?.focus();
+    if (previousStepRef.current !== step) {
+      previousStepRef.current = step;
+      stepHeadingRef.current?.focus();
     }
   }, [step]);
 
@@ -983,7 +987,11 @@ export function RatingWizardModal({
             <Badge
               size="xs"
               variant="light"
-              color={isRatingComplete(rating) ? "green" : "yellow"}
+              color={
+                isRatingComplete(rating)
+                  ? uiTokens.colors.success
+                  : uiTokens.colors.warning
+              }
             >
               {t(
                 isRatingComplete(rating)
@@ -1068,7 +1076,7 @@ export function RatingWizardModal({
 
         <div className={classes.stepContent}>
           <Text
-            ref={stepHeading}
+            ref={stepHeadingRef}
             tabIndex={-1}
             component="h3"
             size="lg"
@@ -1085,7 +1093,7 @@ export function RatingWizardModal({
               <Button
                 type="button"
                 variant="subtle"
-                color="red"
+                color={uiTokens.colors.danger}
                 data-delete
                 size="sm"
                 leftSection={

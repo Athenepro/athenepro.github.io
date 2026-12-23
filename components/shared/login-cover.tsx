@@ -1,6 +1,6 @@
 "use client";
 import { useTranslation } from "react-i18next";
-import { useContext } from "react";
+import { use } from "react";
 import { useMediaQuery } from "@mantine/hooks";
 import type { Visual, LoginDevice, Identity } from "@/lib/banners";
 import { BannerContext, BannerImage } from "./banner";
@@ -17,7 +17,7 @@ export function LoginCover({
   identity?: Identity;
 }) {
   const { t } = useTranslation();
-  const { identity: saved, login } = useContext(BannerContext);
+  const { identity: saved, login } = use(BannerContext);
   const desktop = useMediaQuery("(min-width: 75em)");
   const tablet = useMediaQuery("(min-width: 48em)");
   const layout = device ?? (desktop ? "desktop" : tablet ? "tablet" : "mobile");

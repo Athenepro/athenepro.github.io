@@ -21,6 +21,12 @@
   --weight-label: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
+  --recovery-surface: Canvas;
+  --recovery-text: CanvasText;
+  --recovery-font: system-ui, sans-serif;
+  --recovery-button: ButtonFace;
+  --recovery-label: ButtonText;
+  --recovery-radius: 0.5rem;
   --radius-control: var(--mantine-radius-default);
   --radius-card: var(--radius-control);
   --radius-round: 50%;
@@ -133,4 +139,8 @@
     --motion-normal: 0ms;
     --motion-slow: 0ms;
   }
+}
+
+.atheneFieldWrapper.atheneFieldWrapper {
+  --input-height: var(--field-height);
 }

@@ -7,7 +7,11 @@ function declaredTokens(file) {
   const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   return Array.from(css.matchAll(/(--[\w-]+)\s*:/g), (match) => match[1]);
 }
-const sharedTokens = new Set(declaredTokens("styles/tokens.css"));
+const paletteFile = "styles/palettes.css";
+const sharedTokens = new Set([
+  ...declaredTokens("styles/tokens.css"),
+  ...(existsSync(paletteFile) ? declaredTokens(paletteFile) : []),
+]);
 const tokens = new Set([
   ...sharedTokens,
   ...(existsSync(brandFile) ? declaredTokens(brandFile) : []),
@@ -16,7 +20,8 @@ const plugin = stylelint.createPlugin(name, () => (root, result) => {
   const file = path
     .relative(process.cwd(), root.source.input.file)
     .replaceAll("\\", "/");
-  const foundation = file === "styles/tokens.css";
+  const palette = file === paletteFile;
+  const foundation = file === "styles/tokens.css" || palette;
   const brand = file === brandFile;
   const global = foundation || brand || file === "app/globals.css";
   const fail = (node, message) =>
@@ -37,6 +42,11 @@ const plugin = stylelint.createPlugin(name, () => (root, result) => {
   });
   root.walkDecls((node) => {
     const { prop, value } = node;
+    if (
+      palette &&
+      (!prop.startsWith("--palette-") || !/^#[0-9a-f]{6}$/i.test(value))
+    )
+      fail(node, "Palette files accept hex color tokens only");
     if (brand && !prop.startsWith("--"))
       fail(node, "Brand CSS accepts only custom properties");
     const available = foundation ? sharedTokens : tokens;
@@ -46,10 +56,23 @@ const plugin = stylelint.createPlugin(name, () => (root, result) => {
     if (foundation || brand) return;
     if (prop.startsWith("--") && !global)
       fail(node, "Declare tokens in foundations");
-    const raw = value.replace(/var\([^)]+\)/g, "").trim();
+    // Strip token names before looking for units. Reduce nested references
+    // inside out so literal fallback values remain visible to both checks.
+    const unnamed = value.replace(/var\(\s*--[\w-]+/g, "var(");
+    let raw = unnamed.trim();
+    let previous;
+    do {
+      previous = raw;
+      raw = raw
+        .replace(
+          /var\(\s*(?:,\s*(?:0|none|inherit|normal|transparent|currentColor)?\s*)?\)/gi,
+          "",
+        )
+        .trim();
+    } while (raw !== previous);
     if (
       /#(?:[a-f\d]{3,8})\b|(?:rgba?|hsla?|oklch|hwb|color)\(|[\d.]+(?:px|rem|em|ms|s|pt|vh|vw|ch)\b/i.test(
-        raw,
+        unnamed,
       )
     )
       fail(node, "Use a registered role for " + prop);
@@ -58,15 +81,15 @@ const plugin = stylelint.createPlugin(name, () => (root, result) => {
         prop,
       ) &&
       raw &&
-      !/^(?:0|none|inherit|normal|transparent|currentColor|Canvas|CanvasText|system-ui, sans-serif)$/i.test(
-        raw,
-      )
+      !/^(?:0|none|inherit|normal|transparent|currentColor)$/i.test(raw)
     )
       fail(node, "Use a semantic token for " + prop);
   });
 });
 const result = await stylelint.lint({
-  files: ["{app,styles,components,features,providers,lib,stores}/**/*.css"],
+  files: [
+    "{app,styles,components,features,providers,lib,stores,starter/tour}/**/*.css",
+  ],
   config: {
     plugins: [plugin],
     rules: {

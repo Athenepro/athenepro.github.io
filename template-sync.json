@@ -58,7 +58,10 @@
     "app/global-error.module.css",
     "styles/layout.module.css",
     "styles/tokens.css",
-    "docs/norian-design.md"
+    "docs/norian-design.md",
+    "docs/studio-norian.es.md",
+    "docs/studio-norian.md",
+    "styles/palettes.css"
   ],
   "regenerate": ["package-lock.json", "src-tauri/Cargo.lock"],
   "local": [

@@ -28,6 +28,8 @@ emulator configuration. Establish the requested behavior and actual target runti
 Ask for missing resource/ownership decisions when they affect implementation.
 Skill availability does not install Firebase or configure a cloud project.
 
+AthenePro retired push delivery. Keep messaging adapters and device permissions disabled.
+
 ## Reference Routing
 
 Start at [index](references/index.md), then load only the required topic guides.

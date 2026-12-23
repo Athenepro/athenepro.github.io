@@ -208,7 +208,7 @@ export function PaymentDetailModal({
           <Button
             type="button"
             variant="subtle"
-            color="red"
+            color={uiTokens.colors.danger}
             data-delete
             leftSection={
               <Trash2 size={uiTokens.icons.control} aria-hidden="true" />

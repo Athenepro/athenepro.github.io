@@ -109,7 +109,7 @@ export function UserDirectoryProfile({
         </Button>
         <Button
           classNames={actionClasses}
-          color="red"
+          color={uiTokens.colors.danger}
           data-delete
           variant="subtle"
           leftSection={<Trash2 size={size} aria-hidden="true" />}

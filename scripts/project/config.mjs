@@ -1,7 +1,27 @@
 import { z } from "zod";
-import { existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { chromium } from "@playwright/test";
+// The CSS catalog owns the IDs. Keep configuration independent of React.
+export function paletteNames() {
+  const css = readFileSync(
+    new URL("../../styles/palettes.css", import.meta.url),
+    "utf8",
+  );
+  return [
+    "default",
+    ...new Set(
+      Array.from(
+        css.matchAll(/\[data-palette="([a-z0-9-]+)"\]/g),
+        (match) => match[1],
+      ),
+    ),
+  ];
+}
+export function validatePalette(name) {
+  if (!paletteNames().includes(name))
+    throw Error("Unknown palette. Run project:configure -- --list-palettes");
+  return name;
+}
 export const targets = ["web", "macos", "windows", "linux", "android", "ios"];
 const reserved = new Set(
   "abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while true false null as fun in is object typealias typeof val var when".split(
@@ -63,7 +83,17 @@ export function prerequisites(c) {
         .status !== 0
     )
       errors.push(tool);
-  if (!existsSync(chromium.executablePath()))
-    errors.push("Playwright Chromium (npx playwright install chromium)");
   if (errors.length) throw Error("Missing prerequisites: " + errors.join(", "));
+}
+
+export function validateFeatureName(id, route = id) {
+  if (
+    ![id, route].every((x) => x && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(x)) ||
+    ["constructor", "prototype", "app", "api", "preferences", "theme"].includes(
+      id,
+    )
+  )
+    throw Error(
+      "Use a non-reserved lowercase kebab-case feature name and route",
+    );
 }

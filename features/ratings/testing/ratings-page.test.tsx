@@ -79,12 +79,16 @@ vi.mock("@mantine/hooks", async (importOriginal) => {
   return { ...actual, useMediaQuery: () => mocks.isMobile };
 });
 
-vi.mock("next/link", async () => {
-  const React = await vi.importActual<typeof import("react")>("react");
-  const MockLink = React.forwardRef<
-    HTMLAnchorElement,
-    AnchorHTMLAttributes<HTMLAnchorElement>
-  >(({ href, children, onClick, ...props }, ref) => (
+vi.mock("next/link", () => {
+  const MockLink = ({
+    href,
+    children,
+    onClick,
+    ref,
+    ...props
+  }: AnchorHTMLAttributes<HTMLAnchorElement> & {
+    ref?: import("react").Ref<HTMLAnchorElement>;
+  }) => (
     <a
       ref={ref}
       href={href}
@@ -96,7 +100,7 @@ vi.mock("next/link", async () => {
     >
       {children}
     </a>
-  ));
+  );
   MockLink.displayName = "MockNextLink";
   return { default: MockLink };
 });
@@ -118,6 +122,8 @@ const ana = {
 } satisfies UserDocument;
 
 beforeEach(() => {
+  // Browser object URLs accept jsdom files that the Node URL bridge cannot read.
+  vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:rating-preview");
   mocks.usersQuery.data = [];
   mocks.usersQuery.isPending = false;
   mocks.usersQuery.isError = false;

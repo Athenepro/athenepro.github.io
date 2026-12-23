@@ -75,15 +75,15 @@ export function PalettePicker() {
                 onChange={() => save.mutate(name)}
               />
               <span className={c.strip} aria-hidden>
-                {[
-                  mode === "dark" ? ink : canvas,
+                {Object.entries({
+                  surface: mode === "dark" ? ink : canvas,
                   primary,
                   green,
                   yellow,
                   red,
-                ].map((color, index) => (
+                }).map(([role, color]) => (
                   <ColorSwatch
-                    key={index}
+                    key={role}
                     component="span"
                     color={color}
                     withShadow={false}

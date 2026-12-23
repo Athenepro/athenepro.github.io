@@ -38,12 +38,16 @@ vi.mock("@/providers/firebase-provider", () => ({
   }),
 }));
 
-vi.mock("next/link", async () => {
-  const React = await vi.importActual<typeof import("react")>("react");
-  const MockLink = React.forwardRef<
-    HTMLAnchorElement,
-    AnchorHTMLAttributes<HTMLAnchorElement>
-  >(({ href, children, onClick, ...props }, ref) => (
+vi.mock("next/link", () => {
+  const MockLink = ({
+    href,
+    children,
+    onClick,
+    ref,
+    ...props
+  }: AnchorHTMLAttributes<HTMLAnchorElement> & {
+    ref?: import("react").Ref<HTMLAnchorElement>;
+  }) => (
     <a
       ref={ref}
       href={href}
@@ -55,7 +59,7 @@ vi.mock("next/link", async () => {
     >
       {children}
     </a>
-  ));
+  );
   MockLink.displayName = "MockNextLink";
 
   return { default: MockLink };

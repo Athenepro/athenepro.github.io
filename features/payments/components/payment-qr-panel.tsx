@@ -24,7 +24,12 @@ export function PaymentQrPanel({ compact = false }: { compact?: boolean }) {
               {t("payments.qr.title")}
             </Text>
           </div>
-          <Badge color="yellow" variant="light" size="xs" radius="sm">
+          <Badge
+            color={uiTokens.colors.warning}
+            variant="light"
+            size="xs"
+            radius="sm"
+          >
             {t("payments.qr.badge")}
           </Badge>
         </div>

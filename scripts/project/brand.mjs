@@ -1,3 +1,4 @@
+import { validatePalette } from "./config.mjs";
 import { parseArgs } from "node:util";
 import {
   readFileSync,
@@ -8,6 +9,7 @@ import {
 } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { z } from "zod";
+import { brandThemeSchema } from "../../styles/profile-ids.mjs";
 import path from "node:path";
 import { apply, json, read } from "./files.mjs";
 const { values } = parseArgs({
@@ -17,18 +19,13 @@ const { values } = parseArgs({
 if (!["icons", "check"].includes(process.argv[2]))
   throw Error("Choose icons or check");
 const brand = json("config/brand.json");
+if (brand.palette !== undefined) validatePalette(brand.palette);
 z.object({
   shortName: z.string(),
   description: z.string(),
   showLogo: z.boolean(),
   scheme: z.enum(["light", "dark", "auto"]),
-  theme: z
-    .object({
-      primaryColor: z.string().min(1).optional(),
-      fontFamily: z.string().min(1).optional(),
-      colors: z.record(z.string(), z.array(z.string()).length(10)).optional(),
-    })
-    .passthrough(),
+  theme: brandThemeSchema,
 }).parse(brand);
 for (const f of ["logo.svg", "logo-dark.svg"])
   if (!/<svg\b/.test(read("public/brand/" + f))) throw Error("Invalid " + f);

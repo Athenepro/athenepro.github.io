@@ -94,7 +94,11 @@ export function Widgets({
                     <Progress.Root size="xl" radius="sm" aria-hidden>
                       <Progress.Section
                         value={(100 * rows.length) / max}
-                        color={i === 0 ? "accent" : "var(--app-week-bar)"}
+                        color={
+                          i === 0
+                            ? uiTokens.colors.primary
+                            : uiTokens.colors.weekBar
+                        }
                         className={c.bar}
                       />
                     </Progress.Root>

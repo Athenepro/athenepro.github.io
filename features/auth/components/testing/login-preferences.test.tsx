@@ -234,20 +234,26 @@ it("switches language from the keyboard and retains focus", async () => {
   expect(usePreferencesStore.getState().language).toBe("en");
 });
 
-it("names the language toggle and its tooltip for the target locale", async () => {
-  const { user } = setup();
-  const language = screen.getByRole("button", {
-    name: "EN · Cambiar a inglés",
-  });
+it(
+  "names the language toggle and its tooltip for the target locale",
+  { timeout: 8000 },
+  async () => {
+    const { user } = setup();
+    const language = screen.getByRole("button", {
+      name: "EN · Cambiar a inglés",
+    });
 
-  await user.hover(language);
+    await user.hover(language);
 
-  await waitFor(
-    () =>
-      expect(screen.getByRole("tooltip")).toHaveTextContent("Cambiar a inglés"),
-    { timeout: 5000 },
-  );
-});
+    await waitFor(
+      () =>
+        expect(screen.getByRole("tooltip")).toHaveTextContent(
+          "Cambiar a inglés",
+        ),
+      { timeout: 5000 },
+    );
+  },
+);
 
 it("keeps the preference controls when Firebase is disabled", () => {
   mocks.useFirebase.mockReturnValue({

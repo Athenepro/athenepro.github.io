@@ -61,7 +61,7 @@ export function DeleteRatingModal({
             {t("ratings.wizard.cancel")}
           </Button>
           <Button
-            color="red.8"
+            color={uiTokens.colors.destructive}
             data-delete
             loading={loading}
             leftSection={

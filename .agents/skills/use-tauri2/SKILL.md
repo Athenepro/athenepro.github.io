@@ -20,6 +20,8 @@ Use the matching reference rather than loading the entire website or relying on 
 
 ## Inputs and Prerequisites
 
+AthenePro retired push delivery. Keep messaging adapters and device permissions disabled.
+
 Use `config/capabilities.json` for validation preferences. All builds remain available independently of these preferences. Confirm SQLite support from Cargo features, plugin registration, JS dependency and capabilities together.
 
 - Inspect root project context, scripts, `src-tauri/Cargo.toml`, Cargo/npm lockfiles,

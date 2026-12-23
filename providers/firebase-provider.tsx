@@ -1,16 +1,9 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, use, useEffect, useState, type ReactNode } from "react";
 import type { User } from "firebase/auth";
 import { useQueryClient } from "@tanstack/react-query";
-import { readFirebaseConfig } from "@/lib/firebase/config";
-import { getFirebaseClient, type FirebaseClient } from "@/lib/firebase/client";
+import type { FirebaseClient } from "@/lib/firebase/client";
 
 export interface FirebaseSession {
   status:
@@ -33,77 +26,55 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    let active = true;
-    let unsubscribe: (() => void) | undefined;
+    const controller = new AbortController();
+    const { signal } = controller;
     let identity: string | null | undefined;
-
-    function clearPrivateQueries() {
-      // Removing a query also cancels its retryer; late promises cannot restore that query.
-      queryClient.removeQueries({ queryKey: ["firebase"] });
-    }
-
-    void (async () => {
-      try {
-        if (!readFirebaseConfig()) {
-          setSession({ ...initialSession, status: "disabled" });
-          return;
-        }
-        const [client, { onIdTokenChanged }] = await Promise.all([
-          getFirebaseClient(),
-          import("firebase/auth"),
-        ]);
-        if (!active) return;
-        unsubscribe = onIdTokenChanged(
-          client.auth,
-          (user) => {
-            if (!active) return;
-            const nextIdentity = user?.uid ?? null;
-            if (identity !== nextIdentity) clearPrivateQueries();
-            identity = nextIdentity;
-            setSession({
-              status: user ? "authenticated" : "unauthenticated",
-              user,
-              client,
-              error: null,
-            });
-          },
-          (error) => {
-            if (!active) return;
-            clearPrivateQueries();
-            setSession({ ...initialSession, status: "error", error });
-          },
-        );
-      } catch (error) {
-        if (active) {
-          clearPrivateQueries();
+    const clear = () => queryClient.removeQueries({ queryKey: ["firebase"] });
+    const failed = (error: unknown) => {
+      if (signal.aborted) return;
+      clear();
+      setSession({
+        ...initialSession,
+        status: "error",
+        error:
+          error instanceof Error
+            ? error
+            : new Error("Firebase initialization failed."),
+      });
+    };
+    async function start() {
+      const { observeSession } = await import("@/lib/firebase/session");
+      if (signal.aborted) return;
+      const subscribed = await observeSession(
+        signal,
+        (client, user) => {
+          const next = user?.uid ?? null;
+          if (identity !== next) clear();
+          identity = next;
           setSession({
-            ...initialSession,
-            status: "error",
-            error:
-              error instanceof Error
-                ? error
-                : new Error("Firebase initialization failed."),
+            status: user ? "authenticated" : "unauthenticated",
+            user,
+            client,
+            error: null,
           });
-        }
-      }
-    })();
-
+        },
+        failed,
+      );
+      if (subscribed || signal.aborted) return;
+      setSession({ ...initialSession, status: "disabled" });
+    }
+    void start().catch(failed);
     return () => {
-      active = false;
-      unsubscribe?.();
-      clearPrivateQueries();
+      controller.abort();
+      clear();
     };
   }, [queryClient]);
 
-  return (
-    <FirebaseContext.Provider value={session}>
-      {children}
-    </FirebaseContext.Provider>
-  );
+  return <FirebaseContext value={session}>{children}</FirebaseContext>;
 }
 
 export function useFirebase() {
-  const session = useContext(FirebaseContext);
+  const session = use(FirebaseContext);
   if (!session)
     throw new Error("useFirebase must be used inside FirebaseProvider.");
   return session;

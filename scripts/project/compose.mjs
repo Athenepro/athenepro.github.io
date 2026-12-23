@@ -44,6 +44,7 @@ export function compose(app, { read, write, available }) {
   }
   const pkg = json("package.json");
   const versions = moduleVersions(pkg);
+  if (versions.motion && !app.motion) setModule(pkg, "motion");
   write("scripts/project/versions.json", versions);
   pkg.name = app.slug;
   pkg.version = app.version;

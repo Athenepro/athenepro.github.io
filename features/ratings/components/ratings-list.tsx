@@ -131,8 +131,8 @@ export function RatingsList({
               </span>
               <span className={classes.rowMain}>
                 <span className={classes.metricChips}>
-                  {chips.map((chip, index) => (
-                    <InfoChip key={`${chip}-${index}`} compact>
+                  {chips.map((chip) => (
+                    <InfoChip key={chip} compact>
                       {chip}
                     </InfoChip>
                   ))}

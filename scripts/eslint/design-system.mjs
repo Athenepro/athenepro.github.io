@@ -122,6 +122,8 @@ export const designSystemRule = {
     type: "problem",
     schema: [],
     messages: {
+      colorRole:
+        "Use a semantic color from uiTokens.colors or the product theme.",
       rawColor:
         "Use a Mantine theme color token or project CSS variable instead of hardcoded color {{value}}.",
       inlineStyle:
@@ -165,6 +167,24 @@ export const designSystemRule = {
         !node.callee.computed &&
         node.callee.property.name === name &&
         node.arguments.length === 1
+      );
+    }
+    // Mantine slot names map to CSS Module classes. No values, spreads or JS styles.
+    function moduleSlots(node) {
+      return (
+        node?.type === "ObjectExpression" &&
+        node.properties.length > 0 &&
+        node.properties.every(
+          (p) =>
+            p.type === "Property" &&
+            p.kind === "init" &&
+            !p.computed &&
+            p.key.type === "Identifier" &&
+            p.value.type === "MemberExpression" &&
+            !p.value.computed &&
+            p.value.object.type === "Identifier" &&
+            imported(p.value.object),
+        )
       );
     }
     function composedClasses(node) {
@@ -218,6 +238,27 @@ export const designSystemRule = {
           return allowedStyleExpression(expression.expression);
         default:
           return false;
+      }
+    }
+
+    function checkColor(node) {
+      if (!node) return;
+      switch (node.type) {
+        case "JSXExpressionContainer":
+        case "TSAsExpression":
+        case "TSSatisfiesExpression":
+          return checkColor(node.expression);
+        case "ConditionalExpression":
+          checkColor(node.consequent);
+          return checkColor(node.alternate);
+        case "LogicalExpression":
+          if (node.operator !== "&&") checkColor(node.left);
+          return checkColor(node.right);
+        case "Literal":
+        case "TemplateLiteral":
+          // The general string check already handles hex and rgb literals.
+          if (node.value !== null && !colorPattern.test(node.value ?? ""))
+            context.report({ node, messageId: "colorRole" });
       }
     }
 
@@ -312,6 +353,8 @@ export const designSystemRule = {
               presentation.has(prop.key?.name ?? prop.key?.value)
             )
               context.report({ node: prop, messageId: "inlineStyle" });
+            else if ((prop.key?.name ?? prop.key?.value) === "color")
+              checkColor(prop.value);
           }
         }
       },
@@ -354,6 +397,7 @@ export const designSystemRule = {
               ? node.value.expression
               : node.value;
           if (expression?.type === "JSXEmptyExpression") return;
+          if (name === "classNames" && moduleSlots(expression)) return;
           if (inlineStyleNodes.has(expression?.type)) {
             context.report({ node, messageId: "inlineStyle" });
           } else if (!allowedStyleExpression(expression)) {
@@ -365,6 +409,7 @@ export const designSystemRule = {
           }
           return;
         }
+        if (name === "color") return checkColor(node.value);
         if (dimensionProps.has(name)) {
           inspectDimensionValue(node.value, (value) => {
             context.report({

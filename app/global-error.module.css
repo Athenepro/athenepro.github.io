@@ -1,20 +1,20 @@
 .body {
   margin: 0;
-  background: Canvas;
-  color: CanvasText;
-  font-family: system-ui, sans-serif;
+  background: var(--recovery-surface);
+  color: var(--recovery-text);
+  font-family: var(--recovery-font);
 }
 .main {
-  max-inline-size: var(--measure-settings, 46rem);
-  margin: var(--space-12, 3rem) auto;
-  padding: var(--space-6, 1.5rem);
+  max-inline-size: var(--measure-settings);
+  margin: var(--space-12) auto;
+  padding: var(--space-6);
 }
 .button {
-  padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+  padding: var(--space-3) var(--space-4);
   font: inherit;
   cursor: pointer;
-  background: var(--app-action-fill, ButtonFace);
-  color: var(--app-action-ink, ButtonText);
+  background: var(--recovery-button);
+  color: var(--recovery-label);
   border: thin solid currentColor;
-  border-radius: var(--radius-control, 0.5rem);
+  border-radius: var(--recovery-radius);
 }

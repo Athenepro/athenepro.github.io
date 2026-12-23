@@ -107,6 +107,15 @@ Specta guidance does not install or configure that integration.
 
 | Skill | Path | Load when |
 | --- | --- | --- |
+| `use-api-contracts` | [.agents/skills/use-api-contracts/SKILL.md](.agents/skills/use-api-contracts/SKILL.md) | Validate remote API contracts and map transport failures |
+| `use-offline-first` | [.agents/skills/use-offline-first/SKILL.md](.agents/skills/use-offline-first/SKILL.md) | Queue offline writes and reconcile conflicts after reconnect |
+| `use-observability` | [.agents/skills/use-observability/SKILL.md](.agents/skills/use-observability/SKILL.md) | Instrument errors and performance with privacy controls |
+| `use-native-testing` | [.agents/skills/use-native-testing/SKILL.md](.agents/skills/use-native-testing/SKILL.md) | Verify installed Tauri flows on devices and desktop WebViews |
+| `use-dependency-management` | [.agents/skills/use-dependency-management/SKILL.md](.agents/skills/use-dependency-management/SKILL.md) | Evaluate upgrades and remove unused dependencies safely |
+| `use-data-visualization` | [.agents/skills/use-data-visualization/SKILL.md](.agents/skills/use-data-visualization/SKILL.md) | Design accessible charts and comparable metrics |
+| `use-file-management` | [.agents/skills/use-file-management/SKILL.md](.agents/skills/use-file-management/SKILL.md) | Handle imports, exports and file picker permissions |
+| `use-authentication` | [.agents/skills/use-authentication/SKILL.md](.agents/skills/use-authentication/SKILL.md) | Manage login, session expiry and sign out |
+| `use-semver` | [.agents/skills/use-semver/SKILL.md](.agents/skills/use-semver/SKILL.md) | Version a product separately from its template |
 | `use-template` | [.agents/skills/use-template/SKILL.md](.agents/skills/use-template/SKILL.md) | Create a derived product, customize starter options or migrate a project between releases. |
 | `create-feature` | [.agents/skills/create-feature/SKILL.md](.agents/skills/create-feature/SKILL.md) | Build a vertical product feature spanning routes, data, UI and tests. |
 | `use-data-persistence` | [.agents/skills/use-data-persistence/SKILL.md](.agents/skills/use-data-persistence/SKILL.md) | Choose storage, design migrations and recover persisted state across browser and native targets. |
@@ -147,6 +156,8 @@ domain knowledge; implementation status and verification evidence stay in
 | --- | --- |
 | [AthenePro guide](docs/README.md) | Understanding the client workflow or locating product and design references. |
 | [Firestore data contract](docs/firestore-data-contract.md) | Designing, implementing, reviewing or changing the Firestore collections, document fields, types or invariants. |
+| [Studio Norian (es)](docs/studio-norian.es.md) | Upstream starter reference. Follow AthenePro guides for product behavior. |
+| [Studio Norian (en)](docs/studio-norian.md) | Upstream starter reference. Follow AthenePro guides for product behavior. |
 | [Template updates](docs/template-updates.md) | Releasing a template version or syncing a derived project. |
 | [UI patterns](docs/ui-patterns.md) | Designing, implementing or reviewing UI/UX: tokens, shared components, states, forms, feedback, accessibility, approved deviations and verification evidence. |
 | [Content and UX guide](docs/content-and-ux.md) | Designing flows, states or user-facing copy: actors, jobs, per-view state coverage, voice, message patterns and accessibility content rules. |

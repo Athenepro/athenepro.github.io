@@ -28,13 +28,13 @@ export function SignOutButton() {
   return (
     <Stack className={ui.gapXs}>
       {error ? (
-        <Alert color="red" variant="subtle" role="alert">
+        <Alert color={uiTokens.colors.danger} variant="subtle" role="alert">
           {t("auth.signOutError")}
         </Alert>
       ) : null}
       <Button
         variant="subtle"
-        color="red"
+        color={uiTokens.colors.danger}
         size="md"
         fullWidth
         justify="center"

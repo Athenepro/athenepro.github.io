@@ -23,7 +23,7 @@ import {
   Search,
   SlidersHorizontal,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { UserDocument } from "@/lib/firebase/schemas";
 import { uiTokens } from "@/styles/theme";
@@ -179,7 +179,7 @@ export function FinancePanel({
   const { t, i18n } = useTranslation();
   const [filters, setFilters] = useState<Filters>(initialFilters);
   const [advanced, setAdvanced] = useState(false);
-  const [requested, setPage] = useState(1);
+  const [requested, setRequested] = useState(1);
 
   const names = useMemo(
     () => new Map(users.map((u) => [u.uid, u.fullName])),
@@ -190,7 +190,7 @@ export function FinancePanel({
   const money = (amount: number) =>
     formatPaymentAmount(amount, filters.currency, i18n.language);
   const update = (patch: Partial<Filters>) => {
-    setPage(1);
+    setRequested(1);
     setFilters((previous) => ({ ...previous, ...patch }));
   };
   const invalid =
@@ -201,7 +201,16 @@ export function FinancePanel({
     (filters.max !== "" && Number(filters.min) > Number(filters.max)) ||
     Number(filters.min) < 0 ||
     Number(filters.max) < 0;
-  const now = new Date();
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    const timer = window.setTimeout(
+      () => setNow(new Date()),
+      Math.max(0, midnight.getTime() - Date.now()),
+    );
+    return () => window.clearTimeout(timer);
+  }, [now]);
   const rows = filterPayments(records, filters, names, now);
   const mobile = useMediaQuery("(width < 48em)");
   const tablet = useMediaQuery("(width <= 62em)");
@@ -250,7 +259,7 @@ export function FinancePanel({
     (p) => p.amountCents,
   );
   const segments = [...breakdown].sort((a, b) => b[1] - a[1]);
-  const colors = ["accent", "green", "violet", "orange", "yellow"];
+  const colors = uiTokens.colors.chart;
   const icons = [Wallet, ReceiptText, Users, TrendingUp];
   const currencies = [
     ...new Set([PAYMENT_CURRENCY, ...records.map((r) => r.currency)]),
@@ -462,7 +471,7 @@ export function FinancePanel({
                       <ColorSwatch
                         withShadow={false}
                         size={uiTokens.icons.detail}
-                        color={`var(--mantine-color-${colors[i % colors.length]}-filled)`}
+                        color={uiTokens.colors.chartFill[i % colors.length]}
                       />
                       {concept(key)}
                     </span>
@@ -538,7 +547,7 @@ export function FinancePanel({
                 page={page}
                 pages={pages}
                 label={t("payments.finance.movements")}
-                onPageChange={setPage}
+                onPageChange={setRequested}
               />
             </section>
           ) : null}

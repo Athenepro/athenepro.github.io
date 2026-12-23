@@ -1,4 +1,5 @@
 "use client";
+import { uiTokens } from "@/styles/theme";
 import { DialogTitle } from "@/components/shared/dialog";
 import dialogClasses from "@/components/shared/dialog.styles.module.css";
 import { APP_OVERLAY_PROPS } from "./overlay-props";
@@ -93,7 +94,11 @@ export function StatusBadge({
     <Badge
       variant="light"
       color={
-        tone === "positive" ? "teal" : tone === "negative" ? "red" : "orange"
+        tone === "positive"
+          ? uiTokens.colors.positive
+          : tone === "negative"
+            ? uiTokens.colors.danger
+            : uiTokens.colors.caution
       }
     >
       {children}
@@ -290,7 +295,7 @@ export function ConfirmAction({
         <Button variant="default" onClick={onClose}>
           {cancelLabel}
         </Button>
-        <Button color="red" onClick={confirm}>
+        <Button color={uiTokens.colors.danger} onClick={confirm}>
           {confirmLabel}
         </Button>
       </FormActions>
@@ -327,20 +332,20 @@ export function AdaptiveSplitView({
   back: string;
   onBack: () => void;
 }) {
-  const detail = useRef<HTMLDivElement>(null);
-  const previous = useRef<HTMLElement | null>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
+  const previousRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (active) {
-      const target = detail.current;
+      const target = detailRef.current;
       const first = target?.querySelector("input");
       if (first && first.getClientRects().length) first.focus();
-    } else if (previous.current) {
-      const trigger = previous.current;
-      previous.current = null;
+    } else if (previousRef.current) {
+      const trigger = previousRef.current;
+      previousRef.current = null;
       if (trigger.isConnected && trigger.getClientRects().length)
         trigger.focus();
       else
-        detail.current?.parentElement
+        detailRef.current?.parentElement
           ?.querySelector<HTMLElement>("input,button")
           ?.focus();
     }
@@ -351,11 +356,11 @@ export function AdaptiveSplitView({
       data-active={active}
       onClickCapture={(e) => {
         if (!active && e.target instanceof Element)
-          previous.current = e.target.closest("button");
+          previousRef.current = e.target.closest("button");
       }}
     >
       <div className={css.list}>{list}</div>
-      <div className={css.detail} ref={detail}>
+      <div className={css.detail} ref={detailRef}>
         {active && (
           <Button className={css.back} variant="subtle" onClick={onBack}>
             {back}

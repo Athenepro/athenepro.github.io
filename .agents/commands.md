@@ -17,7 +17,8 @@ Maintain this inventory as required by the [core rules](rules/core.md).
 | `npm run project:doctor` | Inspect Git, npm, Node, selected Rust tools, installed Playwright Chromium, identity, modules, translation registry, design options, brand, dependency lock and optional --target SDK. Read-only. Requires installed dependencies. |
 | `npm run project:info` | Show daily commands, local identity, validation, capabilities and origin. Read-only. Requires installed dependencies. |
 | `npm run project:rename` | Pass -- --name <name> and/or --identifier <id> to update app and native identity. Requires installed dependencies. Use --dry-run to preview writes. |
-| `npm run project:version` | Pass -- --set 1.2.3 to align application, Apple, npm and Cargo versions without changing branding or locales. Requires installed dependencies. Use --dry-run to preview writes. |
+| `npm run project:configure` | List built-in themes with --list-palettes. Set --name, --identifier, --profile, --palette (default restores the profile), --accent or --scheme (auto, light, dark) together. Requires dependencies. Preview with --dry-run. Writes only selected settings and synchronized identity files. |
+| `npm run project:version` | Pass -- --bump patch (or minor or major) or -- --set 1.2.3 to align application, Apple, npm and Cargo versions. Requires installed dependencies. Use --dry-run to preview writes. |
 | `npm run project:sync-config` | Synchronize identity from config/app.json across manifests and native files. Requires installed dependencies. Use --dry-run to preview writes. |
 | `npm run i18n:generate` | Regenerate navigation and locale indexes from views and messages. Requires installed dependencies. Overwrites generated files. Pass -- --dry-run to preview. |
 | `npm run i18n:check` | Validate translations, generated indexes, routes and journey coverage with installed dependencies. Read-only. |
@@ -28,12 +29,12 @@ Maintain this inventory as required by the [core rules](rules/core.md).
 | `npm run brand:icons` | Replace web icon from public/brand/icon.png and generate Tauri icons with the installed native CLI. Pass -- --dry-run to preview. Inspect generated assets before packaging. |
 | `npm ci` | Install locked dependencies; requires Node.js/npm and replaces `node_modules/`. |
 | `npm run hooks:install` | Enable versioned Git hooks for this checkout; changes local Git configuration. |
-| `npm run dev` | Start Next.js development at `127.0.0.1:3000`. |
-| `npm run web:dev` | Alias of `dev`, with argument forwarding. |
+| `npm run dev` | Start Next.js on loopback. Prefer --port, PORT or 3000 in that order. Print the selected URL and fall back when busy. Pass -- --strict to require the preferred port. |
+| `npm run web:dev` | Alias of `dev`, with argument forwarding and automatic port selection. |
 | `npm run build` | Compile and export the web app to `.next/` and `out/`. |
 | `npm run web:build` | Alias of `build`, with argument forwarding. |
 | `npm run build:web` | Equivalent to `build`; retained for build workflows. |
-| `npm run web:preview` | Serve existing `out/` at `127.0.0.1:4173`; build first. Accepts `-- --port <port>`. |
+| `npm run web:preview` | Serve existing `out/` on loopback. Build first. Prefer 4173 or `-- --port <port>` and retry occupied ports unless --strict is passed. |
 
 ## Validation and formatting
 
@@ -44,6 +45,7 @@ Fix/format commands below modify source files.
 
 | Command | Purpose / requirements |
 | --- | --- |
+| `npm run check:quick` | During development check locales, architecture, ESLint, CSS, types and units. Requires dependencies. Generates Next types. Does not build or replace the full gate. |
 | `npm run check:all` | Complete local gate: agent/project validators, validation and template sync regressions, unit/component tests, formatting, lint, types, applicable Rust checks and critical Chromium E2E. Requires Node/npm, Git, applicable native toolchains, installed Chromium and a free E2E port (default 4183; set `E2E_PORT` to isolate concurrent runs). E2E builds a fresh static export and writes browser reports. Any failed check or warning blocks success; no native packaging. |
 | `npm run check:ci` | Receipt-aware hosted profile: same checks as `check:all` except critical E2E. Requires Node/npm, Git and native toolchains; writes check caches/declarations but no static export or browser reports. Does not prove E2E passed and never replaces the local hook. |
 | `npm run check:quality` | ESLint, Prettier, rustfmt and Clippy only, with the same zero-warning policy; excludes build, types and agent checks. |
@@ -70,7 +72,7 @@ Fix/format commands below modify source files.
 | `npm run test:unit` | Run Vitest unit/component tests once using jsdom, React Testing Library and user-event; discovers `testing/*.{test,spec}.{ts,tsx}` recursively under application source roots. May write ignored dependency caches; no app build or native runtime. Included in `check:all`. |
 | `npm run test:unit:watch` | Watch the same Vitest suite and rerun affected tests during development; stop with Ctrl+C. Same prerequisites and cache effects as `test:unit`. |
 | `node scripts/check-project.mjs <validator>` | Shared CLI for `commands`, `i18n`, `architecture`, `tauri-config`, `validation-policy` and `tracked-files`; same prerequisites as their npm commands. |
-| `npm run typecheck` | Generate Next.js declarations (`next typegen`), then run TypeScript 7 without emitting JS. Writes `.next/types/`, `next-env.d.ts` and type-check caches; no prior build required. |
+| `npm run typecheck` | Generate Next.js declarations (`next typegen`), then run TypeScript 7 without emitting JS or reusing incremental diagnostics. Writes `.next/types/` and `next-env.d.ts`. No prior build required. |
 | `npm run lint:css` | Run Stylelint and the Norian token, module and breakpoint checks on application CSS. Read-only. |
 | `npm run design:score` | Pass -- FILE.json to score an evidence-backed design review. Without input prints the submission shape. Exits nonzero for invalid input, declared blockers or usability, accessibility or responsive ratings below 3/5. Other verdicts are advisory. |
 | `npm run ui:compare` | Pass -- BASELINE CURRENT audit directories to compare matched PNGs in Chromium. Reports changed pixels and missing states. Append `--pair es-CO:B es:login` to match one language and state from each audit by theme and viewport. Includes unchanged pairs, full-page dimensions and total pixels. Read-only. Differences exit 1, including unmatched states. |
@@ -89,6 +91,10 @@ conflict procedures.
 
 | Command | Purpose / requirements |
 | --- | --- |
+| `npm run agent:context` | Use -- --task TEXT for local skill suggestions, product facts, acceptance evidence and checks. Reads configuration only. |
+| `npm run agent:verify` | Pass -- --task TEXT to run recommended checks in order. Review manual acceptance separately. |
+| `npm run template:doctor` | Read-only risk summary of template changes. Accepts plan selectors including --to and --no-fetch. Dirty, pending or review-required plans exit nonzero. |
+| `npm run template:imports` | Preview a public import migration with -- --file PATH. --write only changes an owned pending candidate. Review and stage separately. |
 | `npm run template:sync -- --from <tag> [--to <tag-or-full-commit>] [--apply]` | Preview or apply from a clean Git checkout. Use --template URL or TEMPLATE_REPO_URL, --list, --no-fetch for local tags, --state FILE or --set-baseline TAG for initial adoption. Applying trusted releases requires npm, Chromium and Rust for native products. |
 | `npm run template:plan` | Inspect a release without modifying the product. Review the inferred profile and local ignore changes. Accepts --json, --only, --exclude and --signed (tags only). |
 | `npm run template:diff` | Show the candidate patch and review decisions. |

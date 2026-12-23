@@ -95,9 +95,9 @@ export function DirectoryControls({
 }
 
 export function useDirectoryPage(users: UserDocument[]) {
-  const [requestedPage, setPage] = useState(1);
+  const [pageRequest, setPageRequest] = useState(1);
   const pages = Math.max(1, Math.ceil(users.length / PAGE_SIZE));
-  const page = Math.min(requestedPage, pages);
+  const page = Math.min(pageRequest, pages);
   const start = (page - 1) * PAGE_SIZE;
   const rows = users.slice(start, start + PAGE_SIZE);
   return {
@@ -106,7 +106,7 @@ export function useDirectoryPage(users: UserDocument[]) {
     pages,
     start,
     count: users.length,
-    setPage,
+    setPage: setPageRequest,
     pageForIndex: (index: number) => Math.floor(index / PAGE_SIZE) + 1,
   };
 }
@@ -203,7 +203,7 @@ export function UsersList({
   const { t } = useTranslation();
   const mobile = useMediaQuery("(width < 48em)");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const selectedRow = useRef<HTMLButtonElement>(null);
+  const selectedRowRef = useRef<HTMLButtonElement>(null);
   const [showProfile, setShowProfile] = useState(false);
   const pagination = useDirectoryPage(users);
   const { rows, setPage } = pagination;
@@ -211,7 +211,7 @@ export function UsersList({
   const total = allUsers.length;
   function leaveProfile() {
     // Keep the next modal's return target mounted after the mobile profile closes.
-    if (mobile) selectedRow.current?.focus({ preventScroll: true });
+    if (mobile) selectedRowRef.current?.focus({ preventScroll: true });
     setShowProfile(false);
   }
 
@@ -266,7 +266,7 @@ export function UsersList({
             pagination={pagination}
             total={total}
             selectedId={selected?.uid}
-            selectedRow={selectedRow}
+            selectedRow={selectedRowRef}
             opensDialog={Boolean(mobile)}
             onSelect={(user) => {
               setSelectedId(user.uid);

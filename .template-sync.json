@@ -1,52 +1,52 @@
 {
   "template": "git@github.com:studio-norian/template.git",
-  "version": "v0.4.0-template",
+  "version": "v1.0.0-template",
   "schemaVersion": 2,
-  "commit": "360068ccdd03fe570377e782887ea424b4e09af9",
+  "commit": "9a5f0872774815a8a2478a96dbee5d472472e770",
   "groups": {
     "agents": {
-      "version": "v0.4.0-template",
-      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
+      "version": "v1.0.0-template",
+      "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
     },
     "ci": {
-      "version": "v0.4.0-template",
-      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
+      "version": "v1.0.0-template",
+      "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
     },
     "quality": {
-      "version": "v0.4.0-template",
-      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
+      "version": "v1.0.0-template",
+      "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
     },
     "testing": {
-      "version": "v0.4.0-template",
-      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
+      "version": "v1.0.0-template",
+      "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
     },
     "firebase": {
-      "version": "v0.4.0-template",
-      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
+      "version": "v1.0.0-template",
+      "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
     },
     "sqlite": {
-      "version": "v0.4.0-template",
-      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
+      "version": "v1.0.0-template",
+      "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
     },
     "native": {
-      "version": "v0.4.0-template",
-      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
+      "version": "v1.0.0-template",
+      "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
     },
     "design": {
-      "version": "v0.4.0-template",
-      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
+      "version": "v1.0.0-template",
+      "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
     },
     "i18n": {
-      "version": "v0.4.0-template",
-      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
+      "version": "v1.0.0-template",
+      "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
     },
     "tooling": {
-      "version": "v0.4.0-template",
-      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
+      "version": "v1.0.0-template",
+      "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
     },
     "core": {
-      "version": "v0.4.0-template",
-      "commit": "360068ccdd03fe570377e782887ea424b4e09af9"
+      "version": "v1.0.0-template",
+      "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
     }
   },
   "profile": {
@@ -54,7 +54,7 @@
     "slug": "template",
     "identifier": "com.example.template",
     "defaultLanguage": "es",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "storagePrefix": "template",
     "platforms": [
       "web",
@@ -77,5 +77,5 @@
     "005-norian",
     "006-notifications"
   ],
-  "lastUpdate": "47b7c51800ba40da971c09e349bd53fb6766b896b00712cecc03a2ea43ada557"
+  "lastUpdate": "e79f2d577ec1efc765ef756610f792300bb2c485f9fb810c85faeaa113ac7896"
 }

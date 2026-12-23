@@ -31,6 +31,18 @@ Use [Norian](../../../docs/norian-design.md) for acceptance and [UI patterns](..
 4. Inspect both themes, long labels and narrow screens. Run axe on meaningful transitions as well as entry. Record actions or scroll distance with starting conditions. Do not turn key counts into claims about speed.
 5. Report severity, user impact, variant, evidence, reproduction, correction and retest. Compare with the author's ranking only after recording yours. Use [calibration](../design-ui-ux/references/calibration.md#product-review) for numerical reviews. Keep visual preference separate from task blockers.
 
+### Navigation and color
+
+When choosing navigation, first verify that every candidate actually shows the way to a second destination and back. Request the missing interaction before ranking menus. A filter, a new-record button and a change of layout are not trips between pages. Evaluate the task before naming the pattern. Compare discoverability, switching effort, usable content area, orientation and recovery with the same records. Show an expandable menu closed and open. Check every path by keyboard and touch where available. Reward a clear, distinctive solution without awarding points for novelty, a particular menu family or the number of patterns shown.
+
+For each viable option, identify a real condition under which it would win. Distinguish measured steps from predicted ease. Give the chosen pattern a reason tied to the task and identify its main compromise. Avoid generalizing a two-destination result to a deeper product.
+
+Replay the winning prototype journey in the implementation with the real utility controls and translated labels. Record any extra focus stops or lost context. Trace entry, destination change, back, refresh and preferences using the actual controls at both widths. Verify active location, focus, zoom and safe content insets. For reference work, compare the same state at matching widths. Report differences in navigation, surface, action, selection and focus separately. Sample computed colors in both themes. Test populated data and a failed action. Distinguish intentional shared conventions from inherited defaults.
+
+### Visual identity check
+
+For a new identity, compare the rendered screen to the selected direction before approval. Cover the name and view a grayscale thumbnail. Identify the primary action and the visual feature carrying domain information. Then check the rendered typography, density, surfaces and accent against the brief in both themes. Compare products only when the review covers several. Report global navigation separately from local actions and filters. Compare rendered action colors separately from configured theme names. If candidates converge, revisit the context of use and test a different route through the same task before changing decoration. Check the first viewport before scrolling as well as the full page. If a defining cue disappears below the fold, verify the user can still locate the next action. A different preset with the same visible composition is weak evidence. Never trade task completion or accessibility for novelty.
+
 ### Spacing acceptance
 
 Apply the [spacing contract](../../../docs/ui-patterns.md#spacing-contract) at

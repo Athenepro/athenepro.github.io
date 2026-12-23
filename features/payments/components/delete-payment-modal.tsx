@@ -58,7 +58,7 @@ export function DeletePaymentModal({
           })}
         </Text>
         <Alert
-          color="yellow"
+          color={uiTokens.colors.warning}
           variant="light"
           icon={
             <AlertTriangle size={uiTokens.icons.control} aria-hidden="true" />
@@ -72,7 +72,7 @@ export function DeletePaymentModal({
             {t("payments.delete.cancel")}
           </Button>
           <Button
-            color="red.8"
+            color={uiTokens.colors.destructive}
             data-delete
             loading={loading}
             leftSection={

@@ -34,6 +34,10 @@ if (process.argv[2] === "platform") {
   capabilities.parse(caps);
   if (native(caps) && !pkg.devDependencies["@tauri-apps/cli"])
     setModule(pkg, "native", versions.cli);
+} else if (v.name === "motion") {
+  if (pkg.dependencies.motion || !versions.motion)
+    throw Error("Motion already installed or version unavailable");
+  setModule(pkg, "motion", versions.motion);
 } else {
   if (!["sqlite", "firebase"].includes(v.name) || caps[v.name])
     throw Error("Select a missing --name sqlite or firebase");
@@ -117,7 +121,8 @@ if (process.argv[2] === "platform") {
 }
 capabilities.parse(caps);
 if (!v["dry-run"]) prerequisites(caps);
-plan.set(f, encode(caps));
+if (v.name !== "motion" || process.argv[2] === "platform")
+  plan.set(f, encode(caps));
 plan.set("package.json", encode(pkg));
 await apply(plan, !v["dry-run"], {
   tracked: ["package-lock.json", "src-tauri/Cargo.lock"],

@@ -120,7 +120,7 @@ export function Overview({ data }: { data: OverviewData }) {
   const [filter, setFilter] = useState("");
   const [search, setSearch] = useState("");
   const [view, setView] = useState<ListView | null>(null);
-  const [selected, select] = useState<Entry | null>(null);
+  const [selected, setSelected] = useState<Entry | null>(null);
   const backRef = useRef<string>("");
   const listRef = useRef<HTMLHeadingElement>(null);
   const fmt = (
@@ -132,7 +132,7 @@ export function Overview({ data }: { data: OverviewData }) {
       timeZone: "UTC",
     });
   const open = (next: ListView | null) => {
-    select(null);
+    setSelected(null);
     setSearch("");
     setFilter("");
     setView(next);
@@ -143,7 +143,7 @@ export function Overview({ data }: { data: OverviewData }) {
       entries: model.category(category).map((person) => ({ person, category })),
     });
   const back = () => {
-    select(null);
+    setSelected(null);
     requestAnimationFrame(() =>
       document.getElementById(backRef.current)?.focus(),
     );
@@ -379,7 +379,7 @@ export function Overview({ data }: { data: OverviewData }) {
                       className={c.row}
                       onClick={(e) => {
                         backRef.current = e.currentTarget.id;
-                        select(entry);
+                        setSelected(entry);
                       }}
                     >
                       <DirectoryAvatar user={p.user} />

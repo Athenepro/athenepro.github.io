@@ -1,6 +1,6 @@
 "use client";
 import { useTranslation } from "react-i18next";
-import { useContext } from "react";
+import { use } from "react";
 import { Image } from "@mantine/core";
 import {
   Activity,
@@ -35,7 +35,7 @@ export function BrandLogo({
   login?: boolean;
   preview?: Visual | null;
 }) {
-  const saved = useContext(BannerContext).logo;
+  const saved = use(BannerContext).logo;
   const logo = preview === undefined ? saved : preview;
   if (logo && "image" in logo)
     return <Image className={c.upload} src={logo.image} alt="" />;
@@ -53,7 +53,7 @@ export function BrandLogo({
 
 export function ProjectName() {
   const { t } = useTranslation();
-  const { identity } = useContext(BannerContext);
+  const { identity } = use(BannerContext);
   return (
     <span data-long={(identity?.name.length ?? 0) > 18 || undefined}>
       {identity?.name || t("app.brandName")}

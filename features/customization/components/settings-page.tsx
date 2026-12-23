@@ -6,7 +6,7 @@ import {
   type UseFormReturn,
 } from "react-hook-form";
 import { useDebouncedCallback } from "@mantine/hooks";
-import { useContext, useState, useRef, type ReactNode } from "react";
+import { use, useState, useRef, type ReactNode } from "react";
 import { SettingsActions } from "@/components/shared/settings-actions";
 import { LoginCover } from "@/components/shared/login-cover";
 import {
@@ -57,7 +57,7 @@ import c from "./settings-page.styles.module.css";
 const size = uiTokens.icons.action;
 function BannerGallery({ area }: { area: string | null }) {
   const { t } = useTranslation();
-  const query = useContext(BannerQueryContext)!;
+  const query = use(BannerQueryContext)!;
   const [id, setId] = useState<Slot | null>(null);
   const [saved, setSaved] = useState<Slot | null>(null);
   const label = (value: Slot) => t(`customization.${value}`);
@@ -254,7 +254,7 @@ function ImageEditor({
   const [device, setDevice] = useState<LoginDevice>("mobile");
   const cover = id === "login";
   const [typing, setTyping] = useState(false);
-  const resetFile = useRef<(() => void) | null>(null);
+  const resetFileRef = useRef<(() => void) | null>(null);
   const [reading, setReading] = useState(false);
   const [invalid, setInvalid] = useState<
     UploadError["reason"] | "invalid" | null
@@ -321,7 +321,7 @@ function ImageEditor({
   }
   async function choose(file: File | null) {
     if (!file) return;
-    resetFile.current?.();
+    resetFileRef.current?.();
     setReading(true);
     setInvalid(null);
     try {
@@ -474,7 +474,7 @@ function ImageEditor({
             />
           )}
           <FileButton
-            resetRef={resetFile}
+            resetRef={resetFileRef}
             accept={uploadTypes.join(",")}
             onChange={choose}
           >

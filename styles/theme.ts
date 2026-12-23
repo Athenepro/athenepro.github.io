@@ -27,7 +27,24 @@ declare module "@mantine/core" {
   }
 }
 
+const chartColors = ["accent", "green", "violet", "orange", "yellow"];
+
 export const uiTokens = {
+  colors: {
+    danger: "red",
+    destructive: "red.8",
+    primary: "accent",
+    success: "green",
+    warning: "yellow",
+    positive: "teal",
+    caution: "orange",
+    neutral: "gray",
+    weekBar: "var(--app-week-bar)",
+    chart: chartColors,
+    chartFill: chartColors.map(
+      (family) => `var(--mantine-color-${family}-filled)`,
+    ),
+  },
   icons: {
     detail: 14,
     control: 16,
@@ -105,10 +122,7 @@ export function createAppTheme(styleId: DesignStyleId = activeDesignStyle) {
       Checkbox: Checkbox.extend({ classNames: { input: classes.check } }),
       Table: { defaultProps: { withRowBorders: false } },
       Input: Input.extend({
-        classNames: { input: classes.field },
-        vars: () => ({
-          wrapper: { "--input-height": "var(--field-height)" },
-        }),
+        classNames: { input: classes.field, wrapper: "atheneFieldWrapper" },
       }),
       InputWrapper: {
         defaultProps: {

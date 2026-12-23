@@ -1,5 +1,9 @@
+import { brandThemeSchema } from "../../styles/profile-ids.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createServer } from "node:net";
+import { once } from "node:events";
+import { listenLocal, availablePort, portNumber } from "../local-port.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -137,6 +141,12 @@ test("ESLint keeps UI source on design-system tokens and off inline styles", asy
       'import classes from "./example.module.css"; export function Example(){return <div className={[classes.root].filter(transform).join(" ")}/>}',
       "styleOutsideModule",
     ],
+    ['const el = <Button color="red" />;', "colorRole"],
+    [
+      'const el = <Badge color={ok ? uiTokens.colors.positive : "red"} />;',
+      "colorRole",
+    ],
+    ['const el = createElement(Button, { color: "red" });', "colorRole"],
     ['export const tone = "#ff0000";', "rawColor"],
     ["export const tone = `rgb(0 0 0 / 50%)`;", "rawColor"],
     [
@@ -213,7 +223,7 @@ test("ESLint keeps UI source on design-system tokens and off inline styles", asy
     assert.equal(violation?.messageId, messageId, code);
   }
   for (const code of [
-    'export function Example() { return <Button color="red" variant="light" />; }',
+    'export function Example() { return <Button color={uiTokens.colors.danger} variant="light" />; }',
     "export function Example() { return <Icon size={uiTokens.icons.control} />; }",
     'export function Example() { return <Text>{t("items.title")}</Text>; }',
     "export function Example() { return <Text>404</Text>; }",
@@ -252,6 +262,18 @@ test("ESLint keeps UI source on design-system tokens and off inline styles", asy
       "styleOutsideModule",
     ],
     [
+      'import css from "./example.module.css"; export function Example(){return <Button classNames={{title:css.title,root:"raw"}}/>}',
+      "inlineStyle",
+    ],
+    [
+      'import css from "./example.module.css"; export function Example(){return <Button classNames={{...css}}/>}',
+      "inlineStyle",
+    ],
+    [
+      'const css={title:"bad"}; export function Example(){return <Button classNames={{title:css.title}}/>}',
+      "inlineStyle",
+    ],
+    [
       "const classes = {};\nexport function Example() { return <div classNames={classes} />; }",
       "styleOutsideModule",
     ],
@@ -263,6 +285,7 @@ test("ESLint keeps UI source on design-system tokens and off inline styles", asy
   for (const code of [
     'import classes from "./example.module.css"; export function Example(){return <div className={classes.root}/>}',
     'import classes from "./example.module.css"; export function Example(){return <div className={[classes.root,classes.active].join(" ")}/>}',
+    'import css from "./example.module.css"; export function Example(){return <Alert classNames={{title:css.title}}/>}',
     'import classes from "./example.style.module.css"; export function Example(){return <Button classNames={classes}/>}',
   ]) {
     assert.equal((await messages(code, uiFile)).length, 0, code);
@@ -695,7 +718,8 @@ test("validation policy rejects omissions, builds through aliases/lifecycle, rel
     ["retries: 0", "retries: 2"],
     ["reuseExistingServer: false", "reuseExistingServer: true"],
     ["npm run web:build && npm run web:preview", "npm run web:preview"],
-    ["process.env.E2E_PORT", "process.env.PORT"],
+    ['testPort("E2E_PORT", 4183)', 'testPort("PORT", 4183)'],
+    [" --strict", ""],
     ['testDir: "./testing/e2e"', 'testDir: "./testing/empty"'],
     ['name: "chromium"', 'name: "chromium", grep: /Home/'],
     ["fullyParallel: true", "fullyParallel: true, grepInvert: /Items/"],
@@ -771,7 +795,42 @@ test("validation policy rejects omissions, builds through aliases/lifecycle, rel
   rejects(policy(root), /propagate failures/);
 });
 
-test("local aggregate requires E2E even with CI env and only explicit CI profile omits it", (t) => {
+test("parallel fixture suites preserve warning and exit failures, then continue", (t) => {
+  const root = fixture(t);
+  copy(root, "scripts/check-all.mjs");
+  copy(root, "scripts/validation/warnings.mjs");
+  write(root, "scripts/validation/checks.json", {
+    all: ["test:validation", "test:template", "after"],
+    quality: [],
+  });
+  write(
+    root,
+    "mock-npm.mjs",
+    `
+    import fs from "node:fs";
+    const name=process.argv[3];
+    if(name==="after"){
+      if(!fs.existsSync("validation-done")||!fs.existsSync("template-done"))process.exitCode=1;
+    }else if(name==="test:validation"){
+      console.error("warning: fixture");
+      fs.writeFileSync("validation-done","");
+    }else if(name==="test:template"){
+      fs.writeFileSync("template-done","");
+      process.exitCode=3;
+    }
+  `,
+  );
+  const result = node(root, "scripts/check-all.mjs", [], {
+    npm_execpath: path.join(root, "mock-npm.mjs"),
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /FAIL: test:validation .*1 warning/);
+  assert.match(result.stdout, /FAIL: test:template .*exit 3/);
+  assert.match(result.stdout, /PASS: after/);
+  assert.match(result.stderr, /\[test:validation\] warning: fixture/);
+});
+
+test("local gate runs E2E only for product specs and propagates their failures even with CI env", (t) => {
   const root = fixture(t);
   copy(root, "scripts/check-all.mjs");
   copy(root, "scripts/validation/warnings.mjs");
@@ -788,6 +847,12 @@ test("local aggregate requires E2E even with CI env and only explicit CI profile
     npm_execpath: path.join(root, "mock-npm.mjs"),
     CI: "true",
   };
+  write(root, "calls", "");
+  write(root, "testing/e2e/fixtures.ts", "export {}");
+  const starter = node(root, "scripts/check-all.mjs", [], runEnv);
+  assert.equal(starter.status, 0, starter.stderr);
+  assert.equal(read(root, "calls"), "fast\n");
+  write(root, "testing/e2e/product/orders.spec.ts", "export {}");
   write(root, "calls", "");
   const local = node(root, "scripts/check-all.mjs", [], runEnv);
   assert.equal(local.status, 1, local.stdout + local.stderr);
@@ -1200,7 +1265,9 @@ test("generated views catch missing resources, collisions and uncovered journeys
     },
   ]);
   write(root, "app/page.tsx", "export default function Page(){return null}");
-  write(root, "testing/e2e/app.spec.ts", 'test("Home: opens",()=>{})');
+  const [view] = json(root, "config/views.json");
+  const { journey, test: prefix, ...plain } = view;
+  write(root, "config/views.json", [plain]);
   for (const lang of ["en", "es"])
     write(root, "lib/i18n/locales/" + lang + "/navigation.json", {
       nav: { home: "Home" },
@@ -1208,6 +1275,14 @@ test("generated views catch missing resources, collisions and uncovered journeys
   const plan = new Map();
   register(plan, root);
   for (const [file, content] of plan) write(root, file, content);
+  assert.deepEqual(i18n(root), []);
+  write(root, "config/views.json", [{ ...plain, journey }]);
+  rejects(i18n(root), /provide both journey and test/);
+  write(root, "config/views.json", [{ ...plain, test: prefix }]);
+  rejects(i18n(root), /provide both journey and test/);
+  write(root, "config/views.json", [view]);
+  rejects(i18n(root), /missing critical journey/);
+  write(root, "testing/e2e/app.spec.ts", 'test("Home: opens",()=>{})');
   assert.deepEqual(i18n(root), []);
   for (const language of ["en", "es"])
     write(root, "lib/i18n/locales/" + language + "/extra.json", {
@@ -1274,6 +1349,7 @@ test("Norian rejects unsafe CSS and permits semantic structural styles", (t) => 
   const root = fixture(t);
   copy(root, "scripts/lint-css.mjs");
   copy(root, "styles/tokens.css");
+  copy(root, "styles/palettes.css");
   const file = "components/widget.module.css";
   write(root, file, ".root { padding: var(--space-card); width: 100%; }");
   const check = () => node(root, "scripts/lint-css.mjs");
@@ -1379,6 +1455,27 @@ test("UI comparisons reject ambiguous, absent and incomplete proposal pairs befo
   );
 });
 
+test("brand themes preserve a custom scale and reject incomplete palettes and inline components", () => {
+  const frost = Array.from({ length: 10 }, (_, i) => "#eeee" + i + i);
+  const theme = {
+    primaryColor: "frost",
+    primaryShade: { light: 8, dark: 9 },
+    colors: { frost },
+    components: { Button: { defaultProps: { variant: "light" } } },
+    defaultRadius: "md",
+  };
+  assert.deepEqual(brandThemeSchema.parse(theme), theme);
+  for (const invalid of [
+    { colors: { frost: frost.slice(1) } },
+    { colors: { frost: [...frost, "#fff"] } },
+    { colors: { frost: [...frost.slice(1), " "] } },
+    { primaryShade: { light: 10, dark: 3 } },
+    { components: { Button: { defaultProps: { style: { color: "red" } } } } },
+    { components: { Button: { styles: { root: { color: "red" } } } } },
+  ])
+    assert.equal(brandThemeSchema.safeParse(invalid).success, false);
+});
+
 test("product tokens extend shared CSS without introducing a reverse dependency or a style bypass", (t) => {
   const root = fixture(t);
   copy(root, "scripts/lint-css.mjs");
@@ -1386,12 +1483,12 @@ test("product tokens extend shared CSS without introducing a reverse dependency 
   write(
     root,
     "styles/brand.css",
-    ":root { --paper: #fffbef; --gutter: var(--space); }",
+    ":root { --paper: #fffbef; --gutter-16px: var(--space); --ink: #333; }",
   );
   write(
     root,
     "components/card.module.css",
-    ".card { background:var(--paper); padding: var(--gutter); }",
+    ".card { background:var(--paper, var(--ink)); padding: var(--gutter-16px); }",
   );
   const check = () => node(root, "scripts/lint-css.mjs");
   const good = check();
@@ -1401,6 +1498,11 @@ test("product tokens extend shared CSS without introducing a reverse dependency 
     "styles/brand.css",
     ":root { --paper: #222; color:red; --gutter:var(--missing); }",
   );
+  write(
+    root,
+    "components/card.module.css",
+    ".card { color:var(--space, #fff); background:var(--paper, red); }",
+  );
   write(root, "styles/tokens.css", ":root { --ink: var(--paper); }");
   const bad = check();
   assert.equal(bad.status, 1);
@@ -1408,6 +1510,8 @@ test("product tokens extend shared CSS without introducing a reverse dependency 
     "only custom properties",
     "Unknown token --missing",
     "Unknown token --paper",
+    "registered role for color",
+    "semantic token for background",
   ])
     assert.ok(bad.stderr.includes(msg), bad.stderr);
 });
@@ -1479,4 +1583,160 @@ test("plural detection checks option properties instead of matching count in tex
   assert.deepEqual(i18n(root), []);
   write(root, "app/page.tsx", 't("rows",{hint:"count"})');
   rejects(i18n(root), /missing translation rows/);
+});
+
+test("only a matching validated update may replace an existing product baseline", async () => {
+  const { baselineChange } = await import("../validation/tracked-files.mjs");
+  const before = '{"version":"v1.0.0-template"}',
+    id = "a".repeat(64);
+  const state = { version: "v1.1.0-template" };
+  const next = JSON.stringify({ ...state, lastUpdate: id });
+  const record = { id, file: ".template-sync.json", validated: true, state };
+  assert.equal(
+    baselineChange(before, next, () => null),
+    false,
+  );
+  assert.equal(
+    baselineChange(before, null, () => null),
+    false,
+  );
+  assert.equal(
+    baselineChange(before, next, () => record),
+    true,
+  );
+  assert.equal(
+    baselineChange(before, next, () => ({ ...record, validated: false })),
+    false,
+  );
+  assert.equal(
+    baselineChange(before, next.replace("1.1", "9.9"), () => record),
+    false,
+  );
+  assert.equal(
+    baselineChange(next, before, (_, undo) => (undo ? record : null)),
+    true,
+  );
+});
+
+test("palette pairs cover readable text, focus and action colors in both schemes", async () => {
+  const { paletteNames, validatePalette } =
+    await import("../project/config.mjs");
+  const css = read(projectRoot, "styles/palettes.css");
+  const names = paletteNames().filter((name) => name !== "default");
+  assert.ok(names.length >= 51);
+  assert.throws(() => validatePalette("unknown"), /Unknown palette/);
+  const luminance = (hex) =>
+    hex
+      .match(/../g)
+      .map((c) => parseInt(c, 16) / 255)
+      .reduce(
+        (total, v, i) =>
+          total +
+          [0.2126, 0.7152, 0.0722][i] *
+            (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4),
+        0,
+      );
+  const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  for (const name of names)
+    for (const scheme of ["light", "dark"]) {
+      const key = `[data-palette="${name}"][data-mantine-color-scheme="${scheme}"]`;
+      const blocks = css.split(key);
+      assert.equal(blocks.length, 2, key);
+      const colors = Object.fromEntries(
+        [
+          ...blocks[1]
+            .split("}")[0]
+            .matchAll(/--palette-([a-z]+):\s*#([a-f0-9]{6});/g),
+        ].map(([, role, value]) => [role, luminance(value)]),
+      );
+      for (const bg of ["canvas", "surface", "hover"])
+        for (const role of [
+          "text",
+          "muted",
+          "link",
+          "error",
+          "success",
+          "warning",
+          "border",
+        ]) {
+          assert.ok(
+            contrast(colors[role], colors[bg]) >= (role === "border" ? 3 : 4.5),
+            key + " " + role + " on " + bg,
+          );
+        }
+      for (const role of ["action", "pressed"])
+        assert.ok(contrast(1, colors[role]) >= 4.5, key + " " + role);
+    }
+});
+
+test("local servers keep free ports, retry conflicts and respect strict callers", async (t) => {
+  for (const invalid of ["", 0, 65536, "abc", "1.5", "3000;exit"])
+    assert.throws(() => portNumber(invalid), /integer/);
+  const socket = () => {
+    const server = createServer();
+    t.after(() => server.close());
+    return server;
+  };
+  const original = socket();
+  original.listen(0, "127.0.0.1");
+  await once(original, "listening");
+  const first = original.address().port;
+  await assert.rejects(listenLocal(socket(), first, true), {
+    code: "EADDRINUSE",
+  });
+  const preview = socket();
+  const second = await listenLocal(preview, first);
+  assert.notEqual(second, first);
+  assert.equal(preview.address().address, "127.0.0.1");
+  const third = await availablePort(first);
+  assert.ok(![first, second].includes(third));
+  assert.equal(original.listening, true);
+  await new Promise((resolve) => preview.close(resolve));
+  assert.equal(await listenLocal(preview, second), second);
+});
+
+test("Tauri and Next share the selected development port without editing the manifest", async (t) => {
+  const root = fixture(t);
+  for (const file of [
+    "scripts/native.mjs",
+    "scripts/native-targets.mjs",
+    "scripts/local-port.mjs",
+  ])
+    copy(root, file);
+  const original = createServer();
+  original.listen(0, "127.0.0.1");
+  await once(original, "listening");
+  t.after(() => original.close());
+  const first = original.address().port;
+  const config = {
+    build: {
+      devUrl: `http://127.0.0.1:${first}`,
+      beforeDevCommand: "npm run dev",
+    },
+  };
+  write(root, "src-tauri/tauri.conf.json", config);
+  write(
+    root,
+    "node_modules/@tauri-apps/cli/tauri.js",
+    'console.log(process.argv[process.argv.indexOf("--config")+1]);',
+  );
+  for (const platform of [
+    "desktop",
+    "android",
+    ...(process.platform === "darwin" ? ["ios"] : []),
+  ]) {
+    const log = execFileSync(
+      process.execPath,
+      ["scripts/native.mjs", "dev", platform],
+      { cwd: root, encoding: "utf8" },
+    );
+    const { build } = JSON.parse(log.trim().split("\n").at(-1));
+    const selected = Number(new URL(build.devUrl).port);
+    assert.notEqual(selected, first);
+    assert.equal(
+      build.beforeDevCommand,
+      `npm run dev -- --port ${selected} --strict`,
+    );
+    assert.deepEqual(json(root, "src-tauri/tauri.conf.json"), config);
+  }
 });

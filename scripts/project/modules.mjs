@@ -4,7 +4,9 @@ export const modules = {
     paths: [
       "features/items",
       "app/(workspace)/items",
+      // Older Example snapshots still include this file during example:remove.
       "lib/query/keys.ts",
+      // Legacy Example snapshots can still own this file during example:remove.
       "testing/e2e/items.spec.ts",
       "testing/example-audit.mjs",
       "lib/i18n/locales/en/items.json",
@@ -15,7 +17,7 @@ export const modules = {
       "lib/i18n/locales/en/navigation.json",
       "lib/i18n/locales/es/navigation.json",
     ],
-    tests: ["testing/e2e/items.spec.ts"],
+    tests: ["test:unit"],
   },
   firebase: {
     paths: [
@@ -30,6 +32,7 @@ export const modules = {
     tests: ["test:firebase:rules"],
     env: "NEXT_PUBLIC_FIREBASE_",
   },
+  motion: { paths: [], dependency: "motion" },
   sqlite: {
     paths: [],
     dependency: "@tauri-apps/plugin-sql",
@@ -49,6 +52,7 @@ export function moduleVersions(pkg) {
     pkg[section][dependency];
   return {
     cli: version(modules.native),
+    motion: version(modules.motion),
     sqlite: version(modules.sqlite),
     firebase: version(modules.firebase),
     firestore: pkg.overrides?.["@firebase/firestore"],
@@ -100,13 +104,33 @@ export const exampleFile = (f) =>
   included(f, "example") || modules.example.shared.includes(f);
 export const starterOnly = {
   scripts: [
+    "check:unused",
+    "agent:eval",
+    "catalog:mcp",
+    "test:visual",
+    "test:api",
+    "test:coverage",
+    "test:device",
+    "test:performance",
+    "template:pack",
     "project:inventory",
     "project:init",
     "test:starter",
     "catalog",
     "catalog:build",
   ],
-  devDependencies: ["@storybook/react-vite", "storybook", "vite"],
+  devDependencies: [
+    "knip",
+    "@storybook/addon-mcp",
+    "@storybook/addon-vitest",
+    "@vitest/browser",
+    "@vitest/browser-playwright",
+    "msw",
+    "@vitest/coverage-v8",
+    "@storybook/react-vite",
+    "storybook",
+    "vite",
+  ],
 };
 export function setModule(pkg, key, version) {
   const section = pkg[modules[key].section ?? "dependencies"];

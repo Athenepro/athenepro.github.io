@@ -67,7 +67,7 @@ function ComparisonStatusBadge({ rating }: { rating: Test }) {
   const complete = isRatingComplete(rating);
   return (
     <Badge
-      color={complete ? "green" : "yellow"}
+      color={complete ? uiTokens.colors.success : uiTokens.colors.warning}
       variant="light"
       size="xs"
       radius="sm"

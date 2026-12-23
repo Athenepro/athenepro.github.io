@@ -1,0 +1,1930 @@
+{
+  "id": "e79f2d577ec1efc765ef756610f792300bb2c485f9fb810c85faeaa113ac7896",
+  "head": "3bb730a0f7aaa73d1428139697eef4df1f65fa50",
+  "from": "v0.4.0-template",
+  "to": {
+    "version": "v1.0.0-template",
+    "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
+  },
+  "profile": {
+    "name": "Template",
+    "slug": "template",
+    "identifier": "com.example.template",
+    "defaultLanguage": "es",
+    "version": "1.0.0",
+    "storagePrefix": "template",
+    "platforms": [
+      "web",
+      "macos",
+      "windows",
+      "linux",
+      "android",
+      "ios"
+    ],
+    "firebase": true,
+    "sqlite": true,
+    "mode": "clean"
+  },
+  "selected": [
+    "agents",
+    "ci",
+    "quality",
+    "testing",
+    "firebase",
+    "sqlite",
+    "native",
+    "design",
+    "i18n",
+    "tooling",
+    "core"
+  ],
+  "migrations": [],
+  "breaking": false,
+  "signed": false,
+  "counts": {
+    "patch": 75,
+    "seed": 0,
+    "combine": 2,
+    "preserve": 20,
+    "review": 7,
+    "conflict": 12
+  },
+  "rows": [
+    {
+      "file": ".agents/commands.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "973791320c9c6d14a7acccda3703a10e2bea6600",
+      "local": "fb682fa512e923ef2353e024789f587e997219b3",
+      "next": "07e739b51cd1810c339e514adf45879d4947e0b3",
+      "action": "review",
+      "reason": "Conflicting index entry ## Setup and web `npm run project:version"
+    },
+    {
+      "file": ".agents/rules/architecture.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "update",
+      "base": "85eca22204563337d92e79cb135c6da52db700c8",
+      "local": "85eca22204563337d92e79cb135c6da52db700c8",
+      "next": "98cdf59a13d2fbf5e12c6053f097ccc5f37d7be1",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/rules/core.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "62ed4933f0c28cc6f1dcacae7dc236605d4b66b6",
+      "local": "ffae6091518a0249ae2782378cfa5ab03c4d51a8",
+      "next": "62ed4933f0c28cc6f1dcacae7dc236605d4b66b6",
+      "action": "preserve"
+    },
+    {
+      "file": ".agents/rules/design-system.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "update",
+      "base": "8430399101bfa72985d87af1730ab0c8d72e6915",
+      "local": "8430399101bfa72985d87af1730ab0c8d72e6915",
+      "next": "c4c402d0a61f36468883f7371973f0312be53d98",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/rules/verification.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "cf906e95d6926d1d7d89f12e339d78ee150e8165",
+      "local": "b34697d53e42ec6a141b6b4772c9ac0076177da1",
+      "next": "d3216a9e8318e40677f1c40c53509610e09d7adf",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/scripts/skill-contract.mjs",
+      "group": "agents",
+      "mode": "managed",
+      "kind": "customized",
+      "base": "90e9fe4c29cf4d5a9f283c326f379729dd74aff6",
+      "local": "3f5e56feeb640315167d173e454b17c8030166de",
+      "next": "90e9fe4c29cf4d5a9f283c326f379729dd74aff6",
+      "action": "preserve"
+    },
+    {
+      "file": ".agents/scripts/skill-contract.test.mjs",
+      "group": "agents",
+      "mode": "managed",
+      "kind": "update",
+      "base": "859e4d0f68ef2e558057684bc15c84b55b0f744e",
+      "local": "859e4d0f68ef2e558057684bc15c84b55b0f744e",
+      "next": "87806d0a467ba31a28fe9181cc6c7bbc4370961a",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/create-feature/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "update",
+      "base": "f23a14f9a40774da5b1739ef317bdea60c2dd0e7",
+      "local": "f23a14f9a40774da5b1739ef317bdea60c2dd0e7",
+      "next": "f8b4785def2986c9d633ad53b8527cd3d15efbb6",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/design-direction/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "update",
+      "base": "38ed504a8659fc21a25ce90971862f3e7dd1f875",
+      "local": "38ed504a8659fc21a25ce90971862f3e7dd1f875",
+      "next": "81155f020ddf64a0991f741146c4b637e0a4b434",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/design-proposal/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "update",
+      "base": "dac8bfeb04b2cda42725f045e2dc754f34e168ec",
+      "local": "dac8bfeb04b2cda42725f045e2dc754f34e168ec",
+      "next": "3a31dd716ba119f5419389806470bcd1e09eaab5",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/design-review/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "update",
+      "base": "b8abcffb2d0cf727132cae72e8fe65e1d8a979aa",
+      "local": "b8abcffb2d0cf727132cae72e8fe65e1d8a979aa",
+      "next": "c8d5a0e0098841a1b25dc63ea3277c304e8ffae2",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/design-ui-ux/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "update",
+      "base": "2a34e79855772c310790e02263cb4c144e403c4a",
+      "local": "2a34e79855772c310790e02263cb4c144e403c4a",
+      "next": "822d58ea98c546a88ae69574e0ca52c32a51ac10",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/references.gz",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "update",
+      "base": "b6b2509bb9d01d3c6574bb5f0bf3ed185472a985",
+      "local": "b6b2509bb9d01d3c6574bb5f0bf3ed185472a985",
+      "next": "488059b6312bf426f5374db9f1ee63563d51d6e2",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/use-accessibility/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "update",
+      "base": "b4ded9cbe81f8d31072bd344669ae26869fbdc32",
+      "local": "b4ded9cbe81f8d31072bd344669ae26869fbdc32",
+      "next": "cb9580ad7543a8fddcbb8d45e8fb4b5a427f24f7",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/use-data-persistence/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "update",
+      "base": "3bd0645de62d02725b8f097cf0ee2453c126b547",
+      "local": "3bd0645de62d02725b8f097cf0ee2453c126b547",
+      "next": "57ed73006124b4b1b6aab6876dfb72560deeaab6",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/use-design-system/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "update",
+      "base": "a16ff04e5cf98ea351771e3346d563ce0aef6771",
+      "local": "a16ff04e5cf98ea351771e3346d563ce0aef6771",
+      "next": "d9dd0c2d31f62e8e1e0ba55fd2fd24970394b1c4",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/use-firebase/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "update",
+      "base": "3980229127d4780b5f2a4da8f26e3776592f7014",
+      "local": "3980229127d4780b5f2a4da8f26e3776592f7014",
+      "next": "1d9075720021a323067cf651bbac6686654b64e6",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/use-git/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "update",
+      "base": "57d87b11108199a71aa33457b4b27a0b2f7cfd16",
+      "local": "57d87b11108199a71aa33457b4b27a0b2f7cfd16",
+      "next": "312356b3deb54142eb9a890ed40379544a21dfae",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/use-mantine/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "update",
+      "base": "683e45266c5b42e72dd9919fa391c1789d17f085",
+      "local": "683e45266c5b42e72dd9919fa391c1789d17f085",
+      "next": "682d0821613c1ccf7c3e27422ce2e03b52b8844f",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/use-motion/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "update",
+      "base": "60eb6f4c832ee46cc44237603eeeebc898e0939a",
+      "local": "60eb6f4c832ee46cc44237603eeeebc898e0939a",
+      "next": "117e21fb05cceed31e4fccb1a7f237a5482a8bee",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/use-react-hook-form/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "update",
+      "base": "925bc5a2471df1d8d8df2a72df99d993062fd9da",
+      "local": "925bc5a2471df1d8d8df2a72df99d993062fd9da",
+      "next": "510ede3f894411f23e88217938928a2994db5b81",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/use-tauri2/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "update",
+      "base": "d2a039b8b105e28add1a51770abe051695c0f8d5",
+      "local": "d2a039b8b105e28add1a51770abe051695c0f8d5",
+      "next": "3213732503f19f532f6b5bafa63131b6e54c8901",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/use-template/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "update",
+      "base": "87d2c8365f45c741e4ee23251bba5275de70ea43",
+      "local": "87d2c8365f45c741e4ee23251bba5275de70ea43",
+      "next": "c0b7907b681a17454dbd81062cc94276b9cfabf1",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/state/template.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "486e0948a8d5190d0dc89969d5f853a46d30d52a",
+      "local": "03984d776f557c1add2d507d7cbef721c6904f12",
+      "next": "c2c442a45a31a006c458ff566563decbe91a79d0",
+      "action": "conflict"
+    },
+    {
+      "file": ".env.example",
+      "group": "core",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "b22acc219d1d7f54f321288bff133f8851b34647",
+      "local": "c45e800355514585d3a193ab3fe225251b6eeaba",
+      "next": "b22acc219d1d7f54f321288bff133f8851b34647",
+      "action": "preserve"
+    },
+    {
+      "file": ".github/workflows/builds.yml",
+      "group": "ci",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "67ddf5c3279dfee96f15b2146f45804ac6be7d36",
+      "local": "2986baa799982a0c99578284c004b22f40bf7495",
+      "next": "67ddf5c3279dfee96f15b2146f45804ac6be7d36",
+      "action": "preserve"
+    },
+    {
+      "file": ".github/workflows/e2e.yml",
+      "group": "ci",
+      "mode": "merge",
+      "kind": "update",
+      "base": "b52ebbdd441d3102fb57471b78d8ad15e4c03483",
+      "local": "b52ebbdd441d3102fb57471b78d8ad15e4c03483",
+      "next": "34c3706c28e75caf1e1be0f0356bfdcbc8a35bf5",
+      "action": "patch"
+    },
+    {
+      "file": "AGENTS.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "8126ae1247d66bef50878dbd4d204b96d5d19bbf",
+      "local": "fda7c64ed31f26029e8515ee8ec5538a45bd31fa",
+      "next": "763a16596852d18d53d3b234163ee20be7650716",
+      "action": "review",
+      "reason": "Conflicting index entry # Project Context prose line 3"
+    },
+    {
+      "file": "app/global-error.module.css",
+      "group": "core",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "3d2eaa5147d994457f29c230d11df1eed9a75eb6",
+      "local": "b0ac697fc5ff51165233fd3c5d308581f520b79c",
+      "next": "4da08865edce82719e8f04770e49198ab3d2bc71",
+      "action": "patch"
+    },
+    {
+      "file": "app/global-error.tsx",
+      "group": "core",
+      "mode": "merge",
+      "kind": "update",
+      "base": "aeb9b35e82259636064173d599d18e1f546475a0",
+      "local": "aeb9b35e82259636064173d599d18e1f546475a0",
+      "next": "2586d13ad35e6e10c8cc1a9337423a19c63ff40e",
+      "action": "patch"
+    },
+    {
+      "file": "docs/content-and-ux.md",
+      "group": "design",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "42971331a2ffd8b80ed2f3fdf2807292e507fc02",
+      "local": "ca5972c4c00cdca8eae445e69e20e72a1792c952",
+      "next": "42971331a2ffd8b80ed2f3fdf2807292e507fc02",
+      "action": "preserve"
+    },
+    {
+      "file": "docs/design-style.md",
+      "group": "design",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "536a2822684aad7ffd8b2685c70c6d7bf2703970",
+      "local": "1ec08bb82ca4b022f3e921e9c41a7c86cf1731f0",
+      "next": "dd2bdc55d547c1e863379562f78132bf5b75112a",
+      "action": "patch"
+    },
+    {
+      "file": "docs/norian-design.md",
+      "group": "design",
+      "mode": "merge",
+      "kind": "update",
+      "base": "b57a8e33f5bb7f150fd33debfdc070e7187ec599",
+      "local": "b57a8e33f5bb7f150fd33debfdc070e7187ec599",
+      "next": "0a4c64d4ce439524ae54a324338dacba81fa1297",
+      "action": "patch"
+    },
+    {
+      "file": "docs/notifications.md",
+      "group": "core",
+      "mode": "merge",
+      "kind": "deleted-locally",
+      "base": "9e785be5395e36b8c7c954ed4faced3155743b77",
+      "next": "f48b38685c73cf8153056679f4686a044f9a8de5",
+      "action": "preserve"
+    },
+    {
+      "file": "docs/template-updates.md",
+      "group": "core",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "d639710de041a9a685f6c5ae018bf9a25b4a65ea",
+      "local": "cf8cef6ed8a6911d45937931c972c85db7631d46",
+      "next": "50fbba8b76567b25911cb56567d2b9edb9c46b23",
+      "action": "conflict"
+    },
+    {
+      "file": "docs/ui-patterns.md",
+      "group": "design",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "ba8955759c39152caa301e8ef9928f07342c7095",
+      "local": "0cedcd7ebf502cd78144654c64f64421d99cd81c",
+      "next": "6fa92b93c1a247813017c411ce3e2bc0c1644112",
+      "action": "conflict"
+    },
+    {
+      "file": "eslint.config.mjs",
+      "group": "quality",
+      "mode": "merge",
+      "kind": "update",
+      "base": "9af941399a5e61e4e9400045d1949de40eb3ed7e",
+      "local": "9af941399a5e61e4e9400045d1949de40eb3ed7e",
+      "next": "cc8f0e6ec35ebb7dbda653a3ab7f3fba462b1ecf",
+      "action": "patch"
+    },
+    {
+      "file": "lib/firebase/auth.ts",
+      "group": "firebase",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "300118071d72d92d42dce91e16ad30c9fbd0d18a",
+      "local": "d4bb3c8ad586ef5eb732d48b9b0d0acace338a4b",
+      "next": "300118071d72d92d42dce91e16ad30c9fbd0d18a",
+      "action": "preserve"
+    },
+    {
+      "file": "lib/firebase/config.ts",
+      "group": "firebase",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "6b9cff9904ae184458a28f3e48e5e5089f0947d3",
+      "local": "43632670ac26dbc83277d6579a07f75870115430",
+      "next": "6b9cff9904ae184458a28f3e48e5e5089f0947d3",
+      "action": "preserve"
+    },
+    {
+      "file": "lib/firebase/testing/runtime.test.ts",
+      "group": "firebase",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "2f36e6e7d5cb341fb7932c4f67c17c1761f5dad3",
+      "local": "3a122b742f0ec923ba3648311baf8c8b7b32a7c9",
+      "next": "78589d7dac6d868226b6aef24009236754fa77a8",
+      "action": "conflict"
+    },
+    {
+      "file": "lib/notifications.ts",
+      "group": "core",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "657c7b556f35416ec07cd021a76a4944b1dbe66d",
+      "local": "66a473350cf0d57fa5eaf1ae84717b5389dcab17",
+      "next": "50a33cb0d15c99fef85d60e387429c37130b3682",
+      "action": "conflict"
+    },
+    {
+      "file": "lib/push/client.ts",
+      "group": "core",
+      "mode": "merge",
+      "kind": "deleted-locally",
+      "base": "796250b41f839f5dca455e811c71cd60a1769655",
+      "next": "7a3bacefe4a55bffbeffe2d476773de9a2ca4b6c",
+      "action": "preserve"
+    },
+    {
+      "file": "lib/push/config.ts",
+      "group": "core",
+      "mode": "merge",
+      "kind": "deleted-locally",
+      "base": "852f60bbb9bb311871f8f0af11c3b2bb08688590",
+      "next": "8432b2819c789e32f686d96d82fd1f57fad94ea5",
+      "action": "preserve"
+    },
+    {
+      "file": "next.config.ts",
+      "group": "core",
+      "mode": "manual",
+      "kind": "customized",
+      "base": "c8ffc679e0df2768549b70f8163dc3fb77552a31",
+      "local": "16b636044085fc0ab1913edf6eb33d5569e1d2b5",
+      "next": "c8ffc679e0df2768549b70f8163dc3fb77552a31",
+      "action": "preserve"
+    },
+    {
+      "file": "package.json",
+      "group": "core",
+      "mode": "structured",
+      "kind": "diverged",
+      "base": "b283bf88b38296aa627ed4190109de362408d553",
+      "local": "9cdcc7c1dfe05a729f0cb244519ad353929eb0ad",
+      "next": "7b119013aee6d106557521b598d9492f7c4d4e82",
+      "action": "review",
+      "reason": "Both sides changed scripts.test:notifications"
+    },
+    {
+      "file": "playwright.config.ts",
+      "group": "testing",
+      "mode": "merge",
+      "kind": "update",
+      "base": "3039a805489a70ac08243c23ff2676cd4f277ce1",
+      "local": "3039a805489a70ac08243c23ff2676cd4f277ce1",
+      "next": "200297d2b4900c4bd0723067473f46706fd61e36",
+      "action": "patch"
+    },
+    {
+      "file": "providers/app-providers.tsx",
+      "group": "core",
+      "mode": "manual",
+      "kind": "diverged",
+      "base": "27db748f76df68e3b5a8e7387b2f917178d89b0e",
+      "local": "61c3f55aeb054cca9d22aac2167e51a4bb16aaec",
+      "next": "4b800a4a104c516586b4bfd26a66451354eb5be0",
+      "action": "review"
+    },
+    {
+      "file": "providers/firebase-provider.tsx",
+      "group": "firebase",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "39e4e5890f9df1ad62da861929395714c524751f",
+      "local": "eb1a7d1e5f1d5985ba428f5115b3a2aaa15349d8",
+      "next": "f169518b9b3326b323639c9100b0eb68f0382183",
+      "action": "conflict"
+    },
+    {
+      "file": "scripts/check-all.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "08f214996ec161d12afd48426ea61e351e9437ea",
+      "local": "08f214996ec161d12afd48426ea61e351e9437ea",
+      "next": "79a6016da3064361bec89efce982274976ec3f82",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/eslint/design-system.mjs",
+      "group": "tooling",
+      "mode": "manual",
+      "kind": "diverged",
+      "base": "e2ed4e06107f7d64fb14319514f3cfa16c7b3289",
+      "local": "9fb0eaed5a198c4fddfd0de38e5225df161abaa7",
+      "next": "d5f81eddb20c60a3c6c002c3c637d537846895a2",
+      "action": "review"
+    },
+    {
+      "file": "scripts/lint-css.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "6f72a0f90a6afc514b2dbef8203660653ef466bd",
+      "local": "6f72a0f90a6afc514b2dbef8203660653ef466bd",
+      "next": "d945aada1ddb6c191e702745721e84e6a28a673a",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/native.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "ea1bb2617f116a64bf6ad51b9e2db62b67cd3319",
+      "local": "ea1bb2617f116a64bf6ad51b9e2db62b67cd3319",
+      "next": "74ea264c75ad63439b095487ddbaec3747731e00",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/pre-commit.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "a5ec630feaa698b51e4f05e0cabf0f8a82350338",
+      "local": "a5ec630feaa698b51e4f05e0cabf0f8a82350338",
+      "next": "41a147b853a5af5c882a408561280c2b394069ab",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/project/activate.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "80155465364a9605d5ceb4e702af2014ffba0a08",
+      "local": "3f0ff8cfe991bf27a681a35bcb6ee7704f316bee",
+      "next": "e9df62adb4bd76c4240bb1ab9759283416c52c33",
+      "action": "conflict"
+    },
+    {
+      "file": "scripts/project/brand.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "47b0b4acbb524b7e69914d99a8e6b7dc5be16109",
+      "local": "47b0b4acbb524b7e69914d99a8e6b7dc5be16109",
+      "next": "e6a9b300c68315451cf79a8197085fb3fd7ee1c5",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/project/compose.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "f782068d099de22f63ce561148b0baf315376519",
+      "local": "b4d890255577705475a7f67b2cee5b5cf11c9485",
+      "next": "e4f28a5805f7aaa051a1129dacaae2aac672e0c4",
+      "action": "conflict"
+    },
+    {
+      "file": "scripts/project/config.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "f7f0ec68b95ea7d42561374c156f20f57778ad47",
+      "local": "d0980f11c39a2ce0abff9b196640e413aee81b69",
+      "next": "81035e55730e9b51fa801e2ee3c96fe005a2a935",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/project/feature.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "147fe12d186c45e57add130c1fcae755f55869af",
+      "local": "147fe12d186c45e57add130c1fcae755f55869af",
+      "next": "c42e27e4ac26d9d34148da852871879291a46042",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/project/form.txt",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "ab49e6b004a7e2f34ecc6abc860c7671af6add22",
+      "local": "ab49e6b004a7e2f34ecc6abc860c7671af6add22",
+      "next": "d967e55a1be6435af0fc0034c58bdabb22b43ef6",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/project/manage.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "a156c30c90a3fd78401a6d0a4a5f50a835f1b503",
+      "local": "07f3930d1a1bb6e00307ddf5c8db1365ad53896a",
+      "next": "c5268dafb3b2198f8226a9fc80fa35650d0d9c2e",
+      "action": "conflict"
+    },
+    {
+      "file": "scripts/project/modules.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "06db00fecf2fb7abdb28b98f83b4903cc153f2d1",
+      "local": "4816d1110f628fd8af736b7392e34cf786af01d9",
+      "next": "ec798b1c7c79780269ba21c070d6b532f6970636",
+      "action": "conflict"
+    },
+    {
+      "file": "scripts/project/native-plan.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "a9d6e4f0f3f9caf941c34f7674b86d237bffb341",
+      "local": "8be0fdf064f8e9ba693ac18bf26df89f1f800750",
+      "next": "a9d6e4f0f3f9caf941c34f7674b86d237bffb341",
+      "action": "preserve"
+    },
+    {
+      "file": "scripts/project/notifications.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "acbe8a6f1263d822dc5c261bb34788b0005bcd8c",
+      "next": "acbe8a6f1263d822dc5c261bb34788b0005bcd8c",
+      "action": "preserve"
+    },
+    {
+      "file": "scripts/project/product-docs.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "7a2639a366845bf09f9330c73d45258baf65f039",
+      "local": "04ac39d08e513a4626a23753bf60969a0d74bc65",
+      "next": "e06383465444d277935187dc6154c09d5f01d203",
+      "action": "conflict"
+    },
+    {
+      "file": "scripts/project/profile-tree.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "bbf85610e5a793523efc05ad939b876b4017c62e",
+      "local": "534bedd04ee30b28e06e89eda8ba9998fe3ed2c0",
+      "next": "825719fe94d51cbb270cf20d0b8d70943a8907d1",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/project/push-doctor.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "1644be10b9b49a0d4ba343649e4423cfd0fc221d",
+      "next": "1644be10b9b49a0d4ba343649e4423cfd0fc221d",
+      "action": "preserve"
+    },
+    {
+      "file": "scripts/project/push-firebase.ts.txt",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "c68c41b97064a3044adec1be18c373b3a8a78dcf",
+      "next": "c68c41b97064a3044adec1be18c373b3a8a78dcf",
+      "action": "preserve"
+    },
+    {
+      "file": "scripts/project/records.txt",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "8b591557730ecedb377f1aff6dfab79e2d624307",
+      "local": "8b591557730ecedb377f1aff6dfab79e2d624307",
+      "next": "d1b19badfb405826ccc28316b775ab32b72cfd64",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/project/registry.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "41fc3c9ee29ba6641785eb482f1cc9991c6aa33c",
+      "local": "41fc3c9ee29ba6641785eb482f1cc9991c6aa33c",
+      "next": "b0a65c244255a47f24a7686da90e5369226a11c4",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/project/versions.json",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "f900003b5708229ed295d2b59567446544fae204",
+      "local": "f900003b5708229ed295d2b59567446544fae204",
+      "next": "44725095167770a8d13d8a955d65bb7024eac7cc",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/template-sync.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "12c3114952bb58b6ae5db2281f67e83367f34912",
+      "local": "12c3114952bb58b6ae5db2281f67e83367f34912",
+      "next": "f514fa2a245dae66accbcc0dacb1d75ee5f96173",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/template/merge.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "293442fad522d9333b50c39b3f7fbd207e81f4f6",
+      "local": "293442fad522d9333b50c39b3f7fbd207e81f4f6",
+      "next": "49cf86ce6d996cf6d86dd5d501ec4a4e6ca28013",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/template/migrations.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "16ab459bd9b5ae2139a9d7a7c41d57fc10eb4a6d",
+      "local": "16ab459bd9b5ae2139a9d7a7c41d57fc10eb4a6d",
+      "next": "7964def343359958011d127028785c238628e371",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/tests/native.test.mjs",
+      "group": "testing",
+      "mode": "merge",
+      "kind": "update",
+      "base": "0bd2f6a71cb8c741aee7c084227507ad0c661fc7",
+      "local": "0bd2f6a71cb8c741aee7c084227507ad0c661fc7",
+      "next": "27c117b6ef430f7654239c30de23e5da473757d4",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/tests/notifications.test.mjs",
+      "group": "testing",
+      "mode": "merge",
+      "kind": "deleted-locally",
+      "base": "98045904bcccf65e66dadab31555d2813809a99b",
+      "next": "e36dcd84e1ab7e0d7a2123bf5ea87c6a9b3c28a3",
+      "action": "preserve"
+    },
+    {
+      "file": "scripts/tests/template-sync.test.mjs",
+      "group": "testing",
+      "mode": "merge",
+      "kind": "update",
+      "base": "572c9b2e91032979bd06cab507eef4851d8669e6",
+      "local": "572c9b2e91032979bd06cab507eef4851d8669e6",
+      "next": "849f9a26285f1d2a041038a41f60b9a2d27931af",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/tests/validation.test.mjs",
+      "group": "testing",
+      "mode": "merge",
+      "kind": "update",
+      "base": "5cea57ebf1d1f6ba074e110fd54b5718c3b5ea83",
+      "local": "5cea57ebf1d1f6ba074e110fd54b5718c3b5ea83",
+      "next": "aeba212b8292ff3488f97c74ae120acda940e647",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/ui-audit.mjs",
+      "group": "tooling",
+      "mode": "manual",
+      "kind": "diverged",
+      "base": "0db6e983a64e956ad076562a5297131983f3fff7",
+      "local": "ae8c04df978aba1d1b764c2ddd3fe3b717e9e354",
+      "next": "1f00cd0d08257ccd0f7ecac43de3affabc28f46d",
+      "action": "review"
+    },
+    {
+      "file": "scripts/validation/browser-policy.mjs",
+      "group": "quality",
+      "mode": "managed",
+      "kind": "update",
+      "base": "1ec3663ceec4a00a3d6e4633893cd3063389f102",
+      "local": "1ec3663ceec4a00a3d6e4633893cd3063389f102",
+      "next": "b7bcfda1a24eda210ad047313adc244753049ffc",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/validation/checks.json",
+      "group": "quality",
+      "mode": "managed",
+      "kind": "update",
+      "base": "035e4436db90733fbb5470fe6aeba680350f3550",
+      "local": "035e4436db90733fbb5470fe6aeba680350f3550",
+      "next": "4a884a328cf7e40b80475dcc21943e143ad9d0fa",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/validation/policy.mjs",
+      "group": "quality",
+      "mode": "managed",
+      "kind": "update",
+      "base": "1a3333875e35a4221d47173ab8556a2781a06b08",
+      "local": "1a3333875e35a4221d47173ab8556a2781a06b08",
+      "next": "e02c2e02a53780614a5c82cb82b85fadf6f982b3",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/validation/tracked-files.mjs",
+      "group": "quality",
+      "mode": "managed",
+      "kind": "update",
+      "base": "2b4a66eb416ab330968ddcfc0b2933b5c7f5ffc9",
+      "local": "2b4a66eb416ab330968ddcfc0b2933b5c7f5ffc9",
+      "next": "90c5a1e264e974b591adb756a85c50ab1c456b35",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/web-preview.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "cd7fa75826c6fca0030db587e37dfa3fa44a5b28",
+      "local": "cd7fa75826c6fca0030db587e37dfa3fa44a5b28",
+      "next": "0bceb5ca25a5b0f2153d754770bf577e75f5d55a",
+      "action": "patch"
+    },
+    {
+      "file": "src-tauri/Cargo.toml",
+      "group": "native",
+      "mode": "structured",
+      "kind": "diverged",
+      "base": "263d09525c780f026913bfbaa5907cd8b4dd8842",
+      "local": "5489689f6b816341cc1f39f0259d27528848c686",
+      "next": "98c5bb7d4f330c23bf59cd076cd409d9a2567f9b",
+      "action": "combine"
+    },
+    {
+      "file": "src-tauri/Push.entitlements",
+      "group": "native",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "6c30c25341fc617c04e98b95c1d8ce8573950609",
+      "next": "6c30c25341fc617c04e98b95c1d8ce8573950609",
+      "action": "preserve"
+    },
+    {
+      "file": "src-tauri/build.rs",
+      "group": "native",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "9c6c5c72c5fa581ab972decd7f9b51238339a19c",
+      "local": "d860e1e6a7cac333c3cc0bc9cb67faf286b07d69",
+      "next": "9c6c5c72c5fa581ab972decd7f9b51238339a19c",
+      "action": "preserve"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "group": "native",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "5838b7f41d63c588051310078bb94cd046e121a5",
+      "local": "f856079ec7d1b13d228fe9b428c80ac82605a555",
+      "next": "5838b7f41d63c588051310078bb94cd046e121a5",
+      "action": "preserve"
+    },
+    {
+      "file": "styles/layout.module.css",
+      "group": "design",
+      "mode": "merge",
+      "kind": "update",
+      "base": "c32c65dfd5dbaf020bbc4d55f81af6be92be4fc1",
+      "local": "c32c65dfd5dbaf020bbc4d55f81af6be92be4fc1",
+      "next": "812edb05caf4f8f55454bf52c9198eee05683514",
+      "action": "patch"
+    },
+    {
+      "file": "styles/profile-ids.mjs",
+      "group": "design",
+      "mode": "merge",
+      "kind": "update",
+      "base": "62f410d319da77503c6c401dfbf202a6b9c91294",
+      "local": "62f410d319da77503c6c401dfbf202a6b9c91294",
+      "next": "0ad5efd66c1bc43d54a555203a742ab0817b062a",
+      "action": "patch"
+    },
+    {
+      "file": "styles/theme.ts",
+      "group": "design",
+      "mode": "manual",
+      "kind": "diverged",
+      "base": "cc1885a79f31904e779262b7901afd801969d305",
+      "local": "12579849158c3f0abbe70d803d0012a0a1ad20e0",
+      "next": "2e7bb48f2ae6efd3ab2cef5cc9219f8b35a3e53d",
+      "action": "review"
+    },
+    {
+      "file": "styles/tokens.css",
+      "group": "design",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "4ece988bb2004419f2f19953161222905c9f592f",
+      "local": "127a2338dbf9d0cd8ae897cf3ce5ce88f9e915b6",
+      "next": "5dc2a0e2f620a3db66d016e529a8f8b2d1e04533",
+      "action": "conflict"
+    },
+    {
+      "file": "template-sync.json",
+      "group": "tooling",
+      "mode": "structured",
+      "kind": "diverged",
+      "base": "b5516b02cc382dd3a118b3f2d1e566a394f9e1e7",
+      "local": "99db78656208f46211dbb0bf0c91196458d7414c",
+      "next": "af46b86e108399a994715dd27cc842c0751a3780",
+      "action": "combine"
+    },
+    {
+      "file": "testing/i18n.ts",
+      "group": "testing",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "39412adbc104e67def10feb51933dac9369a3871",
+      "local": "1ef19b184028756c92e2ab15527aaeb750879c5e",
+      "next": "39412adbc104e67def10feb51933dac9369a3871",
+      "action": "preserve"
+    },
+    {
+      "file": "vitest.config.mts",
+      "group": "testing",
+      "mode": "merge",
+      "kind": "update",
+      "base": "f9474c50425282449b9ac50e50bc12efa3a515a6",
+      "local": "f9474c50425282449b9ac50e50bc12efa3a515a6",
+      "next": "5de57433e1e7cbe17d848586dba71599096f382b",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/use-api-contracts/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "add",
+      "next": "e123ce22cdfbe42324f79cbd4ed57373d0b2ce7b",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/use-authentication/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "add",
+      "next": "3d8638dbd5a03f9fd0d1f87e0a233303abe4a408",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/use-data-visualization/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "add",
+      "next": "5822500042be4815a47105555ea6e2e7ce50520f",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/use-dependency-management/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "add",
+      "next": "af45ec33a9606714a76165709bb265fdfa23e2ff",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/use-file-management/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "add",
+      "next": "26ddb2e904ba6985fdfaf1b5b8df317f35eb73dc",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/use-native-testing/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "add",
+      "next": "af194e80822c898c0df93445f9492a9b9465761f",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/use-observability/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "add",
+      "next": "f4502b999cb6691acb4eafea2d73523bd3d066e5",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/use-offline-first/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "add",
+      "next": "356203bd54ad81a732a0b4eee9ec6ee98ff8c182",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/skills/use-semver/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "add",
+      "next": "54b19ccb60ef26d46c43bb3307a55d95dae6beef",
+      "action": "patch"
+    },
+    {
+      "file": "docs/studio-norian.es.md",
+      "group": "core",
+      "mode": "merge",
+      "kind": "add",
+      "next": "9a5b31e06fff8801cfb569bc5d192806effd31e0",
+      "action": "patch"
+    },
+    {
+      "file": "docs/studio-norian.md",
+      "group": "core",
+      "mode": "merge",
+      "kind": "add",
+      "next": "5280a1acee66c782a036e9dc75110da13bd7a82b",
+      "action": "patch"
+    },
+    {
+      "file": "lib/firebase/session.ts",
+      "group": "firebase",
+      "mode": "merge",
+      "kind": "add",
+      "next": "328219600e0dd60a23f2e3d706ddc7e10ad6db24",
+      "action": "patch"
+    },
+    {
+      "file": "lib/platform/local-collection.ts",
+      "group": "native",
+      "mode": "merge",
+      "kind": "add",
+      "next": "344e616f5f08c03d216f7fec192b3a9e361727d0",
+      "action": "patch"
+    },
+    {
+      "file": "lib/platform/testing/local-collection.test.ts",
+      "group": "native",
+      "mode": "merge",
+      "kind": "add",
+      "next": "d37c6f36211ae1b9c2ced2cbe85cbdc4263289f1",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/local-port.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "add",
+      "next": "8e2cf53c44a3e08b3f127f76554d7fd6b577a11a",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/project/context.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "add",
+      "next": "1bfbc144cb16c4e76ce5e53d18aa595ceb779550",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/project/notifications.gz",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "add",
+      "next": "09e8b2e3952fd696ce7f96244c7e44f6ad1b42a5",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/project/optional.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "add",
+      "next": "d3fe002bbcbeb44536740bd9d8dc1b931eed844f",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/template/doctor.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "add",
+      "next": "018b6a7d1d6d0ac9d780ab2deef4c0ec43b96582",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/template/imports.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "add",
+      "next": "2d6b5a189a15751770b97b1a9c7fb1d7120a170f",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/web-dev.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "add",
+      "next": "ae76c30b70476bb655b8cef5ffb9ed403094369f",
+      "action": "patch"
+    },
+    {
+      "file": "styles/palettes.css",
+      "group": "design",
+      "mode": "merge",
+      "kind": "add",
+      "next": "7f30578aae1a7f34bc4234e8955a19a87f323ebe",
+      "action": "patch"
+    }
+  ],
+  "state": {
+    "template": "git@github.com:studio-norian/template.git",
+    "version": "v1.0.0-template",
+    "schemaVersion": 2,
+    "commit": "9a5f0872774815a8a2478a96dbee5d472472e770",
+    "groups": {
+      "agents": {
+        "version": "v1.0.0-template",
+        "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
+      },
+      "ci": {
+        "version": "v1.0.0-template",
+        "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
+      },
+      "quality": {
+        "version": "v1.0.0-template",
+        "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
+      },
+      "testing": {
+        "version": "v1.0.0-template",
+        "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
+      },
+      "firebase": {
+        "version": "v1.0.0-template",
+        "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
+      },
+      "sqlite": {
+        "version": "v1.0.0-template",
+        "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
+      },
+      "native": {
+        "version": "v1.0.0-template",
+        "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
+      },
+      "design": {
+        "version": "v1.0.0-template",
+        "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
+      },
+      "i18n": {
+        "version": "v1.0.0-template",
+        "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
+      },
+      "tooling": {
+        "version": "v1.0.0-template",
+        "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
+      },
+      "core": {
+        "version": "v1.0.0-template",
+        "commit": "9a5f0872774815a8a2478a96dbee5d472472e770"
+      }
+    },
+    "profile": {
+      "name": "Template",
+      "slug": "template",
+      "identifier": "com.example.template",
+      "defaultLanguage": "es",
+      "version": "1.0.0",
+      "storagePrefix": "template",
+      "platforms": [
+        "web",
+        "macos",
+        "windows",
+        "linux",
+        "android",
+        "ios"
+      ],
+      "firebase": true,
+      "sqlite": true,
+      "mode": "clean"
+    },
+    "modified": false,
+    "migrations": [
+      "001-identity",
+      "002-extensions",
+      "003-feature-contracts",
+      "004-capabilities",
+      "005-norian",
+      "006-notifications"
+    ],
+    "lastUpdate": "47b7c51800ba40da971c09e349bd53fb6766b896b00712cecc03a2ea43ada557"
+  },
+  "file": ".template-sync.json",
+  "files": {
+    ".agents/commands.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "b0f0dd11a3bb5cc83d45b03047bfd44fdf30a720"
+    },
+    ".agents/rules/architecture.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "98cdf59a13d2fbf5e12c6053f097ccc5f37d7be1"
+    },
+    ".agents/rules/design-system.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "c4c402d0a61f36468883f7371973f0312be53d98"
+    },
+    ".agents/rules/verification.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "8a17877cd04600a59cfb52956ff65d6b43e20b63"
+    },
+    ".agents/scripts/skill-contract.test.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "87806d0a467ba31a28fe9181cc6c7bbc4370961a"
+    },
+    ".agents/skills/create-feature/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "f8b4785def2986c9d633ad53b8527cd3d15efbb6"
+    },
+    ".agents/skills/design-direction/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "81155f020ddf64a0991f741146c4b637e0a4b434"
+    },
+    ".agents/skills/design-proposal/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "3a31dd716ba119f5419389806470bcd1e09eaab5"
+    },
+    ".agents/skills/design-review/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "c8d5a0e0098841a1b25dc63ea3277c304e8ffae2"
+    },
+    ".agents/skills/design-ui-ux/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "822d58ea98c546a88ae69574e0ca52c32a51ac10"
+    },
+    ".agents/skills/references.gz": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "488059b6312bf426f5374db9f1ee63563d51d6e2"
+    },
+    ".agents/skills/use-accessibility/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "cb9580ad7543a8fddcbb8d45e8fb4b5a427f24f7"
+    },
+    ".agents/skills/use-api-contracts/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "e123ce22cdfbe42324f79cbd4ed57373d0b2ce7b"
+    },
+    ".agents/skills/use-authentication/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "3d8638dbd5a03f9fd0d1f87e0a233303abe4a408"
+    },
+    ".agents/skills/use-data-persistence/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "57ed73006124b4b1b6aab6876dfb72560deeaab6"
+    },
+    ".agents/skills/use-data-visualization/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "5822500042be4815a47105555ea6e2e7ce50520f"
+    },
+    ".agents/skills/use-dependency-management/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "af45ec33a9606714a76165709bb265fdfa23e2ff"
+    },
+    ".agents/skills/use-design-system/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "d9dd0c2d31f62e8e1e0ba55fd2fd24970394b1c4"
+    },
+    ".agents/skills/use-file-management/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "26ddb2e904ba6985fdfaf1b5b8df317f35eb73dc"
+    },
+    ".agents/skills/use-firebase/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "113c75e888a44235f11eff6739962e5934bbc4ad"
+    },
+    ".agents/skills/use-git/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "312356b3deb54142eb9a890ed40379544a21dfae"
+    },
+    ".agents/skills/use-mantine/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "682d0821613c1ccf7c3e27422ce2e03b52b8844f"
+    },
+    ".agents/skills/use-motion/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "117e21fb05cceed31e4fccb1a7f237a5482a8bee"
+    },
+    ".agents/skills/use-native-testing/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "af194e80822c898c0df93445f9492a9b9465761f"
+    },
+    ".agents/skills/use-observability/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "f4502b999cb6691acb4eafea2d73523bd3d066e5"
+    },
+    ".agents/skills/use-offline-first/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "356203bd54ad81a732a0b4eee9ec6ee98ff8c182"
+    },
+    ".agents/skills/use-react-hook-form/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "510ede3f894411f23e88217938928a2994db5b81"
+    },
+    ".agents/skills/use-semver/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "54b19ccb60ef26d46c43bb3307a55d95dae6beef"
+    },
+    ".agents/skills/use-tauri2/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "bae616b9d0294ab3f076c392ab322857619a4403"
+    },
+    ".agents/skills/use-template/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "0e4976c702c1ea4b07c8d2fba46995e0c794ebb5"
+    },
+    ".agents/state/template.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "a3942c218dda04e857a1e76e86be16329ff2eef5"
+    },
+    ".github/workflows/e2e.yml": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "34c3706c28e75caf1e1be0f0356bfdcbc8a35bf5"
+    },
+    "AGENTS.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "f3157b71c9e06e8067a56a99cead68e96bdf7c05"
+    },
+    "app/global-error.module.css": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "cb9f6c597e8aa22f27f7b0add38e93ae4912594b"
+    },
+    "app/global-error.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "2586d13ad35e6e10c8cc1a9337423a19c63ff40e"
+    },
+    "components/shared/banner.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "42289036ae135ebb31f9f39a02e7c20cbf2afdbd"
+    },
+    "components/shared/brand-logo.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "bd7ac9d261f7922fb5b8b832f363c3efaef2681d"
+    },
+    "components/shared/error-state.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "bb5a79601ce324c1464fb9d197c93c628687936a"
+    },
+    "components/shared/login-cover.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "121380b90dbd01c8762d3233c74d5bceec06e5ca"
+    },
+    "components/shared/patterns.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "8965a4a1f03b0f660b427132effc6c07ca0942d5"
+    },
+    "docs/design-style.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "ab43bd0d335c4430750e670b2bd9ee716171e932"
+    },
+    "docs/norian-design.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "0a4c64d4ce439524ae54a324338dacba81fa1297"
+    },
+    "docs/studio-norian.es.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "9a5b31e06fff8801cfb569bc5d192806effd31e0"
+    },
+    "docs/studio-norian.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "5280a1acee66c782a036e9dc75110da13bd7a82b"
+    },
+    "docs/template-updates.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "6e2a2542234b6402dd37f7d41d42dac2dd315917"
+    },
+    "eslint.config.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "cc8f0e6ec35ebb7dbda653a3ab7f3fba462b1ecf"
+    },
+    "features/auth/components/auth-page.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "e7ac5bc993ff7045c51d1eda51e63838585b6435"
+    },
+    "features/auth/components/testing/login-preferences.test.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "20868c2bd7915d7464c36a5d4147fb4df597edee"
+    },
+    "features/customization/components/palette-picker.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "8cc7b8c8ba2e77c8e6ffe7394ceb3ed63676f9be"
+    },
+    "features/customization/components/settings-page.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "0459c528d49c4363964c5dadea5e21b0f4a17e5d"
+    },
+    "features/dashboard/components/dashboard-page.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "3a4a989233f4afa2833136e64b8a00966f119165"
+    },
+    "features/dashboard/components/dashboard-shell.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "1bcd6430b23637d3d75b58ec8d72cadf6acf7f11"
+    },
+    "features/dashboard/components/sign-out-button.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "f46d248ad8fe82bbaeeba58d8173d39254aa389a"
+    },
+    "features/dashboard/components/widgets.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "48bca5ed3d8dd5f30ba8b27aadef3af8adcce31f"
+    },
+    "features/dashboard/testing/dashboard-shell.test.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "efcb05413dd4ff534784686a6fe88877f7b833a5"
+    },
+    "features/payments/components/delete-payment-modal.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "79b13c611766383b4a78dd118778a7d9f357f780"
+    },
+    "features/payments/components/finance-panel.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "d89ab952b4df299d0af2ebab32e31389b3cd7757"
+    },
+    "features/payments/components/payment-detail-modal.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "d0df34f6778ecd96cb8b5f7886d0a41f773bf931"
+    },
+    "features/payments/components/payment-qr-panel.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "0e19415db69ce8a3fc0b1edf0b3d8b28bb00ef60"
+    },
+    "features/payments/components/payments-page.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "d4072b4f2356784990f8997004f175206de137b8"
+    },
+    "features/payments/testing/payments-page.test.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "66baec7cad46c897437e99d75065b1038e4f2b36"
+    },
+    "features/ratings/components/delete-rating-modal.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "3e37b5789d5bc738fc7be25d1db92823c7fed50f"
+    },
+    "features/ratings/components/rating-comparison-modal.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "00788c3cfda8363f357796a3f1839e2cd4f19ae5"
+    },
+    "features/ratings/components/rating-detail-modal.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "a22e62da22ac6ffc1f27f9c863558188aeac61a4"
+    },
+    "features/ratings/components/rating-wizard-modal.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "0d804fc1007ea95dd74aad736d33fccf13bb5217"
+    },
+    "features/ratings/components/ratings-list.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "dd25bbc300c995e02cb0ce76fcf7427b311f4a2b"
+    },
+    "features/ratings/components/ratings-page.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "30b6370624c64bd0c82f3d920cd7f8afc834c9da"
+    },
+    "features/ratings/testing/ratings-page.test.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "c990323c06a871a361cd4a81ff4f9fe33448e24d"
+    },
+    "features/users/components/delete-user-modal.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "a2e81b48e97642958d446877c3d1670123e6f902"
+    },
+    "features/users/components/user-directory-profile.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "ae08633a79e7c20e725c43e4ddd9cdcd8bbdce5f"
+    },
+    "features/users/components/user-status-badge.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "2a11328a4e4ed1bb2a440d0c068528298ce4bcdb"
+    },
+    "features/users/components/users-list.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "d0ef76e9baafab2d236e9efff4fe40d1ecad79f4"
+    },
+    "lib/firebase/session.ts": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "08417b4f4e385643463d7b28e3f0b31f09555256"
+    },
+    "lib/platform/local-collection.ts": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "344e616f5f08c03d216f7fec192b3a9e361727d0"
+    },
+    "lib/platform/testing/local-collection.test.ts": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "d37c6f36211ae1b9c2ced2cbe85cbdc4263289f1"
+    },
+    "package-lock.json": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "cefb6dcbb8fec0f0026e73cc72d160a56dcea030"
+    },
+    "package.json": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "1685aff0b3fb9664f2fbd0202aebb97b7cce90c0"
+    },
+    "playwright.config.ts": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "200297d2b4900c4bd0723067473f46706fd61e36"
+    },
+    "providers/firebase-provider.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "1f59299e823519505521a40b0a5645e16cf73fbc"
+    },
+    "providers/product-providers.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "12731b55cf15ee912a097f2dd7c2de7454b6ef01"
+    },
+    "scripts/check-all.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "79a6016da3064361bec89efce982274976ec3f82"
+    },
+    "scripts/eslint/design-system.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "a1f2daf41fbe226310f40bd63b0cf224116433fe"
+    },
+    "scripts/lint-css.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "d945aada1ddb6c191e702745721e84e6a28a673a"
+    },
+    "scripts/local-port.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "8e2cf53c44a3e08b3f127f76554d7fd6b577a11a"
+    },
+    "scripts/native.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "74ea264c75ad63439b095487ddbaec3747731e00"
+    },
+    "scripts/pre-commit.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "41a147b853a5af5c882a408561280c2b394069ab"
+    },
+    "scripts/project/activate.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "4c1d99db383e7c12044f561c9ceec2e13214423c"
+    },
+    "scripts/project/brand.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "e6a9b300c68315451cf79a8197085fb3fd7ee1c5"
+    },
+    "scripts/project/compose.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "008ec47991d4a166662d27ff2671fc46fbe8122f"
+    },
+    "scripts/project/config.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "046ef388878cc0c8efb3d052a7c6fbabbd4932ed"
+    },
+    "scripts/project/context.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "1bfbc144cb16c4e76ce5e53d18aa595ceb779550"
+    },
+    "scripts/project/feature.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "c42e27e4ac26d9d34148da852871879291a46042"
+    },
+    "scripts/project/form.txt": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "d967e55a1be6435af0fc0034c58bdabb22b43ef6"
+    },
+    "scripts/project/manage.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "4c4e229df7b8645b8d2e705ecfe3bb089191576e"
+    },
+    "scripts/project/modules.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "a84b7725b7074d2486a954650c7d5e1dd03f62c1"
+    },
+    "scripts/project/optional.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "d3fe002bbcbeb44536740bd9d8dc1b931eed844f"
+    },
+    "scripts/project/product-docs.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "e0a0d2825ec5e79163a5123b564b78b9cec301f1"
+    },
+    "scripts/project/profile-tree.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "80eff89491b23395bc446d6a68852d196963bb3c"
+    },
+    "scripts/project/records.txt": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "d1b19badfb405826ccc28316b775ab32b72cfd64"
+    },
+    "scripts/project/registry.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "b0a65c244255a47f24a7686da90e5369226a11c4"
+    },
+    "scripts/project/versions.json": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "44725095167770a8d13d8a955d65bb7024eac7cc"
+    },
+    "scripts/template-sync.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "f514fa2a245dae66accbcc0dacb1d75ee5f96173"
+    },
+    "scripts/template/doctor.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "018b6a7d1d6d0ac9d780ab2deef4c0ec43b96582"
+    },
+    "scripts/template/imports.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "2d6b5a189a15751770b97b1a9c7fb1d7120a170f"
+    },
+    "scripts/template/merge.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "49cf86ce6d996cf6d86dd5d501ec4a4e6ca28013"
+    },
+    "scripts/template/migrations.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "7964def343359958011d127028785c238628e371"
+    },
+    "scripts/tests/native.test.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "27c117b6ef430f7654239c30de23e5da473757d4"
+    },
+    "scripts/tests/template-sync.test.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "849f9a26285f1d2a041038a41f60b9a2d27931af"
+    },
+    "scripts/tests/validation.test.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "aeba212b8292ff3488f97c74ae120acda940e647"
+    },
+    "scripts/ui-audit.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "b0ce3c1b3c227fb688303c753df6d820282deee0"
+    },
+    "scripts/validation/browser-policy.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "b7bcfda1a24eda210ad047313adc244753049ffc"
+    },
+    "scripts/validation/checks.json": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "4a884a328cf7e40b80475dcc21943e143ad9d0fa"
+    },
+    "scripts/validation/policy.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "e02c2e02a53780614a5c82cb82b85fadf6f982b3"
+    },
+    "scripts/validation/tracked-files.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "90c5a1e264e974b591adb756a85c50ab1c456b35"
+    },
+    "scripts/web-dev.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "ae76c30b70476bb655b8cef5ffb9ed403094369f"
+    },
+    "scripts/web-preview.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "0bceb5ca25a5b0f2153d754770bf577e75f5d55a"
+    },
+    "src-tauri/Cargo.lock": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "1aa9748ce0bb9cd470e49e069042bc9a6d0e0028"
+    },
+    "src-tauri/Cargo.toml": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "651fa552c2182d75efa1952ec6333dbcc01c1544"
+    },
+    "styles/layout.module.css": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "812edb05caf4f8f55454bf52c9198eee05683514"
+    },
+    "styles/palettes.css": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "7f30578aae1a7f34bc4234e8955a19a87f323ebe"
+    },
+    "styles/profile-ids.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "0ad5efd66c1bc43d54a555203a742ab0817b062a"
+    },
+    "styles/theme.ts": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "11c67a503b5dce97d14ec02f54c8a43595439c14"
+    },
+    "styles/tokens.css": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "e9385bb569af1cd9515e311daace6c41b5a8529d"
+    },
+    "template-sync.json": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "0fdde36b1b77c8a63170723847b7c72563fc69d9"
+    },
+    "vitest.config.mts": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "5de57433e1e7cbe17d848586dba71599096f382b"
+    }
+  },
+  "validated": true,
+  "adaptations": [
+    "components/shared/banner.tsx",
+    "components/shared/brand-logo.tsx",
+    "components/shared/error-state.tsx",
+    "components/shared/login-cover.tsx",
+    "components/shared/patterns.tsx",
+    "features/auth/components/auth-page.tsx",
+    "features/auth/components/testing/login-preferences.test.tsx",
+    "features/customization/components/palette-picker.tsx",
+    "features/customization/components/settings-page.tsx",
+    "features/dashboard/components/dashboard-page.tsx",
+    "features/dashboard/components/dashboard-shell.tsx",
+    "features/dashboard/components/sign-out-button.tsx",
+    "features/dashboard/components/widgets.tsx",
+    "features/dashboard/testing/dashboard-shell.test.tsx",
+    "features/payments/components/delete-payment-modal.tsx",
+    "features/payments/components/finance-panel.tsx",
+    "features/payments/components/payment-detail-modal.tsx",
+    "features/payments/components/payment-qr-panel.tsx",
+    "features/payments/components/payments-page.tsx",
+    "features/payments/testing/payments-page.test.tsx",
+    "features/ratings/components/delete-rating-modal.tsx",
+    "features/ratings/components/rating-comparison-modal.tsx",
+    "features/ratings/components/rating-detail-modal.tsx",
+    "features/ratings/components/rating-wizard-modal.tsx",
+    "features/ratings/components/ratings-list.tsx",
+    "features/ratings/components/ratings-page.tsx",
+    "features/ratings/testing/ratings-page.test.tsx",
+    "features/users/components/delete-user-modal.tsx",
+    "features/users/components/user-directory-profile.tsx",
+    "features/users/components/user-status-badge.tsx",
+    "features/users/components/users-list.tsx",
+    "providers/product-providers.tsx"
+  ],
+  "reviewed": [
+    ".agents/commands.md",
+    ".agents/state/template.md",
+    "AGENTS.md",
+    "docs/template-updates.md",
+    "docs/ui-patterns.md",
+    "lib/firebase/testing/runtime.test.ts",
+    "lib/notifications.ts",
+    "package.json",
+    "providers/app-providers.tsx",
+    "providers/firebase-provider.tsx",
+    "scripts/eslint/design-system.mjs",
+    "scripts/project/activate.mjs",
+    "scripts/project/compose.mjs",
+    "scripts/project/manage.mjs",
+    "scripts/project/modules.mjs",
+    "scripts/project/product-docs.mjs",
+    "scripts/ui-audit.mjs",
+    "styles/theme.ts",
+    "styles/tokens.css"
+  ]
+}

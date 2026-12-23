@@ -146,7 +146,7 @@ function EmptyState({
         size={uiTokens.iconTiles.empty}
         radius="xl"
         variant="light"
-        color="accent"
+        color={uiTokens.colors.primary}
       >
         {icon}
       </ThemeIcon>
@@ -170,7 +170,11 @@ function EmptyState({
 function LoadingStatus({ label }: { label: string }) {
   return (
     <div className={classes.loadingStatus} role="status" aria-live="polite">
-      <Loader size={uiTokens.icons.detail} color="accent" aria-hidden="true" />
+      <Loader
+        size={uiTokens.icons.detail}
+        color={uiTokens.colors.primary}
+        aria-hidden="true"
+      />
       <Text size="xs" className={classes.cMuted}>
         {label}
       </Text>
@@ -299,10 +303,10 @@ export function RatingsPage() {
 
   const searchRef = useRef<HTMLInputElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
-  const switching = useRef(false);
+  const switchingRef = useRef(false);
   useEffect(() => {
-    if (!switching.current) return;
-    switching.current = false;
+    if (!switchingRef.current) return;
+    switchingRef.current = false;
     (selectedUser ? backRef : searchRef).current?.focus();
     listRegionRef.current?.scrollIntoView?.({ block: "nearest" });
   }, [selectedUser]);
@@ -504,7 +508,7 @@ export function RatingsPage() {
 
   const handleUserChange = (value: string | null, moveFocus = true) => {
     setActiveId(null);
-    switching.current = Boolean(moveFocus && mobile && !choosingOwner);
+    switchingRef.current = Boolean(moveFocus && mobile && !choosingOwner);
     setSelectedUid(value);
     setDetailTarget(null);
     setCompareMode(false);
@@ -757,7 +761,7 @@ export function RatingsPage() {
                             >
                               <Loader
                                 size={uiTokens.icons.detail}
-                                color="accent"
+                                color={uiTokens.colors.primary}
                                 aria-hidden="true"
                               />
                               <Text size="xs" className={classes.cMuted}>

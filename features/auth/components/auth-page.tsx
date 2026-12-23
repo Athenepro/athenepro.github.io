@@ -1,5 +1,6 @@
 "use client";
 
+import { uiTokens } from "@/styles/theme";
 import { LoginCover } from "@/components/shared/login-cover";
 import { useEffect } from "react";
 import { Alert, Stack, Text, Title } from "@mantine/core";
@@ -48,12 +49,12 @@ export function AuthPage({ loginDefaults }: AuthPageProps) {
               </Text>
             </div>
             {status === "disabled" ? (
-              <Alert color="yellow" variant="light">
+              <Alert color={uiTokens.colors.warning} variant="light">
                 {t("auth.disabled")}
               </Alert>
             ) : null}
             {status === "error" ? (
-              <Alert color="red" variant="light">
+              <Alert color={uiTokens.colors.danger} variant="light">
                 {t("auth.unavailable")}
               </Alert>
             ) : null}

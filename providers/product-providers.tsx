@@ -8,10 +8,8 @@ import type { ReactNode } from "react";
 export function ProductProviders({ children }: { children: ReactNode }) {
   const { banners, query } = useBanners();
   return (
-    <BannerQueryContext.Provider value={query}>
-      <BannerContext.Provider value={banners}>
-        {children}
-      </BannerContext.Provider>
-    </BannerQueryContext.Provider>
+    <BannerQueryContext value={query}>
+      <BannerContext value={banners}>{children}</BannerContext>
+    </BannerQueryContext>
   );
 }

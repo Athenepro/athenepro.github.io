@@ -1,5 +1,7 @@
 # Template Updates
 
+For routine updates run `npm run template:update` in the product. Review `npm run template:diff` with the same selectors. Resolve flagged files before proceeding. Use the reviewed plan ID when applying. If the source or local revision changes, preview again.
+
 Prefer immutable `vX.Y.Z-template` tags and a clean product branch. Check `npm run template:status` first. Use Git and Node with the toolchain described in the [commands guide](../.agents/commands.md). The updater never commits or pushes.
 
 ## Update a derived project
@@ -17,7 +19,7 @@ git diff --cached
 
 Use `npm run --silent template:plan -- --to TAG --json` for automation. A review or error exits with status 1. The plan records paths, Git blob IDs, groups and decisions. The identifier binds the release commits, product HEAD, ownership overrides and plan. Use `--signed` on every invocation to require verified signed tags. Set up Git's trust configuration first. An unpinned preview reports when the latest published release predates the initial baseline. Explicit downgrades remain invalid. The updater rejects changed cached tags, changed baseline pins and non-descendant upgrades. Fetches use source-specific Git refs. Use `--no-fetch` with local tags. Keep credentials in Git's credential manager.
 
-Inspect code, scripts, workflows, hooks, dependencies, permissions and release notes before applying. Preview computes Git trees with the local generator and creates a disposable clone. Applying runs trusted release code with your account's permissions. The clone isolates Git changes only. It shares access to the host and environment. Ignored product files such as .env and local dependencies are absent. Installation skips npm lifecycle scripts. Native targets also run cargo check. The full check:all gate includes Chromium. Validation failures keep the original worktree, index and baseline intact.
+Inspect code, scripts, workflows, hooks, dependencies, permissions and release notes before applying. Preview computes Git trees with the local generator and creates a disposable clone. Applying runs trusted release code with your account's permissions. The clone isolates Git changes only. It shares access to the host and environment. Ignored product files such as .env and local dependencies are absent. Installation skips npm lifecycle scripts. Native targets also run cargo check. The full check:all gate runs Chromium for existing product E2E suites. Validation failures keep the original worktree, index and baseline intact.
 
 Review and commit the entire staged change together, including generated lockfiles, `.template-sync.json` and the report under `.template/history/`. Refresh dependencies in the product with `npm ci` after an upgrade. Use `npm run template:history` to inspect reports. Reports include paths, hashes and source metadata. Avoid private source paths when publishing.
 
@@ -29,7 +31,7 @@ Use the external updater procedure below if the installed version accepts only t
 
 ## Profile-aware updates
 
-Reconstruction uses the installed generator, release distribution and current identity, language, targets and enabled modules. Keep generator versions compatible. Brand, providers and Rust extensions belong in `config/brand.json`, `public/brand/`, `styles/brand.ts`, optional `styles/brand.css`, `providers/product-providers.tsx` and `src-tauri/src/product.rs`. A legacy migration seeds missing extensions once. It derives the initial identity from npm and Tauri and detects existing SQL grants. The preview shows the inferred profile. Legacy projects with the original Items page and component, or the Example audit, use Example. Other legacy products use Clean. A literal English or Spanish default in lib/i18n/index.ts is recognized. Check these choices, the storage prefix, native identifier and capabilities before applying. Newly introduced product routes require a manual view registry during bootstrap. Use the proposed config/views.json as a reference, retain product routes, match each critical test and regenerate navigation and locale imports with `npm run i18n:generate` in the candidate. Check for overlapping translation namespaces and obsolete demo keys. Existing business data stays outside template migrations.
+Reconstruction uses the installed generator, release distribution and current identity, language, targets and enabled modules. Keep generator versions compatible. Brand, providers and Rust extensions belong in `config/brand.json`, `public/brand/`, `styles/brand.ts`, `styles/brand.css`, `providers/product-providers.tsx` and `src-tauri/src/product.rs`. A legacy migration seeds missing extensions once. It derives the initial identity from npm and Tauri and detects existing SQL grants. The preview shows the inferred profile. Legacy projects with the original Items page and component, or the Example audit, use Example. Other legacy products use Clean. A literal English or Spanish default in lib/i18n/index.ts is recognized. Check these choices, the storage prefix, native identifier and capabilities before applying. Newly introduced product routes require a manual view registry during bootstrap. Use the proposed config/views.json as a reference, retain product routes, match each critical test and regenerate navigation and locale imports with `npm run i18n:generate` in the candidate. Check for overlapping translation namespaces and obsolete demo keys. Existing business data stays outside template migrations.
 
 ## Norian migration
 
@@ -100,7 +102,9 @@ The job publishes the validated SHA without another commit. Re-running a tagged 
 
 ## Upgrade to v0.4.0-template
 
-Older updaters reject unknown migrations. Use the trusted template checkout at v0.4.0-template with dependencies installed for this first full update. Run these commands from the clean **product** directory. Substitute the template path and the plan ID returned by the first command.
+Older updaters reject unknown migrations. Use a trusted template checkout at v0.4.0-template with dependencies installed for this first full update. Check `.template-sync.json` and `.template/overrides.json` in the product. Migration 006 requires all groups. If a group is disabled, review the product's configuration before proceeding.
+
+From the clean **product** directory, set the updater path, preview the changes and inspect the diff. Replace `HASH` with the plan ID only after review.
 
 ```sh
 updater=/absolute/path/to/template/scripts/template-sync.mjs
@@ -110,7 +114,7 @@ node "$updater" apply --to v0.4.0-template --plan-id HASH
 git diff --cached
 ```
 
-If the original release was never recorded, supply the verified `--from` tag and `--template` URL throughout. See the legacy procedure above. Review conflicts in the candidate with the same external updater. After a successful migration, use the product's own updater again.
+If the original release was never recorded, supply the verified `--from` tag and `--template` URL throughout. See the legacy procedure above. Review conflicts in the candidate with the same external updater. A successful apply stages the changes in the product. Review the staged files, including the updated baseline and lockfiles. After committing the upgrade, run `npm ci` in the product and use its own updater for future releases.
 
 Migration 006 is part of the recorded baseline. Preserve product-specific removals when reviewing future updates.
 
@@ -121,3 +125,29 @@ Early releases used TypeScript style files. Follow the
 when resolving conflicts. Preserve AthenePro's Nord theme, navigation, Firebase
 access model and storage namespace. Review optional integrations before accepting
 migrations, especially those that add notification services or native permissions.
+
+## Diagnose a candidate
+
+Run `npm run template:doctor -- --to TAG` on a clean product checkout. It uses the same planner and may fetch Git objects. It stops for pending work or local edits. High risk covers breaking releases, review decisions, conflicts and newly visible files. Medium risk includes migrations and changes to selected tooling, dependencies and permission paths. Always review the complete diff. Risk labels do not authorize an apply.
+
+Use `npm run template:imports -- --file 'app/(workspace)/page.tsx'` to preview replacement of a private feature import. Only named imports with matching direct re-exports in the target feature's public.ts qualify. Default imports, ambiguous exports and same-feature references are skipped. Review runtime effects of barrel imports. With a pending candidate, add `--write` to modify that candidate alone. Check the diff and stage the exact file there. Use the existing continuation procedure with `--accept-reviewed --adapt PATH` for extra product adaptations. Abort the candidate to discard the edits.
+
+## Run a trusted external updater
+
+From a trusted starter revision, run `npm run template:pack`. Record the revision and checksum of the private tarball under `.ui-audit/cli`. Install that exact artifact into a separate tools directory with `npm install --ignore-scripts --prefix TOOLS /absolute/path/to/package.tgz`. From the product root, invoke `TOOLS/node_modules/.bin/norian-template status` with an absolute tools path. The same executable accepts `doctor`, `imports` and the regular sync subcommands. Use the same artifact throughout one update. The command does not publish to a registry or replace the product's own scripts merely by being installed.
+
+## Independent versions
+
+The product's stable SemVer triple lives in config/app.json. Use
+`npm run project:version -- --bump patch --dry-run` or an exact --set value and
+review the synchronized native and package manifests. See the [SemVer workflow](../.agents/skills/use-semver/SKILL.md).
+`npm run project:info` shows productVersion and templateVersion separately.
+A checkout from an untagged revision may record a commit. An unverified baseline is null.
+Fetch the exact published tag before generating from a source checkout.
+
+The upstream repository alone publishes vX.Y.Z-template. A derived repository
+records the imported reference in .template-sync.json. Keep this file and the
+matching .template/history record in the same update or rollback commit. The
+tracked-file check rejects direct replacements. Git hooks guard against mistakes,
+not an owner rewriting their own repository. Only upstream tags establish releases.
+Partial updates retain their per-group pins until all groups agree.

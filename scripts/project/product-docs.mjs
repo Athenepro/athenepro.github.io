@@ -1,8 +1,6 @@
 import { starterOnly } from "./modules.mjs";
 // Preserve stable headings referenced by the project rules and decision records.
 export function productDocs(app, { write, edit }) {
-  const views =
-    app.mode === "example" ? "Home, Items and Settings" : "Home and Settings";
   const features = [
     app.firebase
       ? "Firebase client and rules included. Configure a project before enabling the client."
@@ -11,13 +9,18 @@ export function productDocs(app, { write, edit }) {
       ? "SQLite plugin enabled. No application schema is provisioned."
       : "SQLite disabled.",
   ].join(" ");
-  const summary = `${views}. Initial language ${app.defaultLanguage}. Validation targets include ${app.platforms.join(", ")}.`;
+  const summary = `Initial language ${app.defaultLanguage}. Validation targets include ${app.platforms.join(", ")}.`;
   write(
     "README.md",
     `# ${app.name}
 
-Initial setup — ${summary}
+## Development
 
+**Just generated?** Run \`npm run dev\` and open the printed local URL. Development tries port 3000 and automatically selects another port if busy. Dependencies, hooks and initial checks are complete. Open the route printed by the generator to try your first feature.
+
+**Fresh clone?** Install Node.js 24.15+ (24.x or 26+) and npm.${app.platforms.some((p) => p !== "web") ? " Install Rust, Clippy and rustfmt for native checks." : ""} Run \`npm ci\` and \`npm run hooks:install\` once. Install Chromium with \`npx playwright install chromium\` for UI audits or optional product E2E tests. Use \`npm run doctor\` for setup issues.
+
+${summary}
 ${features}
 
 For the active configuration run \`npm run project:info\`. Check prerequisites with \`npm run project:doctor\`.
@@ -26,21 +29,16 @@ Translate generated titles and labels, then run \`npm run i18n:generate\` and \`
 Choose a profile in [design settings](config/design.json) and follow [Norian](docs/norian-design.md). Edit \`config/brand.json\` and \`public/brand/\` for branding. Add product providers and native handlers in \`providers/product-providers.tsx\` and \`src-tauri/src/product.rs\`.
 See the [command guide](.agents/commands.md) for platform and module activation, preview and migration options.
 
-## Development
+For a single workspace, replace [Home](features/home/components/home-view.tsx), update the labels in each locale’s navigation.json and test the product behavior with Vitest. Check [views](config/views.json) before adding routes.
 
-Install Node.js 24.15+ (24.x or 26+), npm and Chromium.${app.platforms.some((p) => p !== "web") ? " Install Rust, Clippy and rustfmt." : ""}
-Run \`npm ci\`, \`npm run hooks:install\`, then \`npm run dev\`.
-Use \`npm run doctor\` for setup, \`npm test\` for unit tests, \`npm run check\` for the full gate and \`npm run build\` for a static export.
-Preview releases with \`npm run template:update\`. Review before applying.
-Read individual offline skill topics with \`npm run --silent skill:read -- use-git/references/remotes.md\`.
-Every profile includes web, desktop, Android and iOS builds. Run \`npm run web:build\`, \`npm run desktop:build\`, \`npm run android:build\` or \`npm run ios:build\` directly with the appropriate host toolchain. Native builds require Rust and platform SDKs.
-Open http://127.0.0.1:3000. For native work check [host requirements](.agents/state/native.md).
-Use \`config/app.json\` for identity and default choices. Run \`npm run project:rename\` with the arguments in the [command guide](.agents/commands.md) to synchronize names.
+For a new local list, preview \`npm run feature:add -- --name customers --title-en Customers --title-es Clientes --navigation --persistence local --dry-run\`. Remove \`--dry-run\` to write. The generator registers navigation, translations and tests. Adapt the fields and labels to the product. The Playwright fixture starts in English. Use a fresh page via \`context.newPage()\` to test the configured initial language. Use only non-sensitive sample data in browser storage.
+
+Use the [built-in palettes](docs/design-style.md#built-in-palettes) and check the product and template versions separately with \`npm run project:info\`. Preview changes with \`npm run project:configure -- --profile minimal --accent indigo --scheme auto --dry-run\`. Use [design settings](config/design.json) and [branding](config/brand.json) plus the [local theme files](docs/design-style.md#product-theme) for visual changes. For optional animation use \`npm run module:add -- --name motion\`. The [command guide](.agents/commands.md) covers optional modules and platform builds. Check [host requirements](.agents/state/native.md) before native builds.
 ${app.firebase ? "See [Firebase setup](.agents/state/firebase.md)." : ""}
 
 ## Local commits and continuous integration
 
-Install Chromium with \`npx playwright install chromium\`. Run \`npm run check:all\` before delivery.
+Use \`npm run check:quick\` during development and \`npm run check\` before delivery.
 Hooks verify the project and record the local validation receipt. Keep signing inputs and local environment files out of Git.
 See [verification](.agents/rules/verification.md) and [template updates](docs/template-updates.md).
 `,
@@ -57,7 +55,7 @@ See [verification](.agents/rules/verification.md) and [template updates](docs/te
         heading +
         "\n\n" +
         body +
-        "\n\n" +
+        (file === "AGENTS.md" ? "\n" : "\n\n") +
         s.slice(end)
       );
     });
@@ -66,10 +64,9 @@ See [verification](.agents/rules/verification.md) and [template updates](docs/te
     "AGENTS.md",
     "Current State",
     "Navigation Map",
-    `- ${summary}
+    `- ${summary} See config/views.json for enabled routes.
 - ${features}
-- Critical Chromium journeys run in the local gate. Validate native packages on the selected hosts.
-- See the State Index for implementation details and verification limits.`,
+- Chromium runs locally for product E2E specs or a requested UI audit. Verify native packages on each selected host.`,
   );
   edit(".agents/commands.md", (s) =>
     s
@@ -85,7 +82,12 @@ See [verification](.agents/rules/verification.md) and [template updates](docs/te
   edit(".agents/state/quality.md", (s) =>
     s
       .split("\n")
-      .filter((line) => !line.startsWith("- `npm run test:starter`"))
+      .filter(
+        (line) =>
+          !/^- (?:`npm run test:starter`|Template pushes to main|Starter-only checks)/.test(
+            line,
+          ),
+      )
       .join("\n"),
   );
   replaceSection(

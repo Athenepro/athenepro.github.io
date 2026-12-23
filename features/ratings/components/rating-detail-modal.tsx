@@ -241,7 +241,7 @@ export function RatingDetailModal({
             </Text>
           </div>
           <Badge
-            color={complete ? "green" : "yellow"}
+            color={complete ? uiTokens.colors.success : uiTokens.colors.warning}
             variant="light"
             size="sm"
             radius="sm"

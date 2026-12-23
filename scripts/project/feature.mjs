@@ -1,3 +1,4 @@
+import { validateFeatureName } from "./config.mjs";
 import { parseArgs } from "node:util";
 import { existsSync, readdirSync } from "node:fs";
 import { apply, json, encode, read } from "./files.mjs";
@@ -11,19 +12,14 @@ const { values: v } = parseArgs({
     "title-en": { type: "string" },
     navigation: { type: "boolean" },
     form: { type: "boolean" },
+    e2e: { type: "boolean" },
     persistence: { type: "string" },
     "dry-run": { type: "boolean" },
   },
 });
 const id = v.name,
   route = v.route ?? id;
-if (
-  ![id, route].every((x) => x && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(x)) ||
-  ["constructor", "prototype", "app", "api", "preferences", "theme"].includes(
-    id,
-  )
-)
-  throw Error("Supply --name and optional --route in lowercase kebab-case");
+validateFeatureName(id, route);
 if (v.persistence && v.persistence !== "local")
   throw Error("Supported persistence: local");
 const errors = validate(".");
@@ -79,8 +75,7 @@ views.push({
   id,
   path: "/" + route,
   titleKey: id + ".title",
-  journey: id,
-  test: title,
+  ...(v.e2e ? { journey: id, test: title } : {}),
   ...(v.navigation ? { icon: "List", labelKey: id + ".title" } : {}),
 });
 plan.set("config/views.json", encode(views));
@@ -91,13 +86,12 @@ import {FeaturePage} from "@/features/${id}/public"
 export const metadata={title:messages["${id}"].title}
 export default function Page(){return <FeaturePage/>}`,
 );
-add(base + "public.ts", 'export {FeaturePage} from "./components/page"');
 const header = `"use client"
 import {PageHeader} from "@/components/shared/page-header"
 import {PageContainer} from "@/components/shared/patterns"
 import {useTranslation} from "react-i18next"`;
 add(
-  base + "components/page.tsx",
+  base + "public.tsx",
   header +
     "\n" +
     (form
@@ -106,18 +100,19 @@ add(
 );
 if (form) {
   add(
-    base + "components/record.module.css",
+    base + "record.module.css",
     ".value{overflow-wrap:anywhere} .stack{gap:var(--space-control)}",
   );
   add(
-    base + "data/records.ts",
+    base + "records.ts",
     render("records").replace("__local__", String(!!v.persistence)),
   );
-  add(base + "data/testing/records.test.ts", render("records-test"));
+  add(base + "testing/records.test.ts", render("records-test"));
 }
-add(
-  "testing/e2e/" + id + ".spec.ts",
-  `import {resources} from "../../config/languages"
+if (v.e2e)
+  add(
+    "testing/e2e/" + id + ".spec.ts",
+    `import {resources} from "../../config/languages"
 import {test,expect,expectNoSeriousA11yViolations,expectNoHorizontalOverflow} from "./fixtures"
 test("${title}: ${form ? "saves a record" : "opens by direct link"}",async({page})=>{
 const copy=resources.en.common["${id}"]
@@ -130,6 +125,7 @@ await expect(page.getByRole("button",{name:resources.en.common.common.save,exact
 await field.fill("   ")
 await field.press("Enter")
 await expect(page.getByText(copy.invalid,{exact:true})).toBeVisible()
+await expectNoSeriousA11yViolations(page)
 const sample="Ñ".repeat(115)
 await page.setViewportSize({width:390,height:844})
 await field.fill(sample)
@@ -141,6 +137,6 @@ ${v.persistence ? "await page.reload();await expect(page.getByText(sample,{exact
 await expectNoHorizontalOverflow(page)
 await expectNoSeriousA11yViolations(page)
 })`,
-);
+  );
 register(plan);
 await apply(plan, !v["dry-run"], { verify: validate });

@@ -1,3 +1,4 @@
+import { uiTokens } from "@/styles/theme";
 import { Badge } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import type { UserStatus } from "@/lib/firebase/schemas";
@@ -9,7 +10,9 @@ export function UserStatusBadge({ status }: { status: UserStatus }) {
   return (
     <Badge
       className={classes.root}
-      color={status === "active" ? "green" : "red"}
+      color={
+        status === "active" ? uiTokens.colors.success : uiTokens.colors.danger
+      }
       variant="light"
       size="sm"
       radius="sm"

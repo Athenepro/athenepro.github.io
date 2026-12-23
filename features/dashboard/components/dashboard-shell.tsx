@@ -45,7 +45,7 @@ function Sidebar({ close }: { close?: () => void }) {
       <div className={ui.footer}>
         <AppPreferences justify="center" />
         <div className={ui.account}>
-          <Avatar color="accent" radius="xl" aria-hidden>
+          <Avatar color={uiTokens.colors.primary} radius="xl" aria-hidden>
             {identity.slice(0, 1).toUpperCase()}
           </Avatar>
           <div>
@@ -64,7 +64,7 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
   const pathname = usePathname();
   const [opened, { open, close }] = useDisclosure(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const previousPathname = useRef(pathname);
+  const previousPathnameRef = useRef(pathname);
 
   const closeNavigation = useCallback(() => {
     close();
@@ -72,9 +72,9 @@ export function DashboardShell({ children }: { children?: ReactNode }) {
   }, [close]);
 
   useEffect(() => {
-    if (previousPathname.current === pathname) return;
+    if (previousPathnameRef.current === pathname) return;
 
-    previousPathname.current = pathname;
+    previousPathnameRef.current = pathname;
     if (opened) closeNavigation();
   }, [closeNavigation, opened, pathname]);
 

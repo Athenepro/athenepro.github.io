@@ -117,7 +117,7 @@ function EmptyState({
         size={uiTokens.iconTiles.empty}
         radius="xl"
         variant="light"
-        color="accent"
+        color={uiTokens.colors.primary}
       >
         {icon}
       </ThemeIcon>
@@ -141,7 +141,11 @@ function EmptyState({
 function LoadingStatus({ label }: { label: string }) {
   return (
     <div className={classes.loadingStatus} role="status" aria-live="polite">
-      <Loader size={uiTokens.icons.detail} color="accent" aria-hidden="true" />
+      <Loader
+        size={uiTokens.icons.detail}
+        color={uiTokens.colors.primary}
+        aria-hidden="true"
+      />
       <Text size="xs" className={classes.cMuted}>
         {label}
       </Text>
@@ -545,10 +549,10 @@ function PaymentHistory({
   const [datesOpen, setDatesOpen] = useState(false);
   const [filters, setFilters] = useState(emptyFilters);
   const datesActive = Boolean(filters.from || filters.to);
-  const [requested, setPage] = useState(1);
+  const [requested, setRequested] = useState(1);
   const update = (patch: Partial<typeof emptyFilters>) => {
     setFilters({ ...filters, ...patch });
-    setPage(1);
+    setRequested(1);
   };
   const invalid = Boolean(
     filters.from && filters.to && filters.from > filters.to,
@@ -725,7 +729,7 @@ function PaymentHistory({
         >
           <Loader
             size={uiTokens.icons.detail}
-            color="accent"
+            color={uiTokens.colors.primary}
             aria-hidden="true"
           />
           <Text size="xs" className={classes.cMuted}>
@@ -783,7 +787,7 @@ function PaymentHistory({
               <PageControls
                 page={page}
                 pages={pages}
-                onPageChange={setPage}
+                onPageChange={setRequested}
                 label={t("payments.list.title")}
               />
             </div>
