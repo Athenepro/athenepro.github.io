@@ -1,20 +1,26 @@
-# Product Documentation
+# AthenePro guide
 
-This directory holds durable product and domain knowledge for this app. Use it for
-concepts, user-facing behavior, requirements, policies, workflows and reference
-material that helps people understand or operate the product.
+## Working with a client
 
-Do not use this directory for implementation status, verification evidence, commands,
-dependency versions or current gaps. Those belong in `.agents/state/`.
+1. In **Usuarios**, create a profile. This is where you edit contact details and
+   change whether the client is active.
+2. In **Valoraciones**, select the client to record an assessment or compare
+   previous results.
+3. In **Pagos**, confirm receipt yourself before recording a payment. The app
+   does not check the bank account. Use **Movimientos** to review the ledger.
+4. In **Panel**, open a card to search or filter its list. Only active clients
+   appear here. Change the reminder periods in **Configuración → Avisos**.
 
-Read only the page needed for the current task. Every page is Markdown and must be
-listed with a concrete read condition in the `Product Docs Index` in `AGENTS.md`.
+For staff access, permissions and backups, see [Firebase administration](../firebase/README.md).
 
-## Writing a page
+## Reference
 
-- Give the file a descriptive name that states its product or domain topic.
-- Explain the rule or behavior and its scope; avoid implementation history.
-- Link to the relevant `.agents/state/` page when current implementation evidence is
-  needed instead of duplicating it.
-- Update or replace the page when the product knowledge changes. Do not keep a
-  chronological log here.
+- [Firestore data contract](firestore-data-contract.md) explains how profiles,
+  assessments, payments and membership dates relate.
+- [Content and UX](content-and-ux.md) covers wording, feedback and error states.
+- [UI patterns](ui-patterns.md) covers forms, dialogs and shared components.
+- [Norian design](norian-design.md) and [style profiles](design-style.md)
+  explain the visual system and theme choices.
+- [Template updates](template-updates.md) explains how to review upstream changes.
+
+For installation and deployment, see the [project README](../README.md).

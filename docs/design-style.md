@@ -2,7 +2,7 @@
 
 ## How style selection works
 
-Set profile in config/design.json. Choose profile defaults or override density (compact, comfortable, relaxed), navigation (compact, sidebar), radius (xs through xl), typography (system, serif), motion (none, subtle) and appearance (auto, light, dark). Brand theme overrides win. Saved user preferences take precedence over initial appearance. Compact navigation narrows the rail. Density changes grouping, card padding, buttons and table rows. Keep touch targets usable at every density.
+AthenePro uses the professional profile with Nord colors and Roboto. Set the profile in [design.json](../config/design.json). Choose profile defaults or override density (compact, comfortable, relaxed), navigation (compact, sidebar), radius (xs through xl), typography (system, serif), motion (none, subtle) and appearance (auto, light, dark). Brand theme overrides win. Saved user preferences take precedence over initial appearance. Compact navigation narrows the rail. Density changes grouping, card padding, buttons and table rows. Keep touch targets usable at every density.
 
 ## Available profiles
 
