@@ -100,6 +100,18 @@ test("Firebase emulators grant admins access to application documents and keep f
           (await getDoc(doc(owner.db, path))).data().value,
           "updated",
         );
+        for (const [key, value] of [
+          ["appBanners/palette", { name: "Dracula" }],
+          ["appBanners/logo", { art: "pulse" }],
+          ["appBanners/login", { art: "runner" }],
+          ["settings/dashboard", { days: 14, interval: 90 }],
+        ]) {
+          await setDoc(doc(owner.db, key), value);
+          assert.deepEqual((await getDoc(doc(outsider.db, key))).data(), value);
+          await denied(getDoc(doc(guest.db, key)), "permission-denied");
+          await denied(setDoc(doc(guest.db, key), value), "permission-denied");
+          await deleteDoc(doc(outsider.db, key));
+        }
         await setDoc(doc(owner.db, "settings/app"), { theme: "nord" });
         assert.equal(
           (await getDoc(doc(outsider.db, "settings/app"))).data().theme,
