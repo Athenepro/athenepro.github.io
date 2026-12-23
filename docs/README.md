@@ -11,6 +11,10 @@
 4. In **Panel**, open a card to search or filter its list. Only active clients
    appear here. Change the reminder periods in **Configuración → Avisos**.
 
+Choose a color theme in **Configuración → Personalización**. The preview uses
+sample data. Your selection applies immediately on this device. Choose **Nord**
+to return to the default.
+
 For staff access, permissions and backups, see [Firebase administration](../firebase/README.md).
 
 ## Reference

@@ -1,7 +1,7 @@
 # Project Context
 
 AthenePro administration client. Next.js exports static files for Pages and Tauri.
-Preserve the Nord palette, Firebase authorization and the existing storage namespace.
+Preserve Nord as the default palette, Firebase authorization and the existing storage namespace.
 
 ## Start Here
 
@@ -177,7 +177,8 @@ Consult relevant accepted decisions before changing their behavior or assumption
 | ADR-0003 | [Batch local validation](.agents/adr/0003-batch-local-validation.md) | accepted | Splitting one validated change set into multiple commits or changing batch/receipt behavior. |
 | ADR-0004 | [Product boundaries](.agents/adr/0004-product-boundaries.md) | accepted | Changing module ownership, platform profiles or generation contracts. |
 | ADR-APP-0002 | [Component CSS in scoped style files](.agents/adr/app-0002-component-style-files.md) | accepted | Authoring, reviewing or extracting component CSS, or resolving inline-style and CSS Modules conflicts. |
-| ADR-APP-0001 | [Nord as the central theme](.agents/adr/app-0001-nord-central-theme.md) | accepted | Changing theme direction, palettes, color tokens, light/dark semantics or design-system ownership. |
+| ADR-APP-0001 | [Nord as the central theme](.agents/adr/app-0001-nord-central-theme.md) | superseded | Understanding the original Nord palette choice. |
+| ADR-APP-0003 | [Selectable interface palettes](.agents/adr/app-0003-color-palettes.md) | accepted | Changing palette selection, color tokens or scheme compatibility. |
 
 <!-- BEGIN:nextjs-agent-rules -->
 

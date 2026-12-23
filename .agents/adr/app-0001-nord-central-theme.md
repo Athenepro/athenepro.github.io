@@ -1,11 +1,11 @@
 # ADR-APP-0001: Nord as the central theme
 
-- Status: accepted
+- Status: superseded
 - Date: 2026-12-02
 - Scope: Theme direction, color tokens, light/dark surfaces and semantic states
 - Authority: The user explicitly chose Nord as the central theme, asked to preserve its colors while refining component form, and requested this decision be recorded.
 - Supersedes: none
-- Superseded by: none
+- Superseded by: [ADR-APP-0003](app-0003-color-palettes.md)
 
 ## Decision
 

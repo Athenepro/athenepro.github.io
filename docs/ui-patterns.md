@@ -102,8 +102,8 @@ focus to the trigger or, after deletion, a stable list or workspace control.
 
 Use [shared tokens](../styles/tokens.css) for spacing and sizing, the
 [Mantine theme](../styles/theme.ts) for component defaults and
-[brand overrides](../styles/brand.css) for AthenePro semantics. Preserve Nord,
-Roboto and both color schemes. Keep component presentation in imported CSS Modules.
+[brand overrides](../styles/brand.css) for AthenePro semantics. Keep Nord as the default in the [palette catalog](../styles/palettes.ts).
+Preserve Roboto and support both color schemes for every palette. Keep component presentation in imported CSS Modules.
 Use Lucide for icons and respect reduced motion.
 
 ## Approved deviations
