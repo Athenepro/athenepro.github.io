@@ -58,7 +58,7 @@ provider boundaries. Manifests/lockfiles own versions; consult
 - Firebase Auth accounts share Firestore access. Client profiles in Users are separate from staff logins.
 - Dashboard, Users, Ratings, Payments and Settings run in Spanish and English. Payments require manual confirmation.
 - Reminders appear in the dashboard. Mantine handles in-app feedback. Push delivery is retired.
-- Local checks include critical signed-out Chromium journeys. Verify authenticated interactions separately.
+- Local checks include signed-out Chromium journeys. Run `npm run test:e2e:firebase` separately for authenticated flows.
 - GitHub Pages serves the static export. Native runtime and signing coverage remain limited.
 
 ## Navigation Map

@@ -26,6 +26,10 @@ Install [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/), Rust
 with Clippy and rustfmt, and Chromium (`npx playwright install chromium`).
 Run `npm run test:unit` for a quick check while editing.
 
+To test sign-in and all five workspaces, install Java 21+, stop any local
+Firebase emulators and run `npm run test:e2e:firebase`. It uses disposable
+accounts and records. No Firebase login or production data is needed.
+
 Stage your changes and use a message like `fix: align dashboard cards`.
 The commit hook checks the app, Rust and browser flows. Fix any failures or
 warnings before retrying. For several related commits, follow the

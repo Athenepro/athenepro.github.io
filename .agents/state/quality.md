@@ -26,6 +26,14 @@ covered by component tests. Chromium runs in the local gate; the full
 Chromium/Firefox/WebKit matrix is manual. `E2E_PORT` overrides the default 4183 so
 concurrent worktrees can serve distinct previews.
 
+The separate Firebase Chromium profile extends the same journeys with failed
+and successful sign-in, session persistence, logout, dashboard alerts, profile
+CRUD, assessment history and comparison, payment confirmation, PDF downloads
+and shared settings. It runs one worker because the directory and settings are
+project-wide. The Firebase CLI owns disposable emulators. Next dev runs from
+a clean copy on port 4184 because production exports reject emulator mode.
+Keep local emulators stopped and run the browser profiles sequentially.
+
 The default UI audit uses a Firebase-disabled export. Seven registered views,
 five widths, two languages and two themes yield 140 captures. Protected routes
 exercise signed-out behavior. Check authenticated layouts and actions separately.
