@@ -61,3 +61,18 @@ it("keeps defaults after malformed JSON and overwrites it on the next change", a
       .sidebarCollapsed,
   ).toBe(true);
 });
+it("migrates valid legacy settings", async () => {
+  localStorage.setItem(
+    "template.preferences",
+    JSON.stringify({
+      version: 0,
+      state: { language: "en", sidebarCollapsed: true, palette: "Ayu" },
+    }),
+  );
+  await store.persist.rehydrate();
+  expect(store.getState()).toMatchObject({
+    language: "en",
+    sidebarCollapsed: true,
+    palette: "Ayu",
+  });
+});
