@@ -407,6 +407,12 @@ it("saves keyboard palette changes for the project", async () => {
   mount();
   await user.click(screen.getByRole("tab", { name: "Personalización" }));
   const options = screen.getByRole("radiogroup");
+  expect(within(options).getAllByRole("radio")).toHaveLength(12);
+  expect(screen.queryByText("Paleta principal")).toBeNull();
+  expect(screen.queryByText("Vista previa")).toBeNull();
+  await user.click(
+    screen.getByRole("button", { name: "Ver todas las paletas" }),
+  );
   expect(within(options).getAllByRole("radio")).toHaveLength(13);
   const first = within(options).getByRole("radio", { name: /Nord/ });
   expect(first).toBeChecked();
@@ -519,8 +525,28 @@ it("rejects anonymous customization requests and skips damaged cached images", a
     db.anonymous = false;
   }
 });
-it("reports failed palette writes and ignores unsupported selections in dark mode", async () => {
-  const view = render(
+it("changes light and dark mode locally without writing the shared palette", async () => {
+  const user = userEvent.setup();
+  render(
+    <MantineProvider env="test" defaultColorScheme="light">
+      <I18nextProvider i18n={createTestI18n("en")}>
+        <QueryClientProvider client={new QueryClient()}>
+          <PalettePicker />
+        </QueryClientProvider>
+      </I18nextProvider>
+    </MantineProvider>,
+  );
+  for (const name of ["Dark", "Light"]) {
+    const button = screen.getByRole("button", { name });
+    await user.click(button);
+    await waitFor(() => expect(button).toHaveAttribute("aria-pressed", "true"));
+  }
+  expect(db.save).not.toHaveBeenCalled();
+});
+
+it("keeps the active theme visible when collapsed and recovers from a failed write", async () => {
+  const user = userEvent.setup();
+  render(
     <MantineProvider env="test" forceColorScheme="dark">
       <I18nextProvider i18n={createTestI18n("es")}>
         <QueryClientProvider client={new QueryClient()}>
@@ -529,14 +555,18 @@ it("reports failed palette writes and ignores unsupported selections in dark mod
       </I18nextProvider>
     </MantineProvider>,
   );
-  const select = view.container.querySelector("select")!;
-  const change = (value: string) =>
-    fireEvent.change(select, { target: { value } });
-  change("invalid");
   db.commit.mockRejectedValueOnce(Error("offline"));
-  change("Dracula");
+  await user.click(screen.getByRole("radio", { name: "Dracula" }));
   expect(await screen.findByRole("alert")).toBeVisible();
-  change("Ayu");
+  await user.click(
+    screen.getByRole("button", { name: "Ver todas las paletas" }),
+  );
+  const pending = Promise.withResolvers<void>();
+  db.commit.mockReturnValueOnce(pending.promise);
+  await user.click(screen.getByRole("radio", { name: "Ayu" }));
+  await user.click(screen.getByRole("button", { name: "Ver menos" }));
+  expect(screen.getByRole("radio", { name: "Ayu" })).toBeChecked();
+  pending.resolve();
   await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
 });
 it("ignores unknown crops and keeps the banner open until a pending save finishes", async () => {
