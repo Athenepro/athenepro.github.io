@@ -1,3 +1,7 @@
+import { renderHook } from "@testing-library/react";
+import { userInitials } from "../components/user-avatar";
+import { UserStatusBadge } from "../components/user-status-badge";
+import { useDirectoryPage } from "../components/users-list";
 import { Timestamp } from "firebase/firestore";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
@@ -7,6 +11,7 @@ import { render } from "@/testing/render";
 import { createTestI18n } from "@/testing/i18n";
 import type { UserDocument } from "@/lib/firebase/schemas";
 import { UsersPage } from "../components/users-page";
+import { DeleteUserModal } from "../components/delete-user-modal";
 
 const mocks = vi.hoisted(() => ({
   usersQuery: {
@@ -669,4 +674,82 @@ it("downloads all matching profiles across pages and disables export for empty r
   );
   await user.type(screen.getByRole("textbox"), "xyz");
   expect(download).toBeDisabled();
+});
+it("waits for the directory before offering actions", () => {
+  Object.assign(mocks.usersQuery, { data: undefined, isPending: true });
+  setup();
+  expect(screen.getByRole("status")).toBeInTheDocument();
+});
+it("keeps a failed status update editable", async () => {
+  mocks.usersQuery.data = [
+    {
+      ...ana,
+      gender: "male",
+      phoneNumber: "3001234567",
+      emergencyContactPhone: "3009876543",
+    },
+  ];
+  mocks.updateUser.mutateAsync.mockRejectedValueOnce(Error("offline"));
+  const user = setup();
+  await user.click(await rowButtonFor(ana.email));
+  await user.click(screen.getByRole("button", { name: "Editar usuario" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  await user.click(dialog.getByRole("combobox", { name: /Estado/ }));
+  await user.click(await screen.findByRole("option", { name: "Inactivo" }));
+  await user.click(dialog.getByText("Guardar cambios"));
+  await waitFor(() =>
+    expect(mocks.showToast).toHaveBeenCalledWith(
+      expect.objectContaining({ messageKey: "users.toast.updateError" }),
+    ),
+  );
+  expect(dialog.getByText("Guardar cambios")).toBeVisible();
+});
+it("closes the mobile profile without mutating it", async () => {
+  mocks.usersQuery.data = [ana];
+  mocks.isMobile = true;
+  const user = setup();
+  await user.click(await rowButtonFor(ana.email));
+  expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+it("shows deletion progress", async () => {
+  mocks.usersQuery.data = [ana];
+  mocks.deleteUser.isPending = true;
+  try {
+    const dialog = await openDeleteFromProfile(setup());
+    expect(dialog).toHaveTextContent(
+      createTestI18n("es").t("users.form.deleting"),
+    );
+  } finally {
+    mocks.deleteUser.isPending = false;
+  }
+});
+it("derives directory positions, initials and accessible statuses", () => {
+  expect(userInitials("   ")).toBe("U");
+  const { result } = renderHook(() => useDirectoryPage([ana]));
+  expect(result.current.pageForIndex(0)).toBe(1);
+  const i = createTestI18n("es");
+  render(
+    <I18nextProvider i18n={i}>
+      <UserStatusBadge status="active" />
+      <UserStatusBadge status="inactive" />
+    </I18nextProvider>,
+  );
+  expect(screen.getByText(i.t("users.form.statusActive"))).toBeVisible();
+  expect(screen.getByText(i.t("users.form.statusInactive"))).toBeVisible();
+});
+vi.mock("../components/delete-user-modal", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("../components/delete-user-modal")>();
+  return { ...original, DeleteUserModal: vi.fn(original.DeleteUserModal) };
+});
+it("ignores confirmation after the deletion target has cleared", async () => {
+  mocks.usersQuery.data = [ana];
+  const user = setup();
+  await openDeleteFromProfile(user);
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  vi.mocked(DeleteUserModal).mock.lastCall![0].onConfirm();
+  expect(mocks.deleteUser.mutateAsync).not.toHaveBeenCalled();
 });

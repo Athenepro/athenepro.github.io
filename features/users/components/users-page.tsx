@@ -30,7 +30,7 @@ import classes from "./users-page.styles.module.css";
 import { uiTokens } from "@/styles/theme";
 
 import { downloadUsers, USERS_PER_PAGE } from "../directory-report";
-type FormMode = "create" | "edit";
+type Editor = { mode: "create" } | { mode: "edit"; user: UserDocument };
 
 function PageHeader({
   onCreate,
@@ -90,8 +90,7 @@ export function UsersPage() {
   const updateUser = useUpdateUser();
   const deleteUser = useDeleteUser();
 
-  const [formMode, setFormMode] = useState<FormMode | null>(null);
-  const [editTarget, setEditTarget] = useState<UserDocument | null>(null);
+  const [editor, setEditor] = useState<Editor | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<UserStatusFilter>("all");
   const [deleteTarget, setDeleteTarget] = useState<UserDocument | null>(null);
@@ -114,20 +113,9 @@ export function UsersPage() {
     }
   }, [deleteTarget]);
 
-  const openCreate = () => {
-    setEditTarget(null);
-    setFormMode("create");
-  };
-
-  const openEdit = (user: UserDocument) => {
-    setEditTarget(user);
-    setFormMode("edit");
-  };
-
-  const closeForm = () => {
-    setFormMode(null);
-    setEditTarget(null);
-  };
+  const openCreate = () => setEditor({ mode: "create" });
+  const openEdit = (user: UserDocument) => setEditor({ mode: "edit", user });
+  const closeForm = () => setEditor(null);
 
   const openDelete = (user: UserDocument) => {
     setDeleteTarget(user);
@@ -138,11 +126,11 @@ export function UsersPage() {
     setDeleteTarget(null);
   };
 
-  const handleSubmit = async (values: UserFormOutput) => {
+  const handleSubmit = async (target: Editor, values: UserFormOutput) => {
     const profile: UserProfile = values;
 
     try {
-      if (formMode === "create") {
+      if (target.mode === "create") {
         await createUser.mutateAsync(profile);
         showToast({
           tone: "success",
@@ -150,8 +138,8 @@ export function UsersPage() {
           messageKey: "users.toast.createdMessage",
           values: { name: values.fullName },
         });
-      } else if (editTarget) {
-        await updateUser.mutateAsync({ uid: editTarget.uid, profile });
+      } else {
+        await updateUser.mutateAsync({ uid: target.user.uid, profile });
         showToast({
           tone: "success",
           titleKey: "users.toast.updatedTitle",
@@ -166,7 +154,7 @@ export function UsersPage() {
         tone: "error",
         titleKey: "users.toast.errorTitle",
         messageKey:
-          formMode === "create"
+          target.mode === "create"
             ? "users.toast.createError"
             : "users.toast.updateError",
       });
@@ -239,12 +227,12 @@ export function UsersPage() {
       />
 
       <Modal
-        opened={formMode !== null}
+        opened={editor !== null}
         onClose={closeForm}
         classNames={dialogClasses}
         title={
-          <DialogTitle kind={formMode === "edit" ? "edit" : "create"}>
-            {formMode === "edit"
+          <DialogTitle kind={editor?.mode === "edit" ? "edit" : "create"}>
+            {editor?.mode === "edit"
               ? t("users.form.editTitle")
               : t("users.form.createTitle")}
           </DialogTitle>
@@ -255,22 +243,19 @@ export function UsersPage() {
         overlayProps={APP_OVERLAY_PROPS}
         closeButtonProps={{ "aria-label": t("common.close") }}
       >
-        {formMode === "create" ? (
+        {editor && (
           <UserForm
-            key="create"
-            isSubmitting={createUser.isPending}
-            onSubmit={handleSubmit}
+            key={editor.mode === "edit" ? editor.user.uid : "create"}
+            user={editor.mode === "edit" ? editor.user : null}
+            isSubmitting={
+              editor.mode === "edit"
+                ? updateUser.isPending
+                : createUser.isPending
+            }
+            onSubmit={(values) => handleSubmit(editor, values)}
             onCancel={closeForm}
           />
-        ) : editTarget ? (
-          <UserForm
-            key={editTarget.uid}
-            user={editTarget}
-            isSubmitting={updateUser.isPending}
-            onSubmit={handleSubmit}
-            onCancel={closeForm}
-          />
-        ) : null}
+        )}
       </Modal>
 
       <DeleteUserModal
