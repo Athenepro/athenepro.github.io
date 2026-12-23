@@ -179,7 +179,8 @@ Consult relevant accepted decisions before changing their behavior or assumption
 | ADR-APP-0002 | [Component CSS in scoped style files](.agents/adr/app-0002-component-style-files.md) | accepted | Authoring, reviewing or extracting component CSS, or resolving inline-style and CSS Modules conflicts. |
 | ADR-APP-0001 | [Nord as the central theme](.agents/adr/app-0001-nord-central-theme.md) | superseded | Understanding the original Nord palette choice. |
 | ADR-APP-0003 | [Selectable interface palettes](.agents/adr/app-0003-color-palettes.md) | superseded | Understanding the original device palette choice. |
-| ADR-APP-0004 | [Shared project settings](.agents/adr/app-0004-shared-settings.md) | accepted | Changing project settings, palette ownership or device preferences. |
+| ADR-APP-0004 | [Shared project settings](.agents/adr/app-0004-shared-settings.md) | superseded | Understanding the previous signed-out cache policy. |
+| ADR-APP-0005 | [Read-only sign-in branding](.agents/adr/app-0005-login-branding.md) | accepted | Changing shared settings, login branding, palette ownership or device preferences. |
 
 <!-- BEGIN:nextjs-agent-rules -->
 

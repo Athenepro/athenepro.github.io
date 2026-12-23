@@ -13,7 +13,7 @@ Use [UI patterns](../../docs/ui-patterns.md) for layout and
   The shell uses a drawer below 75em and a sidebar above it, with an internally
   scrolling content column capped at 80rem.
 - Spanish is the default. Zustand persists language and Mantine handles appearance.
-  [Shared palettes](../adr/app-0004-shared-settings.md), local Roboto, the professional
+  [Shared palettes](../adr/app-0005-login-branding.md), local Roboto, the professional
   profile and [CSS Modules](../adr/app-0002-component-style-files.md) define the UI.
   AppProviders mounts the shared Mantine toast root. Field errors stay inline.
 - TanStack Query owns Firestore reads and mutation invalidation. Scope caches

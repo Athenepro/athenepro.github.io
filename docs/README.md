@@ -13,8 +13,8 @@
 
 Changes in **Configuración** save automatically for everyone on the project.
 Choose a palette in **Personalización** or select **Nord** to restore the default.
-Language and light or dark mode stay on each device. A new device loads the
-project branding after sign-in.
+Language and light or dark mode stay on each device. Anyone can see the project name, tagline,
+logo, cover and palette on the sign-in page. Use public content only.
 
 For staff access, permissions and backups, see [Firebase administration](../firebase/README.md).
 

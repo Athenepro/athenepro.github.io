@@ -1,11 +1,11 @@
 # ADR-APP-0004: Shared project settings
 
-- Status: accepted
+- Status: superseded
 - Date: 2026-12-23
 - Scope: Project customization and dashboard reminders
 - Authority: The user requested that changes made in Settings apply to all accounts and load from the database on startup.
 - Supersedes: [ADR-APP-0003](app-0003-color-palettes.md)
-- Superseded by: none
+- Superseded by: [ADR-APP-0005](app-0005-login-branding.md)
 
 ## Decision
 

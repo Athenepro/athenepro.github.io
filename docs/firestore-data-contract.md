@@ -97,9 +97,12 @@ Uploads use an `image` field with a base64 JPEG data URL of at most 360,000 char
 and a `position` of `top`, `center` or `bottom`. Login uploads may also store a `framing` map
 with optional `mobile`, `tablet` and `desktop` entries. Each uses the same positions
 or `left` and `right`, falling back to `position` when absent. Removing a document restores
-the bundled illustration for that location. Only authenticated administrators can read or write
-these documents. The login image is also cached locally for signed-out display
-and must contain no personal data.
+the bundled illustration for that location.
+
+Only authenticated accounts can list this collection or write documents.
+Signed-out visitors can read individual `login`, `logo`, `identity` and `palette`
+documents. Keep them free of personal data. The rules reject anonymous reads
+of documents with unexpected top-level fields.
 
 The reserved `appBanners/logo` document uses a logo preset ID in `art` or a
 base64 PNG in `image` (up to 360,000 characters) with `position` set to `center`.
@@ -111,7 +114,7 @@ localized defaults. The same access and signed-out device caching apply.
 
 The reserved `appBanners/palette` document stores a single `name` from the
 [palette catalog](../styles/palettes.ts). Missing and unsupported choices use Nord.
-Signed-in accounts receive live updates. The local cache is only a fallback
+Both signed-in and signed-out sessions receive live updates. The local cache is only a fallback
 before the first server snapshot.
 
 ## `settings/app`

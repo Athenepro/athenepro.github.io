@@ -12,15 +12,15 @@ and the [data contract](../../docs/firestore-data-contract.md) for record shapes
   session persistence. Remember me switches to local persistence before sign-in.
 - Staff accounts are provisioned in Authentication. Keep self-registration
   disabled. Every authenticated account can read and change shared application
-  documents. There is no allowlist or role check. Signed-out access is denied.
+  documents. There is no allowlist or role check. Signed-out reads are limited to the four login documents.
   [Repository rules](../../firebase/firestore.rules) also block two retired
   registration collections. Check deployed rules separately.
 - Firestore generates client profile IDs. Profile CRUD never changes Auth.
   The dashboard reads profiles, payment and assessment collection groups and
   `settings/dashboard` for shared reminder periods. Expiration dates are derived from payments.
 - Authenticated sessions watch `appBanners` for shared branding and palette changes.
-  The last palette, login image, logo and identity
-  can appear from the device cache while signed out. Keep these assets public-safe.
+  The sign-in page listens to individual palette, login image, logo and identity
+  documents. The cache is a fallback. Keep these assets public-safe.
 - The Pages project is `athenepro-2f600`. Emulators use `demo-template` with
   Auth 9099, Firestore 8080, Storage 9199 and optional Realtime Database 9000.
   Private `FIREBASE_TEST_*` values in ignored `.env.local` are development-only
@@ -41,8 +41,8 @@ and the [data contract](../../docs/firestore-data-contract.md) for record shapes
 
 ## Verified
 
-- 2026-12-22: the emulator rule suite passed (six tests including the parent).
-  This covers shared application access, signed-out denial, blocked legacy paths
+- 2026-12-23: the emulator rule suite passed (six tests including the parent).
+  This covers shared access, read-only login branding, blocked legacy paths
   and UID-scoped storage. It does not establish deployed rule parity.
 - 2026-12-09: profile CRUD was exercised in desktop and mobile Chromium against
   the configured project. The temporary profile was removed.

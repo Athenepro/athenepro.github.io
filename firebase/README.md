@@ -23,6 +23,16 @@ choose one environment.
 Restart the development server after edits. Keep passwords out of
 `NEXT_PUBLIC_*` variables and never commit `.env.local`.
 
+## Publish the sign-in branding rules
+
+Check that the name, tagline, logo, cover and palette are suitable for public
+display. Open [Firestore Rules](https://console.firebase.google.com/project/athenepro-2f600/firestore/databases/-default-/rules)
+as a project administrator. Compare the active rules with [firestore.rules](firestore.rules).
+Add the `match /appBanners/{asset}` block inside the database documents match.
+Preserve unrelated production rules. Publish and check the login in a private
+window after updating the web app. Signed-out clients can read only those four
+documents and cannot list the collection or write anything.
+
 ## Before changing permissions
 
 Review the [Firestore](firestore.rules), [Storage](storage.rules) and
