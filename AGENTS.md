@@ -178,7 +178,8 @@ Consult relevant accepted decisions before changing their behavior or assumption
 | ADR-0004 | [Product boundaries](.agents/adr/0004-product-boundaries.md) | accepted | Changing module ownership, platform profiles or generation contracts. |
 | ADR-APP-0002 | [Component CSS in scoped style files](.agents/adr/app-0002-component-style-files.md) | accepted | Authoring, reviewing or extracting component CSS, or resolving inline-style and CSS Modules conflicts. |
 | ADR-APP-0001 | [Nord as the central theme](.agents/adr/app-0001-nord-central-theme.md) | superseded | Understanding the original Nord palette choice. |
-| ADR-APP-0003 | [Selectable interface palettes](.agents/adr/app-0003-color-palettes.md) | accepted | Changing palette selection, color tokens or scheme compatibility. |
+| ADR-APP-0003 | [Selectable interface palettes](.agents/adr/app-0003-color-palettes.md) | superseded | Understanding the original device palette choice. |
+| ADR-APP-0004 | [Shared project settings](.agents/adr/app-0004-shared-settings.md) | accepted | Changing project settings, palette ownership or device preferences. |
 
 <!-- BEGIN:nextjs-agent-rules -->
 

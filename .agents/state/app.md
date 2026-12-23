@@ -13,7 +13,7 @@ Use [UI patterns](../../docs/ui-patterns.md) for layout and
   The shell uses a drawer below 75em and a sidebar above it, with an internally
   scrolling content column capped at 80rem.
 - Spanish is the default. Zustand persists language and Mantine handles appearance.
-  [Selectable palettes](../adr/app-0003-color-palettes.md), local Roboto, the professional
+  [Shared palettes](../adr/app-0004-shared-settings.md), local Roboto, the professional
   profile and [CSS Modules](../adr/app-0002-component-style-files.md) define the UI.
   AppProviders mounts the shared Mantine toast root. Field errors stay inline.
 - TanStack Query owns Firestore reads and mutation invalidation. Scope caches
@@ -42,9 +42,9 @@ Use [UI patterns](../../docs/ui-patterns.md) for layout and
   a confirmed COP transfer with concept and optional note. The Bre-B key and
   QR are static. There is no bank verification or reversal.
 - **Settings** autosaves identity, cover and reminder edits. Text saves after a short pause or on blur. Failed writes keep a retry action.
-  Personalization applies a local palette immediately, defaulting to Nord. Name,
+  Personalization shares a project palette with Nord as the fallback. Name,
   tagline, logo and artwork are shared. Login framing supports mobile, tablet
-  and desktop. Reminder thresholds are stored per staff UID.
+  and desktop. Reminder thresholds apply to all accounts.
 
 ## Reports and limits
 

@@ -18,7 +18,6 @@ enforcing these field constraints.
 - Dates use Firestore `Timestamp` values written with `serverTimestamp()`, never
   ISO strings or millisecond numbers.
 - `uid` in a client path is a Firestore-generated profile ID.
-  `adminUid` in dashboard preferences is the signed-in staff member's Auth UID.
 - `payments` and `tests` are subcollections under `users/{uid}`. Each payment or
   test is its own document; the document ID is `paymentId` or `testId`, and the
   document also stores that ID as a field.
@@ -40,8 +39,9 @@ enforcing these field constraints.
 
 ```text
 settings/app (legacy)
+settings/dashboard
 appBanners/{location}
-dashboardPreferences/{adminUid}
+dashboardPreferences/{adminUid} (legacy)
   days/{YYYY-MM-DD} (legacy)
 
 users (collection)
@@ -58,10 +58,10 @@ users (collection)
   local `createdAt` date, clamped to the last day of the next month. All payment
   concepts count. The dashboard derives this date without storing it. Profiles
   without payments have no expiration.
-- `dashboardPreferences/{adminUid}` stores the signed-in administrator's `days`
+- `settings/dashboard` stores the project's shared `days`
   (7, 14 or 30, including today), `interval` (30, 60 or 90) and server
-  `updatedAt`. Defaults are 7 and 60. Per-administrator paths organize state
-  within the existing all-admin authorization model.
+  `updatedAt`. Defaults are 7 and 60. Old per-account values are ignored.
+  Loading the dashboard never copies them into the shared document.
 - The legacy `days/{YYYY-MM-DD}` subcollection uses the local calendar day. Each day
   stores a server `updatedAt` and an atomic `reviewed` string array. Each member
   is a JSON tuple of profile UID, category and the relevant expiration or
@@ -109,11 +109,16 @@ The reserved `appBanners/identity` document stores trimmed `name` (up to 28
 characters) and `tagline` (up to 64 characters) strings. Empty values use
 localized defaults. The same access and signed-out device caching apply.
 
+The reserved `appBanners/palette` document stores a single `name` from the
+[palette catalog](../styles/palettes.ts). Missing and unsupported choices use Nord.
+Signed-in accounts receive live updates. The local cache is only a fallback
+before the first server snapshot.
+
 ## `settings/app`
 
-Legacy singleton retained for interpreting older records. Language and theme
+Legacy singleton retained for interpreting older records. Language and light or dark mode
 are device preferences. Use `appBanners` for shared branding and
-`dashboardPreferences` for the staff member's reminder periods.
+`settings/dashboard` for reminder periods.
 
 | Field       | Firestore type | TypeScript type | Required | Constraint                                        |
 | ----------- | -------------- | --------------- | -------- | ------------------------------------------------- |

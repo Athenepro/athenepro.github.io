@@ -1,11 +1,11 @@
 # ADR-APP-0003: Selectable interface palettes with Nord as the default
 
-- Status: accepted
+- Status: superseded
 - Date: 2026-12-23
 - Scope: Application color choices, scheme compatibility and theme ownership
 - Authority: The user requested a Personalization tab with thirteen named choices, Nord as the default, swatches and an interface preview.
 - Supersedes: [ADR-APP-0001](app-0001-nord-central-theme.md)
-- Superseded by: none
+- Superseded by: [ADR-APP-0004](app-0004-shared-settings.md)
 
 ## Decision
 

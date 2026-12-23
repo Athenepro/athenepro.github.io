@@ -15,7 +15,7 @@ A client's email is contact information. Changing it leaves sign-in unchanged.
 | Usuarios      | Search by name, email or phone. Make the difference between marking a client inactive and deleting their profile explicit.                                      |
 | Valoraciones  | Select a client first. Show which measurements are missing. For two assessments, label the baseline and follow-up and keep those labels when the order changes. |
 | Pagos         | Confirm receipt before recording a payment. Deleting the record leaves the bank transfer unchanged. Show the currency and filter scope in reports.              |
-| Configuración | Changes save automatically. Identity and cover are shared. Reminders apply per account. Language and appearance apply per device.                               |
+| Configuración | Changes save automatically. Identity, cover, palette and reminders apply to all accounts. Language and light or dark mode stay local.                           |
 
 ## State coverage matrix
 

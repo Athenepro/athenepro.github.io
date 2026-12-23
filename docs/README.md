@@ -11,9 +11,10 @@
 4. In **Panel**, open a card to search or filter its list. Only active clients
    appear here. Change the reminder periods in **Configuración → Avisos**.
 
-Choose a color theme in **Configuración → Personalización**. The preview uses
-sample data. Your selection applies immediately on this device. Choose **Nord**
-to return to the default.
+Changes in **Configuración** save automatically for everyone on the project.
+Choose a palette in **Personalización** or select **Nord** to restore the default.
+Language and light or dark mode stay on each device. A new device loads the
+project branding after sign-in.
 
 For staff access, permissions and backups, see [Firebase administration](../firebase/README.md).
 

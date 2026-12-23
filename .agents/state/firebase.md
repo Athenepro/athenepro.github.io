@@ -17,9 +17,9 @@ and the [data contract](../../docs/firestore-data-contract.md) for record shapes
   registration collections. Check deployed rules separately.
 - Firestore generates client profile IDs. Profile CRUD never changes Auth.
   The dashboard reads profiles, payment and assessment collection groups and
-  `dashboardPreferences/{adminUid}`. Staff-specific paths organize preferences
-  within shared access. Expiration dates are derived from payments.
-- `appBanners` stores shared branding. The last login image, logo and identity
+  `settings/dashboard` for shared reminder periods. Expiration dates are derived from payments.
+- Authenticated sessions watch `appBanners` for shared branding and palette changes.
+  The last palette, login image, logo and identity
   can appear from the device cache while signed out. Keep these assets public-safe.
 - The Pages project is `athenepro-2f600`. Emulators use `demo-template` with
   Auth 9099, Firestore 8080, Storage 9199 and optional Realtime Database 9000.
