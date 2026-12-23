@@ -69,7 +69,7 @@
   --app-stat-inset: var(--space-2);
   --app-hover-border: inset 0 0 0 var(--border-width) var(--input-border-hover);
   --app-directory-columns: minmax(var(--app-size-360px), 2fr) minmax(0, 3fr);
-  --app-panel-gap: min(var(--space-page), var(--space-6));
+  --app-panel-gap: var(--space-6);
   --app-inset-background: var(--surface-hover);
   --app-dialog-inset: clamp(var(--space-5), 4vw, var(--space-8));
   --app-dialog-background: var(--app-panel-background);

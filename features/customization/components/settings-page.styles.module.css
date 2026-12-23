@@ -243,8 +243,8 @@
   opacity: 0.3;
 }
 @media (width < 36em) {
-  .editor {
-    gap: var(--space-2);
+  .library {
+    gap: var(--space-3);
   }
 
   .editor .preview {
@@ -252,9 +252,6 @@
   }
   .sample {
     height: var(--space-12);
-  }
-  .editor .controls {
-    gap: var(--space-3);
   }
 }
 .login,
@@ -327,6 +324,23 @@
   border-bottom-color: currentColor;
 }
 @media (width < 48em) {
+  .editor[data-inline="true"] {
+    gap: var(--space-section);
+  }
+  .editor .controls,
+  .devices {
+    gap: var(--space-5);
+  }
+  .switcher {
+    gap: var(--space-2);
+  }
+  .choice {
+    gap: var(--space-2);
+    padding-block: var(--space-3);
+  }
+  .tabs {
+    gap: var(--space-2) var(--space-3);
+  }
   .tabs button {
     flex: 1;
     padding-inline: var(--space-1);

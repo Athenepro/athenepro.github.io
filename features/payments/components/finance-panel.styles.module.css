@@ -159,6 +159,19 @@
     font-size: var(--type-component);
   }
 }
+@container (width < 18rem) {
+  .stats > div {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    grid-template-rows: auto;
+    grid-template-columns: minmax(0, 1fr) fit-content(60%);
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .stats b {
+    text-align: end;
+  }
+}
 @media (width < 62em) {
   .stats,
   .card {
@@ -178,10 +191,20 @@
   .stats,
   .filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2);
+    gap: var(--space-4) var(--space-3);
+  }
+  .tools {
+    gap: var(--space-3);
+  }
+  .card,
+  .stats {
+    padding-block: var(--space-5);
+  }
+  .card {
+    gap: var(--space-4);
   }
   .stats {
-    row-gap: var(--space-4);
+    row-gap: var(--space-6);
   }
   .stats span {
     font-size: var(--type-caption);

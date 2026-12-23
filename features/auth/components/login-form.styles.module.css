@@ -1,5 +1,5 @@
 .fields {
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .fields label {
@@ -9,10 +9,4 @@
 
 .submit {
   height: var(--app-login-control);
-}
-
-@media (width >= 48em) {
-  .fields {
-    gap: var(--space-5);
-  }
 }

@@ -5,3 +5,9 @@
   margin-inline: auto;
   padding: var(--space-page);
 }
+
+@media (width < 48em) {
+  .frame {
+    padding-block: var(--space-6) var(--space-8);
+  }
+}

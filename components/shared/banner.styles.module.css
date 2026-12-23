@@ -195,7 +195,6 @@
   .page {
     grid-template-columns: minmax(0, 1fr) 26%;
     padding: var(--space-5);
-    gap: var(--space-3);
   }
   .page h1 {
     font-size: var(--type-section);
@@ -231,6 +230,7 @@
 }
 @media (width < 48em) {
   .actions {
+    gap: var(--space-3);
     justify-content: flex-start;
   }
   .actions button {
@@ -239,6 +239,9 @@
   }
 }
 @media (width < 36em) {
+  .actions {
+    align-items: stretch;
+  }
   .actions button {
     flex: 1 1 0;
     height: auto;

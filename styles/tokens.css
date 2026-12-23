@@ -93,6 +93,11 @@
   --measure-page: 86rem;
   --loading-height: 60vh;
 }
+@media (min-width: 36em) {
+  :root {
+    --space-page: var(--space-5);
+  }
+}
 @media (min-width: 48em) {
   :root {
     --space-page: var(--space-6);

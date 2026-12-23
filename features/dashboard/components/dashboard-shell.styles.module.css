@@ -148,3 +148,12 @@
 .section:has([data-long]) {
   font-size: var(--type-aux);
 }
+
+@media (width < 48em) {
+  .account > :first-child {
+    flex-shrink: 0;
+  }
+  .footer {
+    gap: var(--space-5);
+  }
+}
