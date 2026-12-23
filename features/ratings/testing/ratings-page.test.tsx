@@ -1,3 +1,9 @@
+import { RatingWizardModal } from "../components/rating-wizard-modal";
+import { fireEvent } from "@testing-library/react";
+import { afterEach } from "vitest";
+import { RatingSummary } from "../components/rating-summary";
+import { RatingPreview } from "../components/rating-preview";
+import { chartContext } from "@/testing/chart";
 import { Timestamp } from "firebase/firestore";
 import type { AnchorHTMLAttributes } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,6 +16,13 @@ import { createTestI18n } from "@/testing/i18n";
 import type { RatingData } from "../schemas/rating-form";
 import { RatingsPage } from "../components/ratings-page";
 import { completeRatingData, emptyRatingData, makeRating } from "./fixtures";
+import { RatingDetailModal } from "../components/rating-detail-modal";
+import { RatingComparisonModal } from "../components/rating-comparison-modal";
+import { DeleteRatingModal } from "../components/delete-rating-modal";
+import { RatingsList } from "../components/ratings-list";
+import { act } from "@testing-library/react";
+
+afterEach(() => vi.unstubAllGlobals());
 
 const mocks = vi.hoisted(() => ({
   usersQuery: {
@@ -1142,7 +1155,7 @@ describe("ratings workspace", () => {
   });
 
   it("announces module loading before the selector resolves", () => {
-    mocks.usersQuery.isPending = true;
+    Object.assign(mocks.usersQuery, { isPending: true, data: undefined });
     setup();
 
     expect(screen.getByRole("status")).toHaveTextContent(
@@ -1156,7 +1169,7 @@ describe("ratings workspace", () => {
 
   it("keeps the selector and selected user visible while ratings load", async () => {
     mocks.usersQuery.data = [ana];
-    mocks.ratingsQuery.isPending = true;
+    Object.assign(mocks.ratingsQuery, { isPending: true, data: undefined });
     const user = setup();
     await selectUser(user);
 
@@ -1197,4 +1210,326 @@ describe("ratings workspace", () => {
       ),
     ).toBeInTheDocument();
   });
+});
+
+const t = createTestI18n("es").getFixedT("es");
+function loadPhoto(node: HTMLElement, width = 400, height = 200) {
+  Object.defineProperties(node, {
+    naturalWidth: { value: width, configurable: true },
+    naturalHeight: { value: height, configurable: true },
+  });
+  fireEvent.load(node);
+}
+it("reports image orientation and handles empty dimensions and failed previews", () => {
+  const orientation = vi.fn();
+  render(
+    <I18nextProvider i18n={createTestI18n("es")}>
+      <RatingPreview
+        src="/photo.jpg"
+        alt="Preview"
+        onOrientation={orientation}
+      />
+    </I18nextProvider>,
+  );
+  const photo = screen.getByAltText("Preview");
+  fireEvent.load(photo);
+  expect(orientation).not.toHaveBeenCalled();
+  loadPhoto(photo, 100, 200);
+  expect(orientation).toHaveBeenCalledWith("portrait");
+  fireEvent.error(photo);
+  expect(screen.getByText(t("ratings.export.imageUnavailable"))).toBeVisible();
+});
+it("draws consecutive measurements only and retains the selected record without canvas", () => {
+  const { context, getContext } = chartContext();
+  const { base, follow } = makeComparisonPair();
+  const summary = () => (
+    <I18nextProvider i18n={createTestI18n("es")}>
+      <RatingSummary
+        ratings={[follow, base, makeRating("missing")]}
+        current={follow}
+        user={ana}
+        showMeasures
+      />
+    </I18nextProvider>
+  );
+  const view = render(summary());
+  expect(context.arc).toHaveBeenCalledTimes(2);
+  expect(context.lineTo).toHaveBeenCalledTimes(4);
+  getContext.mockReturnValue(null);
+  view.rerender(summary());
+  expect(getContext).toHaveReturnedWith(null);
+});
+it("resets mobile search and returns to the directory after viewing a profile", async () => {
+  mocks.isMobile = true;
+  mocks.usersQuery.data = [ana];
+  const user = setup();
+  const search = screen.getByLabelText("Buscar por nombre, email o teléfono");
+  await user.type(search, "zzz");
+  await user.click(screen.getByText(t("ratings.reset")));
+  expect(search).toHaveValue("");
+  await selectUser(user);
+  await user.click(screen.getByText(t("ratings.backToUsers")));
+  await user.click(screen.getByText("Nueva valoración"));
+  await screen.findByRole("dialog");
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+it("keeps partial comparison selections editable and navigates sections", async () => {
+  mocks.usersQuery.data = [ana];
+  const partial = makeRating("a");
+  partial.anthropometry.weight = 75.5;
+  const second = makeRating("b", emptyRatingData, {
+    createdAt: Timestamp.fromMillis(1_702_000_000_000),
+  });
+  second.anthropometry.weight = 70;
+  const third = makeRating("c");
+  third.anthropometry.height = 175;
+  second.photos.front = "https://example.com/front.jpg";
+  mocks.ratingsQuery.data = [second, partial, third];
+  const user = setup();
+  await selectUser(user);
+  const start = () =>
+    user.click(screen.getByRole("button", { name: "Comparar valoraciones" }));
+  await start();
+  await clickRating(user, /75,5 kg/);
+  await clickRating(user, /75,5 kg/);
+  await user.click(screen.getByText(t("ratings.compare.exit")));
+  await start();
+  await clickRating(user, /70 kg/);
+  await user.click(screen.getByText(t("ratings.compare.clear")));
+  const dialog = await openComparisonFromList(user);
+  const nav = within(dialog).getByRole("navigation");
+  const photos = within(nav).getByText(t("ratings.compare.sectionPhotos"));
+  await user.click(photos);
+  expect(photos).toHaveAttribute("aria-current", "true");
+  for (const img of dialog.querySelectorAll("img")) loadPhoto(img);
+  expect(
+    within(dialog).getAllByText(t("ratings.compare.painNone")),
+  ).toHaveLength(2);
+  await user.click(
+    within(dialog).getByText(t("ratings.compare.changeSelection")),
+  );
+  expect(await screen.findByText("Comparar (2/2)")).toBeVisible();
+});
+it("shows updated photos and edits incomplete records", async () => {
+  mocks.usersQuery.data = [ana];
+  const record = makeRating("incomplete", emptyRatingData, {
+    updatedAt: Timestamp.fromMillis(1_702_000_000_000),
+  });
+  record.photos.front = "https://example.com/front.jpg";
+  mocks.ratingsQuery.data = [record];
+  const user = setup();
+  await selectUser(user);
+  const detail = await openFirstDetail(user);
+  for (const img of detail.querySelectorAll("img")) loadPhoto(img);
+  await user.click(within(detail).getByText("Editar valoración"));
+  const wizard = within(
+    await screen.findByRole("dialog", { name: "Editar valoración" }),
+  );
+  await user.click(wizard.getByText(t("ratings.wizard.photos.remove")));
+  expect(wizard.getByLabelText("Frontal Agregar foto")).toBeInTheDocument();
+});
+it("removes pending photos and protocol references and preserves a failed draft", async () => {
+  mocks.usersQuery.data = [ana];
+  mocks.createRating.mutateAsync.mockRejectedValueOnce(Error("offline"));
+  const user = setup();
+  await selectUser(user);
+  await user.click(screen.getByText("Crear primera valoración"));
+  const wizard = await screen.findByRole("dialog");
+  const dialog = within(wizard);
+  fireEvent.submit(wizard.querySelector("form")!);
+  const next = () => user.click(dialog.getByText("Siguiente"));
+  const pick = async (key: string) => {
+    const input = wizard.querySelector<HTMLInputElement>("input[type=file]")!;
+    await user.click(input.parentElement!.querySelector("button")!);
+    fireEvent.change(input, { target: { files: [] } });
+    await user.upload(
+      input,
+      new File(["preview"], "ref.jpg", { type: "image/jpeg" }),
+    );
+    await user.click(dialog.getByText(t(key)));
+  };
+  class LegacyURL extends URL {}
+  Object.defineProperty(LegacyURL, "createObjectURL", { value: undefined });
+  vi.stubGlobal("URL", LegacyURL);
+  await pick("ratings.wizard.photos.remove");
+  vi.unstubAllGlobals();
+  await next();
+  await user.click(dialog.getByText(t("ratings.wizard.back")));
+  await next();
+  await next();
+  for (let step = 3; step <= 5; step++) {
+    await pick("ratings.reference.remove");
+    if (step === 4) {
+      const zero = dialog.getByRole("button", {
+        name: /Sentadilla profunda.*: 0/,
+      });
+      await user.click(zero);
+      await user.click(zero);
+      expect(dialog.queryByText("Dolor reportado")).toBeNull();
+    }
+    await next();
+  }
+  await user.click(dialog.getAllByText(t("ratings.steps.review.edit"))[0]);
+  await user.click(dialog.getByText(t("ratings.wizard.jump")));
+  await user.click((await screen.findAllByRole("menuitem"))[5]);
+  await user.click(dialog.getByText("Guardar valoración"));
+  await waitFor(() =>
+    expect(mocks.showToast).toHaveBeenCalledWith(
+      expect.objectContaining({ messageKey: "ratings.toast.createError" }),
+    ),
+  );
+});
+it("updates the active comparison when data disappears on refresh", async () => {
+  const { base, follow } = makeComparisonPair();
+  mocks.usersQuery.data = [ana];
+  mocks.ratingsQuery.data = [base, follow];
+  const user = userEvent.setup(),
+    i = createTestI18n("es");
+  const page = () => (
+    <I18nextProvider i18n={i}>
+      <RatingsPage />
+    </I18nextProvider>
+  );
+  const { rerender } = render(page());
+  await selectUser(user);
+  await user.click(
+    screen.getByRole("button", { name: "Comparar valoraciones" }),
+  );
+  await openComparisonFromList(user);
+  mocks.ratingsQuery.data = [];
+  rerender(page());
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+it("shows unitless FMS changes and records with only one circumference", async () => {
+  const { base, follow } = makeComparisonPair();
+  base.movementQualityFms.deepSquatOverheadBar = 1;
+  follow.movementQualityFms.deepSquatOverheadBar = 2;
+  const third = makeRating("partial");
+  third.anthropometry.girthsCm.chest = 99;
+  mocks.usersQuery.data = [ana];
+  mocks.ratingsQuery.data = [follow, base, third];
+  const user = setup();
+  await selectUser(user);
+  expect(
+    screen.getByText(
+      createTestI18n("es").t("ratings.chips.fields", { count: 1 }),
+    ),
+  ).toBeVisible();
+  await user.click(
+    screen.getByRole("button", { name: "Comparar valoraciones" }),
+  );
+  const dialog = await openComparisonFromList(user);
+  expect(within(dialog).getAllByText(/↑ \+1/).length).toBeGreaterThan(0);
+});
+it("shows the FMS total during edits and pending save state", async () => {
+  const record = makeRating("complete", completeRatingData);
+  const wizard = (loading: boolean) => (
+    <I18nextProvider i18n={createTestI18n("es")}>
+      <RatingWizardModal
+        opened
+        mode="edit"
+        rating={record}
+        owner={ana}
+        onCancel={vi.fn()}
+        onSubmit={vi.fn()}
+        loading={loading}
+      />
+    </I18nextProvider>
+  );
+  const { rerender } = render(wizard(false));
+  const user = userEvent.setup();
+  const dialog = await screen.findByRole("dialog");
+  await goToStep(user, dialog, /FMS/);
+  expect(within(dialog).getAllByText(/\/ 21/).length).toBeGreaterThan(0);
+  await goToStep(user, dialog, /Revisar/);
+  rerender(wizard(true));
+  expect(screen.getByText(t("ratings.wizard.saving"))).toBeInTheDocument();
+});
+it("supports WebViews without object URL cleanup", async () => {
+  class MobileURL extends URL {}
+  Object.defineProperty(MobileURL, "revokeObjectURL", { value: undefined });
+  vi.stubGlobal("URL", MobileURL);
+  const { unmount } = render(
+    <I18nextProvider i18n={createTestI18n("es")}>
+      <RatingWizardModal
+        opened
+        mode="create"
+        owner={ana}
+        onCancel={vi.fn()}
+        onSubmit={vi.fn()}
+      />
+    </I18nextProvider>,
+  );
+  const file = new File(["test"], "photo.jpg", { type: "image/jpeg" });
+  await userEvent.upload(screen.getByLabelText("Frontal Agregar foto"), file);
+  expect(screen.getByAltText("Vista previa de Frontal")).toBeInTheDocument();
+  expect(unmount).not.toThrow();
+});
+vi.mock("../components/rating-detail-modal", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("../components/rating-detail-modal")>();
+  return { ...original, RatingDetailModal: vi.fn(original.RatingDetailModal) };
+});
+vi.mock("../components/rating-comparison-modal", async (importOriginal) => {
+  const original =
+    await importOriginal<
+      typeof import("../components/rating-comparison-modal")
+    >();
+  return {
+    ...original,
+    RatingComparisonModal: vi.fn(original.RatingComparisonModal),
+  };
+});
+
+vi.mock("../components/rating-wizard-modal", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("../components/rating-wizard-modal")>();
+  return { ...original, RatingWizardModal: vi.fn(original.RatingWizardModal) };
+});
+vi.mock("../components/delete-rating-modal", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("../components/delete-rating-modal")>();
+  return { ...original, DeleteRatingModal: vi.fn(original.DeleteRatingModal) };
+});
+vi.mock("../components/ratings-list", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("../components/ratings-list")>();
+  return { ...original, RatingsList: vi.fn(original.RatingsList) };
+});
+it("ignores missing targets and locks the edit wizard during delete confirmation", async () => {
+  mocks.usersQuery.data = [ana];
+  mocks.ratingsQuery.data = [makeRating("a")];
+  const user = setup();
+  await selectUser(user);
+  vi.mocked(RatingDetailModal).mock.lastCall![0].onEdit();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  const wizard = await openEditWizard(user);
+  vi.mocked(DeleteRatingModal).mock.lastCall![0].onConfirm();
+  expect(mocks.deleteRating.mutateAsync).not.toHaveBeenCalled();
+  await user.click(
+    within(wizard).getByRole("button", { name: "Eliminar valoración" }),
+  );
+  act(() => vi.mocked(RatingWizardModal).mock.lastCall![0].onCancel());
+  expect(vi.mocked(RatingWizardModal).mock.lastCall![0].opened).toBe(true);
+});
+it("caps concurrent comparison selections and recovers from a cleared pair", async () => {
+  const { base, follow } = makeComparisonPair(),
+    third = makeRating("other");
+  mocks.usersQuery.data = [ana];
+  mocks.ratingsQuery.data = [base, follow, third];
+  const user = setup();
+  await selectUser(user);
+  act(() =>
+    vi.mocked(RatingComparisonModal).mock.lastCall![0].onChangeSelection(),
+  );
+  const toggle = vi.mocked(RatingsList).mock.lastCall![0].onToggleSelect!;
+  act(() => {
+    toggle(base);
+    toggle(follow);
+    toggle(third);
+  });
+  expect(
+    Object.keys(vi.mocked(RatingsList).mock.lastCall![0].selectedRoleById!),
+  ).toEqual([base.testId, follow.testId]);
 });

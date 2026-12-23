@@ -105,10 +105,7 @@ function renderComparisonValue(
       </span>
     );
   }
-  return (
-    formatFieldValue(value, field, t, language) ??
-    t("ratings.detail.notCaptured")
-  );
+  return formatFieldValue(value, field, t, language);
 }
 
 function renderComparisonDelta(
@@ -139,7 +136,7 @@ function renderComparisonDelta(
       className={[classes.deltaText, classes[toneClass(delta.tone)]].join(" ")}
     >
       {delta.direction === "up" ? "↑" : "↓"}{" "}
-      {formatSignedDifference(delta.diff ?? 0, field, language)}
+      {formatSignedDifference(delta.diff, field, language)}
       {unit}
     </span>
   );
@@ -588,7 +585,7 @@ export function RatingComparisonModal({
                     : delta.status === "unchanged"
                       ? t("ratings.compare.noChanges")
                       : `${delta.direction === "up" ? "↑" : "↓"} ${formatSignedDifference(
-                          delta.diff ?? 0,
+                          delta.diff,
                           metric,
                           language,
                         )}${metric.unitKey ? ` ${t(metric.unitKey)}` : ""}`;

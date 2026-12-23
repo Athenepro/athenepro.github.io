@@ -157,16 +157,14 @@ function drawSummaryStrip(
     } else if (delta.status === "unchanged") {
       deltaText = t("ratings.compare.noChanges");
     } else {
-      const diff = delta.diff ?? 0;
+      const diff = delta.diff;
       const unit = metric.unitKey ? ` ${t(metric.unitKey)}` : "";
       deltaText = `${delta.direction === "up" ? "↑" : "↓"} ${formatSignedDifference(
         diff,
         metric,
         language,
       )}${unit}`;
-      if (delta.tone === "favorable") deltaColor = semantic.favorable;
-      else if (delta.tone === "unfavorable") deltaColor = semantic.unfavorable;
-      else deltaColor = semantic.neutral;
+      deltaColor = semantic[delta.tone];
     }
     drawText(ctx, deltaText, cardX + 14, y + 67, {
       size: delta.status === "changed" ? 19 : 14,
@@ -319,16 +317,14 @@ function drawTableCard(
     } else if (delta.status === "unchanged") {
       deltaText = t("ratings.compare.noChanges");
     } else {
-      const diff = delta.diff ?? 0;
+      const diff = delta.diff;
       const unit = field.unitKey ? ` ${t(field.unitKey)}` : "";
       deltaText = `${delta.direction === "up" ? "↑" : "↓"} ${formatSignedDifference(
         diff,
         field,
         language,
       )}${unit}`;
-      if (delta.tone === "favorable") deltaColor = semantic.favorable;
-      else if (delta.tone === "unfavorable") deltaColor = semantic.unfavorable;
-      else deltaColor = semantic.neutral;
+      deltaColor = semantic[delta.tone];
     }
     drawText(ctx, deltaText, positions[3], baseline, {
       size: 12.5,

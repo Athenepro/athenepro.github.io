@@ -209,12 +209,15 @@ export type DeltaStatus = "missing" | "unchanged" | "changed";
 export type DeltaTone =
   "favorable" | "unfavorable" | "neutral" | "unchanged" | "missing";
 
-export type DeltaResult = {
-  status: DeltaStatus;
-  diff: number | null;
-  tone: DeltaTone;
-  direction: "up" | "down" | null;
-};
+export type DeltaResult =
+  | { status: "missing"; diff: null; tone: "missing"; direction: null }
+  | { status: "unchanged"; diff: 0; tone: "unchanged"; direction: null }
+  | {
+      status: "changed";
+      diff: number;
+      tone: "favorable" | "unfavorable";
+      direction: "up" | "down";
+    };
 
 export function getDelta(
   baseValue: number | null,
@@ -238,12 +241,7 @@ export function getDelta(
       direction: null,
     };
   }
-  const favorable =
-    direction === "lower-better"
-      ? diff < 0
-      : direction === "higher-better"
-        ? diff > 0
-        : diff > 0;
+  const favorable = direction === "lower-better" ? diff < 0 : diff > 0;
   return {
     status: "changed",
     diff,

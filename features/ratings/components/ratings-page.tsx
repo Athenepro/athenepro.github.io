@@ -69,10 +69,8 @@ const HISTORY_PAGE_SIZE = 3;
 
 type WizardConfig = {
   key: number;
-  mode: "create" | "edit";
   owner: UserDocument;
-  rating: Test | null;
-};
+} & ({ mode: "create"; rating: null } | { mode: "edit"; rating: Test });
 
 function PageHeader({
   onCreate,
@@ -375,10 +373,9 @@ export function RatingsPage() {
     setWizardOpened(false);
   };
 
-  const openDelete = () => {
-    if (!wizard || wizard.mode !== "edit" || !wizard.rating) return;
+  const openDelete = (rating: Test) => {
     setReturnFocusToDeleteTrigger(true);
-    setDeleteTarget(wizard.rating);
+    setDeleteTarget(rating);
   };
 
   const closeDelete = () => {
@@ -409,17 +406,19 @@ export function RatingsPage() {
     });
   };
 
-  const openCompareFromSelection = () => {
-    if (selectedForCompare.length !== 2) return;
-    focusListAfterCompareRef.current = false;
-    setComparePair({
-      baseId: selectedForCompare[0].testId,
-      followId: selectedForCompare[1].testId,
-    });
-    setCompareSwapped(false);
-    setCompareReturnFocus(true);
-    setCompareOpened(true);
-  };
+  const canCompare = selectedForCompare.length === 2;
+  const openCompareFromSelection = canCompare
+    ? () => {
+        focusListAfterCompareRef.current = false;
+        setComparePair({
+          baseId: selectedForCompare[0].testId,
+          followId: selectedForCompare[1].testId,
+        });
+        setCompareSwapped(false);
+        setCompareReturnFocus(true);
+        setCompareOpened(true);
+      }
+    : undefined;
 
   const closeCompare = () => {
     setCompareOpened(false);
@@ -435,11 +434,11 @@ export function RatingsPage() {
   };
 
   const handleWizardSubmit = async (
+    target: WizardConfig,
     data: RatingData,
     uploads: RatingImageUploads,
   ) => {
-    if (!wizard) return;
-    const { mode, owner, rating } = wizard;
+    const { mode, owner, rating } = target;
 
     try {
       if (mode === "create") {
@@ -451,7 +450,7 @@ export function RatingsPage() {
           messageKey: "ratings.toast.createdMessage",
           values: { name: owner.fullName },
         });
-      } else if (rating) {
+      } else {
         await updateRating.mutateAsync({
           testId: rating.testId,
           data,
@@ -478,9 +477,8 @@ export function RatingsPage() {
     }
   };
 
-  const confirmDelete = async () => {
+  const confirmDelete = async (owner: UserDocument) => {
     if (!deleteTarget) return;
-    const owner = wizard?.owner ?? selectedUser;
 
     try {
       await deleteRating.mutateAsync(deleteTarget.testId);
@@ -493,7 +491,7 @@ export function RatingsPage() {
         tone: "success",
         titleKey: "ratings.toast.deletedTitle",
         messageKey: "ratings.toast.deletedMessage",
-        values: { name: owner?.fullName ?? "" },
+        values: { name: owner.fullName },
       });
     } catch {
       showToast({
@@ -851,7 +849,7 @@ export function RatingsPage() {
                             />
                           }
                           onClick={openCompareFromSelection}
-                          disabled={selectedForCompare.length !== 2}
+                          disabled={!canCompare}
                         >
                           {t("ratings.compare.compareSelected", {
                             count: selectedForCompare.length,
@@ -927,8 +925,14 @@ export function RatingsPage() {
             locked={deleteTarget !== null}
             returnFocus={wizardReturnFocus}
             onCancel={closeWizard}
-            onDelete={wizard.mode === "edit" ? openDelete : undefined}
-            onSubmit={handleWizardSubmit}
+            onDelete={
+              wizard.mode === "edit"
+                ? () => openDelete(wizard.rating)
+                : undefined
+            }
+            onSubmit={(data, uploads) =>
+              handleWizardSubmit(wizard, data, uploads)
+            }
           />
           {wizard.mode === "edit" ? (
             <DeleteRatingModal
@@ -938,7 +942,7 @@ export function RatingsPage() {
               loading={deleteRating.isPending}
               returnFocus={returnFocusToDeleteTrigger}
               onClose={closeDelete}
-              onConfirm={() => void confirmDelete()}
+              onConfirm={() => void confirmDelete(wizard.owner)}
             />
           ) : null}
         </Fragment>

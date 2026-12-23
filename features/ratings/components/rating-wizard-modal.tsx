@@ -33,6 +33,7 @@ import {
   type Control,
   type FieldErrors,
   type FieldPath,
+  type FieldPathByValue,
   type UseFormSetValue,
 } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -144,7 +145,7 @@ function NumericField({
   disabled,
 }: {
   control: RatingFormControl;
-  name: FieldPath<RatingFormInput>;
+  name: FieldPathByValue<RatingFormInput, string>;
   label: string;
   unitKey?: string;
   disabled?: boolean;
@@ -160,11 +161,7 @@ function NumericField({
           ref={field.ref}
           name={field.name}
           onBlur={field.onBlur}
-          value={
-            typeof field.value === "string" || typeof field.value === "number"
-              ? field.value
-              : ""
-          }
+          value={field.value}
           onChange={(event) => field.onChange(event.currentTarget.value)}
           label={unitKey ? `${label} (${t(unitKey)})` : label}
           placeholder="—"
@@ -596,7 +593,7 @@ export function RatingWizardModal({
             <NumericField
               key={field.path}
               control={form.control}
-              name={field.path as FieldPath<RatingFormInput>}
+              name={field.path}
               label={t(field.labelKey)}
               unitKey="ratings.units.cm"
               disabled={loading}
@@ -611,7 +608,7 @@ export function RatingWizardModal({
             <NumericField
               key={field.path}
               control={form.control}
-              name={field.path as FieldPath<RatingFormInput>}
+              name={field.path}
               label={t(field.labelKey)}
               unitKey="ratings.units.mm"
               disabled={loading}
@@ -638,7 +635,7 @@ export function RatingWizardModal({
             <NumericField
               key={field.path}
               control={form.control}
-              name={field.path as FieldPath<RatingFormInput>}
+              name={field.path}
               label={t(field.labelKey)}
               unitKey="ratings.units.bpm"
               disabled={loading}
@@ -796,7 +793,7 @@ export function RatingWizardModal({
             <NumericField
               key={field.path}
               control={form.control}
-              name={field.path as FieldPath<RatingFormInput>}
+              name={field.path}
               label={t(field.labelKey)}
               disabled={loading}
             />

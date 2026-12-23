@@ -244,3 +244,28 @@ describe("ratings Firestore API", () => {
     );
   });
 });
+it("routes protocol references separately and defaults unknown camera extensions to JPEG", async () => {
+  const upload = new File(["data"], "camera");
+  await createRating(firestore, storage, "client", emptyRatingData, {
+    "photos.back": upload,
+    "movementQualityFms.referenceImageUrl": upload,
+    "patternCapacity.referenceImageUrl": upload,
+  });
+  const data = mocks.setDoc.mock.calls[0][1];
+  expect(data.photos.back).toMatch(/back.jpg$/);
+  expect(data.movementQualityFms.referenceImageUrl).toMatch(
+    /references.*movementQualityFms.jpg$/,
+  );
+  expect(data.patternCapacity.referenceImageUrl).toMatch(
+    /references.*patternCapacity.jpg$/,
+  );
+  for (const call of mocks.uploadBytes.mock.calls)
+    expect(call[2]).toEqual({ contentType: "image/jpeg" });
+});
+it("keeps unrecognized reference slots out of the stored assessment", async () => {
+  const file = new File(["x"], "legacy.jpg");
+  await createRating(firestore, storage, "client", emptyRatingData, {
+    "legacy.referenceImageUrl": file,
+  });
+  expect(mocks.setDoc.mock.calls[0][1]).not.toHaveProperty("legacy");
+});

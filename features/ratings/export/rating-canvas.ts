@@ -46,7 +46,6 @@ function truncateText(
   text: string,
   maxWidth: number,
 ) {
-  if (ctx.measureText(text).width <= maxWidth) return text;
   recordOverflow(ctx.canvas, text);
   let result = text;
   while (result.length > 1 && ctx.measureText(`${result}…`).width > maxWidth) {
