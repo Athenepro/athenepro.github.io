@@ -1,6 +1,16 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // The sign-in screen reads only these individual documents. Never allow
+    // anonymous collection queries or expose unexpected fields on a public asset.
+    match /appBanners/{asset} {
+      allow get: if asset in ['palette', 'identity', 'logo', 'login']
+        && (resource == null
+          || (asset == 'palette' && resource.data.keys().hasOnly(['name']))
+          || (asset == 'identity' && resource.data.keys().hasOnly(['name', 'tagline']))
+          || (asset == 'logo' && resource.data.keys().hasOnly(['art', 'image', 'position']))
+          || (asset == 'login' && resource.data.keys().hasOnly(['art', 'image', 'position', 'framing'])));
+    }
     // Keep retired registration paths private, including any historical records.
     // Application accounts remain manually provisioned administrators.
     match /{root}/{document=**} {

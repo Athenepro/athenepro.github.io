@@ -102,10 +102,34 @@ test("Firebase emulators grant admins access to application documents and keep f
         );
         for (const [key, value] of [
           ["appBanners/palette", { name: "Dracula" }],
+          ["appBanners/identity", { name: "Club", tagline: "Training" }],
           ["appBanners/logo", { art: "pulse" }],
           ["appBanners/login", { art: "runner" }],
-          ["settings/dashboard", { days: 14, interval: 90 }],
         ]) {
+          await setDoc(doc(owner.db, key), value);
+          assert.deepEqual((await getDoc(doc(outsider.db, key))).data(), value);
+          assert.deepEqual((await getDoc(doc(guest.db, key))).data(), value);
+          await denied(deleteDoc(doc(guest.db, key)), "permission-denied");
+          await denied(setDoc(doc(guest.db, key), value), "permission-denied");
+          await setDoc(doc(owner.db, key), {
+            ...value,
+            privateNote: "internal",
+          });
+          await denied(getDoc(doc(guest.db, key)), "permission-denied");
+          await deleteDoc(doc(outsider.db, key));
+          assert.equal((await getDoc(doc(guest.db, key))).exists(), false);
+          await denied(setDoc(doc(guest.db, key), value), "permission-denied");
+        }
+        await denied(
+          getDocs(collection(guest.db, "appBanners")),
+          "permission-denied",
+        );
+        for (const key of [
+          "settings/dashboard",
+          "appBanners/dashboard",
+          "appBanners/login/private/note",
+        ]) {
+          const value = { days: 14, interval: 90 };
           await setDoc(doc(owner.db, key), value);
           assert.deepEqual((await getDoc(doc(outsider.db, key))).data(), value);
           await denied(getDoc(doc(guest.db, key)), "permission-denied");
