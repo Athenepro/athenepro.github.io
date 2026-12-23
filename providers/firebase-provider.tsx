@@ -45,7 +45,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
     void (async () => {
       try {
         if (!readFirebaseConfig()) {
-          if (active) setSession({ ...initialSession, status: "disabled" });
+          setSession({ ...initialSession, status: "disabled" });
           return;
         }
         const [client, { onIdTokenChanged }] = await Promise.all([

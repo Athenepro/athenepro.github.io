@@ -1,7 +1,16 @@
 import { beforeEach, expect, it, vi } from "vitest";
+import {
+  signInWithEmail,
+  signOutFirebase,
+  sendFirebaseVerificationEmail,
+  resetFirebasePassword,
+} from "@/lib/firebase/auth";
 
 const mocks = vi.hoisted(() => ({
   getFirebaseClient: vi.fn(),
+  signOut: vi.fn(),
+  sendEmailVerification: vi.fn(),
+  sendPasswordResetEmail: vi.fn(),
   setPersistence: vi.fn(),
   signInWithEmailAndPassword: vi.fn(),
   browserLocalPersistence: { type: "local" },
@@ -13,13 +22,16 @@ vi.mock("@/lib/firebase/client", () => ({
 }));
 
 vi.mock("firebase/auth", () => ({
+  createUserWithEmailAndPassword: vi.fn(),
+  signInWithCustomToken: vi.fn(),
   setPersistence: mocks.setPersistence,
+  signOut: mocks.signOut,
+  sendEmailVerification: mocks.sendEmailVerification,
+  sendPasswordResetEmail: mocks.sendPasswordResetEmail,
   signInWithEmailAndPassword: mocks.signInWithEmailAndPassword,
   browserLocalPersistence: mocks.browserLocalPersistence,
   browserSessionPersistence: mocks.browserSessionPersistence,
 }));
-
-import { signInWithEmail } from "@/lib/firebase/auth";
 
 const auth = { name: "test-auth" };
 
@@ -83,4 +95,52 @@ it("does not sign in when persistence setup fails", async () => {
   );
 
   expect(mocks.signInWithEmailAndPassword).not.toHaveBeenCalled();
+});
+
+it("checks the restored identity before sending verification and blocks signed-out requests", async () => {
+  const restored = { uid: "staff" };
+  const session = {
+    currentUser: null as typeof restored | null,
+    authStateReady: vi.fn(),
+  };
+  session.authStateReady.mockImplementationOnce(async () => {
+    session.currentUser = restored;
+  });
+  mocks.getFirebaseClient.mockResolvedValue({ auth: session });
+  await sendFirebaseVerificationEmail();
+  expect(mocks.sendEmailVerification).toHaveBeenCalledWith(restored);
+  session.currentUser = null;
+  await expect(sendFirebaseVerificationEmail()).rejects.toThrow(
+    "Sign in before requesting email verification",
+  );
+  expect(mocks.sendEmailVerification).toHaveBeenCalledTimes(1);
+});
+it("requests password recovery without opening a session", async () => {
+  await resetFirebasePassword("staff@example.com");
+  expect(mocks.sendPasswordResetEmail).toHaveBeenCalledWith(
+    auth,
+    "staff@example.com",
+  );
+  expect(mocks.signInWithEmailAndPassword).not.toHaveBeenCalled();
+});
+it("surfaces a failed sign-out and supports retry with the current client", async () => {
+  mocks.signOut
+    .mockRejectedValueOnce(Error("offline"))
+    .mockResolvedValueOnce(undefined);
+  await expect(signOutFirebase()).rejects.toThrow("offline");
+  await expect(signOutFirebase()).resolves.toBeUndefined();
+  expect(mocks.signOut).toHaveBeenLastCalledWith(auth);
+});
+it("forwards explicit account and token requests to the configured Auth instance", async () => {
+  const sdk = await import("firebase/auth");
+  const { registerWithEmail, signInWithFirebaseToken } =
+    await import("../auth");
+  await registerWithEmail("staff@example.com", "test-input");
+  expect(sdk.createUserWithEmailAndPassword).toHaveBeenCalledWith(
+    auth,
+    "staff@example.com",
+    "test-input",
+  );
+  await signInWithFirebaseToken("test-token");
+  expect(sdk.signInWithCustomToken).toHaveBeenCalledWith(auth, "test-token");
 });

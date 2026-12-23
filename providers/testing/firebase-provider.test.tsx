@@ -103,3 +103,30 @@ describe("Firebase session provider", () => {
     expect(mocks.subscribe).not.toHaveBeenCalled();
   });
 });
+it("clears private records on listener errors and ignores errors after unmount", async () => {
+  const { queryClient, unmount } = mount();
+  await waitFor(() => expect(mocks.subscribe).toHaveBeenCalledOnce());
+  const fail = mocks.subscribe.mock.calls[0][2];
+  queryClient.setQueryData(["firebase", "profile"], "private");
+  act(() => fail(Error("revoked")));
+  expect(screen.getByText("error:none:revoked")).toBeVisible();
+  expect(queryClient.getQueryData(["firebase", "profile"])).toBeUndefined();
+  unmount();
+  queryClient.setQueryData(["firebase", "next"], "new");
+  act(() => fail(Error("late")));
+  expect(queryClient.getQueryData(["firebase", "next"])).toBe("new");
+});
+it("normalizes non-error failures and handles rejected initialization after unmount", async () => {
+  mocks.client.mockRejectedValueOnce("private");
+  const first = mount();
+  await screen.findByText("error:none:Firebase initialization failed.");
+  first.unmount();
+  mocks.client.mockRejectedValueOnce(Error("late"));
+  const second = mount();
+  second.unmount();
+  await act(async () => {});
+  expect(mocks.subscribe).not.toHaveBeenCalled();
+});
+it("requires a provider", () => {
+  expect(() => render(<Consumer />)).toThrow("inside FirebaseProvider");
+});

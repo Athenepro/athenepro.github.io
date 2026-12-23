@@ -138,3 +138,19 @@ describe("Firebase runtime", () => {
     expect(mocks.initializeApp).toHaveBeenCalledTimes(1);
   });
 });
+it.each([null, "localhost"])(
+  "leaves the realtime service disabled without a URL (%s)",
+  async (emulatorHost) => {
+    const options = config().options;
+    delete options.databaseURL;
+    mocks.initializeApp.mockReturnValue(mocks.app);
+    const { initializeFirebaseClient } = await import("../runtime");
+    const client = await initializeFirebaseClient({
+      ...config(),
+      options,
+      emulatorHost,
+    });
+    expect(client.database).toBeNull();
+    expect(mocks.databaseEmulator).not.toHaveBeenCalled();
+  },
+);

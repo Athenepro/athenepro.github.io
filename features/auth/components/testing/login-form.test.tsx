@@ -228,3 +228,29 @@ it("toggles password visibility from the keyboard without submitting", async () 
   expect(password).toHaveValue("secret");
   expect(signIn).not.toHaveBeenCalled();
 });
+it.each([
+  [
+    { code: "auth/too-many-requests" },
+    "Demasiados intentos. Inténtalo más tarde.",
+  ],
+  [
+    { code: "auth/network-request-failed" },
+    "No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.",
+  ],
+  [null, "No se pudo iniciar sesión. Inténtalo de nuevo."],
+  ["rejected", "No se pudo iniciar sesión. Inténtalo de nuevo."],
+] as const)(
+  "keeps the login retryable when authentication fails with %j",
+  async (error, message) => {
+    signIn
+      .mockRejectedValueOnce(error)
+      .mockResolvedValueOnce({ user: { email: null } } as never);
+    const user = setup();
+    await user.type(screen.getByRole("textbox"), "staff@example.com");
+    await user.type(screen.getByLabelText(/Contraseña/), "secret");
+    await user.click(screen.getByRole("button", { name: "Entrar" }));
+    expect(await screen.findByText(message)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Entrar" }));
+    await waitFor(() => expect(signIn).toHaveBeenCalledTimes(2));
+  },
+);
