@@ -67,7 +67,7 @@
 
 @media (width >= 75em) {
   .page {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
     grid-template-rows: auto;
   }
 }

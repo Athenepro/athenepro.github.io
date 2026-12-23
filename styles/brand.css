@@ -208,7 +208,7 @@
   --app-preview-mobile-inset: 1.25em 1.5em;
   --app-preview-tablet: 2.08333cqw;
   --app-preview-tablet-inset: 2em;
-  --app-preview-desktop: 2.5cqw;
+  --app-preview-desktop: calc(100cqw / 45);
   --app-preview-desktop-inset: 4em;
   --app-preview-brand: 1.375em;
   --app-preview-gap: 0.54545em;
