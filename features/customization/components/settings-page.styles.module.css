@@ -326,7 +326,7 @@
   color: var(--mantine-color-accent-text);
   border-bottom-color: currentColor;
 }
-@media (width < 36em) {
+@media (width < 48em) {
   .tabs button {
     flex: 1;
     padding-inline: var(--space-1);
@@ -334,5 +334,12 @@
   }
   .tabs button [data-position="left"] {
     display: none;
+  }
+}
+
+@media (width < 36em) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

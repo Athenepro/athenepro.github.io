@@ -920,6 +920,13 @@
       "timer": "Tiempo",
       "medal": "Medalla"
     },
+    "tabPalette": "Personalización",
+    "colorTheme": "Tema de color",
+    "paletteHint": "Se aplica al instante y se guarda en este dispositivo.",
+    "colors": "Paleta principal",
+    "sample": "Vista previa",
+    "defaultPalette": "Predeterminado",
+    "paletteError": "No se pudo guardar el tema en este dispositivo.",
     "tabIdentity": "Identidad",
     "tabCover": "Portada",
     "tabAlerts": "Avisos",

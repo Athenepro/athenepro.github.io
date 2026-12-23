@@ -374,3 +374,21 @@ it("previews the project name and tagline before saving and restores the localiz
     expect(db.remove).toHaveBeenCalledWith("appBanners/identity"),
   );
 });
+
+it("changes the device palette with the keyboard independently of project branding", async () => {
+  db.read.mockResolvedValue({ docs: [] });
+  const user = userEvent.setup();
+  mount();
+  await user.click(screen.getByRole("tab", { name: "Personalización" }));
+  const options = screen.getByRole("radiogroup");
+  expect(within(options).getAllByRole("radio")).toHaveLength(13);
+  const first = within(options).getByRole("radio", { name: /Nord/ });
+  expect(first).toBeChecked();
+  first.focus();
+  await user.keyboard("{ArrowDown}");
+  expect(
+    within(options).getByRole("radio", { name: "Catppuccin" }),
+  ).toBeChecked();
+  await user.click(first);
+  expect(first).toBeChecked();
+});

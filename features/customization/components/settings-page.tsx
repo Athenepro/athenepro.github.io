@@ -17,7 +17,15 @@ import {
   NativeSelect,
   Title,
 } from "@mantine/core";
-import { Fingerprint, Bell, ImagePlus, Images, Pencil } from "lucide-react";
+import { PalettePicker } from "./palette-picker";
+import {
+  Palette,
+  Fingerprint,
+  Bell,
+  ImagePlus,
+  Images,
+  Pencil,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { LoadingState } from "@/components/shared/loading-state";
 import { uiTokens } from "@/styles/theme";
@@ -540,14 +548,23 @@ export function SettingsPage({ children }: { children?: ReactNode }) {
           >
             {t("customization.tabAlerts")}
           </Tabs.Tab>
+          <Tabs.Tab
+            value="palette"
+            leftSection={<Palette size={size} aria-hidden />}
+          >
+            {t("customization.tabPalette")}
+          </Tabs.Tab>
         </Tabs.List>
-        <div hidden={area === "alerts"}>
+        <div hidden={area === "alerts" || area === "palette"}>
           <div className={c.gallery}>
             <BannerGallery area={area} />
           </div>
         </div>
         <Tabs.Panel value="alerts">
           <div className={c.gallery}>{children}</div>
+        </Tabs.Panel>
+        <Tabs.Panel value="palette">
+          <PalettePicker />
         </Tabs.Panel>
       </Tabs>
     </div>
