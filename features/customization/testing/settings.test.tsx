@@ -124,13 +124,13 @@ it("keeps the previous banner on failure, retries, reloads and restores the defa
     await screen.findByLabelText("Encuadre vertical"),
     "top",
   );
-  const save = within(screen.getByRole("dialog")).getByRole("button", {
-    name: "Guardar cambios",
-  });
-  await user.click(save);
   expect(await screen.findByRole("alert")).toBeVisible();
   expect(target()).toHaveAttribute("data-position", "center");
-  await user.click(save);
+  await user.click(
+    screen.getByRole("button", {
+      name: createTestI18n("es").t("common.retry"),
+    }),
+  );
   await waitFor(() => expect(target()).toHaveAttribute("data-position", "top"));
   expect(db.save).toHaveBeenCalledWith("appBanners/dashboard", {
     image,
@@ -144,11 +144,6 @@ it("keeps the previous banner on failure, retries, reloads and restores the defa
   await user.click(
     within(screen.getByRole("dialog")).getByRole("button", {
       name: "Restaurar",
-    }),
-  );
-  await user.click(
-    within(screen.getByRole("dialog")).getByRole("button", {
-      name: "Guardar cambios",
     }),
   );
   await waitFor(() => expect(target()).toBeNull());
@@ -193,11 +188,6 @@ it("saves a library illustration for an active Users banner and selects it again
     await screen.findByRole("button", { name: "Cronómetro" }),
   ).toHaveAttribute("aria-pressed", "false");
   await user.click(screen.getByRole("button", { name: "Cronómetro" }));
-  await user.click(
-    within(screen.getByRole("dialog")).getByRole("button", {
-      name: "Guardar cambios",
-    }),
-  );
   await waitFor(() =>
     expect(db.save).toHaveBeenCalledWith("appBanners/users", {
       art: "stopwatch",
@@ -230,8 +220,7 @@ it("previews and saves a logo independently of the login artwork and restores th
     "true",
   );
   await user.click(screen.getByRole("button", { name: "Mancuerna" }));
-  expect(db.save).not.toHaveBeenCalled();
-  await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+  expect(screen.queryByRole("button", { name: "Guardar cambios" })).toBeNull();
   await waitFor(() =>
     expect(db.save).toHaveBeenCalledWith("appBanners/logo", {
       art: "dumbbell",
@@ -243,7 +232,7 @@ it("previews and saves a logo independently of the login artwork and restores th
     "true",
   );
   await user.click(screen.getByRole("button", { name: "Restaurar" }));
-  await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
   await waitFor(() =>
     expect(db.remove).toHaveBeenCalledWith("appBanners/logo"),
   );
@@ -268,7 +257,7 @@ it("keeps only sports illustrations in the login selector", async () => {
   ).toHaveAttribute("aria-pressed", "true");
   expect(screen.queryByRole("button", { name: "Cronómetro" })).toBeNull();
   await user.click(screen.getByRole("button", { name: "Ciclismo" }));
-  await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
   await waitFor(() =>
     expect(db.save).toHaveBeenCalledWith("appBanners/login", {
       art: "cycling",
@@ -314,7 +303,7 @@ it("previews independent photo crops and preserves the original position on othe
   expect(preview()).toHaveAttribute("data-position", "right");
   await user.click(screen.getByRole("button", { name: "Tablet" }));
   expect(preview()).toHaveAttribute("data-position", "top");
-  await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
   await waitFor(() =>
     expect(db.save).toHaveBeenCalledWith("appBanners/login", {
       image,
@@ -323,7 +312,7 @@ it("previews independent photo crops and preserves the original position on othe
     }),
   );
 });
-it("previews the project name and tagline before saving and restores the localized defaults", async () => {
+it("autosaves identity on blur, recovers from a failed name write and restores defaults", async () => {
   db.read.mockResolvedValue({ docs: [] });
   db.save
     .mockReset()
@@ -333,9 +322,11 @@ it("previews the project name and tagline before saving and restores the localiz
   const { container } = mount();
   const name = await screen.findByLabelText("Nombre del proyecto");
   const tagline = screen.getByLabelText("Llamado a la acción");
-  const save = screen.getByRole("button", { name: "Guardar cambios" });
+
   await user.clear(name);
   await user.type(name, "Club Norte");
+  await user.tab();
+  expect(await screen.findByRole("alert")).toBeVisible();
   await user.clear(tagline);
   await user.type(tagline, "Entrena hoy");
   await user.click(screen.getByRole("tab", { name: "Portada" }));
@@ -351,7 +342,7 @@ it("previews the project name and tagline before saving and restores the localiz
   );
   await user.click(screen.getByRole("tab", { name: "Identidad" }));
   expect(name).toHaveValue("Club Norte");
-  expect(db.save).not.toHaveBeenCalled();
+  expect(db.save).toHaveBeenCalledWith("appBanners/login", { art: "cycling" });
   await user.click(screen.getByRole("tab", { name: "Portada" }));
   for (const label of ["Móvil", "Tablet", "Escritorio"]) {
     await user.click(screen.getByRole("button", { name: label }));
@@ -361,17 +352,14 @@ it("previews the project name and tagline before saving and restores the localiz
   }
   await user.click(screen.getByRole("tab", { name: "Identidad" }));
   await user.click(screen.getByRole("button", { name: "Medalla" }));
-  db.commit.mockClear();
-  await user.click(save);
-  expect(await screen.findByRole("alert")).toBeVisible();
+  await waitFor(() =>
+    expect(db.save).toHaveBeenCalledWith("appBanners/logo", { art: "medal" }),
+  );
   expect(screen.getByRole("button", { name: "Medalla" })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await user.click(save);
-  await waitFor(() => expect(db.commit).toHaveBeenCalledTimes(2));
-  expect(db.save).toHaveBeenCalledWith("appBanners/logo", { art: "medal" });
-  await waitFor(() => expect(save).toBeDisabled());
+
   expect(db.save).toHaveBeenCalledWith("appBanners/identity", {
     name: "Club Norte",
     tagline: "Entrena hoy",
@@ -383,7 +371,7 @@ it("previews the project name and tagline before saving and restores the localiz
   );
   expect(name).toHaveValue("AthenePro");
   expect(tagline).toHaveValue("Cada entrenamiento cuenta.");
-  await user.click(save);
+
   await waitFor(() =>
     expect(db.remove).toHaveBeenCalledWith("appBanners/identity"),
   );
@@ -429,7 +417,8 @@ it("retries loading identity, ignores unknown banners and cancels appearance edi
   await user.click(screen.getByText("Corazón"));
   await user.clear(name);
   await user.clear(screen.getByDisplayValue("Training"));
-  await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+  await user.tab();
+
   await waitFor(() =>
     expect(db.remove).toHaveBeenCalledWith("appBanners/identity"),
   );
@@ -468,7 +457,7 @@ it("allows retrying failed uploads and restoring the original logo", async () =>
     expect(form.querySelector("img")).toHaveAttribute("src", png),
   );
   fireEvent.click(screen.getByRole("button", { name: "Restaurar" }));
-  expect(form.querySelector("img")).toBeNull();
+  await waitFor(() => expect(form.querySelector("img")).toBeNull());
 });
 it("rejects anonymous customization requests and skips damaged cached images", async () => {
   db.anonymous = true;
@@ -477,7 +466,7 @@ it("rejects anonymous customization requests and skips damaged cached images", a
     const { result } = renderHook(
       () => ({
         query: useBannerQuery(),
-        editor: useEditor(),
+        editor: useEditor("login"),
         banners: useBanners(),
       }),
       queryScope(),
@@ -536,11 +525,51 @@ it("ignores unknown crops and keeps the banner open until a pending save finishe
   const dialog = within(await screen.findByRole("dialog"));
   const crop = dialog.getByRole("combobox");
   invalid(crop);
-  expect(dialog.getByText("Guardar cambios").closest("button")).toBeDisabled();
+  expect(db.commit).not.toHaveBeenCalled();
   await user.selectOptions(crop, "top");
-  await user.click(dialog.getByText("Guardar cambios"));
+
   await user.keyboard("{Escape}");
   expect(screen.getByRole("dialog")).toBeInTheDocument();
   barrier.resolve();
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+
+it("coalesces typing and serializes the latest name behind an unfinished save", async () => {
+  const pending = Promise.withResolvers<void>();
+  db.commit.mockReturnValueOnce(pending.promise);
+  db.read.mockResolvedValue({ docs: [] });
+  mount();
+  const name = await screen.findByLabelText("Nombre del proyecto");
+  const change = (value: string) =>
+    fireEvent.change(name, { target: { value } });
+  change("Cl");
+  change("Club");
+  expect(db.commit).not.toHaveBeenCalled();
+  await waitFor(() => expect(db.commit).toHaveBeenCalledOnce(), {
+    timeout: 2000,
+  });
+  expect(screen.getByRole("status")).toHaveTextContent("Guardando");
+  change("Club Norte");
+  fireEvent.blur(name);
+  expect(db.commit).toHaveBeenCalledOnce();
+  pending.resolve();
+  await waitFor(() => expect(db.save).toHaveBeenCalledTimes(2));
+  expect(db.save).toHaveBeenLastCalledWith("appBanners/identity", {
+    name: "Club Norte",
+    tagline: "",
+  });
+  expect(name).toHaveValue("Club Norte");
+});
+it("flushes text when leaving the settings route", async () => {
+  db.read.mockResolvedValue({ docs: [] });
+  const view = mount();
+  const name = await screen.findByLabelText("Nombre del proyecto");
+  fireEvent.change(name, { target: { value: "Club" } });
+  view.unmount();
+  await waitFor(() =>
+    expect(db.save).toHaveBeenCalledWith("appBanners/identity", {
+      name: "Club",
+      tagline: "",
+    }),
+  );
 });

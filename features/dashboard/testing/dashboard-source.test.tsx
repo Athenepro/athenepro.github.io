@@ -6,7 +6,7 @@ import { render } from "@/testing/render";
 import { createTestI18n } from "@/testing/i18n";
 import { DashboardPage } from "../components/dashboard-page";
 import { useAlertPreferences } from "../use-alert-preferences";
-import { AlertPreferences, AlertSettings } from "../components/alert-settings";
+import { AlertPreferences } from "../components/alert-settings";
 import { defaults } from "../overview";
 
 const state = vi.hoisted(() => ({
@@ -58,12 +58,6 @@ it("recovers settings on retry", async () => {
   mount(<AlertPreferences />);
   fireEvent.click(await screen.findByText(i18n.t("common.retry")));
   expect(await screen.findAllByRole("combobox")).toHaveLength(2);
-});
-it("saves standalone alert preferences", async () => {
-  const save = vi.fn().mockResolvedValue(undefined);
-  mount(<AlertSettings prefs={defaults} busy={false} save={save} />);
-  fireEvent.click(screen.getByRole("button"));
-  await vi.waitFor(() => expect(save).toHaveBeenCalledWith(defaults));
 });
 it("blocks anonymous writes", async () => {
   state.session.mockReturnValue({});

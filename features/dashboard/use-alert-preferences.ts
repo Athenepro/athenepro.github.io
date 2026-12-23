@@ -21,12 +21,14 @@ export function useAlertPreferences() {
   });
   const queryClient = useQueryClient();
   const save = useMutation({
+    scope: { id: JSON.stringify(root) },
     mutationFn: (values: Preferences) => {
       if (!enabled || !db) throw new Error("Authentication required");
       return saveSettings(db, admin, values);
     },
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: [...root, "settings"] }),
+    onSuccess: (_, values) => {
+      queryClient.setQueryData([...root, "settings"], values);
+    },
   });
   return { root, db, enabled, prefs, save };
 }

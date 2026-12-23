@@ -57,10 +57,11 @@ export function useBannerQuery() {
   });
 }
 
-export function useEditor() {
+export function useEditor(slot: Slot) {
   const { key, db, user } = useBannerClient();
   const cache = useQueryClient();
   return useMutation({
+    scope: { id: JSON.stringify([...key, slot]) },
     mutationFn: async ({
       id,
       banner,

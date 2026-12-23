@@ -805,7 +805,6 @@
     "unpaid": "Sin pago registrado",
     "noDates": "Los vencimientos se mostrarán cuando haya pagos registrados de usuarios activos.",
     "noMatches": "No hay usuarios para este filtro.",
-    "save": "Guardar cambios",
     "days": "Anticipación del vencimiento",
     "interval": "Días desde la última valoración",
     "duration": "{{n}} días",
@@ -816,7 +815,6 @@
     "joined": "Fecha de alta",
     "dateHint": "La vigencia dura un mes calendario desde el último pago registrado.",
     "back": "Volver a la lista",
-    "failed": "No se guardó el cambio. Revisá los datos y volvé a intentar.",
     "success": "Cambios guardados.",
     "today": "Hoy",
     "tomorrow": "Mañana",
@@ -826,7 +824,8 @@
     "payment": "Último pago",
     "expiryDay": "Día de vencimiento",
     "allWeek": "Toda la semana",
-    "alertTitle": "Avisos del panel"
+    "alertTitle": "Avisos del panel",
+    "saving": "Guardando…"
   },
   "customization": {
     "banners": "Banners",

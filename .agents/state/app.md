@@ -41,7 +41,7 @@ Use [UI patterns](../../docs/ui-patterns.md) for layout and
   from individual history restores filters and pagination. New entries record
   a confirmed COP transfer with concept and optional note. The Bre-B key and
   QR are static. There is no bank verification or reversal.
-- **Settings** keeps drafts across identity, cover and reminder tabs.
+- **Settings** autosaves identity, cover and reminder edits. Text saves after a short pause or on blur. Failed writes keep a retry action.
   Personalization applies a local palette immediately, defaulting to Nord. Name,
   tagline, logo and artwork are shared. Login framing supports mobile, tablet
   and desktop. Reminder thresholds are stored per staff UID.

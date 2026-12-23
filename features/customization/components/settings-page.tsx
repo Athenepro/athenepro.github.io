@@ -5,6 +5,7 @@ import {
   useWatch,
   type UseFormReturn,
 } from "react-hook-form";
+import { useDebouncedCallback } from "@mantine/hooks";
 import { useState, useRef, type ReactNode } from "react";
 import { SettingsActions } from "@/components/shared/settings-actions";
 import { LoginCover } from "@/components/shared/login-cover";
@@ -249,10 +250,10 @@ function ImageEditor({
   onClose?: (saved: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const mutation = useEditor();
+  const mutation = useEditor(id);
   const [device, setDevice] = useState<LoginDevice>("mobile");
   const cover = id === "login";
-  const [draft, setDraft] = useState<Visual | null | undefined>();
+  const [typing, setTyping] = useState(false);
   const resetFile = useRef<(() => void) | null>(null);
   const [reading, setReading] = useState(false);
   const [invalid, setInvalid] = useState<
@@ -262,6 +263,10 @@ function ImageEditor({
   const original = logo ? "pulse" : defaultArtwork(id);
   const choices = logo ? marks : id === "login" ? sports : library;
 
+  // Preserve unsaved changes to the other half of the identity when a write overlaps or fails.
+  const pending =
+    mutation.isPending || mutation.isError ? mutation.variables : undefined;
+  const draft = pending?.banner;
   const banner = draft === undefined ? current : draft;
   const upload = banner && "image" in banner ? banner : null;
   const selected = upload
@@ -270,8 +275,6 @@ function ImageEditor({
       ? banner.art
       : original;
   const busy = reading || mutation.isPending;
-  const textChanged = texts?.formState.isDirty;
-  const dirty = draft !== undefined || !!textChanged;
   const canRestore =
     !!banner ||
     !!invalid ||
@@ -279,50 +282,40 @@ function ImageEditor({
       ? texts.getValues("name") !== defaults.name ||
         texts.getValues("tagline") !== defaults.tagline
       : false);
+  function persist(changes: { banner?: Visual | null; identity?: Identity }) {
+    mutation.mutate(
+      { id, ...pending, ...changes },
+      { onSuccess: () => onClose?.(true) },
+    );
+  }
+  const saveText = useDebouncedCallback(
+    (identity: Identity) => {
+      setTyping(false);
+      persist({ identity });
+    },
+    { delay: 500, flushOnUnmount: true },
+  );
+
   function restore() {
-    update(current ? null : undefined);
+    saveText.cancel();
+    setTyping(false);
+    setInvalid(null);
     if (texts && defaults) {
       texts.setValue("name", defaults.name, { shouldDirty: true });
       texts.setValue("tagline", defaults.tagline, { shouldDirty: true });
-    }
-  }
-  function submit(values?: Identity) {
-    if (!dirty || busy || invalid) return;
-    const name = values?.name.trim() || "";
-    const tagline = values?.tagline.trim() || "";
-    const changed =
-      textChanged && defaults
-        ? {
-            name: name === defaults.name ? "" : name,
-            tagline: tagline === defaults.tagline ? "" : tagline,
-          }
-        : undefined;
-    mutation.mutate(
-      { id, banner: draft, identity: changed },
-      {
-        onSuccess: () => {
-          setDraft(undefined);
-          if (changed && defaults)
-            texts?.reset({
-              name: name || defaults.name,
-              tagline: tagline || defaults.tagline,
-            });
-          onClose?.(true);
-        },
-      },
-    );
+      persist({ banner: null, identity: { name: "", tagline: "" } });
+    } else persist({ banner: null });
   }
 
-  function update(value: Visual | null | undefined) {
-    mutation.reset();
+  function update(value: Visual | null) {
     setInvalid(null);
-    setDraft(value);
+    persist({ banner: value });
   }
   async function choose(file: File | null) {
     if (!file) return;
     resetFile.current?.();
     setReading(true);
-    mutation.reset();
+    setInvalid(null);
     try {
       update(await prepareImage(file, logo));
     } catch (error) {
@@ -334,15 +327,10 @@ function ImageEditor({
   const content = (
     <form
       className={c.login}
-      onChange={mutation.reset}
-      onSubmit={
-        texts
-          ? texts.handleSubmit(submit)
-          : (event) => {
-              event.preventDefault();
-              submit();
-            }
-      }
+      onSubmit={(event) => {
+        event.preventDefault();
+        saveText.flush();
+      }}
     >
       {logo && (
         <div className={c.identity}>
@@ -366,11 +354,24 @@ function ImageEditor({
                     ref={field.ref}
                     name={field.name}
                     value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
+                    onChange={(event) => {
+                      field.onChange(event);
+                      const values = texts.getValues();
+                      const name = values.name.trim(),
+                        tagline = values.tagline.trim();
+                      setTyping(true);
+                      saveText({
+                        name: name === defaults.name ? "" : name,
+                        tagline: tagline === defaults.tagline ? "" : tagline,
+                      });
+                    }}
+                    onBlur={() => {
+                      field.onBlur();
+                      saveText.flush();
+                      texts.setValue(key, field.value.trim() || defaults[key]);
+                    }}
                     label={t(`customization.${key}`)}
                     maxLength={key === "name" ? 28 : 64}
-                    disabled={mutation.isPending}
                     placeholder={defaults[key]}
                   />
                 )}
@@ -407,15 +408,10 @@ function ImageEditor({
                 key={art}
                 className={c.choice}
                 aria-pressed={selected === art}
-                disabled={busy}
+                disabled={reading}
                 onClick={() => {
-                  if (art === original) update(current ? null : undefined);
-                  else
-                    update(
-                      current && "art" in current && current.art === art
-                        ? undefined
-                        : { art },
-                    );
+                  if (art !== selected)
+                    update(art === original ? null : { art });
                 }}
               >
                 {logo ? (
@@ -440,7 +436,7 @@ function ImageEditor({
                     })
                   : t("customization.position")
               }
-              disabled={busy}
+              disabled={reading}
               value={
                 cover
                   ? (upload.framing?.[device] ?? upload.position)
@@ -480,7 +476,7 @@ function ImageEditor({
                 variant="default"
                 aria-describedby={`banner-rules-${id}`}
                 loading={reading}
-                disabled={busy}
+                disabled={reading}
                 leftSection={<ImagePlus size={size} aria-hidden />}
               >
                 {t(logo ? "customization.uploadLogo" : "customization.upload")}
@@ -492,18 +488,20 @@ function ImageEditor({
           </p>
         </div>
       </div>
-      {(cover || logo) && mutation.isSuccess && (
-        <p role="status">{t("overview.success")}</p>
-      )}
-      {invalid || mutation.isError ? (
+      {invalid && (
         <p role="alert" className={c.error}>
-          {t(invalid ? `customization.${invalid}` : "customization.error")}
+          {t(`customization.${invalid}`)}
         </p>
-      ) : null}
+      )}
       <SettingsActions
-        busy={mutation.isPending}
+        busy={busy || typing}
+        saved={mutation.isSuccess && !invalid}
         canRestore={canRestore && !reading}
-        canSave={dirty && !invalid && !reading}
+        retry={
+          mutation.isError && !typing
+            ? () => persist(mutation.variables)
+            : undefined
+        }
         onRestore={restore}
       />
     </form>

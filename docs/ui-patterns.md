@@ -79,7 +79,7 @@ and leave room for focus rings, long labels and the on-screen keyboard.
 - **Payments.** Place filters before the totals. Keep the income trend informational.
   Category rows open matching transactions. Preserve filters when returning from history.
 - **Settings.** Put the name and call to action before the logo picker in reading
-  order. Place the picker on the right in two columns. Keep each tab's draft intact.
+  order. Place the picker on the right in two columns. Autosave choices immediately and text after a pause or on blur. Preserve failed edits for retry. Place account details between preferences and sign-out in both menus.
 - **Interactive surfaces.** Reserve padding and border space before hover. Use the
   shared hover border on actionable rows and cards. Keep Mantine tab feedback and
   a visible keyboard focus indicator. Avoid nested buttons and decorative click targets.

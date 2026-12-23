@@ -1,5 +1,5 @@
 import { Button } from "@mantine/core";
-import { RotateCcw, Save } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { uiTokens } from "@/styles/theme";
 import c from "./settings-actions.styles.module.css";
@@ -7,13 +7,15 @@ import c from "./settings-actions.styles.module.css";
 export function SettingsActions({
   busy,
   canRestore,
-  canSave,
   onRestore,
+  saved,
+  retry,
 }: {
   busy: boolean;
   canRestore: boolean;
-  canSave: boolean;
   onRestore: () => void;
+  saved: boolean;
+  retry?: () => void;
 }) {
   const { t } = useTranslation();
   return (
@@ -21,20 +23,24 @@ export function SettingsActions({
       <Button
         type="button"
         variant="default"
-        disabled={busy || !canRestore}
+        disabled={!canRestore}
         onClick={onRestore}
         leftSection={<RotateCcw size={uiTokens.icons.action} aria-hidden />}
       >
         {t("customization.restore")}
       </Button>
-      <Button
-        type="submit"
-        disabled={busy || !canSave}
-        loading={busy}
-        leftSection={<Save size={uiTokens.icons.action} aria-hidden />}
-      >
-        {t("overview.save")}
-      </Button>
+      {retry ? (
+        <div role="alert" className={c.error}>
+          {t("customization.error")}
+          <Button type="button" variant="light" onClick={retry}>
+            {t("common.retry")}
+          </Button>
+        </div>
+      ) : (
+        <span role="status">
+          {busy ? t("overview.saving") : saved ? t("overview.success") : null}
+        </span>
+      )}
     </div>
   );
 }

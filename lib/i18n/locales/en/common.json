@@ -805,7 +805,6 @@
     "unpaid": "No payment recorded",
     "noDates": "Expirations will appear once active users have payments on record.",
     "noMatches": "No users match this filter.",
-    "save": "Save changes",
     "days": "Expiration window",
     "interval": "Days since the last assessment",
     "duration": "{{n}} days",
@@ -816,7 +815,6 @@
     "joined": "Joined",
     "dateHint": "Membership lasts one calendar month from the last recorded payment.",
     "back": "Back to list",
-    "failed": "Could not save. Check the details and try again.",
     "success": "Changes saved.",
     "today": "Today",
     "tomorrow": "Tomorrow",
@@ -826,7 +824,8 @@
     "payment": "Last payment",
     "expiryDay": "Expiration day",
     "allWeek": "Entire week",
-    "alertTitle": "Dashboard alerts"
+    "alertTitle": "Dashboard alerts",
+    "saving": "Saving…"
   },
   "customization": {
     "banners": "Banners",

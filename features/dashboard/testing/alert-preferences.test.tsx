@@ -36,13 +36,16 @@ it("retries personal alerts inline and refreshes the dashboard settings on succe
     </I18nextProvider>,
   );
   const field = await screen.findByLabelText("Anticipación del vencimiento");
-  const submit = screen.getByRole("button", { name: "Guardar cambios" });
-  expect(submit).toBeDisabled();
+  expect(screen.queryByRole("button", { name: "Guardar cambios" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Restaurar" })).toBeDisabled();
   await user.selectOptions(field, "30");
-  await user.click(submit);
   expect(await screen.findByRole("alert")).toBeVisible();
   expect(field).toHaveValue("30");
-  await user.click(submit);
+  await user.click(
+    screen.getByRole("button", {
+      name: createTestI18n("es").t("common.retry"),
+    }),
+  );
   await waitFor(() =>
     expect(screen.getByRole("status")).toHaveTextContent("Cambios guardados"),
   );
@@ -54,11 +57,14 @@ it("retries personal alerts inline and refreshes the dashboard settings on succe
     client.getQueryData(["demo", "admin", "dashboard", "settings"]),
   ).toEqual({ days: 30, interval: 60 });
   await user.selectOptions(field, "14");
-  expect(screen.queryByRole("status")).toBeNull();
+  await user.selectOptions(screen.getAllByRole("combobox")[1], "90");
+  expect(saveSettings).toHaveBeenLastCalledWith(expect.anything(), "admin", {
+    days: 14,
+    interval: 90,
+  });
   await user.click(screen.getByRole("button", { name: "Restaurar" }));
   expect(field).toHaveValue("7");
-  expect(saveSettings).toHaveBeenCalledTimes(2);
-  await user.click(submit);
+
   await waitFor(() =>
     expect(saveSettings).toHaveBeenLastCalledWith(expect.anything(), "admin", {
       days: 7,
