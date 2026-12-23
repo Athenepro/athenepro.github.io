@@ -234,26 +234,28 @@ it("switches language from the keyboard and retains focus", async () => {
   expect(usePreferencesStore.getState().language).toBe("en");
 });
 
-it(
-  "names the language toggle and its tooltip for the target locale",
-  { timeout: 8000 },
-  async () => {
-    const { user } = setup();
-    const language = screen.getByRole("button", {
-      name: "EN · Cambiar a inglés",
-    });
+it("names the language toggle and its tooltip for the target locale", async () => {
+  const { user } = setup();
+  const language = screen.getByRole("button", {
+    name: "EN · Cambiar a inglés",
+  });
+  // jsdom has no layout. Mantine hides tooltips for off-screen anchors.
+  vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
+    1024,
+  );
+  vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(
+    768,
+  );
+  vi.spyOn(language, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(200, 100, 64, 44),
+  );
 
-    await user.hover(language);
+  await user.hover(language);
 
-    await waitFor(
-      () =>
-        expect(screen.getByRole("tooltip")).toHaveTextContent(
-          "Cambiar a inglés",
-        ),
-      { timeout: 5000 },
-    );
-  },
-);
+  const tooltip = await screen.findByRole("tooltip");
+  await waitFor(() => expect(tooltip).toBeVisible());
+  expect(tooltip).toHaveTextContent("Cambiar a inglés");
+});
 
 it("keeps the preference controls when Firebase is disabled", () => {
   mocks.useFirebase.mockReturnValue({

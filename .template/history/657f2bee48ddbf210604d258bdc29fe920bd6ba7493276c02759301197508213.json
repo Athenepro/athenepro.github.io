@@ -1,0 +1,781 @@
+{
+  "id": "657f2bee48ddbf210604d258bdc29fe920bd6ba7493276c02759301197508213",
+  "head": "face70f872dc52d66e5ec6e91959b2be33f8d4ba",
+  "from": "v1.0.0-template",
+  "to": {
+    "version": "v1.1.0-template",
+    "commit": "8385696e098e0b4d7b347b34cc53576d1c19b2f8"
+  },
+  "profile": {
+    "name": "Template",
+    "slug": "template",
+    "identifier": "com.example.template",
+    "defaultLanguage": "es",
+    "version": "1.0.0",
+    "storagePrefix": "template",
+    "platforms": [
+      "web",
+      "macos",
+      "windows",
+      "linux",
+      "android",
+      "ios"
+    ],
+    "firebase": true,
+    "sqlite": true,
+    "mode": "clean"
+  },
+  "selected": [
+    "agents",
+    "ci",
+    "quality",
+    "testing",
+    "firebase",
+    "sqlite",
+    "native",
+    "design",
+    "i18n",
+    "tooling",
+    "core"
+  ],
+  "migrations": [],
+  "breaking": false,
+  "signed": false,
+  "counts": {
+    "patch": 10,
+    "seed": 0,
+    "combine": 1,
+    "preserve": 46,
+    "review": 0,
+    "conflict": 1
+  },
+  "rows": [
+    {
+      "file": ".agents/commands.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "07e739b51cd1810c339e514adf45879d4947e0b3",
+      "local": "b0f0dd11a3bb5cc83d45b03047bfd44fdf30a720",
+      "next": "5de6981da27312a8906f56d5738e1b47aeefe17f",
+      "action": "combine"
+    },
+    {
+      "file": ".agents/rules/core.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "62ed4933f0c28cc6f1dcacae7dc236605d4b66b6",
+      "local": "ffae6091518a0249ae2782378cfa5ab03c4d51a8",
+      "next": "62ed4933f0c28cc6f1dcacae7dc236605d4b66b6",
+      "action": "preserve"
+    },
+    {
+      "file": ".agents/rules/verification.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "d3216a9e8318e40677f1c40c53509610e09d7adf",
+      "local": "8a17877cd04600a59cfb52956ff65d6b43e20b63",
+      "next": "d3216a9e8318e40677f1c40c53509610e09d7adf",
+      "action": "preserve"
+    },
+    {
+      "file": ".agents/scripts/skill-contract.mjs",
+      "group": "agents",
+      "mode": "managed",
+      "kind": "customized",
+      "base": "90e9fe4c29cf4d5a9f283c326f379729dd74aff6",
+      "local": "3f5e56feeb640315167d173e454b17c8030166de",
+      "next": "90e9fe4c29cf4d5a9f283c326f379729dd74aff6",
+      "action": "preserve"
+    },
+    {
+      "file": ".agents/skills/use-firebase/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "1d9075720021a323067cf651bbac6686654b64e6",
+      "local": "113c75e888a44235f11eff6739962e5934bbc4ad",
+      "next": "1d9075720021a323067cf651bbac6686654b64e6",
+      "action": "preserve"
+    },
+    {
+      "file": ".agents/skills/use-tauri2/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "3213732503f19f532f6b5bafa63131b6e54c8901",
+      "local": "bae616b9d0294ab3f076c392ab322857619a4403",
+      "next": "3213732503f19f532f6b5bafa63131b6e54c8901",
+      "action": "preserve"
+    },
+    {
+      "file": ".agents/skills/use-template/SKILL.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "c0b7907b681a17454dbd81062cc94276b9cfabf1",
+      "local": "0e4976c702c1ea4b07c8d2fba46995e0c794ebb5",
+      "next": "9a5db5c90d7c107711c566a123908b0da8715ebd",
+      "action": "patch"
+    },
+    {
+      "file": ".agents/state/template.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "c2c442a45a31a006c458ff566563decbe91a79d0",
+      "local": "a3942c218dda04e857a1e76e86be16329ff2eef5",
+      "next": "058fed7fc6d5cb80a368adb199d078d1082d0451",
+      "action": "conflict"
+    },
+    {
+      "file": ".env.example",
+      "group": "core",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "b22acc219d1d7f54f321288bff133f8851b34647",
+      "local": "c45e800355514585d3a193ab3fe225251b6eeaba",
+      "next": "b22acc219d1d7f54f321288bff133f8851b34647",
+      "action": "preserve"
+    },
+    {
+      "file": ".github/workflows/builds.yml",
+      "group": "ci",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "67ddf5c3279dfee96f15b2146f45804ac6be7d36",
+      "local": "2986baa799982a0c99578284c004b22f40bf7495",
+      "next": "67ddf5c3279dfee96f15b2146f45804ac6be7d36",
+      "action": "preserve"
+    },
+    {
+      "file": "AGENTS.md",
+      "group": "agents",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "763a16596852d18d53d3b234163ee20be7650716",
+      "local": "d34db137f6ee84a5f844eacb2685f2a6eea6ff0b",
+      "next": "763a16596852d18d53d3b234163ee20be7650716",
+      "action": "preserve"
+    },
+    {
+      "file": "app/global-error.module.css",
+      "group": "core",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "4da08865edce82719e8f04770e49198ab3d2bc71",
+      "local": "cb9f6c597e8aa22f27f7b0add38e93ae4912594b",
+      "next": "4da08865edce82719e8f04770e49198ab3d2bc71",
+      "action": "preserve"
+    },
+    {
+      "file": "docs/content-and-ux.md",
+      "group": "design",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "42971331a2ffd8b80ed2f3fdf2807292e507fc02",
+      "local": "ca5972c4c00cdca8eae445e69e20e72a1792c952",
+      "next": "42971331a2ffd8b80ed2f3fdf2807292e507fc02",
+      "action": "preserve"
+    },
+    {
+      "file": "docs/design-style.md",
+      "group": "design",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "dd2bdc55d547c1e863379562f78132bf5b75112a",
+      "local": "ab43bd0d335c4430750e670b2bd9ee716171e932",
+      "next": "dd2bdc55d547c1e863379562f78132bf5b75112a",
+      "action": "preserve"
+    },
+    {
+      "file": "docs/notifications.md",
+      "group": "core",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "f48b38685c73cf8153056679f4686a044f9a8de5",
+      "next": "f48b38685c73cf8153056679f4686a044f9a8de5",
+      "action": "preserve"
+    },
+    {
+      "file": "docs/template-updates.md",
+      "group": "core",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "50fbba8b76567b25911cb56567d2b9edb9c46b23",
+      "local": "6e2a2542234b6402dd37f7d41d42dac2dd315917",
+      "next": "671bcef015846892f3ffb26f9842a4c3ad8db1f6",
+      "action": "patch"
+    },
+    {
+      "file": "docs/ui-patterns.md",
+      "group": "design",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "6fa92b93c1a247813017c411ce3e2bc0c1644112",
+      "local": "0cedcd7ebf502cd78144654c64f64421d99cd81c",
+      "next": "6fa92b93c1a247813017c411ce3e2bc0c1644112",
+      "action": "preserve"
+    },
+    {
+      "file": "lib/firebase/auth.ts",
+      "group": "firebase",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "300118071d72d92d42dce91e16ad30c9fbd0d18a",
+      "local": "d4bb3c8ad586ef5eb732d48b9b0d0acace338a4b",
+      "next": "300118071d72d92d42dce91e16ad30c9fbd0d18a",
+      "action": "preserve"
+    },
+    {
+      "file": "lib/firebase/config.ts",
+      "group": "firebase",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "6b9cff9904ae184458a28f3e48e5e5089f0947d3",
+      "local": "43632670ac26dbc83277d6579a07f75870115430",
+      "next": "6b9cff9904ae184458a28f3e48e5e5089f0947d3",
+      "action": "preserve"
+    },
+    {
+      "file": "lib/firebase/session.ts",
+      "group": "firebase",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "328219600e0dd60a23f2e3d706ddc7e10ad6db24",
+      "local": "08417b4f4e385643463d7b28e3f0b31f09555256",
+      "next": "328219600e0dd60a23f2e3d706ddc7e10ad6db24",
+      "action": "preserve"
+    },
+    {
+      "file": "lib/firebase/testing/runtime.test.ts",
+      "group": "firebase",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "78589d7dac6d868226b6aef24009236754fa77a8",
+      "local": "3a122b742f0ec923ba3648311baf8c8b7b32a7c9",
+      "next": "78589d7dac6d868226b6aef24009236754fa77a8",
+      "action": "preserve"
+    },
+    {
+      "file": "lib/notifications.ts",
+      "group": "core",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "50a33cb0d15c99fef85d60e387429c37130b3682",
+      "local": "66a473350cf0d57fa5eaf1ae84717b5389dcab17",
+      "next": "50a33cb0d15c99fef85d60e387429c37130b3682",
+      "action": "preserve"
+    },
+    {
+      "file": "lib/push/client.ts",
+      "group": "core",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "7a3bacefe4a55bffbeffe2d476773de9a2ca4b6c",
+      "next": "7a3bacefe4a55bffbeffe2d476773de9a2ca4b6c",
+      "action": "preserve"
+    },
+    {
+      "file": "lib/push/config.ts",
+      "group": "core",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "8432b2819c789e32f686d96d82fd1f57fad94ea5",
+      "next": "8432b2819c789e32f686d96d82fd1f57fad94ea5",
+      "action": "preserve"
+    },
+    {
+      "file": "next.config.ts",
+      "group": "core",
+      "mode": "manual",
+      "kind": "customized",
+      "base": "c8ffc679e0df2768549b70f8163dc3fb77552a31",
+      "local": "16b636044085fc0ab1913edf6eb33d5569e1d2b5",
+      "next": "c8ffc679e0df2768549b70f8163dc3fb77552a31",
+      "action": "preserve"
+    },
+    {
+      "file": "package.json",
+      "group": "core",
+      "mode": "structured",
+      "kind": "customized",
+      "base": "7b119013aee6d106557521b598d9492f7c4d4e82",
+      "local": "1685aff0b3fb9664f2fbd0202aebb97b7cce90c0",
+      "next": "7b119013aee6d106557521b598d9492f7c4d4e82",
+      "action": "preserve"
+    },
+    {
+      "file": "providers/app-providers.tsx",
+      "group": "core",
+      "mode": "manual",
+      "kind": "customized",
+      "base": "4b800a4a104c516586b4bfd26a66451354eb5be0",
+      "local": "61c3f55aeb054cca9d22aac2167e51a4bb16aaec",
+      "next": "4b800a4a104c516586b4bfd26a66451354eb5be0",
+      "action": "preserve"
+    },
+    {
+      "file": "providers/firebase-provider.tsx",
+      "group": "firebase",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "f169518b9b3326b323639c9100b0eb68f0382183",
+      "local": "1f59299e823519505521a40b0a5645e16cf73fbc",
+      "next": "f169518b9b3326b323639c9100b0eb68f0382183",
+      "action": "preserve"
+    },
+    {
+      "file": "scripts/eslint/design-system.mjs",
+      "group": "tooling",
+      "mode": "manual",
+      "kind": "customized",
+      "base": "d5f81eddb20c60a3c6c002c3c637d537846895a2",
+      "local": "a1f2daf41fbe226310f40bd63b0cf224116433fe",
+      "next": "d5f81eddb20c60a3c6c002c3c637d537846895a2",
+      "action": "preserve"
+    },
+    {
+      "file": "scripts/project/activate.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "e9df62adb4bd76c4240bb1ab9759283416c52c33",
+      "local": "4c1d99db383e7c12044f561c9ceec2e13214423c",
+      "next": "e9df62adb4bd76c4240bb1ab9759283416c52c33",
+      "action": "preserve"
+    },
+    {
+      "file": "scripts/project/compose.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "e4f28a5805f7aaa051a1129dacaae2aac672e0c4",
+      "local": "008ec47991d4a166662d27ff2671fc46fbe8122f",
+      "next": "e4f28a5805f7aaa051a1129dacaae2aac672e0c4",
+      "action": "preserve"
+    },
+    {
+      "file": "scripts/project/config.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "81035e55730e9b51fa801e2ee3c96fe005a2a935",
+      "local": "046ef388878cc0c8efb3d052a7c6fbabbd4932ed",
+      "next": "81035e55730e9b51fa801e2ee3c96fe005a2a935",
+      "action": "preserve"
+    },
+    {
+      "file": "scripts/project/manage.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "c5268dafb3b2198f8226a9fc80fa35650d0d9c2e",
+      "local": "4c4e229df7b8645b8d2e705ecfe3bb089191576e",
+      "next": "c5268dafb3b2198f8226a9fc80fa35650d0d9c2e",
+      "action": "preserve"
+    },
+    {
+      "file": "scripts/project/modules.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "ec798b1c7c79780269ba21c070d6b532f6970636",
+      "local": "a84b7725b7074d2486a954650c7d5e1dd03f62c1",
+      "next": "ec798b1c7c79780269ba21c070d6b532f6970636",
+      "action": "preserve"
+    },
+    {
+      "file": "scripts/project/native-plan.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "a9d6e4f0f3f9caf941c34f7674b86d237bffb341",
+      "local": "8be0fdf064f8e9ba693ac18bf26df89f1f800750",
+      "next": "a9d6e4f0f3f9caf941c34f7674b86d237bffb341",
+      "action": "preserve"
+    },
+    {
+      "file": "scripts/project/notifications.gz",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "09e8b2e3952fd696ce7f96244c7e44f6ad1b42a5",
+      "next": "09e8b2e3952fd696ce7f96244c7e44f6ad1b42a5",
+      "action": "preserve"
+    },
+    {
+      "file": "scripts/project/notifications.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "acbe8a6f1263d822dc5c261bb34788b0005bcd8c",
+      "next": "acbe8a6f1263d822dc5c261bb34788b0005bcd8c",
+      "action": "preserve"
+    },
+    {
+      "file": "scripts/project/product-docs.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "e06383465444d277935187dc6154c09d5f01d203",
+      "local": "e0a0d2825ec5e79163a5123b564b78b9cec301f1",
+      "next": "e06383465444d277935187dc6154c09d5f01d203",
+      "action": "preserve"
+    },
+    {
+      "file": "scripts/project/profile-tree.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "diverged",
+      "base": "825719fe94d51cbb270cf20d0b8d70943a8907d1",
+      "local": "80eff89491b23395bc446d6a68852d196963bb3c",
+      "next": "c6e27e322bc1ef8c7923ca36f4ebf433b86952da",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/project/push-doctor.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "1644be10b9b49a0d4ba343649e4423cfd0fc221d",
+      "next": "1644be10b9b49a0d4ba343649e4423cfd0fc221d",
+      "action": "preserve"
+    },
+    {
+      "file": "scripts/project/push-firebase.ts.txt",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "c68c41b97064a3044adec1be18c373b3a8a78dcf",
+      "next": "c68c41b97064a3044adec1be18c373b3a8a78dcf",
+      "action": "preserve"
+    },
+    {
+      "file": "scripts/project/transform.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "63b9e4c2e86ff61dd18f8c7d14c4b534136e9dde",
+      "local": "63b9e4c2e86ff61dd18f8c7d14c4b534136e9dde",
+      "next": "8f85d2855689f7801e3f47e136e6361205bd1b53",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/template-sync.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "f514fa2a245dae66accbcc0dacb1d75ee5f96173",
+      "local": "f514fa2a245dae66accbcc0dacb1d75ee5f96173",
+      "next": "678b7c0ee338b5a44b7ea4c3dfc0f7f4f3df917e",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/template/history.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "6395ea75a003fb9ba05a060a65fbe57e965b6196",
+      "local": "6395ea75a003fb9ba05a060a65fbe57e965b6196",
+      "next": "c61f596ed72c9c669cc1b6f7d2d9fff5fee9c410",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/template/merge.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "49cf86ce6d996cf6d86dd5d501ec4a4e6ca28013",
+      "local": "49cf86ce6d996cf6d86dd5d501ec4a4e6ca28013",
+      "next": "d5c2f6d96d134b8f4f3a1ca17d7f12ee01d2dfee",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/template/resources.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "b917bae7087200bed78ce40c901a083818a1c571",
+      "local": "b917bae7087200bed78ce40c901a083818a1c571",
+      "next": "256be72ad9c41698e73e2276e567916a9cf4ba0a",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/template/transaction.mjs",
+      "group": "tooling",
+      "mode": "merge",
+      "kind": "update",
+      "base": "e6f830ede471f59a771be6bba9828b5aa65dadb2",
+      "local": "e6f830ede471f59a771be6bba9828b5aa65dadb2",
+      "next": "c92ddb4e056146c6f506ace6792a60bd79e601f7",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/tests/notifications.test.mjs",
+      "group": "testing",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "e36dcd84e1ab7e0d7a2123bf5ea87c6a9b3c28a3",
+      "next": "e36dcd84e1ab7e0d7a2123bf5ea87c6a9b3c28a3",
+      "action": "preserve"
+    },
+    {
+      "file": "scripts/tests/template-sync.test.mjs",
+      "group": "testing",
+      "mode": "merge",
+      "kind": "update",
+      "base": "849f9a26285f1d2a041038a41f60b9a2d27931af",
+      "local": "849f9a26285f1d2a041038a41f60b9a2d27931af",
+      "next": "70010d05c0783fb8e60008c67a8a1ff6ce09fece",
+      "action": "patch"
+    },
+    {
+      "file": "scripts/ui-audit.mjs",
+      "group": "tooling",
+      "mode": "manual",
+      "kind": "customized",
+      "base": "1f00cd0d08257ccd0f7ecac43de3affabc28f46d",
+      "local": "b0ce3c1b3c227fb688303c753df6d820282deee0",
+      "next": "1f00cd0d08257ccd0f7ecac43de3affabc28f46d",
+      "action": "preserve"
+    },
+    {
+      "file": "src-tauri/Cargo.toml",
+      "group": "native",
+      "mode": "structured",
+      "kind": "customized",
+      "base": "98c5bb7d4f330c23bf59cd076cd409d9a2567f9b",
+      "local": "651fa552c2182d75efa1952ec6333dbcc01c1544",
+      "next": "98c5bb7d4f330c23bf59cd076cd409d9a2567f9b",
+      "action": "preserve"
+    },
+    {
+      "file": "src-tauri/Push.entitlements",
+      "group": "native",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "6c30c25341fc617c04e98b95c1d8ce8573950609",
+      "next": "6c30c25341fc617c04e98b95c1d8ce8573950609",
+      "action": "preserve"
+    },
+    {
+      "file": "src-tauri/build.rs",
+      "group": "native",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "9c6c5c72c5fa581ab972decd7f9b51238339a19c",
+      "local": "d860e1e6a7cac333c3cc0bc9cb67faf286b07d69",
+      "next": "9c6c5c72c5fa581ab972decd7f9b51238339a19c",
+      "action": "preserve"
+    },
+    {
+      "file": "src-tauri/src/lib.rs",
+      "group": "native",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "5838b7f41d63c588051310078bb94cd046e121a5",
+      "local": "f856079ec7d1b13d228fe9b428c80ac82605a555",
+      "next": "5838b7f41d63c588051310078bb94cd046e121a5",
+      "action": "preserve"
+    },
+    {
+      "file": "styles/theme.ts",
+      "group": "design",
+      "mode": "manual",
+      "kind": "customized",
+      "base": "2e7bb48f2ae6efd3ab2cef5cc9219f8b35a3e53d",
+      "local": "11c67a503b5dce97d14ec02f54c8a43595439c14",
+      "next": "2e7bb48f2ae6efd3ab2cef5cc9219f8b35a3e53d",
+      "action": "preserve"
+    },
+    {
+      "file": "styles/tokens.css",
+      "group": "design",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "5dc2a0e2f620a3db66d016e529a8f8b2d1e04533",
+      "local": "e9385bb569af1cd9515e311daace6c41b5a8529d",
+      "next": "5dc2a0e2f620a3db66d016e529a8f8b2d1e04533",
+      "action": "preserve"
+    },
+    {
+      "file": "template-sync.json",
+      "group": "tooling",
+      "mode": "structured",
+      "kind": "customized",
+      "base": "af46b86e108399a994715dd27cc842c0751a3780",
+      "local": "0fdde36b1b77c8a63170723847b7c72563fc69d9",
+      "next": "af46b86e108399a994715dd27cc842c0751a3780",
+      "action": "preserve"
+    },
+    {
+      "file": "testing/i18n.ts",
+      "group": "testing",
+      "mode": "merge",
+      "kind": "customized",
+      "base": "39412adbc104e67def10feb51933dac9369a3871",
+      "local": "1ef19b184028756c92e2ab15527aaeb750879c5e",
+      "next": "39412adbc104e67def10feb51933dac9369a3871",
+      "action": "preserve"
+    }
+  ],
+  "state": {
+    "template": "git@github.com:studio-norian/template.git",
+    "version": "v1.1.0-template",
+    "schemaVersion": 2,
+    "commit": "8385696e098e0b4d7b347b34cc53576d1c19b2f8",
+    "groups": {
+      "agents": {
+        "version": "v1.1.0-template",
+        "commit": "8385696e098e0b4d7b347b34cc53576d1c19b2f8"
+      },
+      "ci": {
+        "version": "v1.1.0-template",
+        "commit": "8385696e098e0b4d7b347b34cc53576d1c19b2f8"
+      },
+      "quality": {
+        "version": "v1.1.0-template",
+        "commit": "8385696e098e0b4d7b347b34cc53576d1c19b2f8"
+      },
+      "testing": {
+        "version": "v1.1.0-template",
+        "commit": "8385696e098e0b4d7b347b34cc53576d1c19b2f8"
+      },
+      "firebase": {
+        "version": "v1.1.0-template",
+        "commit": "8385696e098e0b4d7b347b34cc53576d1c19b2f8"
+      },
+      "sqlite": {
+        "version": "v1.1.0-template",
+        "commit": "8385696e098e0b4d7b347b34cc53576d1c19b2f8"
+      },
+      "native": {
+        "version": "v1.1.0-template",
+        "commit": "8385696e098e0b4d7b347b34cc53576d1c19b2f8"
+      },
+      "design": {
+        "version": "v1.1.0-template",
+        "commit": "8385696e098e0b4d7b347b34cc53576d1c19b2f8"
+      },
+      "i18n": {
+        "version": "v1.1.0-template",
+        "commit": "8385696e098e0b4d7b347b34cc53576d1c19b2f8"
+      },
+      "tooling": {
+        "version": "v1.1.0-template",
+        "commit": "8385696e098e0b4d7b347b34cc53576d1c19b2f8"
+      },
+      "core": {
+        "version": "v1.1.0-template",
+        "commit": "8385696e098e0b4d7b347b34cc53576d1c19b2f8"
+      }
+    },
+    "profile": {
+      "name": "Template",
+      "slug": "template",
+      "identifier": "com.example.template",
+      "defaultLanguage": "es",
+      "version": "1.0.0",
+      "storagePrefix": "template",
+      "platforms": [
+        "web",
+        "macos",
+        "windows",
+        "linux",
+        "android",
+        "ios"
+      ],
+      "firebase": true,
+      "sqlite": true,
+      "mode": "clean"
+    },
+    "modified": false,
+    "migrations": [
+      "001-identity",
+      "002-extensions",
+      "003-feature-contracts",
+      "004-capabilities",
+      "005-norian",
+      "006-notifications"
+    ],
+    "lastUpdate": "e79f2d577ec1efc765ef756610f792300bb2c485f9fb810c85faeaa113ac7896"
+  },
+  "file": ".template-sync.json",
+  "files": {
+    ".agents/commands.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "2140bde4d05e6cddbaa765d1a5c77cfe778c6f81"
+    },
+    ".agents/skills/use-template/SKILL.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "09078ac13f6d7e9a3a5f2df8daac1319a4dd0ba1"
+    },
+    ".agents/state/template.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "b9fcd738007840909ee5894d97ac0a5bfbdfe3c7"
+    },
+    "docs/template-updates.md": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "245d2e5987638640d3236586e57514509592bde1"
+    },
+    "features/auth/components/testing/login-preferences.test.tsx": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "6a63a1cc97ac372f094278a4d8d035c739614ce4"
+    },
+    "scripts/project/profile-tree.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "019e591be317e01013ff0e81ec755c229f374cc6"
+    },
+    "scripts/project/transform.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "8f85d2855689f7801e3f47e136e6361205bd1b53"
+    },
+    "scripts/template-sync.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "678b7c0ee338b5a44b7ea4c3dfc0f7f4f3df917e"
+    },
+    "scripts/template/history.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "c61f596ed72c9c669cc1b6f7d2d9fff5fee9c410"
+    },
+    "scripts/template/merge.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "d5c2f6d96d134b8f4f3a1ca17d7f12ee01d2dfee"
+    },
+    "scripts/template/resources.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "256be72ad9c41698e73e2276e567916a9cf4ba0a"
+    },
+    "scripts/template/transaction.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "c92ddb4e056146c6f506ace6792a60bd79e601f7"
+    },
+    "scripts/tests/template-sync.test.mjs": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "70010d05c0783fb8e60008c67a8a1ff6ce09fece"
+    }
+  },
+  "validated": true,
+  "adaptations": [
+    "features/auth/components/testing/login-preferences.test.tsx"
+  ],
+  "reviewed": [
+    ".agents/state/template.md"
+  ]
+}

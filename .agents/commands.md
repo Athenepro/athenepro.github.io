@@ -91,20 +91,20 @@ conflict procedures.
 
 | Command | Purpose / requirements |
 | --- | --- |
-| `npm run agent:context` | Use -- --task TEXT for local skill suggestions, product facts, acceptance evidence and checks. Reads configuration only. |
-| `npm run agent:verify` | Pass -- --task TEXT to run recommended checks in order. Review manual acceptance separately. |
-| `npm run template:doctor` | Read-only risk summary of template changes. Accepts plan selectors including --to and --no-fetch. Dirty, pending or review-required plans exit nonzero. |
-| `npm run template:imports` | Preview a public import migration with -- --file PATH. --write only changes an owned pending candidate. Review and stage separately. |
 | `npm run template:sync -- --from <tag> [--to <tag-or-full-commit>] [--apply]` | Preview or apply from a clean Git checkout. Use --template URL or TEMPLATE_REPO_URL, --list, --no-fetch for local tags, --state FILE or --set-baseline TAG for initial adoption. Applying trusted releases requires npm, Chromium and Rust for native products. |
 | `npm run template:plan` | Inspect a release without modifying the product. Review the inferred profile and local ignore changes. Accepts --json, --only, --exclude and --signed (tags only). |
 | `npm run template:diff` | Show the candidate patch and review decisions. |
 | `npm run template:apply` | Rebuild a trusted plan with --to and --plan-id, install, verify and stage it. Full commit targets require the plan ID. |
-| `npm run template:status` | Show local pins, dirty status, candidate location and review entries. |
+| `npm run template:status` | Show pins, dirty status, candidate, retained choices, unresolved conflicts and staged paths eligible or ineligible for --adapt. |
 | `npm run template:history` | Show tracked update reports. |
 | `npm run template:continue` | Revalidate the isolated candidate. Use --accept-reviewed after staging manual decisions there. Repeat --adapt PATH for each additional reviewed product file. |
 | `npm run template:abort` | Discard the pending candidate and its resolutions. |
 | `npm run template:rollback` | Verify and stage the inverse of the latest committed update if its files are unchanged. |
 | `npm run template:adopt` | Use --to TAG to verify and record an initial known baseline without applying changes. |
+| `npm run agent:context` | Use -- --task TEXT for local skill suggestions, product facts, acceptance evidence and checks. Reads configuration only. |
+| `npm run agent:verify` | Pass -- --task TEXT to run recommended checks in order. Review manual acceptance separately. |
+| `npm run template:doctor` | Read-only risk summary of template changes. Accepts plan selectors including --to and --no-fetch. Dirty, pending or review-required plans exit nonzero. |
+| `npm run template:imports` | Preview a public import migration with -- --file PATH. --write only changes an owned pending candidate. Review and stage separately. |
 | `npm run test:template` | Run offline Node regressions for manifest validation, tag and full commit selection, scoped patch application, local-path preservation and conflict recovery. Creates and removes fixtures under ignored `node_modules/.cache/template-sync-fixtures/`; no network or application build. Included in `check:all`. |
 
 ## Browser E2E

@@ -5,8 +5,10 @@ ownership.
 
 ## Current
 
-- AthenePro is a derived checkout. [Recorded baseline](../../.template-sync.json)
-  is `v1.0.0-template`. Check group pins before planning an update.
+- AthenePro is a derived checkout. Read the [template baseline and group pins](../../.template-sync.json)
+  before planning an update. Keep the product version independent.
+  Check `template:status` for retained choices and staged adaptations.
+  Workspace routes belong to AthenePro. Keep starter tour imports out of them.
   [Ownership](../../template-sync.json) distinguishes shared, regenerated and
   product-local paths. Keep product adaptations when merging shared guides.
 - The generator and release tagging job belong to the source template.
