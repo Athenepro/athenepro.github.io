@@ -851,7 +851,7 @@
     "removeUser": "Delete user",
     "removePayment": "Delete payment",
     "removeRating": "Delete assessment",
-    "loginHint": "Each device will show changes after its first sign-in.",
+    "loginHint": "The name, tagline, palette, logo and cover are visible before sign-in. Use only public content.",
     "upload": "Upload your own image",
     "format": "JPG, PNG or WebP · Up to 8 MB and 40 megapixels. Avoid personal data.",
     "position": "Vertical alignment",

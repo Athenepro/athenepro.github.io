@@ -7,6 +7,7 @@ import {
   doc,
   onSnapshot,
   type Firestore,
+  type QueryDocumentSnapshot,
 } from "firebase/firestore";
 import { useLiveQuery } from "@/lib/query/use-live-query";
 import { usePreferencesStore } from "@/stores/preferences";
@@ -37,6 +38,58 @@ function useBannerClient() {
   return { key, db, user, project, status };
 }
 
+function parseBanners(
+  docs: Iterable<{ id: string; data: () => Record<string, unknown> }>,
+) {
+  const data: Banners = {};
+  for (const item of docs) {
+    if (item.id === "palette") {
+      const name: unknown = item.data().name;
+      if (isPalette(name)) data.palette = name;
+      continue;
+    }
+    if (item.id === "identity") {
+      data.identity = identitySchema.safeParse(item.data()).data;
+      continue;
+    }
+    if (item.id === "logo") {
+      data.logo = logoSchema.safeParse(item.data()).data;
+      continue;
+    }
+    const id = locations.find((value) => value === item.id);
+    const banner = bannerSchema.safeParse(item.data());
+    if (id && banner.success) data[id] = banner.data;
+  }
+  return data;
+}
+
+// Signed-out sessions can fetch individual login assets but cannot list appBanners.
+const loginAssets = ["palette", "identity", "logo", "login"] as const;
+function watchLogin(
+  db: Firestore,
+  next: (data: Banners) => void,
+  fail: () => void,
+) {
+  const docs = new Map<string, QueryDocumentSnapshot>();
+  const pending = new Set(loginAssets);
+  const stop = loginAssets.map((id) =>
+    onSnapshot(
+      doc(db, "appBanners", id),
+      { includeMetadataChanges: true },
+      (snapshot) => {
+        if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites)
+          return;
+        if (snapshot.exists()) docs.set(id, snapshot);
+        else docs.delete(id);
+        pending.delete(id);
+        if (!pending.size) next(parseBanners(docs.values()));
+      },
+      fail,
+    ),
+  );
+  return () => stop.forEach((unsubscribe) => unsubscribe());
+}
+
 function watchBanners(
   db: Firestore,
   next: (data: Banners) => void,
@@ -48,26 +101,7 @@ function watchBanners(
     (snapshot) => {
       if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites)
         return;
-      const data: Banners = {};
-      for (const item of snapshot.docs) {
-        if (item.id === "palette") {
-          const name: unknown = item.data().name;
-          if (isPalette(name)) data.palette = name;
-          continue;
-        }
-        if (item.id === "identity") {
-          data.identity = identitySchema.safeParse(item.data()).data;
-          continue;
-        }
-        if (item.id === "logo") {
-          data.logo = logoSchema.safeParse(item.data()).data;
-          continue;
-        }
-        const id = locations.find((value) => value === item.id);
-        const banner = bannerSchema.safeParse(item.data());
-        if (id && banner.success) data[id] = banner.data;
-      }
-      next(data);
+      next(parseBanners(snapshot.docs));
     },
     fail,
   );
@@ -143,10 +177,11 @@ export function useEditor(slot: Slot) {
 
 export function useBanners() {
   const { project, db, key, user, status } = useBannerClient();
+  const signedOut = status === "unauthenticated";
   const query = useLiveQuery(
     key,
-    user && status === "authenticated" ? db : undefined,
-    watchBanners,
+    signedOut || (user && status === "authenticated") ? db : undefined,
+    signedOut ? watchLogin : watchBanners,
   );
   const { data } = query;
   useEffect(() => {

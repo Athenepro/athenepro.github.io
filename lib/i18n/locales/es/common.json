@@ -851,7 +851,7 @@
     "removeUser": "Eliminar usuario",
     "removePayment": "Eliminar pago",
     "removeRating": "Eliminar valoración",
-    "loginHint": "Cada dispositivo mostrará los cambios después de su primer inicio de sesión.",
+    "loginHint": "El nombre, el lema, la paleta, el logo y la portada son visibles antes de iniciar sesión. Usa solo contenido público.",
     "upload": "Subir imagen propia",
     "format": "JPG, PNG o WebP · Hasta 8 MB y 40 megapíxeles. Evita datos personales.",
     "position": "Encuadre vertical",

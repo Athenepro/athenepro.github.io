@@ -19,6 +19,8 @@ import { SettingsPage } from "../components/settings-page";
 
 const db = vi.hoisted(() => ({
   anonymous: false,
+  signedOut: false,
+  publicRead: vi.fn(),
   firestore: {},
   unsubscribe: vi.fn(),
   listen: vi.fn(),
@@ -29,11 +31,15 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock("firebase/firestore", () => ({
   onSnapshot: (
-    _: unknown,
+    path: string,
     __: unknown,
     next: (snapshot: unknown) => void,
     fail: () => void,
   ) => {
+    if (path !== "appBanners") {
+      db.publicRead(path, next);
+      return db.unsubscribe;
+    }
     db.listen(next);
     void db
       .read()
@@ -64,8 +70,8 @@ vi.mock("@/providers/firebase-provider", () => ({
             app: { options: { projectId: "test" } },
             firestore: db.firestore,
           },
-          user: { uid: "admin" },
-          status: "authenticated",
+          user: db.signedOut ? null : { uid: "admin" },
+          status: db.signedOut ? "unauthenticated" : "authenticated",
         },
 }));
 vi.mock("@/lib/firebase/client", () => ({
@@ -681,4 +687,62 @@ it("accepts remote identity edits after saving but preserves an unsaved draft", 
       tagline: "",
     }),
   );
+});
+
+it("subscribes only to the four public documents before login and detaches them on sign-in", async () => {
+  db.signedOut = true;
+  db.read.mockResolvedValue({ docs: [] });
+  try {
+    const view = renderHook(useBanners, queryScope());
+    expect(db.publicRead.mock.calls.map(([path]) => path)).toEqual([
+      "appBanners/palette",
+      "appBanners/identity",
+      "appBanners/logo",
+      "appBanners/login",
+    ]);
+    expect(db.read).not.toHaveBeenCalled();
+    const emit = (id: string, value?: object, metadata = {}) => {
+      const [, next] = db.publicRead.mock.calls.find(
+        ([path]) => path === "appBanners/" + id,
+      )!;
+      next({ metadata, id, exists: () => !!value, data: () => value });
+    };
+    act(() => {
+      emit("identity", { name: "Club", tagline: "Practice" });
+      emit("logo", { art: "heart" });
+      emit("login", { art: "runner" });
+      emit("palette", { name: "Ayu" }, { fromCache: true });
+      emit("palette", { name: "Ayu" }, { hasPendingWrites: true });
+    });
+    expect(view.result.current.query.data).toBeUndefined();
+    act(() => emit("palette", { name: "Dracula" }));
+    await waitFor(() =>
+      expect(usePreferencesStore.getState().palette).toBe("Dracula"),
+    );
+    expect(view.result.current.banners).toMatchObject({
+      identity: { name: "Club" },
+      logo: { art: "heart" },
+      login: { art: "runner" },
+    });
+    act(() => {
+      emit("palette", { name: "Ayu" });
+      emit("logo");
+    });
+    await waitFor(() =>
+      expect(usePreferencesStore.getState().palette).toBe("Ayu"),
+    );
+    expect(view.result.current.banners.logo).toBeUndefined();
+    act(() => emit("palette"));
+    await waitFor(() =>
+      expect(usePreferencesStore.getState().palette).toBe("Nord"),
+    );
+    expect(db.commit).not.toHaveBeenCalled();
+    db.signedOut = false;
+    view.rerender();
+    expect(db.unsubscribe).toHaveBeenCalledTimes(4);
+    await waitFor(() => expect(view.result.current.query.data).toEqual({}));
+    expect(db.read).toHaveBeenCalledOnce();
+  } finally {
+    db.signedOut = false;
+  }
 });
