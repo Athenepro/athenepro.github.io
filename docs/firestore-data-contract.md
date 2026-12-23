@@ -6,23 +6,19 @@ write invariants. It is a design contract, not proof that the model is deployed;
 current implementation and verification evidence live in
 [Firebase state](../.agents/state/firebase.md).
 
-Firestore is schemaless. Enforce this contract through TypeScript types, Zod
-validation at write boundaries and Security Rules. The executable Zod
-counterpart lives in [`lib/firebase/schemas.ts`](../lib/firebase/schemas.ts).
-Firebase Auth remains the source of truth for accounts and credentials; this
-contract describes the profile and product records that reference an Auth
-account.
+Staff accounts live in Firebase Authentication. Client profiles, assessments
+and payments live in Firestore. A profile never grants sign-in access.
+The [Zod schemas](../lib/firebase/schemas.ts) describe accepted data.
+The [Firestore rules](../firebase/firestore.rules) control access without
+enforcing these field constraints.
 
 ## Conventions
 
 - Field names use `camelCase`.
 - Dates use Firestore `Timestamp` values written with `serverTimestamp()`, never
   ISO strings or millisecond numbers.
-- `users/{uid}` uses a unique profile document ID. When the profile is linked to
-  a Firebase Auth account, use the Auth UID; otherwise use a Firestore-generated
-  ID. The document stores `uid` as a required mirror of that ID; both values must
-  match.
-- `settings/app` is a singleton document.
+- `uid` in a client path is a Firestore-generated profile ID.
+  `adminUid` in dashboard preferences is the signed-in staff member's Auth UID.
 - `payments` and `tests` are subcollections under `users/{uid}`. Each payment or
   test is its own document; the document ID is `paymentId` or `testId`, and the
   document also stores that ID as a field.
@@ -32,8 +28,9 @@ account.
   point value.
 - `null` or an omitted optional field means "not captured". Do not use empty
   strings as placeholders.
-- Do not store binaries in Firestore. Photo fields hold a Firebase Storage object
-  path or a download URL, using one convention consistently.
+- Store assessment photos and protocol references in Storage and save the
+  download URL in Firestore. Branding uploads have their own size and format
+  limits under `appBanners`.
 - The current authorization model grants every authenticated account read/write
   access to application data. This contract is compatible with that administrator-only
   model, but the data includes personal and financial information and must never
@@ -42,13 +39,13 @@ account.
 ## Document paths
 
 ```text
-settings/app
+settings/app (legacy)
 appBanners/{location}
 dashboardPreferences/{adminUid}
-  days/{YYYY-MM-DD}
+  days/{YYYY-MM-DD} (legacy)
 
 users (collection)
-  {uid} (document; ID = Firebase Auth UID)
+  {uid} (document; ID = Firestore profile ID)
     payments (subcollection)
       {paymentId} (document; ID = paymentId)
     tests (subcollection)
@@ -73,16 +70,9 @@ users (collection)
 
 ### Why subcollections
 
-Payments and tests are subcollections of the user document because ownership is
-expressed by the path, per-user reads need no extra filter, Security Rules can
-scope access by `{uid}`, and history can grow without the parent document's
-1 MiB limit. Cross-user queries use collection-group queries with the
-corresponding index.
-
-A top-level `tests` or `payments` collection with a `uid` field is a valid
-alternative when global queries dominate, but it duplicates ownership in every
-document and requires a `where("uid", "==", uid)` filter for per-user reads. It
-does not fit this contract as well as the subcollection layout.
+A profile's history grows independently of its document. Profile deletion
+removes only the parent document. Check child records and Storage objects
+separately when planning a cleanup or recovery.
 
 ## Shared type aliases
 
@@ -121,7 +111,9 @@ localized defaults. The same access and signed-out device caching apply.
 
 ## `settings/app`
 
-Singleton application settings.
+Legacy singleton retained for interpreting older records. Language and theme
+are device preferences. Use `appBanners` for shared branding and
+`dashboardPreferences` for the staff member's reminder periods.
 
 | Field       | Firestore type | TypeScript type | Required | Constraint                                        |
 | ----------- | -------------- | --------------- | -------- | ------------------------------------------------- |
@@ -139,27 +131,17 @@ export type SettingsDocument = {
 
 ## `users/{uid}`
 
-`users` is a top-level collection. Each user is one document at `users/{uid}`.
-`{uid}` is the unique profile ID: use the Firebase Auth UID when the profile is
-linked to an Auth account, or a Firestore-generated ID otherwise. Do not use
-email, name or phone number as the user ID.
-
-The document also stores `uid` as a required field. Its value must always equal
-the document ID. The document ID remains the primary key; `uid` is a convenience
-mirror for client code, exports and queries. Keep both values in sync when
-creating or migrating a user.
-
-Creating or deleting Firebase Auth accounts is outside this client contract; the
-administrator app manages profile documents only. To link an existing Auth
-account, create the profile with the Auth UID as its document ID.
+Create a document with an automatically generated ID and copy that ID into
+`uid`. Preserve it during edits and migrations. Never derive it from a staff
+account, email address, name or phone number.
 
 | Field                   | Firestore type | TypeScript type | Required | Constraint                                                                  |
 | ----------------------- | -------------- | --------------- | -------- | --------------------------------------------------------------------------- |
-| `uid`                   | string         | `string`        | yes      | Must equal the document ID. Use the Auth UID when linked to Auth.           |
+| `uid`                   | string         | `string`        | yes      | Must equal the profile document ID.                                         |
 | `fullName`              | string         | `string`        | yes      | Trimmed, 1-120 characters.                                                  |
 | `age`                   | number         | `number`        | yes      | Integer from 0 to 120. See [Age](#age).                                     |
 | `phoneNumber`           | string         | `string`        | yes      | 10-digit Colombian phone (e.g. `3001234567`) or E.164 international format. |
-| `email`                 | string         | `string`        | yes      | Lower-case profile copy of the Auth email. Auth owns login identity.        |
+| `email`                 | string         | `string`        | yes      | Lower-case client contact email.                                            |
 | `gender`                | string         | `Gender`        | yes      | Value from the `Gender` union.                                              |
 | `emergencyContactName`  | string         | `string`        | yes      | Trimmed, 1-120 characters.                                                  |
 | `emergencyContactPhone` | string         | `string`        | yes      | 10-digit Colombian phone (e.g. `3009876543`) or E.164 international format. |
@@ -211,7 +193,7 @@ export type Payment = {
 | Field           | Firestore type | TypeScript type  | Required | Constraint                                                                                                    |
 | --------------- | -------------- | ---------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
 | `paymentId`     | string         | `string`         | yes      | Must equal the document ID.                                                                                   |
-| `paymentNumber` | number         | `number`         | yes      | Integer greater than or equal to 1. The first payment is `1`, the second is `2`, and so on. Unique per user.  |
+| `paymentNumber` | number         | `number`         | yes      | Integer greater than or equal to 1. Per-profile sequence starting at 1.                                       |
 | `createdAt`     | timestamp      | `Timestamp`      | yes      | Written with `serverTimestamp()` on create.                                                                   |
 | `amountCents`   | number         | `number`         | yes      | Integer greater than or equal to 0, in minor currency units. `1234` means `12.34` for a two-decimal currency. |
 | `currency`      | string         | `string`         | yes      | ISO 4217 code, for example `USD` or `ARS`.                                                                    |
@@ -245,9 +227,9 @@ await setDoc(paymentRef, {
 await deleteDoc(paymentRef);
 ```
 
-Firestore does not enforce uniqueness of `paymentNumber`. Assign it in a
-transaction or with a user-level counter so two clients cannot create the same
-sequence number for one user.
+Use `paymentId` for identity. The client adds one to the highest remaining
+`paymentNumber` for the profile. Concurrent writes can produce the same number,
+and deleting the last payment can make its number available again.
 
 ## `users/{uid}/tests/{testId}`
 
@@ -455,63 +437,45 @@ await deleteDoc(doc(db, "users", uid, "tests", testId));
 
 ## Naming corrections
 
-| Supplied name                  | Contract name                                                         | Reason                                                                   |
-| ------------------------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `paids`                        | `payments`                                                            | Correct plural noun for the payment subcollection.                       |
-| `payId`                        | `paymentId`                                                           | Standard document ID and mirror field name.                              |
-| `testID`                       | `testId`                                                              | `camelCase` field naming.                                                |
-| `payNumber`                    | `paymentNumber`                                                       | Clear, explicit field name.                                              |
-| `payMethod`                    | `paymentMethod`                                                       | Full word instead of an abbreviation.                                    |
-| `value`                        | `amountCents`                                                         | Money is an integer in minor units; `currency` completes the value.      |
-| `cardiovascular`               | `cardiovascularRuffier`                                               | Names the specific Ruffier protocol.                                     |
-| `pulseAtTheEnd`                | `p1PostExercisePulse`                                                 | Explicit protocol phase and unit.                                        |
-| `pulseAfterRecovery`           | `p2Recovery1MinPulse`                                                 | Explicit protocol phase, duration and unit.                              |
-| `biceps` (ambiguous old field) | `girthsCm.leftBicep` / `girthsCm.rightBicep` and `skinfoldsMm.biceps` | Separates circumference from skinfold and records the side.              |
-| `uid`                          | `uid` field and document ID                                           | The field mirrors the Auth UID; the document ID remains the primary key. |
+| Supplied name                  | Contract name                                                         | Reason                                                              |
+| ------------------------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `paids`                        | `payments`                                                            | Correct plural noun for the payment subcollection.                  |
+| `payId`                        | `paymentId`                                                           | Standard document ID and mirror field name.                         |
+| `testID`                       | `testId`                                                              | `camelCase` field naming.                                           |
+| `payNumber`                    | `paymentNumber`                                                       | Clear, explicit field name.                                         |
+| `payMethod`                    | `paymentMethod`                                                       | Full word instead of an abbreviation.                               |
+| `value`                        | `amountCents`                                                         | Money is an integer in minor units; `currency` completes the value. |
+| `cardiovascular`               | `cardiovascularRuffier`                                               | Names the specific Ruffier protocol.                                |
+| `pulseAtTheEnd`                | `p1PostExercisePulse`                                                 | Explicit protocol phase and unit.                                   |
+| `pulseAfterRecovery`           | `p2Recovery1MinPulse`                                                 | Explicit protocol phase, duration and unit.                         |
+| `biceps` (ambiguous old field) | `girthsCm.leftBicep` / `girthsCm.rightBicep` and `skinfoldsMm.biceps` | Separates circumference from skinfold and records the side.         |
+| `uid`                          | `uid` field and document ID                                           | The field mirrors the Firestore profile ID.                         |
 
 `rightSide` and `leftSide` are kept as supplied because they are more explicit
 than the previous `right` and `left` names.
 
 ## Indexes
 
-The contract needs no composite index by itself. Add indexes to
-`firebase/firestore.indexes.json` only when a query requires them.
-
-Likely candidates:
-
-| Collection             | Fields                                   | Use                               |
-| ---------------------- | ---------------------------------------- | --------------------------------- |
-| `users`                | `status` ascending, `fullName` ascending | List active users sorted by name. |
-| `users/{uid}/payments` | `paymentNumber` ascending                | Payment history in sequence.      |
-| `users/{uid}/tests`    | `createdAt` descending                   | Test history, newest first.       |
-
-If the application queries payments or tests across all users, define the
-corresponding collection-group index instead of a per-user index.
+The directory orders profiles by `fullName`. Assessment history orders by
+`createdAt` descending. Payment numbering reads the highest `paymentNumber`.
+The ledger and dashboard also query the `payments` and `tests` collection
+groups. Accept only direct profile subcollection paths. Keep required custom
+indexes in [firestore.indexes.json](../firebase/firestore.indexes.json).
 
 ## Security and integrity notes
 
-- Keep the administrator-only boundary. In particular, never expose `email`,
-  phone numbers, emergency contacts, payments or test photos publicly.
-- Validate writable fields in Security Rules: enums, integer ranges, positive
-  measurements and server timestamps.
-- Validate that `users/{uid}.uid == uid`, `payments/{paymentId}.paymentId ==
-paymentId` and `tests/{testId}.testId == testId`. The mirror fields must never
-  diverge from the document IDs.
-- Prevent clients from changing `createdAt` after creation and require
-  `updatedAt == request.time` on updates.
-- Add rules for the `payments` and `tests` subcollections, not only the parent
-  `users/{uid}` document.
-- Assign `paymentNumber` in a transaction or with a user-level counter so two
-  clients cannot create the same sequence number for one user.
-- Firestore documents are limited to 1 MiB. Photo values must be references, not
-  binaries.
-- Enforce photo MIME type, size and ownership in Storage rules; Firestore only
-  stores the reference.
+- Every signed-in account shares access to application documents, including
+  dashboard preferences. Keep staff provisioning in [Firebase administration](../firebase/README.md).
+- Keep document IDs and mirror fields equal. Preserve `createdAt` on edits.
+  Validate imports separately because they can bypass client validation.
+- Treat contact details, exports, payment records and photo URLs as private.
+  Check [Storage rules](../firebase/storage.rules) separately before uploading
+  or restoring photos. See [Firebase limits](../.agents/state/firebase.md#limits).
 
 ## Example documents
 
 ```jsonc
-// settings/app
+// settings/app (legacy)
 {
   "locale": "es",
   "theme": "auto",
@@ -520,7 +484,7 @@ paymentId` and `tests/{testId}.testId == testId`. The mirror fields must never
 ```
 
 ```jsonc
-// users/{uid} — document ID = Firebase Auth UID
+// users/{uid} — document ID = Firestore profile ID
 {
   "uid": "UID",
   "fullName": "Ana Perez",

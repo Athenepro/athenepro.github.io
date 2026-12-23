@@ -1,77 +1,48 @@
 # Firebase State
 
-Read when configuring Firebase, using its client/session or changing authorization.
+Read before changing client initialization, access, data paths or recovery.
+See [Firebase administration](../../firebase/README.md) for setup and backups,
+and the [data contract](../../docs/firestore-data-contract.md) for record shapes.
 
 ## Current
 
-- Optional modular Web SDK; disabled unless `NEXT_PUBLIC_FIREBASE_ENABLED=true`
-  and valid public configuration are present.
-- `lib/firebase/` owns initialization and auth helpers;
-  `providers/firebase-provider.tsx` exposes `useFirebase()` and
-  `getFirebaseClient()`.
-- Each email/password sign-in applies Firebase browser session persistence by
-  default, or local persistence when the login form's remember-me option is
-  selected, before calling the sign-in API.
-- Services: Auth (email/password and custom token), Firestore, Storage, Functions
-  client and optional RTDB.
-- Admin-only model: Firestore grants any signed-in account read/write access to
-  app data. Repository rules also reserve two legacy collection names.
-  Signed-out requests are denied. Storage and RTDB stay scoped to each
-  UID namespace, and Storage uploads are limited to 10 MiB. Accounts are provisioned
-  manually; public registration must stay disabled in Firebase Console.
-- The `/users` workspace stores profile documents in the top-level `users`
-  collection. Each document ID is a unique profile ID mirrored by `uid`; profiles
-  do not create or delete Firebase Auth accounts. The `/ratings` workspace stores
-  rating documents in each profile's `users/{uid}/tests` subcollection, with
-  document IDs mirrored by `testId`. Rating photos upload to
-  `users/{uid}/tests/{testId}/` and protocol reference images to
-  `users/{uid}/tests/{testId}/references/`; the resulting download URLs are stored
-  in Firestore. The `/payments` workspace stores manual payment documents in
-  each profile's `users/{uid}/payments` subcollection with mirrored `paymentId`,
-  per-user `paymentNumber`, `amountCents`, `currency`, `paymentMethod`, `concept`,
-  `note` and server `createdAt`; QR and Bre-B key values are static client
-  constants and no automatic bank confirmation exists. The authenticated ledger
-  reads a server snapshot of the payments collection group, validates direct
-  profile payment paths and refreshes after creation and deletion. Temporary `/users` CRUD
-  verification documents were removed.
-- Dashboard reads the tests collection group, payment ledger, user directory,
-  and `dashboardPreferences/{adminUid}` for alert settings. Expiration
-  is derived from the latest payment per user and is never written separately.
-- Authenticated administrators share optional JPEG banners in `appBanners/{location}`. Only the login image is cached for signed-out use.
-- Emulators: Auth 9099, Firestore 8080, Storage 9199 and RTDB 9000 for
-  `demo-template`.
-- Local `.env.local` and the Pages workflow target project `athenepro-2f600`.
-- Local `.env.local` stores private `FIREBASE_TEST_*` credentials for automated
-  tests and development-only login prefill. The server page passes them only when
-  `NODE_ENV=development`; production exports contain no values. Never expose them
-  through `NEXT_PUBLIC_*` or commit `.env.local`.
-- The deployed Firestore rule allows any authenticated user to read and write the
-  entire database, without per-user isolation.
-
-## Verified
-
-- 2026-11-24: `npm run test:firebase:rules` passed all 5 authorization tests.
-- 2026-12-09: the same suite passed with the admin full-access Firestore rule,
-  including cross-account read/write on arbitrary paths and signed-out denial.
-- 2026-12-01: email/password sign-in succeeded for the local test account.
-- 2026-12-01: authenticated Firestore write, read and delete succeeded from both
-  Node and the live GitHub Pages origin. Test documents were removed.
-- 2026-12-09: the `/users` create, list, update and delete flow passed manually in
-  Chromium at desktop and mobile widths against the configured project. The
-  temporary profile document was deleted.
-- Cloud setup, billing, authorized domains and production IAM remain external.
+- The modular Web SDK requires `NEXT_PUBLIC_FIREBASE_ENABLED=true` and public
+  configuration. `lib/firebase/` owns initialization. The provider exposes
+  `useFirebase()` and `getFirebaseClient()`. Email/password login defaults to
+  session persistence. Remember me switches to local persistence before sign-in.
+- Staff accounts are provisioned in Authentication. Keep self-registration
+  disabled. Every authenticated account can read and change shared application
+  documents. There is no allowlist or role check. Signed-out access is denied.
+  [Repository rules](../../firebase/firestore.rules) also block two retired
+  registration collections. Check deployed rules separately.
+- Firestore generates client profile IDs. Profile CRUD never changes Auth.
+  The dashboard reads profiles, payment and assessment collection groups and
+  `dashboardPreferences/{adminUid}`. Staff-specific paths organize preferences
+  within shared access. Expiration dates are derived from payments.
+- `appBanners` stores shared branding. The last login image, logo and identity
+  can appear from the device cache while signed out. Keep these assets public-safe.
+- The Pages project is `athenepro-2f600`. Emulators use `demo-template` with
+  Auth 9099, Firestore 8080, Storage 9199 and optional Realtime Database 9000.
+  Private `FIREBASE_TEST_*` values in ignored `.env.local` are development-only
+  login prefill. Emulator rule tests supply their own identities.
 
 ## Limits
 
-- The admin boundary depends on the Firebase Console Email/Password provider staying
-  closed to self-registration; no allowlist, custom claim or in-app role check exists.
-  Any account created by another path inherits access to application documents.
-- No App Check, Analytics, Remote Config, AI, SQL Connect or Function
-  implementation.
-- No native permissions were added; OAuth popup/redirect on Tauri origins is not
-  assumed.
-- Rating deletion removes only the Firestore document; previously uploaded
-  Storage objects are not deleted or replaced when a rating is deleted or an image
-  is swapped. Payment deletion removes only the payment Firestore document; it
-  does not update bank records.
-- Emulator evidence does not prove cloud or installed-device behavior.
+- Storage and Realtime Database scope user paths to the signed-in Auth UID.
+  Rating uploads use `users/{profileUid}/tests/{testId}/`, including a
+  `references/` folder. When the two IDs differ, [Storage rules](../../firebase/storage.rules)
+  deny the upload even with a valid staff session. The upload limit is 10 MiB.
+  Replacing or deleting an assessment leaves old files in Storage.
+- Firestore backup commands target the default production database. They do
+  not back up Auth or Storage. As of 2026-12-22, CLI authentication was unavailable
+  for cloud checks. Schedules, completed backups and recovery remain unverified.
+- App Check and a Functions backend are absent. Push delivery is retired.
+  Dashboard reminders and in-app toasts require no messaging service.
+
+## Verified
+
+- 2026-12-22: the emulator rule suite passed (six tests including the parent).
+  This covers shared application access, signed-out denial, blocked legacy paths
+  and UID-scoped storage. It does not establish deployed rule parity.
+- 2026-12-09: profile CRUD was exercised in desktop and mobile Chromium against
+  the configured project. The temporary profile was removed.
