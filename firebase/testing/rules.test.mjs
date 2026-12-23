@@ -16,6 +16,7 @@ import {
   getDoc,
   getDocs,
   collection,
+  collectionGroup,
   deleteDoc,
   terminate,
 } from "firebase/firestore";
@@ -78,6 +79,24 @@ test("Firebase emulators grant admins access to application documents and keep f
     await signInAnonymously(outsider.auth);
     const denied = (operation, code) =>
       assert.rejects(operation, (error) => error.code === code);
+    await t.test(
+      "Only staff can query the dashboard and ledger collection groups",
+      async () => {
+        for (const group of ["tests", "payments"]) {
+          const record = doc(owner.db, `users/${user.uid}/${group}/example`);
+          await setDoc(record, { value: "shared" });
+          const results = await getDocs(collectionGroup(outsider.db, group));
+          assert.ok(
+            results.docs.some((entry) => entry.ref.path === record.path),
+          );
+          await denied(
+            getDocs(collectionGroup(guest.db, group)),
+            "permission-denied",
+          );
+          await deleteDoc(record);
+        }
+      },
+    );
     await t.test(
       "Administrator CRUD/list succeeds on application paths; signed-out access fails",
       async () => {

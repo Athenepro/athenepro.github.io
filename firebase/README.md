@@ -33,6 +33,11 @@ Preserve unrelated production rules. Publish and check the login in a private
 window after updating the web app. Signed-out clients can read only those four
 documents and cannot list the collection or write anything.
 
+The dashboard and ledger also need both `allow list` rules for the `payments`
+and `tests` collection groups in [firestore.rules](firestore.rules). Keep the
+sign-in requirement on both. After publishing, open Dashboard and Payments
+with a staff account and check that the data loads.
+
 ## Before changing permissions
 
 Review the [Firestore](firestore.rules), [Storage](storage.rules) and

@@ -11,6 +11,13 @@ service cloud.firestore {
           || (asset == 'logo' && resource.data.keys().hasOnly(['art', 'image', 'position']))
           || (asset == 'login' && resource.data.keys().hasOnly(['art', 'image', 'position', 'framing'])));
     }
+    // The ledger and dashboard query these two collection groups across profiles.
+    match /{path=**}/payments/{payment} {
+      allow list: if request.auth != null;
+    }
+    match /{path=**}/tests/{assessment} {
+      allow list: if request.auth != null;
+    }
     // Keep retired registration paths private, including any historical records.
     // Application accounts remain manually provisioned administrators.
     match /{root}/{document=**} {

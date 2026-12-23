@@ -24,7 +24,8 @@ and the [data contract](../../docs/firestore-data-contract.md) for record shapes
 - The Pages project is `athenepro-2f600`. Emulators use `demo-template` with
   Auth 9099, Firestore 8080, Storage 9199 and optional Realtime Database 9000.
   Private `FIREBASE_TEST_*` values in ignored `.env.local` are development-only
-  login prefill. Emulator rule tests supply their own identities.
+  login prefill. Emulator rule tests supply their own identities. Browser tests
+  use a separate `demo-athenepro-e2e` project on the same Auth, Firestore and Storage ports.
 
 ## Limits
 
@@ -41,8 +42,8 @@ and the [data contract](../../docs/firestore-data-contract.md) for record shapes
 
 ## Verified
 
-- 2026-12-23: the emulator rule suite passed (six tests including the parent).
-  This covers shared access, read-only login branding, blocked legacy paths
+- 2026-12-23: the emulator rule suite passed (seven tests including the parent).
+  This covers shared access, authenticated collection group queries, read-only login branding, blocked legacy paths
   and UID-scoped storage. It does not establish deployed rule parity.
 - 2026-12-09: profile CRUD was exercised in desktop and mobile Chromium against
   the configured project. The temporary profile was removed.
