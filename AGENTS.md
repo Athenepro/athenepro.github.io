@@ -28,7 +28,7 @@ documented claim is true.
 
 | Rules | Read when |
 | --- | --- |
-| [.agents/rules/core.md](.agents/rules/core.md) | Always: scope, commits, hooks and command inventory maintenance. |
+| [.agents/rules/core.md](.agents/rules/core.md) | Always: scope, releases, commits, hooks and command inventory maintenance. |
 | [.agents/rules/architecture.md](.agents/rules/architecture.md) | Changing code, dependencies or application configuration. |
 | [.agents/rules/security.md](.agents/rules/security.md) | Handling authentication, credentials, environment variables, logging, build configuration or client/native bundle contents. |
 | [.agents/rules/design-system.md](.agents/rules/design-system.md) | Specifying, implementing or reviewing UI/UX, copy, iconography, motion or design-system guidance. |

@@ -7,10 +7,17 @@ export function nativePlan(root, app) {
     changes.set(to, changes.get(from));
     changes.set(from, null);
   }
+  return versionPlan(root, app.version, changes);
+}
+
+export function versionPlan(root, version, changes = new Map()) {
   const conf = "src-tauri/tauri.conf.json";
   changes.set(
     conf,
-    encode({ ...JSON.parse(changes.get(conf)), version: app.version }),
+    encode({
+      ...JSON.parse(changes.get(conf) ?? read(path.join(root, conf))),
+      version,
+    }),
   );
   for (const [f, re] of [
     ["src-tauri/Cargo.toml", /^(version = ")[^"]+/m],
@@ -24,7 +31,7 @@ export function nativePlan(root, app) {
     if (!old.match(re)) throw Error("Missing version in " + f);
     changes.set(
       f,
-      Buffer.from(old.replace(re, (_, prefix) => prefix + app.version)),
+      Buffer.from(old.replace(re, (_, prefix) => prefix + version)),
     );
   }
 

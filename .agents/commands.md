@@ -17,7 +17,7 @@ Maintain this inventory as required by the [core rules](rules/core.md).
 | `npm run project:doctor` | Inspect Git, npm, Node, selected Rust tools, installed Playwright Chromium, identity, modules, translation registry, design options, brand, dependency lock and optional --target SDK. Read-only. Requires installed dependencies. |
 | `npm run project:info` | Show daily commands, local identity, validation, capabilities and origin. Read-only. Requires installed dependencies. |
 | `npm run project:rename` | Pass -- --name <name> and/or --identifier <id> to update app and native identity. Requires installed dependencies. Use --dry-run to preview writes. |
-| `npm run project:version` | Pass -- --set 1.2.3 to align application, Apple, npm and Cargo versions. Requires installed dependencies. Use --dry-run to preview writes. |
+| `npm run project:version` | Pass -- --set 1.2.3 to align application, Apple, npm and Cargo versions without changing branding or locales. Requires installed dependencies. Use --dry-run to preview writes. |
 | `npm run project:sync-config` | Synchronize identity from config/app.json across manifests and native files. Requires installed dependencies. Use --dry-run to preview writes. |
 | `npm run i18n:generate` | Regenerate navigation and locale indexes from views and messages. Requires installed dependencies. Overwrites generated files. Pass -- --dry-run to preview. |
 | `npm run i18n:check` | Validate translations, generated indexes, routes and journey coverage with installed dependencies. Read-only. |

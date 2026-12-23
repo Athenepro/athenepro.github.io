@@ -50,6 +50,18 @@ explicitly stated otherwise.
 - Do not store secrets or session logs in project agent resources.
 - Load only rules, skills, references, docs, and ADRs relevant to the task.
 
+## Application releases
+
+- Use semantic versioning (MAJOR.MINOR.PATCH) for the app. Increment MAJOR for
+  incompatible changes, MINOR for compatible features and PATCH for compatible
+  fixes. Reset lower components to zero. Choose the highest impact in a release.
+- Bump once per requested release. Keep the template version and dependency
+  versions independent. Tags, publication and signing need explicit instructions.
+- Use `config/app.json` as the source of truth. Preview and apply
+  [project:version](../commands.md) with the same number. Verify npm and Cargo
+  lockfiles, Tauri and Apple metadata with the diff and `check:tauri-config`.
+  Android reads Tauri-generated values. Preserve branding and storage keys.
+
 ## Selective Context and Autonomous Execution
 
 - Start from the root indexes and the requested outcome, not a recursive read of

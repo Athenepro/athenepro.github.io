@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
-import { nativePlan } from "./native-plan.mjs";
+import { nativePlan, versionPlan } from "./native-plan.mjs";
 import { identity, capabilities, prerequisites } from "./config.mjs";
 import { json, encode, apply, read } from "./files.mjs";
 import { capabilities as checkModules } from "../../.agents/scripts/skill-contract.mjs";
@@ -111,25 +111,31 @@ else if (action === "doctor") {
   } else if (action === "version") app.version = v.set;
   else if (action !== "sync-config") throw Error("Unknown action");
   identity.parse(app);
-  const changes = nativePlan(".", app);
+  const versionOnly = action === "version";
+  const changes = versionOnly
+    ? versionPlan(".", app.version)
+    : nativePlan(".", app);
   changes.set("config/app.json", encode(app));
   const pkg = json("package.json"),
     lock = json("package-lock.json");
-  for (const data of [pkg, lock, lock.packages[""]])
-    Object.assign(data, { version: app.version, name: app.slug });
+  for (const data of [pkg, lock, lock.packages[""]]) {
+    data.version = app.version;
+    if (!versionOnly) data.name = app.slug;
+  }
   changes.set("package.json", encode(pkg));
   changes.set("package-lock.json", Buffer.from(encode(lock)));
-  for (const lang of readdirSync("lib/i18n/locales")) {
-    if (!existsSync("lib/i18n/locales/" + lang + "/common.json")) continue;
-    const f = "lib/i18n/locales/" + lang + "/common.json",
-      data = json(f);
-    if (!data.app) continue;
-    Object.assign(data.app, {
-      name: app.name,
-      shortName: app.name,
-      stackLabel: app.slug,
-    });
-    changes.set(f, encode(data));
-  }
+  if (!versionOnly)
+    for (const lang of readdirSync("lib/i18n/locales")) {
+      if (!existsSync("lib/i18n/locales/" + lang + "/common.json")) continue;
+      const f = "lib/i18n/locales/" + lang + "/common.json",
+        data = json(f);
+      if (!data.app) continue;
+      Object.assign(data.app, {
+        name: app.name,
+        shortName: app.name,
+        stackLabel: app.slug,
+      });
+      changes.set(f, encode(data));
+    }
   await apply(changes, !v["dry-run"], { verify: validate });
 }
