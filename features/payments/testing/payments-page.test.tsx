@@ -1,3 +1,7 @@
+import { cleanup } from "@testing-library/react";
+import { afterEach } from "vitest";
+import { chartContext } from "@/testing/chart";
+import { PaymentRegisterModal } from "../components/payment-register-modal";
 import { Timestamp } from "firebase/firestore";
 import type { AnchorHTMLAttributes } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +13,9 @@ import { render } from "@/testing/render";
 import { createTestI18n } from "@/testing/i18n";
 import { PaymentDetailModal } from "../components/payment-detail-modal";
 import { PaymentsPage } from "../components/payments-page";
+import { DeletePaymentModal } from "../components/delete-payment-modal";
+
+afterEach(() => vi.unstubAllGlobals());
 
 const mocks = vi.hoisted(() => ({
   usersQuery: {
@@ -31,6 +38,8 @@ const mocks = vi.hoisted(() => ({
   downloadFinance: vi.fn(),
   downloadMovements: vi.fn(),
   isMobile: false,
+  ledger: {} as object,
+  tablet: false,
 }));
 
 vi.mock("@/features/users/hooks/use-users", () => ({
@@ -50,6 +59,7 @@ vi.mock("../hooks/use-payments", () => ({
   useLedger: () => ({
     data:
       mocks.paymentsQuery.data?.map((p) => ({ ...p, ownerUid: ana.uid })) ?? [],
+    ...mocks.ledger,
   }),
   usePayments: () => mocks.paymentsQuery,
   useCreatePayment: () => mocks.createPayment,
@@ -62,7 +72,11 @@ vi.mock("@/lib/notifications", () => ({
 
 vi.mock("@mantine/hooks", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@mantine/hooks")>();
-  return { ...actual, useMediaQuery: () => mocks.isMobile };
+  return {
+    ...actual,
+    useMediaQuery: (q: string) =>
+      mocks.isMobile || (mocks.tablet && q.includes("62em")),
+  };
 });
 
 vi.mock("next/link", async () => {
@@ -123,6 +137,8 @@ const payment = {
 } satisfies Payment;
 
 beforeEach(() => {
+  mocks.ledger = {};
+  mocks.tablet = false;
   mocks.usersQuery.data = [];
   mocks.usersQuery.isPending = false;
   mocks.usersQuery.isError = false;
@@ -154,7 +170,7 @@ function setup() {
   return user;
 }
 
-async function openHistory(user: ReturnType<typeof userEvent.setup>) {
+async function enterHistory(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: "Movimientos" }));
   await user.click(screen.getAllByRole("button", { name: /Ana Pérez/ })[0]);
   await user.click(
@@ -162,6 +178,9 @@ async function openHistory(user: ReturnType<typeof userEvent.setup>) {
       name: "Historial de pagos",
     }),
   );
+}
+async function openHistory(user: ReturnType<typeof userEvent.setup>) {
+  await enterHistory(user);
   await screen.findByRole("list", { name: "Historial de pagos" });
 }
 
@@ -679,4 +698,233 @@ it("uses the single header download for individual history, finances and filtere
   expect(mocks.downloadMovements.mock.calls[1][7]).toEqual(
     mocks.downloadFinance.mock.calls[0][0].filters,
   );
+});
+
+const t = createTestI18n("es").getFixedT("es");
+const change = (node: HTMLElement, value: string) =>
+  fireEvent.change(node, { target: { value } });
+it.each(["users", "ledger", "history"])(
+  "loads and retries %s independently",
+  async (source) => {
+    for (const pending of [true, false]) {
+      const query = {
+        isPending: pending,
+        isError: !pending,
+        data: undefined,
+        refetch: vi.fn(),
+      };
+      mocks.usersQuery.data = [ana];
+      mocks.ledger = { data: [{ ...payment, ownerUid: ana.uid }] };
+      Object.assign(
+        source === "users"
+          ? mocks.usersQuery
+          : source === "ledger"
+            ? mocks.ledger
+            : mocks.paymentsQuery,
+        query,
+      );
+      const user = setup();
+      if (source === "history") await enterHistory(user);
+      if (pending)
+        expect(screen.getAllByRole("status").length).toBeGreaterThan(0);
+      else {
+        await user.click(screen.getByText(t("common.retry")));
+        expect(query.refetch).toHaveBeenCalledOnce();
+      }
+      cleanup();
+    }
+  },
+);
+it("refreshes an empty history and lets the owner cancel registration", async () => {
+  mocks.usersQuery.data = [ana];
+  mocks.ledger = { data: [{ ...payment, ownerUid: ana.uid }] };
+  mocks.paymentsQuery.isFetching = true;
+  const user = setup();
+  await enterHistory(user);
+  expect(screen.getByText(t("payments.loading.refreshing"))).toBeVisible();
+  await user.click(screen.getAllByText("Registrar pago").at(-1)!);
+  expect(await screen.findByRole("dialog")).toBeVisible();
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+it("resets invalid dates and opens a receipt without notes", async () => {
+  mocks.usersQuery.data = [ana];
+  mocks.paymentsQuery.data = [{ ...payment, note: null }];
+  const user = setup();
+  await openHistory(user);
+  await user.click(screen.getByRole("button", { name: "Más filtros" }));
+  change(screen.getByLabelText("Desde"), "2026-01-01");
+  change(screen.getByLabelText("Hasta"), "2025-01-01");
+  expect(screen.getByText(t("payments.finance.invalid"))).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Limpiar" }));
+  expect(
+    within(await openDetail(user)).queryByText(t("payments.detail.note")),
+  ).toBeNull();
+});
+it("validates a fixed-owner registration before saving", async () => {
+  const submit = vi.fn();
+  const form = (owner: UserDocument | null, loading = false) => (
+    <I18nextProvider i18n={createTestI18n("es")}>
+      <PaymentRegisterModal
+        opened
+        owner={owner}
+        loading={loading}
+        onClose={vi.fn()}
+        onSubmit={submit}
+      />
+    </I18nextProvider>
+  );
+  const view = render(form(null));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  view.rerender(form(ana));
+  const note = screen.getByLabelText(/Nota opcional/);
+  change(note, "a".repeat(501));
+  fireEvent.submit(note.closest("form")!);
+  for (const reason of [
+    "amountRequired",
+    "conceptRequired",
+    "noteTooLong",
+    "confirmedRequired",
+  ])
+    expect(
+      await screen.findByText(t("payments.validation." + reason)),
+    ).toBeVisible();
+  view.rerender(form(ana, true));
+  expect(
+    screen.getByText(t("payments.register.submitting")),
+  ).toBeInTheDocument();
+  expect(submit).not.toHaveBeenCalled();
+});
+it("keeps the payment draft when a write fails", async () => {
+  mocks.usersQuery.data = [ana];
+  mocks.createPayment.mutateAsync.mockRejectedValueOnce(Error("offline"));
+  const user = setup();
+  await user.click(screen.getByText("Registrar pago"));
+  const dialog = within(await screen.findByRole("dialog"));
+  await user.click(dialog.getByRole("combobox", { name: /Usuario/ }));
+  await user.click(await screen.findByRole("option", { name: ana.fullName }));
+  await user.type(dialog.getByLabelText(/Monto recibido/), "50");
+  await user.click(dialog.getByRole("combobox", { name: /Concepto/ }));
+  await user.click(await screen.findByRole("option", { name: "Abonos" }));
+  await user.click(dialog.getByRole("checkbox"));
+  await user.click(dialog.getByRole("button", { name: "Registrar pago" }));
+  await waitFor(() =>
+    expect(mocks.showToast).toHaveBeenCalledWith(
+      expect.objectContaining({ tone: "error" }),
+    ),
+  );
+  expect(dialog.getByDisplayValue("50")).toBeVisible();
+});
+it("filters a multi-currency ledger and rejects inverted ranges", async () => {
+  mocks.tablet = true;
+  mocks.usersQuery.data = [ana];
+  mocks.ledger = {
+    data: [
+      { ...payment, ownerUid: ana.uid },
+      { ...payment, ownerUid: "removed", currency: "USD", paymentId: "usd" },
+    ],
+  };
+  const user = setup();
+  const label = (key: string) =>
+    screen.getByLabelText(t("payments.finance." + key));
+  change(label("period"), "custom");
+  change(label("from"), "2023-11-30");
+  change(label("to"), "2023-11-01");
+  expect(screen.getByRole("alert")).toBeVisible();
+  change(label("from"), "2023-11-01");
+  change(label("to"), "2023-11-30");
+  await user.click(screen.getByText("Más filtros"));
+  const [min, max] = screen.getAllByRole("spinbutton");
+  change(min, "150");
+  change(max, "100");
+  expect(screen.getByRole("alert")).toBeVisible();
+  await user.click(screen.getByText("Más filtros"));
+  expect(screen.getByText(/Más filtros · 2/)).toBeVisible();
+  await user.click(screen.getByText("Limpiar"));
+  for (const [field, option] of [
+    ["concepts", "Mensualidad"],
+    ["users", ana.fullName],
+  ]) {
+    await user.click(
+      screen.getByPlaceholderText(t("payments.finance." + field)),
+    );
+    await user.click(await screen.findByRole("option", { name: option }));
+  }
+  await user.click(screen.getByText("Descargar"));
+  await user.click(await screen.findByRole("menuitem", { name: "PDF" }));
+  expect(mocks.downloadFinance).toHaveBeenCalled();
+  for (const field of ["concepts", "users"]) {
+    await user.click(
+      screen.getByPlaceholderText(t("payments.finance." + field)),
+    );
+    await user.click((await screen.findAllByRole("option"))[0]);
+  }
+  await user.click(screen.getByText("Limpiar"));
+  change(label("currency"), "USD");
+  await user.click(screen.getByText("Movimientos"));
+  expect(screen.getByText(t("payments.finance.missing"))).toBeInTheDocument();
+  change(label("period"), "1");
+  await user.click(
+    screen.getByRole("button", { name: t("payments.finance.all") }),
+  );
+  expect(screen.getByText(t("payments.finance.missing"))).toBeInTheDocument();
+});
+it("draws zero-valued periods without division by zero and tolerates canvas failures", () => {
+  const { context, getContext } = chartContext();
+  mocks.usersQuery.data = [ana];
+  mocks.paymentsQuery.data = [{ ...payment, amountCents: 0 }];
+  setup();
+  expect(context.fillText).toHaveBeenCalled();
+  expect(screen.getByText("0%")).toBeVisible();
+  getContext.mockReturnValue(null);
+  change(screen.getByLabelText(t("payments.finance.period")), "custom");
+  expect(getContext).toHaveReturnedWith(null);
+});
+
+vi.mock("../components/payment-register-modal", async (importOriginal) => {
+  const original =
+    await importOriginal<
+      typeof import("../components/payment-register-modal")
+    >();
+  return {
+    ...original,
+    PaymentRegisterModal: vi.fn(original.PaymentRegisterModal),
+  };
+});
+
+vi.mock("../components/payment-detail-modal", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("../components/payment-detail-modal")>();
+  return {
+    ...original,
+    PaymentDetailModal: vi.fn(original.PaymentDetailModal),
+  };
+});
+
+vi.mock("../components/delete-payment-modal", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("../components/delete-payment-modal")>();
+  return {
+    ...original,
+    DeletePaymentModal: vi.fn(original.DeletePaymentModal),
+  };
+});
+it("ignores stale payment actions after dismissal and blocks cancellation during a write", async () => {
+  mocks.usersQuery.data = [ana];
+  mocks.paymentsQuery.data = [payment];
+  mocks.createPayment.isPending = true;
+  const user = setup();
+  await vi.mocked(PaymentRegisterModal).mock.lastCall![0].onSubmit({
+    amountCents: 100,
+    concept: "monthly",
+    note: null,
+  });
+  expect(mocks.createPayment.mutateAsync).not.toHaveBeenCalled();
+  await openHistory(user);
+  vi.mocked(PaymentDetailModal).mock.lastCall![0].onDelete();
+  vi.mocked(DeletePaymentModal).mock.lastCall![0].onConfirm();
+  expect(mocks.deletePayment.mutateAsync).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: "Registrar pago" }));
+  await user.keyboard("{Escape}");
+  expect(screen.getByRole("dialog")).toBeVisible();
 });
