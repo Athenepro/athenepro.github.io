@@ -42,7 +42,7 @@ const frost: MantineColorsTuple = [
 // Snow Storm drives light surfaces and neutral text; the darker entries reuse
 // Polar Night for body copy and borders.
 const snowStorm: MantineColorsTuple = [
-  "#F7FAFC",
+  "#F3F6FA",
   nord.nord6,
   nord.nord5,
   nord.nord4,

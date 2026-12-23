@@ -11,12 +11,13 @@ import { i18n } from "@/lib/i18n";
 import classes from "./app-providers.styles.module.css";
 import { createQueryClient } from "@/lib/query/client";
 import { usePreferencesStore } from "@/stores/preferences";
-import { theme, uiTokens } from "@/styles/theme";
+import { themes, uiTokens } from "@/styles/theme";
 import { ProductProviders } from "./product-providers";
 import { LanguageSync } from "./language-sync";
 import { FirebaseProvider } from "./firebase-provider";
 
 export function AppProviders({ children }: { children: ReactNode }) {
+  const palette = usePreferencesStore((state) => state.palette);
   const [queryClient] = useState(createQueryClient);
   const [ready, setReady] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -50,7 +51,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <MantineProvider theme={theme} defaultColorScheme="auto">
+    <MantineProvider theme={themes.get(palette)} defaultColorScheme="auto">
       <Notifications
         position="top-center"
         containerWidth={420}

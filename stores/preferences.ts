@@ -1,3 +1,4 @@
+import { isPalette, type PaletteName } from "@/styles/palettes";
 import { storageKey } from "@/config/storage";
 import { create } from "zustand";
 import {
@@ -18,6 +19,8 @@ const noopStorage: StateStorage = {
 };
 
 export type PreferencesState = {
+  palette: PaletteName;
+  setPalette: (palette: PaletteName) => void;
   language: SupportedLanguage;
   sidebarCollapsed: boolean;
   setLanguage: (language: SupportedLanguage) => void;
@@ -28,12 +31,14 @@ export type PreferencesState = {
 
 type PersistedPreferences = Pick<
   PreferencesState,
-  "language" | "sidebarCollapsed"
+  "language" | "sidebarCollapsed" | "palette"
 >;
 
 export const usePreferencesStore = create<PreferencesState>()(
   persist<PreferencesState, [], [], PersistedPreferences>(
     (set) => ({
+      palette: "Nord",
+      setPalette: (palette) => set({ palette }),
       language: defaultLanguage,
       sidebarCollapsed: false,
       setLanguage: (language) => set({ language }),
@@ -41,7 +46,11 @@ export const usePreferencesStore = create<PreferencesState>()(
       toggleSidebar: () =>
         set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
       resetPreferences: () =>
-        set({ language: defaultLanguage, sidebarCollapsed: false }),
+        set({
+          palette: "Nord",
+          language: defaultLanguage,
+          sidebarCollapsed: false,
+        }),
     }),
     {
       name: storageKey("preferences"),
@@ -50,6 +59,7 @@ export const usePreferencesStore = create<PreferencesState>()(
         typeof window === "undefined" ? noopStorage : window.localStorage,
       ),
       partialize: (state) => ({
+        palette: state.palette,
         language: state.language,
         sidebarCollapsed: state.sidebarCollapsed,
       }),
@@ -59,6 +69,7 @@ export const usePreferencesStore = create<PreferencesState>()(
           Partial<PersistedPreferences> | undefined;
 
         return {
+          palette: isPalette(saved?.palette) ? saved.palette : "Nord",
           language: isSupportedLanguage(saved?.language)
             ? saved.language
             : defaultLanguage,
@@ -74,6 +85,7 @@ export const usePreferencesStore = create<PreferencesState>()(
 
         return {
           ...currentState,
+          palette: isPalette(saved?.palette) ? saved.palette : "Nord",
           language: isSupportedLanguage(saved?.language)
             ? saved.language
             : currentState.language,

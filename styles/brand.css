@@ -1,4 +1,4 @@
-/* Map Nord semantic states onto Mantine tokens for both color schemes. */
+/* Map palette semantic states onto Mantine tokens for both color schemes. */
 :root[data-mantine-color-scheme="light"] {
   --app-action-fill: var(--mantine-color-nord-8);
   --app-action-ink: var(--mantine-color-nord-0);
@@ -10,7 +10,7 @@
   --mantine-color-error: var(--mantine-color-red-6);
   --mantine-color-success: var(--mantine-color-green-8);
   --mantine-color-warning: var(--mantine-color-yellow-9);
-  --app-content-bg: #f3f6fa;
+  --app-content-bg: var(--mantine-color-gray-0);
   --app-panel-background: var(--app-login-paper);
   --app-selected-bg: var(--mantine-color-nord-1);
   --app-item-hover: var(--mantine-color-nord-2);
@@ -48,7 +48,7 @@
     var(--mantine-color-dark-9)
   );
   --mantine-color-dimmed: var(--mantine-color-dark-2);
-  --mantine-color-placeholder: var(--mantine-color-dark-3);
+  --mantine-color-placeholder: var(--mantine-color-dark-2);
   --mantine-color-error: var(--mantine-color-red-4);
   --mantine-color-success: var(--mantine-color-green-4);
   --mantine-color-warning: var(--mantine-color-yellow-4);

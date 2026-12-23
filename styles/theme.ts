@@ -11,6 +11,7 @@ import {
   Input,
   type DefaultMantineSize,
 } from "@mantine/core";
+import { paletteOptions, palettes } from "./palettes";
 import { nord, nordColors } from "./nord";
 import {
   activeDesignStyle,
@@ -66,9 +67,7 @@ function actionClass(color?: string) {
   return color?.split(".")[0] === "red" ? classes.danger : classes.action;
 }
 
-// Nord remains the central palette and typography for this project
-// (ADR-APP-0001); the template's profile controls geometry, heading weight and
-// Card defaults without replacing the project's Nord tokens.
+// Palette selection leaves the profile's geometry and typography intact.
 export function createAppTheme(styleId: DesignStyleId = activeDesignStyle) {
   const profile = designStyleProfiles[styleId];
 
@@ -130,3 +129,17 @@ export function createAppTheme(styleId: DesignStyleId = activeDesignStyle) {
 }
 
 export const theme = createAppTheme();
+
+export const themes = new Map(
+  paletteOptions.map(({ name, colors }) => [
+    name,
+    name === "Nord"
+      ? theme
+      : {
+          ...theme,
+          colors,
+          white: palettes[name].paper,
+          black: palettes[name].canvas,
+        },
+  ]),
+);

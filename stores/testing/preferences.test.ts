@@ -9,6 +9,7 @@ beforeEach(() => {
 it("restores language and sidebar, then persists reset defaults", async () => {
   store.getState().setLanguage("es");
   store.getState().toggleSidebar();
+  store.getState().setPalette("Ayu");
   const saved = localStorage.getItem("template.preferences")!;
   store.getState().resetPreferences();
   localStorage.setItem("template.preferences", saved);
@@ -16,11 +17,12 @@ it("restores language and sidebar, then persists reset defaults", async () => {
   expect(store.getState()).toMatchObject({
     language: "es",
     sidebarCollapsed: true,
+    palette: "Ayu",
   });
   store.getState().resetPreferences();
   expect(
     JSON.parse(localStorage.getItem("template.preferences")!).state,
-  ).toEqual({ language: "es", sidebarCollapsed: false });
+  ).toEqual({ palette: "Nord", language: "es", sidebarCollapsed: false });
 });
 
 it.each([0, 1])(
@@ -31,6 +33,7 @@ it.each([0, 1])(
       JSON.stringify({
         version,
         state: {
+          palette: "toString",
           language: "invalid",
           sidebarCollapsed: "yes",
           setLanguage: "not a function",
@@ -41,6 +44,7 @@ it.each([0, 1])(
     expect(store.getState()).toMatchObject({
       language: "es",
       sidebarCollapsed: false,
+      palette: "Nord",
     });
     store.getState().setLanguage("es");
     expect(store.getState().language).toBe("es");
